@@ -6,6 +6,7 @@ import { requireRole } from '@/lib/server/auth';
 import { recordAuditEvent } from '@/lib/server/audit';
 import { notifyUser } from '@/lib/server/notifications';
 import { notificationTemplates } from '@/lib/notification-templates';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 /** Gives a learner a fresh set of exam attempts. Their earlier results stay on record. */
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'attempts reset',
     performedBy: session.name,
     performedByRole: session.role,
-  }).catch(() => {});
+  }).catch(logAndIgnore('exam-reset audit'));
   await notifyUser(body.studentId, notificationTemplates.examAttemptsReset(course.title));
   return NextResponse.json({ ok: true });
 }

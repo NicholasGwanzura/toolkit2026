@@ -194,8 +194,8 @@ function JoinTechnicianForm() {
                 <br className="hidden sm:block" /> technician registry
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
-                Submit your credentials for review by HEVACRAZ. Once approved, you appear in the public
-                verification portal and can be hired by any business needing certified refrigerant
+                Submit your credentials for review by HEVACRAZ. Once approved, you appear in the Public
+                Verification Portal and can be hired by any business needing certified refrigerant
                 handlers in Zimbabwe.
               </p>
             </div>

@@ -16,7 +16,7 @@ const EVERYONE_LEARNING: UserRole[] = ['technician', 'contractor', 'trainer', 'l
 
 interface NavTarget { label: string; href: string; roles: UserRole[]; words: RegExp }
 
-// Role lists mirror the access rules in middleware.ts, so a command never offers a page the person cannot open.
+// Role lists mirror the access rules in proxy.ts, so a command never offers a page the person cannot open.
 const NAV_TARGETS: NavTarget[] = [
   { label: 'Job planner', href: '/field-operations?tab=planner', roles: FIELD_ADMIN, words: /\b(job\s+)?planner\b|\bschedule\b|\bplanificat\w*/i },
   { label: 'Jobs and logs', href: '/field-operations?tab=logs', roles: FIELD_ADMIN, words: /\bjobs?\s+and\s+logs\b|\bmy\s+jobs\b/i },

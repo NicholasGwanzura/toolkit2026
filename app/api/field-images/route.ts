@@ -1,10 +1,11 @@
-import { desc, eq } from 'drizzle-orm';
+import { count, desc, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { db } from '@/db/client';
 import { fieldImageRecords } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { isFieldWorkerRole } from '@/lib/field-worker';
+import { fieldImageMatchesDeclaredType, MAX_FIELD_IMAGES_PER_USER } from '@/lib/server/field-image';
 import { recordedTime, validClientRef } from '@/lib/offline-record';
 
 const imageRecordSchema = z.object({
@@ -67,11 +68,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
   }
 
+  if (!fieldImageMatchesDeclaredType(body.imageDataUrl)) {
+    return NextResponse.json({ error: 'The image content does not match its declared type (JPEG, PNG or WebP).' }, { status: 400 });
+  }
+
   // Sent again after a dropped connection: return what was already stored.
   const clientRef = validClientRef(body.clientRef);
   let [row] = clientRef ? await db.select().from(fieldImageRecords).where(eq(fieldImageRecords.clientRef, clientRef)).limit(1) : [];
   if (row && row.technicianId !== session.id) return NextResponse.json({ error: 'That record reference is already in use.' }, { status: 409 });
   const created = !row;
+  if (created) {
+    const [{ stored }] = await db.select({ stored: count() }).from(fieldImageRecords).where(eq(fieldImageRecords.technicianId, session.id));
+    if (stored >= MAX_FIELD_IMAGES_PER_USER) {
+      return NextResponse.json({ error: `You have reached the limit of ${MAX_FIELD_IMAGES_PER_USER} stored field images. Delete older images before adding more.` }, { status: 409 });
+    }
+  }
   if (!row) [row] = await db.insert(fieldImageRecords).values({
     clientRef,
     createdAt: recordedTime(body.recordedAt, new Date()),

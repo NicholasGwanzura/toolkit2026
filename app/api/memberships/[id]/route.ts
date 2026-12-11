@@ -5,6 +5,7 @@ import { memberships } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { recordAuditEvent } from '@/lib/server/audit';
 import type { Membership } from '@/types/index';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 function toMembership(row: typeof memberships.$inferSelect): Membership {
   return {
@@ -76,7 +77,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       newStatus: 'active',
       performedBy: session.name,
       performedByRole: session.role,
-    }).catch(() => {});
+    }).catch(logAndIgnore('membership renewed audit'));
 
     return NextResponse.json(toMembership(updated));
   }
@@ -96,7 +97,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       newStatus: body.status,
       performedBy: session.name,
       performedByRole: session.role,
-    }).catch(() => {});
+    }).catch(logAndIgnore('membership status audit'));
 
     return NextResponse.json(toMembership(updated));
   }

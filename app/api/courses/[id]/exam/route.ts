@@ -9,6 +9,7 @@ import { notificationTemplates } from '@/lib/notification-templates';
 import { MAX_EXAM_ATTEMPTS } from '@/lib/server/lms-validation';
 import { allModulesComplete } from '@/lib/course-progress';
 import { checkSubmittedAnswers, countedAttempts, markExam, toModuleFeedback, toLearnerQuestions, type ExamQuestion } from '@/lib/exam';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 // The exam a learner takes from a course page. Questions come from the course the trainer wrote.
 // The answer key never leaves this file: learners get the questions only, and are marked here.
@@ -147,7 +148,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       newStatus: `${passed ? 'passed' : 'failed'} (${result.score})`,
       performedBy: 'Automatic marking',
       performedByRole: 'system',
-    }).catch(() => {});
+    }).catch(logAndIgnore('exam auto-grade audit'));
     await notifyUser(session.id, notificationTemplates.examGraded(course.title, passed === true, result.score));
   }
 

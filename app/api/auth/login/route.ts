@@ -5,6 +5,7 @@ import { users } from '@/db/schema/index';
 import { signSession, sessionCookie } from '@/lib/server/auth';
 import { verifyPassword } from '@/lib/server/password';
 import { checkRateLimit, getClientIp, isRateLimited, resetRateLimit } from '@/lib/server/rate-limit';
+import { logAndIgnore } from '@/lib/server/log-error';
 import { applicantLoginStateFor } from '@/lib/server/applicant-lookup';
 import type { UserSession } from '@/lib/session-types';
 
@@ -108,7 +109,7 @@ export async function POST(req: Request) {
     .update(users)
     .set({ lastLoginAt: new Date() })
     .where(eq(users.id, user.id))
-    .catch(() => undefined);
+    .catch(logAndIgnore('login lastLoginAt update'));
   const token = signSession(sessionPayload);
 
   return NextResponse.json(

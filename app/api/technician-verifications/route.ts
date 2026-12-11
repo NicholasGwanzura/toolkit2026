@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { escapeLike } from '@/lib/server/sql-like';
 import { eq, ilike } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { technicianVerifications, technicians } from '@/db/schema/index';
@@ -96,7 +97,7 @@ export async function POST(req: Request) {
     const [found] = await db
       .select()
       .from(technicians)
-      .where(ilike(technicians.name, `%${body.query}%`))
+      .where(ilike(technicians.name, `%${escapeLike(body.query)}%`))
       .limit(1);
     techRow = found;
   }

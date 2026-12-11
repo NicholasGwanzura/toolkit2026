@@ -1,8 +1,8 @@
 [phases.setup]
-nixPkgs = ["nodejs_20"]
+nixPkgs = ["nodejs_22"]
 
 [phases.install]
-cmds = ["npm install --include=optional --legacy-peer-deps"]
+cmds = ["npm ci --include=optional"]
 
 [phases.build]
 cmds = ["npm run build"]

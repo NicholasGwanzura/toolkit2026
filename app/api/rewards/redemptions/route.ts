@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { capRows, MAX_LIST_ROWS } from '@/lib/server/list-limits';
 import { desc, eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { rewardRedemptions } from '@/db/schema/index';
@@ -16,16 +17,18 @@ export async function GET(req: Request) {
   const session = await readSessionFromRequest(req);
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-  const rows =
+  const fetched =
     session.role === 'org_admin'
-      ? await db.select().from(rewardRedemptions).orderBy(desc(rewardRedemptions.requestedAt))
+      ? await db.select().from(rewardRedemptions).orderBy(desc(rewardRedemptions.requestedAt)).limit(MAX_LIST_ROWS + 1)
       : await db
           .select()
           .from(rewardRedemptions)
           .where(eq(rewardRedemptions.userId, session.id))
-          .orderBy(desc(rewardRedemptions.requestedAt));
+          .orderBy(desc(rewardRedemptions.requestedAt))
+          .limit(MAX_LIST_ROWS + 1);
+  const { rows, headers } = capRows(fetched);
 
-  return NextResponse.json(rows.map(toRewardRedemption));
+  return NextResponse.json(rows.map(toRewardRedemption), { headers });
 }
 
 export async function POST(req: Request) {

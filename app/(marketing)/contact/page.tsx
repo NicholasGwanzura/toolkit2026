@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, MapPin, Phone, Send, CheckCircle, Facebook, Linkedin } from 'lucide-react';
+import { Mail, MapPin, Phone, Send, CheckCircle } from 'lucide-react';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -130,21 +130,6 @@ export default function ContactPage() {
                       <a href="mailto:nou@environment.gov.zw" className="hover:underline">nou@environment.gov.zw</a>
                     </p>
                   </div>
-                </div>
-              </div>
-
-              <div className="p-6 border" style={{ borderColor: '#E5E0DB' }}>
-                <h3 className="font-semibold mb-3" style={{ color: '#1C1917' }}>Follow us</h3>
-                <div className="flex gap-3">
-                  <a href="#" className="p-2 transition-colors" style={{ backgroundColor: '#FAFAF9', color: '#1C1917' }} aria-label="Facebook">
-                    <Facebook className="h-5 w-5" />
-                  </a>
-                  <a href="#" className="p-2 transition-colors text-sm font-bold" style={{ backgroundColor: '#FAFAF9', color: '#1C1917' }} aria-label="WhatsApp">
-                    WA
-                  </a>
-                  <a href="#" className="p-2 transition-colors" style={{ backgroundColor: '#FAFAF9', color: '#1C1917' }} aria-label="LinkedIn">
-                    <Linkedin className="h-5 w-5" />
-                  </a>
                 </div>
               </div>
             </div>

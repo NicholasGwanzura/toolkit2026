@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { capRows, MAX_LIST_ROWS } from '@/lib/server/list-limits';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { courseEnrollments, examSubmissions, courses } from '@/db/schema/index';
@@ -43,11 +44,12 @@ export async function GET(req: Request) {
   }
 
   if (isFieldWorkerRole(session.role) || session.role === 'student') {
-    const rows = await db
+    const { rows, headers } = capRows(await db
       .select()
       .from(examSubmissions)
-      .where(eq(examSubmissions.studentId, session.id));
-    return NextResponse.json(rows.map(toExamSubmission));
+      .where(eq(examSubmissions.studentId, session.id))
+      .limit(MAX_LIST_ROWS + 1));
+    return NextResponse.json(rows.map(toExamSubmission), { headers });
   }
 
   if (session.role === 'trainer' || session.role === 'lecturer') {
@@ -57,15 +59,16 @@ export async function GET(req: Request) {
       .where(eq(courses.lecturerId, session.id));
     const courseIds = ownCourses.map(c => c.id);
     if (courseIds.length === 0) return NextResponse.json([]);
-    const rows = await db
+    const { rows, headers } = capRows(await db
       .select()
       .from(examSubmissions)
-      .where(inArray(examSubmissions.courseId, courseIds));
-    return NextResponse.json(await withAttemptResets(rows));
+      .where(inArray(examSubmissions.courseId, courseIds))
+      .limit(MAX_LIST_ROWS + 1));
+    return NextResponse.json(await withAttemptResets(rows), { headers });
   }
 
-  const rows = await db.select().from(examSubmissions);
-  return NextResponse.json(await withAttemptResets(rows));
+  const { rows, headers } = capRows(await db.select().from(examSubmissions).limit(MAX_LIST_ROWS + 1));
+  return NextResponse.json(await withAttemptResets(rows), { headers });
 }
 
 // Exams are taken from the course page (POST /api/courses/[id]/exam), where the questions come from the course

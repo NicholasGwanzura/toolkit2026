@@ -72,7 +72,7 @@ export async function readSessionFromRequestEdge(req: Request): Promise<SessionP
 
 /**
  * Parse session payload from token WITHOUT signature verification.
- * Safe for middleware route-gating where API routes do full verification.
+ * Safe for proxy route-gating where API routes do full verification.
  */
 export function parseSessionUnsafe(token: string): SessionPayload | null {
   try {

@@ -5,6 +5,7 @@ import { supplierApplications } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { recordAuditEvent } from '@/lib/server/audit';
 import { parseQuota } from '@/lib/supplier-quota';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 /** Administrators set (or clear) an approved supplier's annual import quota in kg. */
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +34,6 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     newStatus: parsed.value === null ? 'none' : `${parsed.value} kg`,
     performedBy: session.name,
     performedByRole: session.role,
-  }).catch(() => {});
+  }).catch(logAndIgnore('supplier quota audit'));
   return NextResponse.json({ id, importQuotaKg: parsed.value });
 }

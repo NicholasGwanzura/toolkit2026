@@ -6,6 +6,8 @@ import { isIP } from 'node:net';
  * is ever scaled to multiple instances, replace with a shared store (Redis, or a DB table)
  * since each instance would otherwise track its own independent counters.
  */
+export const UNKNOWN_CLIENT_IP = 'unknown';
+
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
 // Opportunistic cleanup so the map doesn't grow unbounded under sustained traffic.
@@ -18,7 +20,20 @@ function cleanupExpired(now: number) {
   }
 }
 
+// When no client address can be determined, everyone shares the `unknown` bucket. Applying the
+// normal per-visitor limit would let a handful of requests lock out the whole site, so that bucket
+// gets a far more lenient limit; per-account/per-email limits remain the real protection.
+const UNKNOWN_IP_LIMIT_MULTIPLIER = 50;
+let warnedUnknownIp = false;
+
 export function checkRateLimit(key: string, limit: number, windowMs: number): boolean {
+  if (key.endsWith(`:${UNKNOWN_CLIENT_IP}`)) {
+    if (!warnedUnknownIp) {
+      warnedUnknownIp = true;
+      console.warn('[rate-limit] Could not determine client IP from request headers; using a lenient shared limit. Check proxy headers (x-real-ip, cf-connecting-ip, x-vercel-forwarded-for, x-forwarded-for).');
+    }
+    limit *= UNKNOWN_IP_LIMIT_MULTIPLIER;
+  }
   const now = Date.now();
   cleanupExpired(now);
 
@@ -57,19 +72,21 @@ export function publicLookupLimit(req: Request, name: string, limit = 60, window
 }
 
 /**
- * The visitor's address, for rate limiting. Behind the reverse proxy the proxy sets X-Real-IP, or
- * appends the connecting address to the END of X-Forwarded-For. Anything a visitor sends themselves
- * sits earlier in that list, so only the last entry is trusted. If neither header yields a valid
- * address, everyone shares one bucket rather than being able to choose their own.
+ * The visitor's address, for rate limiting. Platform headers set by the edge (Cloudflare, Vercel) or
+ * the reverse proxy (X-Real-IP) are used first, then the LAST X-Forwarded-For entry, which is the one
+ * the proxy appended; anything a visitor sends themselves sits earlier in that list. If no header
+ * yields a valid address this returns 'unknown', which checkRateLimit treats leniently.
  */
 export function getClientIp(req: Request): string {
-  const realIp = req.headers.get('x-real-ip')?.trim();
-  if (realIp && isIP(realIp)) return realIp;
+  for (const name of ['cf-connecting-ip', 'x-vercel-forwarded-for', 'x-real-ip']) {
+    const value = req.headers.get(name)?.trim();
+    if (value && isIP(value)) return value;
+  }
 
   const forwarded = req.headers.get('x-forwarded-for');
   if (forwarded) {
     const last = forwarded.split(',').map((part) => part.trim()).filter(Boolean).at(-1);
     if (last && isIP(last)) return last;
   }
-  return 'unknown';
+  return UNKNOWN_CLIENT_IP;
 }

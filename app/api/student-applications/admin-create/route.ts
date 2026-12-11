@@ -7,6 +7,7 @@ import { provisionUserFromApplication, ProvisionConflictError } from '@/lib/serv
 import { sendInviteEmail } from '@/lib/server/email';
 import { SITE_URL } from '@/lib/site-url';
 import type { StudentApplication, StudentSurveyData } from '@/types/index';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -87,7 +88,7 @@ export async function POST(req: Request) {
     token,
     invitedBy: session.email,
     expiresAt,
-  }).catch(() => {});
+  }).catch(logAndIgnore('student invite email'));
 
   const inviteUrl = `${SITE_URL}/accept-invite?token=${token}`;
   await sendInviteEmail({

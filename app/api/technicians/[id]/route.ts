@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
+import { toPublicTechnician } from '@/lib/server/public-technician';
 import { createMaterialDownloadUrl } from '@/lib/server/r2';
 import type { Technician } from '@/types/index';
 
@@ -45,6 +46,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   const [row] = await db.select().from(technicians).where(eq(technicians.id, id)).limit(1);
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+  const isStaff = session.role === 'org_admin' || session.role === 'trainer' || session.role === 'lecturer';
+  const isOwnRecord =
+    session.role === 'technician' &&
+    !!row.email &&
+    row.email.trim().toLowerCase() === session.email.trim().toLowerCase();
+
+  // Other technicians and contractors only get the public-registry view, with no photo.
+  if (!isStaff && !isOwnRecord) return NextResponse.json(toPublicTechnician(row));
 
   const technician = toTechnician(row, session.role === 'org_admin');
   if (row.photoKey) {

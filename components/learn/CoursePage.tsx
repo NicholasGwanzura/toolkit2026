@@ -22,6 +22,16 @@ export function CoursePage({ courseId, preview = false }: { courseId: string; pr
   const { data: progress, isLoading: progressLoading } = useCourseProgress(!preview);
   const { data: enrollments, isLoading: enrollmentsLoading } = useEnrollments(!preview);
 
+  if (error && /^(not found|forbidden)$|request failed: (404|403)/i.test(error.message ?? '')) {
+    return (
+      <div role="alert" className="mx-auto max-w-md py-12 text-center">
+        <BookOpen className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+        <h2 className="mb-2 text-lg font-semibold text-gray-900">Course not found</h2>
+        <p className="mb-4 text-sm text-gray-500">This course does not exist, or you do not have access to it.</p>
+        <Link href="/learn" className="inline-block bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800">Back to the Learning Hub</Link>
+      </div>
+    );
+  }
   if (error) {
     return (
       <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">

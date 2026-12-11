@@ -27,6 +27,7 @@ import { notifyAdminsOfNewApplication } from '@/lib/server/notify-admins';
 import { notifyUserByEmail } from '@/lib/server/notifications';
 import { notificationTemplates } from '@/lib/notification-templates';
 import { VERIFICATION_TTL_HOURS, type VerificationState } from '@/lib/server/verification-token';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 export interface ApplicationIdentity {
   entityType: ApplicationEntityType;
@@ -111,7 +112,7 @@ export async function startApplicantVerification(identity: ApplicationIdentity):
     newStatus: 'submitted',
     performedBy: identity.name,
     performedByRole: 'applicant',
-  }).catch(() => {});
+  }).catch(logAndIgnore('application submitted audit'));
 
   try {
     const described = await describeApplication(identity.entityType, identity.entityId);
@@ -155,7 +156,7 @@ export async function completeApplicantVerification(token: string): Promise<Veri
       action: 'email_confirmed',
       performedBy: identity.name,
       performedByRole: 'applicant',
-    }).catch(() => {});
+    }).catch(logAndIgnore('application email-confirmed audit'));
   }
   return { state: result.state, role: identity.role };
 }
@@ -192,7 +193,7 @@ export async function afterApplicationApproved(identity: ApplicationIdentity, re
     newStatus: 'approved',
     performedBy: reviewer.name,
     performedByRole: reviewer.role,
-  }).catch(() => {});
+  }).catch(logAndIgnore('application approved audit'));
 }
 
 /**
@@ -221,5 +222,5 @@ export async function afterApplicationRejected(
     performedBy: reviewer.name,
     performedByRole: reviewer.role,
     notes: notes.internalNote,
-  }).catch(() => {});
+  }).catch(logAndIgnore('application rejected audit'));
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { capRows, MAX_LIST_ROWS } from '@/lib/server/list-limits';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { courseProgress } from '@/db/schema/index';
@@ -12,7 +13,9 @@ export async function GET(req: Request) {
   } catch (e) {
     return e as Response;
   }
-  const rows = await db.select().from(courseProgress).where(eq(courseProgress.userId, session.id));
+  const { rows, headers } = capRows(
+    await db.select().from(courseProgress).where(eq(courseProgress.userId, session.id)).limit(MAX_LIST_ROWS + 1),
+  );
   return NextResponse.json(
     rows.map((row) => ({
       courseId: row.courseId,
@@ -20,5 +23,6 @@ export async function GET(req: Request) {
       moduleCount: row.moduleCount,
       updatedAt: row.updatedAt.toISOString(),
     })),
+    { headers },
   );
 }

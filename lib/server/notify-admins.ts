@@ -49,8 +49,9 @@ export async function notifyAdminsOfNewApplication(input: {
           reviewUrl: input.reviewPath,
           log: { entityType: input.entityType, entityId: input.entityId, label: input.applicantName },
         });
-      } catch {
+      } catch (error) {
         // Sending never throws, but one failed administrator must not stop the others.
+        console.error('[notify-admins] send failed', error instanceof Error ? error.message : error);
       }
     }),
   );

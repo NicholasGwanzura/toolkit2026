@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { checkRateLimit, getClientIp } from './rate-limit';
 
 const req = (headers: Record<string, string>) => new Request('https://example.test/', { headers });
@@ -17,7 +17,7 @@ describe('getClientIp', () => {
     expect(getClientIp(req({ 'x-forwarded-for': '1.1.1.1, 2.2.2.2, 41.60.1.2' }))).toBe('41.60.1.2');
   });
 
-  it('shares one bucket when nothing usable is sent', () => {
+  it('reports unknown when nothing usable is sent', () => {
     expect(getClientIp(req({}))).toBe('unknown');
     expect(getClientIp(req({ 'x-real-ip': 'not-an-ip' }))).toBe('unknown');
     expect(getClientIp(req({ 'x-forwarded-for': 'garbage' }))).toBe('unknown');
@@ -34,5 +34,23 @@ describe('checkRateLimit', () => {
     expect([1, 2, 3].map(() => checkRateLimit(key, 3, 60_000))).toEqual([true, true, true]);
     expect(checkRateLimit(key, 3, 60_000)).toBe(false);
     expect(checkRateLimit(`${key}:other`, 3, 60_000)).toBe(true);
+  });
+});
+
+describe('client IP platform headers', () => {
+  it('uses cf-connecting-ip and x-vercel-forwarded-for', () => {
+    expect(getClientIp(req({ 'cf-connecting-ip': '41.60.1.3' }))).toBe('41.60.1.3');
+    expect(getClientIp(req({ 'x-vercel-forwarded-for': '41.60.1.4', 'x-forwarded-for': '9.9.9.9' }))).toBe('41.60.1.4');
+  });
+});
+
+describe('unknown client IP', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is limited far more leniently than a known address and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const key = `login:${getClientIp(req({}))}`;
+    for (let i = 0; i < 31; i++) expect(checkRateLimit(key, 30, 60_000)).toBe(true);
+    expect(warn.mock.calls.length).toBeLessThanOrEqual(1);
   });
 });

@@ -9,6 +9,7 @@ import { afterApplicationApproved, reviewBlockedReason } from '@/lib/server/appl
 import { recordAuditEvent } from '@/lib/server/audit';
 import { generateMembershipNumber } from '@/lib/server/membership-number';
 import { provisionUserFromApplication, ProvisionConflictError } from '@/lib/server/provision-user';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   let session;
@@ -133,7 +134,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     performedBy: session.name,
     performedByRole: session.role,
     notes: `Created on approval of application ${app.id}`,
-  }).catch(() => {});
+  }).catch(logAndIgnore('approve membership audit'));
 
   // Email the technician and record the decision — best-effort, never blocks approval
   await afterApplicationApproved(
@@ -219,7 +220,7 @@ async function linkToExistingRecord(input: {
     performedBy: reviewer.name,
     performedByRole: reviewer.role,
     notes: `Linked to existing registry record ${existing.registrationNumber}`,
-  }).catch(() => {});
+  }).catch(logAndIgnore('approve registry-link audit'));
 
   await afterApplicationApproved(
     { entityType: 'technician_application', entityId: app.id, role: 'technician', name: app.name, email: app.email },

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { escapeLike } from '@/lib/server/sql-like';
 import { and, desc, eq, ilike, or } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { memberships, technicians } from '@/db/schema/index';
@@ -8,6 +9,7 @@ import { recordAuditEvent } from '@/lib/server/audit';
 import { sendMembershipConfirmationEmail } from '@/lib/server/email';
 import { issueActivationInvite } from '@/lib/server/activation-invite';
 import type { Membership } from '@/types/index';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 function toMembership(row: typeof memberships.$inferSelect): Membership {
   return {
@@ -42,7 +44,7 @@ export async function GET(req: Request) {
   const conditions = [];
   if (province) conditions.push(eq(memberships.province, province));
   if (status) conditions.push(eq(memberships.status, status as Membership['status']));
-  if (q) conditions.push(or(ilike(memberships.membershipNumber, `%${q}%`)));
+  if (q) conditions.push(or(ilike(memberships.membershipNumber, `%${escapeLike(q)}%`)));
 
   const rows = await db
     .select()
@@ -119,7 +121,7 @@ export async function POST(req: Request) {
     performedBy: session.name,
     performedByRole: session.role,
     notes: 'Manually created from Memberships admin page',
-  }).catch(() => {});
+  }).catch(logAndIgnore('membership created audit'));
 
   if (!technician.email) {
     // No email on file at all — nothing to send, membership still created.

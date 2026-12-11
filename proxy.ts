@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { parseSessionUnsafe } from '@/lib/server/auth-edge';
 import { isProtectedPath, routeRuleFor } from '@/lib/route-access';
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
     const sessionToken = request.cookies.get('coolpro_session')?.value ?? null;

@@ -3,7 +3,7 @@ import { MAX_LIST_ROWS } from '@/lib/server/list-limits';
 import { asc, ne, or } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { trainingSessions } from '@/db/schema/index';
-import { requireRole } from '@/lib/server/auth';
+import { readSessionFromRequest, requireRole } from '@/lib/server/auth';
 import { toTrainingSession } from '@/lib/server/request-serializers';
 import { validateTrainingSession } from '@/lib/training-session';
 import type { TrainingSession } from '@/types/index';
@@ -11,7 +11,10 @@ import type { TrainingSession } from '@/types/index';
 // Public GET — the marketing training schedule reads this without auth.
 // Old seeds inserted training sessions under the demo trainer account; hide them from every
 // calendar. scripts/remove-demo-training.ts deletes the rows when a DATABASE_URL is available.
-export async function GET() {
+export async function GET(req: Request) {
+  // Contact details (trainerEmail) are only for signed-in trainers, lecturers and admins.
+  const caller = await readSessionFromRequest(req).catch(() => null);
+  const isStaff = !!caller && ['trainer', 'lecturer', 'org_admin'].includes(caller.role);
   const rows = await db
     .select()
     .from(trainingSessions)
@@ -23,7 +26,12 @@ export async function GET() {
     )
     .orderBy(asc(trainingSessions.startDate))
     .limit(MAX_LIST_ROWS);
-  return NextResponse.json(rows.map(toTrainingSession));
+  return NextResponse.json(
+    rows.map((row) => {
+      const { trainerEmail, ...publicFields } = toTrainingSession(row);
+      return isStaff ? { ...publicFields, trainerEmail } : publicFields;
+    }),
+  );
 }
 
 export async function POST(req: Request) {

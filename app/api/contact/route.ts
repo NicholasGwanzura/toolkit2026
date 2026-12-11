@@ -61,6 +61,7 @@ export async function POST(req: Request) {
   });
 
   if (!result.sent) {
+    console.error('[contact] message not delivered: email service unavailable or send failed (check RESEND_API_KEY / CONTACT_TO_EMAIL)');
     return NextResponse.json({ error: 'Email service unavailable' }, { status: 503 });
   }
 

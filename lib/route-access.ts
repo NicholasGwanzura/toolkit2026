@@ -44,7 +44,7 @@ export const ROUTE_ROLE_RULES: readonly RouteRoleRule[] = [
   { prefix: '/supplier-compliance', roles: ['vendor'] },
   { prefix: '/supplier-onboarding', roles: ['vendor', 'org_admin'] },
   { prefix: '/technician-registry', roles: ['trainer', 'lecturer', 'org_admin'] },
-  { prefix: '/job-planner', roles: ['technician', 'contractor'] },
+  { prefix: '/job-planner', roles: ['technician', 'contractor', 'org_admin'] },
   { prefix: '/field-operations', roles: ['technician', 'contractor', 'org_admin'] },
   { prefix: '/jobs/request-coc', roles: ['technician', 'contractor'] },
   { prefix: '/jobs', roles: ['technician', 'contractor', 'org_admin'] },

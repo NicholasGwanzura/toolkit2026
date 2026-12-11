@@ -1,6 +1,6 @@
 'use client';
 
-import { technicianSkillsLabel } from '@/lib/technician-skills';
+import { SHOW_TECHNICIAN_SKILLS, technicianSkillsLabel } from '@/lib/technician-skills';
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -225,7 +225,7 @@ export default function ApplicantDrilldownPage() {
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Full name" value={app.name} />
             <Field label="RAC Sub-sector" value={app.specialization} />
-            <Field label="Technician Skills" value={technicianSkillsLabel(app.technicianSkills)} />
+            {SHOW_TECHNICIAN_SKILLS && <Field label="Technician Skills" value={technicianSkillsLabel(app.technicianSkills)} />}
             <Field label="Registration number" value={app.registrationNumber} />
             <Field label="Employment status" value={app.employmentStatus} />
             <Field label="Years of experience" value={app.yearsExperience} />

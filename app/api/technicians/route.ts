@@ -1,4 +1,5 @@
 import { isTechnicianSkills } from '@/lib/technician-skills';
+import { escapeLike } from '@/lib/server/sql-like';
 import { NextResponse } from 'next/server';
 import { MAX_LIST_ROWS } from '@/lib/server/list-limits';
 import { ilike, or } from 'drizzle-orm';
@@ -50,7 +51,7 @@ export async function GET(req: Request) {
     const rows = await db
       .select()
       .from(technicians)
-      .where(or(ilike(technicians.name, `%${q}%`), ilike(technicians.registrationNumber, `%${q}%`)))
+      .where(or(ilike(technicians.name, `%${escapeLike(q)}%`), ilike(technicians.registrationNumber, `%${escapeLike(q)}%`)))
       .limit(MAX_LIST_ROWS);
     return NextResponse.json(rows.map((row) => toTechnician(row, session.role === 'org_admin')));
   }

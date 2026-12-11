@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Plus, X } from 'lucide-react';
-import { TECHNICIAN_SKILLS } from '@/lib/technician-skills';
+import { SHOW_TECHNICIAN_SKILLS, TECHNICIAN_SKILLS } from '@/lib/technician-skills';
 import { ZIMBABWE_PROVINCES, TECHNICIAN_SPECIALIZATIONS } from '@/constants/registry';
 import { useToast } from '@/components/ui/Toast';
 import { createTechnician } from '@/lib/api';
@@ -247,7 +247,7 @@ export default function AddTechnicianPage() {
                 ))}
               </select>
             </div>
-            <div>
+            {SHOW_TECHNICIAN_SKILLS && <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Technician Skills</label>
               <select
                 name="technicianSkills"
@@ -260,7 +260,7 @@ export default function AddTechnicianPage() {
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
-            </div>
+            </div>}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Contact Number *</label>
               <input

@@ -7,7 +7,12 @@ import { sql } from 'drizzle-orm';
 import * as schema from './schema/index';
 import { hashPassword } from '../lib/server/password';
 
-const connection = neon(process.env.DATABASE_URL!);
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) {
+  console.error('DATABASE_URL is not set. Add it to .env.local before running the seed.');
+  process.exit(1);
+}
+const connection = neon(databaseUrl);
 const db = drizzle(connection, { schema });
 
 // Every seeded demo account shares this password so local/staging sign-in works

@@ -8,6 +8,7 @@ import { notifyAdminsOfNewApplication } from '@/lib/server/notify-admins';
 import { supplierDetails } from '@/lib/application-details';
 import { SITE_URL } from '@/lib/site-url';
 import type { SupplierRegistration, SupplierSurveyData } from '@/types/index';
+import { logAndIgnore } from '@/lib/server/log-error';
 
 const REQUIRED_SURVEY_KEYS: Array<keyof SupplierSurveyData> = [
   'employeeCountBand',
@@ -62,6 +63,6 @@ export async function POST(req: Request) {
     emailConfirmed: true, // the invite already proved this address
     entityType: 'supplier_application',
     entityId: inserted.id,
-  }).catch(() => {});
+  }).catch(logAndIgnore('supplier application notification'));
   return NextResponse.json({ ...inserted, submittedAt: inserted.submittedAt.toISOString() }, { status: 201 });
 }

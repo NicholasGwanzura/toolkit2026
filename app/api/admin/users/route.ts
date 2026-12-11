@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { escapeLike } from '@/lib/server/sql-like';
 import { and, count, desc, eq, ilike, or } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { db } from '@/db/client';
@@ -31,7 +32,7 @@ export async function GET(req: Request) {
 
   const conditions: SQL[] = [];
   if (q) {
-    const match = or(ilike(users.name, `%${q}%`), ilike(users.email, `%${q}%`));
+    const match = or(ilike(users.name, `%${escapeLike(q)}%`), ilike(users.email, `%${escapeLike(q)}%`));
     if (match) conditions.push(match);
   }
   if (role) {

@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { ChevronRight, Download, Mail, Phone, Search, ShieldCheck } from 'lucide-react';
 import autoTable from 'jspdf-autotable';
@@ -18,6 +19,7 @@ function TechnicianRegistryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user: session } = useAuth();
+  const canManageRegistry = session?.role === 'org_admin' || session?.role === 'trainer' || session?.role === 'lecturer';
 
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') ?? '');
   const [selectedProvince, setSelectedProvince] = useState(() => searchParams.get('province') ?? '');
@@ -128,7 +130,7 @@ function TechnicianRegistryContent() {
         'Province',
         'Town',
         'RAC Sub-sector',
-        'Technician Skills',
+        ...(SHOW_TECHNICIAN_SKILLS ? ['Technician Skills'] : []),
         'Status',
         'Employer',
         'Contact',
@@ -140,7 +142,7 @@ function TechnicianRegistryContent() {
         tech.province,
         tech.district,
         tech.specialization,
-        technicianSkillsLabel(tech.technicianSkills),
+        ...(SHOW_TECHNICIAN_SKILLS ? [technicianSkillsLabel(tech.technicianSkills)] : []),
         tech.status,
         tech.employer ?? tech.employmentStatus,
         tech.contactNumber,
@@ -185,16 +187,34 @@ function TechnicianRegistryContent() {
 
           </div>
           <p className="mt-1 text-gray-500">
-            All registered technicians, searchable by province, town, specialization, and status.
+            All registered technicians, searchable by province, town, RAC sub-sector, and status.
           </p>
         </div>
-        <button
-          onClick={exportPdf}
-          className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
-        >
-          <Download className="h-4 w-4" />
-          Export PDF Report
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {canManageRegistry && (
+            <>
+              <Link
+                href="/technician-registry/add"
+                className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+              >
+                Add technician
+              </Link>
+              <Link
+                href="/technician-registry/manage"
+                className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50"
+              >
+                Manage registry
+              </Link>
+            </>
+          )}
+          <button
+            onClick={exportPdf}
+            className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
+          >
+            <Download className="h-4 w-4" />
+            Export PDF Report
+          </button>
+        </div>
       </div>
 
       {session?.role === 'org_admin' && <RegistryLoginsPanel />}
@@ -239,7 +259,7 @@ function TechnicianRegistryContent() {
             options={availableDistricts}
           />
           <FilterSelect
-            label="RAC Sub-sectors"
+            label="RAC Sub-sector"
             value={selectedSpecialization}
             onChange={setSelectedSpecialization}
             options={TECHNICIAN_SPECIALIZATIONS}

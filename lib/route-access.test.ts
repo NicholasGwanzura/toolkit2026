@@ -64,6 +64,10 @@ describe('routeRuleFor', () => {
     expect(routeRuleFor('/certificate-verification')?.roles).toContain('org_admin');
   });
 
+  it('keeps the job planner redirect in step with field operations', () => {
+    expect(routeRuleFor('/job-planner')?.roles).toEqual(routeRuleFor('/field-operations')?.roles);
+  });
+
   it('returns nothing for unregistered paths', () => {
     expect(routeRuleFor('/')).toBeUndefined();
     expect(routeRuleFor('/verify-coc')).toBeUndefined();

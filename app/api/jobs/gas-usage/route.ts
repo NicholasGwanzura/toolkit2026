@@ -1,9 +1,10 @@
-import { and, eq, gte, lte } from 'drizzle-orm';
+import { and, desc, eq, gte, lte } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { db } from '@/db/client';
 import { gasUsageLogs } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { JobType, JobTypeLabels, GasUsageByJobTypeEntry, GasUsageByJobTypeResponse } from '@/types/index';
+import { capRows, MAX_LIST_ROWS } from '@/lib/server/list-limits';
 import { isFieldWorkerRole } from '@/lib/field-worker';
 
 export async function GET(req: Request) {
@@ -31,8 +32,12 @@ export async function GET(req: Request) {
   if (isFieldWorkerRole(session.role)) conditions.push(eq(gasUsageLogs.technicianId, session.id));
   if (fromDate) conditions.push(gte(gasUsageLogs.timestamp, fromDate));
   if (toDate) conditions.push(lte(gasUsageLogs.timestamp, toDate));
-  const rows = await db.select().from(gasUsageLogs)
-    .where(conditions.length ? and(...conditions) : undefined);
+  // Newest first, capped: past MAX_LIST_ROWS the totals cover only the latest entries and the
+  // response carries X-Result-Truncated so callers can narrow the date range.
+  const { rows, headers } = capRows(await db.select().from(gasUsageLogs)
+    .where(conditions.length ? and(...conditions) : undefined)
+    .orderBy(desc(gasUsageLogs.timestamp))
+    .limit(MAX_LIST_ROWS + 1));
 
   // Aggregate by job type
   const byJobType = new Map<JobType, {
@@ -84,5 +89,5 @@ export async function GET(req: Request) {
 
   const response: GasUsageByJobTypeResponse = { entries, totalKg, totalEntries };
 
-  return NextResponse.json(response);
+  return NextResponse.json(response, { headers });
 }
