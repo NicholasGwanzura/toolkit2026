@@ -74,10 +74,10 @@ export const NAV_SECTIONS: NavSection[] = [
         // Always open: the same tools, in the same order, as the toolkit page.
         items: [
             { name: 'Commercial Refrigeration Digital Technical Toolkit', href: '/dashboard', icon: LayoutDashboard, roles: ['technician', 'contractor'] },
-            { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['trainer', 'lecturer', 'vendor', 'student'] },
+            { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
             { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['technician', 'contractor'] },
             { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['technician', 'contractor'] },
-            { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student'] },
+            { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
             { name: 'Commercial Refrigeration Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['technician', 'contractor'] },
             { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student'] },
@@ -85,6 +85,13 @@ export const NAV_SECTIONS: NavSection[] = [
             { name: 'Emergency Mode', href: '/emergency-mode', icon: Siren, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
             { name: 'WhatGas + Risk Engine', href: '/whatgas', icon: FlaskConical, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
             { name: 'Resources', href: '/resources', icon: Library, roles: ['technician', 'contractor', 'trainer', 'lecturer'] },
+        ],
+    },
+    {
+        label: 'Ozone Unit',
+        items: [
+            { name: 'NOU Dashboard', href: '/nou-dashboard', icon: Landmark, roles: ['nou_officer'] },
+            { name: 'Reorder Approvals', href: '/suppliers/approvals', icon: Stamp, roles: ['nou_officer'] },
         ],
     },
     {

@@ -1,10 +1,13 @@
 import { isTechnicianSkills } from '@/lib/technician-skills';
 import { escapeLike } from '@/lib/server/sql-like';
 import { NextResponse } from 'next/server';
-import { MAX_LIST_ROWS } from '@/lib/server/list-limits';
-import { ilike, or } from 'drizzle-orm';
+import { MAX_LIST_ROWS, capRows } from '@/lib/server/list-limits';
+import { parsePaging, pagedBody } from '@/lib/paging';
+import { parseTechnicianFilters } from '@/lib/technician-query';
+import { ZIMBABWE_PROVINCES } from '@/constants/registry';
+import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { technicians } from '@/db/schema/index';
+import { memberships, technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import type { Technician } from '@/types/index';
 
@@ -39,25 +42,84 @@ function toTechnician(row: typeof technicians.$inferSelect, includeSensitive = f
 export async function GET(req: Request) {
   let session;
   try {
-    session = await requireRole(req, ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin']);
+    session = await requireRole(req, ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }
 
-  const url = new URL(req.url);
-  const q = url.searchParams.get('q');
+  const params = new URL(req.url).searchParams;
+  const isAdmin = session.role === 'org_admin';
+  const q = params.get('q');
+  const filters = parseTechnicianFilters(params);
+  const paging = parsePaging(params);
 
+  const conditions: SQL[] = [];
   if (q) {
-    const rows = await db
-      .select()
-      .from(technicians)
-      .where(or(ilike(technicians.name, `%${escapeLike(q)}%`), ilike(technicians.registrationNumber, `%${escapeLike(q)}%`)))
-      .limit(MAX_LIST_ROWS);
-    return NextResponse.json(rows.map((row) => toTechnician(row, session.role === 'org_admin')));
+    const like = `%${escapeLike(q)}%`;
+    conditions.push(or(ilike(technicians.name, like), ilike(technicians.registrationNumber, like))!);
+  }
+  if (filters.search) {
+    const like = `%${escapeLike(filters.search)}%`;
+    conditions.push(or(
+      ilike(technicians.name, like),
+      ilike(technicians.registrationNumber, like),
+      ilike(technicians.specialization, like),
+      ilike(technicians.province, like),
+      ilike(technicians.district, like),
+      ilike(technicians.employer, like),
+      // Contact details are blanked for non-admins, so they must not be searchable either.
+      ...(isAdmin ? [ilike(technicians.nationalId, like), ilike(technicians.contactNumber, like), ilike(technicians.email, like)] : []),
+      sql`exists (select 1 from ${memberships} where ${memberships.technicianId} = ${technicians.id} and ${memberships.membershipNumber} ilike ${like})`,
+    )!);
+  }
+  if (filters.province) conditions.push(eq(technicians.province, filters.province));
+  if (filters.district) conditions.push(eq(technicians.district, filters.district));
+  if (filters.specialization) conditions.push(eq(technicians.specialization, filters.specialization));
+  if (filters.skills) conditions.push(eq(technicians.technicianSkills, filters.skills));
+  if (filters.status) conditions.push(eq(technicians.status, filters.status));
+  if (filters.employment) conditions.push(eq(technicians.employmentStatus, filters.employment));
+  if (filters.certification) {
+    conditions.push(sql`${technicians.certifications} @> ${JSON.stringify([{ status: filters.certification }])}::jsonb`);
+  }
+  if (filters.membershipStatus === 'none') {
+    conditions.push(sql`not exists (select 1 from ${memberships} where ${memberships.technicianId} = ${technicians.id})`);
+  } else if (filters.membershipStatus) {
+    conditions.push(sql`exists (select 1 from ${memberships} where ${memberships.technicianId} = ${technicians.id} and ${memberships.status} = ${filters.membershipStatus})`);
+  }
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+  // No page asked for (other callers, and exports): everything that matches, up to the safety cap.
+  if (!paging) {
+    const fetched = await db.select().from(technicians).where(where).orderBy(asc(technicians.name), asc(technicians.id)).limit(MAX_LIST_ROWS + 1);
+    const { rows, headers } = capRows(fetched);
+    return NextResponse.json(rows.map((row) => toTechnician(row, isAdmin)), { headers });
   }
 
-  const rows = await db.select().from(technicians).limit(MAX_LIST_ROWS);
-  return NextResponse.json(rows.map((row) => toTechnician(row, session.role === 'org_admin')));
+  const knownProvinces = ZIMBABWE_PROVINCES.map((province) => province.name);
+  const [rows, [totals], provinceRows] = await Promise.all([
+    db.select().from(technicians).where(where).orderBy(asc(technicians.name), asc(technicians.id)).limit(paging.pageSize).offset(paging.offset),
+    db
+      .select({
+        total: count(),
+        active: sql<number>`count(*) filter (where ${technicians.status} = 'active')`.mapWith(Number),
+        employed: sql<number>`count(*) filter (where ${technicians.employmentStatus} = 'employed')`.mapWith(Number),
+        provinces: sql<number>`count(distinct ${technicians.province}) filter (where ${technicians.province} in (${sql.join(knownProvinces.map((name) => sql`${name}`), sql`, `)}))`.mapWith(Number),
+        towns: sql<number>`count(distinct ${technicians.district})`.mapWith(Number),
+        validCertificates: sql<number>`count(*) filter (where ${technicians.certifications} @> '[{"status":"valid"}]'::jsonb)`.mapWith(Number),
+      })
+      .from(technicians)
+      .where(where),
+    db.select({ province: technicians.province, total: count() }).from(technicians).groupBy(technicians.province).orderBy(desc(count())),
+  ]);
+
+  const { total, ...summary } = totals;
+  return NextResponse.json({
+    ...pagedBody(rows.map((row) => toTechnician(row, isAdmin)), Number(total), paging),
+    // Counted over everything that matches the filters, not just this page.
+    summary: { total: Number(total), ...summary },
+    // Registry-wide, ignoring filters: feeds the province quick-filter chips.
+    provinceCounts: provinceRows.map((r) => ({ province: r.province, total: Number(r.total) })),
+  });
 }
 
 export async function POST(req: Request) {

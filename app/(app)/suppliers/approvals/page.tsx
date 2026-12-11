@@ -192,10 +192,10 @@ export default function ApprovalsPage() {
         );
     }
 
-    if (!session || session.role !== 'org_admin') {
+    if (!session || (session.role !== 'org_admin' && session.role !== 'nou_officer')) {
         return (
             <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-                Access restricted. This page is for admin reviewers only.
+                Access restricted. This page is for HEVACRAZ administrators and NOU officers only.
             </div>
         );
     }
@@ -208,8 +208,10 @@ export default function ApprovalsPage() {
         return <div className="p-8 text-sm text-slate-500">Loading...</div>;
     }
 
-    // Both workflow stages use the admin role, while the API enforces two distinct
-    // human reviewers by comparing their account IDs between stages.
+    // HEVACRAZ review is for org_admin and NOU sign-off is for nou_officer. The API enforces the
+    // roles and also requires two distinct reviewers by comparing account IDs between stages.
+    const canHevacraz = session.role === 'org_admin';
+    const canNou = session.role === 'nou_officer';
 
     async function run(action: () => Promise<unknown>, successText: string) {
         setActing(true);
@@ -294,7 +296,7 @@ export default function ApprovalsPage() {
                             <ReorderRow
                                 key={reorder.id}
                                 reorder={reorder}
-                                actions={
+                                actions={canHevacraz ? (
                                     <>
                                         <button
                                             type="button"
@@ -313,7 +315,7 @@ export default function ApprovalsPage() {
                                             Reject
                                         </button>
                                     </>
-                                }
+                                ) : undefined}
                             />
                         ))}
                     </div>
@@ -343,8 +345,8 @@ export default function ApprovalsPage() {
                             <ReorderRow
                                 key={reorder.id}
                                 reorder={reorder}
-                                note={sameReviewer ? 'You gave the first approval. A different administrator must complete the NOU review, so the buttons are disabled for you.' : undefined}
-                                actions={
+                                note={sameReviewer ? 'You gave the first approval. A different reviewer must complete the NOU review, so the buttons are disabled for you.' : undefined}
+                                actions={canNou ? (
                                     <>
                                         <button
                                             type="button"
@@ -363,7 +365,7 @@ export default function ApprovalsPage() {
                                             Reject
                                         </button>
                                     </>
-                                }
+                                ) : undefined}
                             />
                             );
                         })}

@@ -323,6 +323,20 @@
       "when": 1794500000000,
       "tag": "0045_industrial_to_commercial_refrigeration",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1796973141722,
+      "tag": "0046_nou_officer_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1796973377764,
+      "tag": "0047_field_images_r2",
+      "breakpoints": true
     }
   ]
 }

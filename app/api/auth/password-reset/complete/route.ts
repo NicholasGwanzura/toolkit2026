@@ -10,7 +10,7 @@ import { hashPasswordResetToken } from '@/lib/server/password-reset';
 import { hashPassword, isPasswordStrongEnough } from '@/lib/server/password';
 
 export async function POST(req: Request) {
-  if (!checkRateLimit(`password-reset-complete:${getClientIp(req)}`, 10, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`password-reset-complete:${getClientIp(req)}`, 10, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many attempts. Please try again later.' }, { status: 429 });
   }
 

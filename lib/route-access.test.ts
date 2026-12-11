@@ -40,7 +40,7 @@ describe('isProtectedPath', () => {
 describe('routeRuleFor', () => {
   it('uses the most specific rule regardless of declaration order', () => {
     expect(routeRuleFor('/suppliers/reorder')?.roles).toEqual(['vendor']);
-    expect(routeRuleFor('/suppliers/approvals')?.roles).toEqual(['org_admin']);
+    expect(routeRuleFor('/suppliers/approvals')?.roles).toEqual(['org_admin', 'nou_officer']);
     expect(routeRuleFor('/learn/manage/123')?.roles).toEqual(['trainer', 'lecturer']);
     expect(routeRuleFor('/jobs/request-coc')?.roles).toEqual(['technician', 'contractor']);
   });
@@ -66,6 +66,16 @@ describe('routeRuleFor', () => {
 
   it('keeps the job planner redirect in step with field operations', () => {
     expect(routeRuleFor('/job-planner')?.roles).toEqual(routeRuleFor('/field-operations')?.roles);
+  });
+
+  it('gives NOU officers the NOU pages and nothing administrative', () => {
+    expect(routeRuleFor('/nou-dashboard')?.roles).toContain('nou_officer');
+    expect(routeRuleFor('/suppliers/approvals')?.roles).toContain('nou_officer');
+    expect(routeRuleFor('/dashboard')?.roles).toContain('nou_officer');
+    expect(routeRuleFor('/refrigerants')?.roles).toContain('nou_officer');
+    expect(routeRuleFor('/admin/users')?.roles).not.toContain('nou_officer');
+    expect(routeRuleFor('/suppliers')?.roles).not.toContain('nou_officer');
+    expect(routeRuleFor('/suppliers/reorder')?.roles).not.toContain('nou_officer');
   });
 
   it('returns nothing for unregistered paths', () => {

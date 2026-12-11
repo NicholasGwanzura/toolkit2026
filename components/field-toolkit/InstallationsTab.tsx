@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Camera,
@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { createCocRequest, createInstallation, useCocRequests, useInstallations } from '@/lib/api';
+import { migrateLegacyLocalImages } from '@/lib/legacy-local-migration';
 import { useOfflineQueue, type QueuedItem } from '@/lib/offline-queue';
 import { WaitingToSync } from './WaitingToSync';
 import { CocPdfButton } from '@/components/CocPdfButton';
@@ -120,6 +121,11 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
 
   const offline = useOfflineQueue<NewInstallation>('installations', user?.id, (item: QueuedItem<NewInstallation>) =>
     createInstallation({ ...item.payload, clientRef: item.ref, recordedAt: item.savedAt }));
+
+  // Installations older versions kept only in this browser's localStorage are sent to the server once.
+  useEffect(() => {
+    if (user?.id) void migrateLegacyLocalImages();
+  }, [user?.id]);
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();

@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  if (!checkRateLimit(`reward-redemption:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`reward-redemption:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many redemption requests. Try again shortly.' }, { status: 429 });
   }
 

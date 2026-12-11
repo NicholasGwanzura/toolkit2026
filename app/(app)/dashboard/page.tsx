@@ -1,6 +1,7 @@
 'use client';
 
 import { CSSProperties, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import {
     useReorders,
@@ -161,6 +162,7 @@ function ActionQueuePanel({ items, total, loading, failed }: { items?: AdminActi
 
 export default function DashboardPage() {
     const { user: session, isLoading } = useAuth();
+    const router = useRouter();
     const [dateRange, setDateRange] = useState('today');
     const [regionFilter, setRegionFilter] = useState('all');
     const [nowMs, setNowMs] = useState(0);
@@ -244,7 +246,13 @@ export default function DashboardPage() {
         nowMs === 0 && cardState === 'ready' ? 'loading' : cardState,
     );
 
-    if (isLoading) {
+    // NOU officers have no toolkit dashboard: their home is the NOU Dashboard.
+    const isNouOfficer = session?.role === 'nou_officer';
+    useEffect(() => {
+        if (isNouOfficer) router.replace('/nou-dashboard');
+    }, [isNouOfficer, router]);
+
+    if (isLoading || isNouOfficer) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#D97706]"></div>

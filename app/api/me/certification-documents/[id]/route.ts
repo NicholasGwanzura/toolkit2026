@@ -14,7 +14,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
     return e as Response;
   }
 
-  if (!checkRateLimit(`certification-document-remove:${getClientIp(req)}`, 30, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`certification-document-remove:${getClientIp(req)}`, 30, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
   }
 

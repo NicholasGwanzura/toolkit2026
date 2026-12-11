@@ -1,6 +1,10 @@
 import { ACCOUNT_EXISTS_MESSAGE, accountExistsFor } from '@/lib/server/applicant-lookup';
+import { parseApplicationListQuery } from '@/lib/application-list-query';
+import { pagedBody } from '@/lib/paging';
+import { applicationListWhere } from '@/lib/server/application-list';
+import { MAX_LIST_ROWS, capRows } from '@/lib/server/list-limits';
 import { NextResponse } from 'next/server';
-import { and, desc, eq, or } from 'drizzle-orm';
+import { and, count, desc, eq, or } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { registrationApplications } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
@@ -22,14 +26,32 @@ export async function GET(req: Request) {
     return e as Response;
   }
 
-  const rows = await db.select().from(registrationApplications).orderBy(desc(registrationApplications.submittedAt));
-  const unconfirmed = await pendingVerificationIds('registration_application', rows.map((row) => row.id));
-  return NextResponse.json(rows.map((row) => toRegistrationApplication(row, unconfirmed.has(row.id))));
+  const query = parseApplicationListQuery(new URL(req.url).searchParams);
+  const where = applicationListWhere(query, registrationApplications.status, [
+    registrationApplications.firstName, registrationApplications.lastName, registrationApplications.email,
+  ]);
+  const toBody = async (rows: Array<typeof registrationApplications.$inferSelect>) => {
+    const unconfirmed = await pendingVerificationIds('registration_application', rows.map((row) => row.id));
+    return rows.map((row) => toRegistrationApplication(row, unconfirmed.has(row.id)));
+  };
+
+  if (query.paging) {
+    const [rows, [{ total }]] = await Promise.all([
+      db.select().from(registrationApplications).where(where).orderBy(desc(registrationApplications.submittedAt))
+        .limit(query.paging.pageSize).offset(query.paging.offset),
+      db.select({ total: count() }).from(registrationApplications).where(where),
+    ]);
+    return NextResponse.json(pagedBody(await toBody(rows), Number(total), query.paging));
+  }
+
+  const { rows, headers } = capRows(await db.select().from(registrationApplications).where(where)
+    .orderBy(desc(registrationApplications.submittedAt)).limit(MAX_LIST_ROWS + 1));
+  return NextResponse.json(await toBody(rows), { headers });
 }
 
 /** Public: a trainer, lecturer or contractor applies. Nothing is created until an admin approves. */
 export async function POST(req: Request) {
-  if (!checkRateLimit(`registration-application:${getClientIp(req)}`, SIGNUP_RATE_LIMIT, SIGNUP_RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`registration-application:${getClientIp(req)}`, SIGNUP_RATE_LIMIT, SIGNUP_RATE_WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many applications from this address. Try again later.' }, { status: 429 });
   }
 

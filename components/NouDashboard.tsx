@@ -94,7 +94,7 @@ function AccessDenied() {
         <div className="space-y-2">
           <h2 className="text-xl font-bold text-gray-900">Access restricted</h2>
           <p className="max-w-2xl text-sm leading-6 text-gray-600">
-            The NOU Compliance Dashboard is available to admin roles only.
+            The NOU Compliance Dashboard is available to NOU officers and administrators only.
             Please use the dashboard or return once you have the correct permission set.
           </p>
           <div className="flex flex-wrap gap-3 pt-2">
@@ -123,10 +123,13 @@ export default function NouDashboard() {
   const { user: session, isLoading } = useAuth();
   const { success, info } = useToast();
 
+  const accessAllowed = session?.role === 'org_admin' || session?.role === 'nou_officer';
+  const isAdmin = session?.role === 'org_admin';
+
   const { data: courses = [] } = useCourses();
   const { data: reorders = [], isLoading: reordersLoading, error: reordersError } = useReorders();
   const { data: verifications = [] } = useVerifications();
-  const { data: techniciansData = [] } = useTechnicians();
+  const { data: techniciansData = [] } = useTechnicians(undefined, accessAllowed);
   const { data: registrySummary, error: registryError } = useAdminDashboardSummary('month', 'all');
   const { data: recoveryTotals, error: recoveryError } = useRecoveryTotals();
 
@@ -134,8 +137,6 @@ export default function NouDashboard() {
   const { data: supplierLedger = [] } = useSupplierLedger();
   const { data: supplierComplianceApplications = [] } = useSupplierComplianceApplications();
   const { data: gasLogs = [] } = useGasLogs(undefined, undefined, 500);
-
-  const accessAllowed = session?.role === 'org_admin';
 
   const topTechnicians = useMemo(
     () =>
@@ -1056,7 +1057,7 @@ export default function NouDashboard() {
                             <div className="h-2 rounded-full bg-slate-900" style={{ width: `${Math.min(usage, 100)}%` }} />
                           </div>
                         )}
-                        <QuotaEditor supplierId={supplier.id} current={supplier.importQuotaKg} />
+                        {isAdmin && <QuotaEditor supplierId={supplier.id} current={supplier.importQuotaKg} />}
                       </div>
                       <div>
                         <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${supplierStatusStyles[supplier.quotaStatus]}`}>

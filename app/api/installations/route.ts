@@ -7,6 +7,7 @@ import { requireRole } from '@/lib/server/auth';
 import { recordedTime, validClientRef } from '@/lib/offline-record';
 import type { Installation } from '@/types/index';
 import { checklistSchema } from '@/lib/server/installation-checklist';
+import { removeStoredImage, storeImage } from '@/lib/server/field-image-storage';
 import { getTableColumns, sql } from 'drizzle-orm';
 
 function toInstallation(row: typeof installations.$inferSelect): Installation {
@@ -23,6 +24,7 @@ function toInstallation(row: typeof installations.$inferSelect): Installation {
     equipmentId: row.equipmentId ?? undefined,
     status: row.status as Installation['status'],
     images: row.images,
+    imageCount: row.images.length + row.imageKeys.length,
     checklistSnapshot: row.checklistSnapshot ?? null,
     cocRequested: row.cocRequested,
     cocApproved: row.cocApproved,
@@ -33,11 +35,11 @@ function toInstallation(row: typeof installations.$inferSelect): Installation {
 
 // The list never carries the photos: each can be megabytes, and a list of every installation would
 // download them all. The photos are fetched one installation at a time from /api/installations/[id]/images.
-const { images: _images, ...summaryColumns } = getTableColumns(installations);
-const summarySelect = { ...summaryColumns, imageCount: sql<number>`jsonb_array_length(${installations.images})`.mapWith(Number) };
+const { images: _images, imageKeys: _imageKeys, ...summaryColumns } = getTableColumns(installations);
+const summarySelect = { ...summaryColumns, imageCount: sql<number>`jsonb_array_length(${installations.images}) + jsonb_array_length(${installations.imageKeys})`.mapWith(Number) };
 
-function toInstallationSummary(row: Omit<typeof installations.$inferSelect, 'images'> & { imageCount: number }): Installation {
-  return { ...toInstallation({ ...row, images: [] }), images: [], imageCount: row.imageCount };
+function toInstallationSummary(row: Omit<typeof installations.$inferSelect, 'images' | 'imageKeys'> & { imageCount: number }): Installation {
+  return { ...toInstallation({ ...row, images: [], imageKeys: [] }), images: [], imageCount: row.imageCount };
 }
 
 export async function GET(req: Request) {
@@ -101,27 +103,38 @@ export async function POST(req: Request) {
     }
   }
 
-  const [inserted] = await db
-    .insert(installations)
-    .values({
-      clientRef,
-      technicianId: session.id,
-      technicianName: session.name,
-      clientName: body.clientName.trim(),
-      location: body.location.trim(),
-      jobDetails: body.jobDetails.trim(),
-      floorSpace: body.floorSpace ?? null,
-      jobType: body.jobType ?? 'COLD_ROOM',
-      installationDate: recordedTime(body.recordedAt, new Date()),
-      status: 'pending',
-      images,
-      checklistSnapshot: checklistResult.data ?? null,
-      cocRequested: false,
-      cocApproved: false,
-      cocRequestId: null,
-      notes: null,
-    })
-    .returning();
+  const storedImages = [];
+  for (const image of images as string[]) storedImages.push(await storeImage('installation-images', session.id, image));
+  const imageKeys = storedImages.flatMap((image) => (image.objectKey ? [image.objectKey] : []));
+
+  let inserted;
+  try {
+    [inserted] = await db
+      .insert(installations)
+      .values({
+        clientRef,
+        technicianId: session.id,
+        technicianName: session.name,
+        clientName: body.clientName.trim(),
+        location: body.location.trim(),
+        jobDetails: body.jobDetails.trim(),
+        floorSpace: body.floorSpace ?? null,
+        jobType: body.jobType ?? 'COLD_ROOM',
+        installationDate: recordedTime(body.recordedAt, new Date()),
+        status: 'pending',
+        images: storedImages.flatMap((image) => (image.imageDataUrl ? [image.imageDataUrl] : [])),
+        imageKeys,
+        checklistSnapshot: checklistResult.data ?? null,
+        cocRequested: false,
+        cocApproved: false,
+        cocRequestId: null,
+        notes: null,
+      })
+      .returning();
+  } catch (err) {
+    await Promise.all(imageKeys.map((key) => removeStoredImage(key).catch(() => undefined)));
+    throw err;
+  }
 
   return NextResponse.json(toInstallation(inserted), { status: 201 });
 }

@@ -48,7 +48,7 @@ export async function GET(req: Request) {
     return NextResponse.json(rows.map(toSupplierLedgerEntry));
   }
 
-  if (session.role === 'org_admin') {
+  if (session.role === 'org_admin' || session.role === 'nou_officer') {
     if (supplierId) {
       const rows = await db
         .select()

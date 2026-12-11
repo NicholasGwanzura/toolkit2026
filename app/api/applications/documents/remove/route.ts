@@ -4,7 +4,7 @@ import { checkRateLimit, getClientIp } from '@/lib/server/rate-limit';
 
 /** An applicant removes one of their own uploads (for example a wrong file). */
 export async function POST(req: Request) {
-  if (!checkRateLimit(`application-document-remove:${getClientIp(req)}`, 30, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`application-document-remove:${getClientIp(req)}`, 30, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
   }
   const body = (await req.json().catch(() => ({}))) as { token?: unknown; id?: unknown };

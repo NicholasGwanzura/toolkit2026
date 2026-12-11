@@ -15,7 +15,7 @@ const genericResponse = () => NextResponse.json({
 
 export async function POST(req: Request) {
   const ip = getClientIp(req);
-  if (!checkRateLimit(`password-reset-request:ip:${ip}`, 10, RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`password-reset-request:ip:${ip}`, 10, RATE_WINDOW_MS)) {
     return genericResponse();
   }
 
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   }
 
   const emailKey = createHash('sha256').update(email).digest('hex');
-  if (!checkRateLimit(`password-reset-request:email:${emailKey}`, 3, RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`password-reset-request:email:${emailKey}`, 3, RATE_WINDOW_MS)) {
     return genericResponse();
   }
 

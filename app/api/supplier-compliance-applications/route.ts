@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     return NextResponse.json(rows.map(toSupplierComplianceApplication));
   }
 
-  if (session.role === 'org_admin') {
+  if (session.role === 'org_admin' || session.role === 'nou_officer') {
     const rows = await db.select().from(supplierComplianceApplications).limit(MAX_LIST_ROWS);
     return NextResponse.json(rows.map(toSupplierComplianceApplication));
   }

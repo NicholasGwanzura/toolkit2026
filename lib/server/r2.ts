@@ -81,3 +81,19 @@ export async function deleteMaterial(key: string): Promise<void> {
   const command = new DeleteObjectCommand({ Bucket: getBucketName(), Key: key });
   await getClient().send(command);
 }
+
+/** True when every R2 setting is present. Without them (local dev) callers fall back to storing in Postgres. */
+export function isR2Configured(): boolean {
+  return Boolean(process.env.R2_ACCOUNT_ID && process.env.R2_ACCESS_KEY_ID && process.env.R2_SECRET_ACCESS_KEY && process.env.R2_BUCKET_NAME);
+}
+
+/** Stores bytes under a key the server chose. The caller must already have validated the content. */
+export async function putObject(key: string, body: Uint8Array, contentType: string): Promise<void> {
+  await getClient().send(new PutObjectCommand({ Bucket: getBucketName(), Key: key, Body: body, ContentType: contentType, ContentLength: body.byteLength }));
+}
+
+/** Short-lived URL that displays the object inline, for use as an <img> source. */
+export async function createImageViewUrl(key: string): Promise<string> {
+  const command = new GetObjectCommand({ Bucket: getBucketName(), Key: key, ResponseContentDisposition: 'inline' });
+  return getSignedUrl(getClient(), command, { expiresIn: DOWNLOAD_URL_TTL_SECONDS });
+}

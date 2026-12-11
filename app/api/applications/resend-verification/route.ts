@@ -16,8 +16,8 @@ export async function POST(req: Request) {
 
   if (!EMAIL_RE.test(email) || email.length > 254) return generic;
   if (
-    !checkRateLimit(`resend-verification:ip:${getClientIp(req)}`, 5, 15 * 60 * 1000) ||
-    !checkRateLimit(`resend-verification:email:${email}`, 3, 60 * 60 * 1000)
+    !await checkRateLimit(`resend-verification:ip:${getClientIp(req)}`, 5, 15 * 60 * 1000) ||
+    !await checkRateLimit(`resend-verification:email:${email}`, 3, 60 * 60 * 1000)
   ) {
     return NextResponse.json({ error: 'Too many requests. Try again later.' }, { status: 429 });
   }

@@ -11,7 +11,7 @@ import {
     ShieldCheck,
     Clock,
 } from 'lucide-react';
-import { usePlannerJobs, useCocRequests, createCocRequest } from '@/lib/api';
+import { usePlannerJobs, useCocRequests, useInstallations, createCocRequest } from '@/lib/api';
 import { JobTypeLabels } from '@/types/index';
 import { CocPdfButton } from '@/components/CocPdfButton';
 
@@ -33,6 +33,13 @@ function RequestCoCForm() {
     const { data: plannerJobs } = usePlannerJobs();
     const job = plannerJobs?.find(j => j.id === jobId) ?? null;
     const { data: myRequests } = useCocRequests();
+    // The API issues a COC per saved installation, and only once its checklist is fully ticked.
+    const { data: installations } = useInstallations();
+    const [installationId, setInstallationId] = useState('');
+    const eligibleInstallations = (installations ?? []).filter(i => {
+        const snapshot = i.checklistSnapshot;
+        return !i.cocRequested && !!snapshot && snapshot.totalItems > 0 && snapshot.completedItems === snapshot.totalItems;
+    });
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState('');
@@ -59,6 +66,20 @@ function RequestCoCForm() {
         }
     }, [job]);
 
+    const handleSelectInstallation = (id: string) => {
+        setInstallationId(id);
+        const installation = eligibleInstallations.find(i => i.id === id);
+        if (!installation) return;
+        setFormData(prev => ({
+            ...prev,
+            clientName: installation.clientName,
+            location: installation.location ?? '',
+            equipmentType: JobTypeLabels[installation.jobType] ?? installation.jobType,
+            installationDate: installation.installationDate.slice(0, 10),
+            details: installation.jobDetails,
+        }));
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
@@ -67,6 +88,7 @@ function RequestCoCForm() {
         try {
             await createCocRequest({
                 plannerJobId: job?.id,
+                installationId,
                 clientName: formData.clientName.trim(),
                 location: formData.location.trim(),
                 equipmentType: formData.equipmentType.trim(),
@@ -178,6 +200,26 @@ function RequestCoCForm() {
 
                 {/* Form Sections */}
                 <div className="bg-white border border-gray-200 shadow-sm p-6 space-y-6">
+                    <div className="space-y-2">
+                        <label htmlFor="installation" className="text-sm font-bold text-gray-700">Saved installation</label>
+                        <select
+                            id="installation"
+                            required
+                            className="w-full px-4 py-2.5 border border-gray-200 bg-white focus:ring-2 focus:ring-blue-500 outline-none"
+                            value={installationId}
+                            onChange={e => handleSelectInstallation(e.target.value)}
+                        >
+                            <option value="">Select an installation with a completed checklist…</option>
+                            {eligibleInstallations.map(i => (
+                                <option key={i.id} value={i.id}>{i.clientName} · {i.location ?? 'No location'}</option>
+                            ))}
+                        </select>
+                        {installations && eligibleInstallations.length === 0 && (
+                            <p className="text-xs text-gray-500">
+                                No installation is ready. Save an installation with a complete checklist in the Field Toolkit first.
+                            </p>
+                        )}
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
                             <label className="text-sm font-bold text-gray-700">Equipment Type</label>

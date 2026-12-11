@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  if (!checkRateLimit(`certification-document:${getClientIp(req)}`, 20, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`certification-document:${getClientIp(req)}`, 20, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many uploads. Please wait a few minutes and try again.' }, { status: 429 });
   }
 

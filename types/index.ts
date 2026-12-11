@@ -5,7 +5,7 @@ export type AppLanguage = 'en' | 'fr';
 export type SafetyAlertColor = 'green' | 'orange' | 'red' | 'blue';
 export type RefrigerantRiskLevel = 'low' | 'moderate' | 'high' | 'critical';
 
-export type UserRole = 'technician' | 'trainer' | 'vendor' | 'org_admin' | 'lecturer' | 'student' | 'contractor';
+export type UserRole = 'technician' | 'trainer' | 'vendor' | 'org_admin' | 'lecturer' | 'student' | 'contractor' | 'nou_officer';
 
 export const UserRole = {
   TECHNICIAN: 'technician' as const,
@@ -15,6 +15,7 @@ export const UserRole = {
   LECTURER: 'lecturer' as const,
   STUDENT: 'student' as const,
   CONTRACTOR: 'contractor' as const,
+  NOU_OFFICER: 'nou_officer' as const,
 };
 
 export interface User {

@@ -9,7 +9,7 @@ import { emissionsAvoidedTonnes, totalKg, type RecoveryRow } from '@/lib/recover
 /** Refrigerant technicians have recovered in the field (all time), worked out from their logs. */
 export async function GET(req: Request) {
   try {
-    await requireRole(req, ['org_admin']);
+    await requireRole(req, ['org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }

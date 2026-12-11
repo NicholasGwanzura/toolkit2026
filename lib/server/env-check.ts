@@ -15,6 +15,8 @@ export const OPTIONAL_ENV: ReadonlyArray<readonly [name: string, why: string]> =
   ['CRON_SECRET', 'scheduled routes (expiry reminders, WhatGas sync trigger) return 500'],
   ['RESEND_WEBHOOK_SECRET', 'email delivery status webhook returns 503'],
   ['GEMINI_API_KEY', 'Gemini AI features are unavailable'],
+  ['UPSTASH_REDIS_REST_URL', 'rate limits are per instance (in-memory) instead of shared across replicas'],
+  ['UPSTASH_REDIS_REST_TOKEN', 'rate limits are per instance (in-memory) instead of shared across replicas'],
   ['DEEPSEEK_API_KEY', 'AI sizing advice is unavailable'],
 ];
 

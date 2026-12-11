@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp } from '@/lib/server/rate-limit';
 
 /** What the applicant has uploaded so far, and what they are asked for. */
 export async function POST(req: Request) {
-  if (!checkRateLimit(`application-document-list:${getClientIp(req)}`, 60, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`application-document-list:${getClientIp(req)}`, 60, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many requests. Please try again shortly.' }, { status: 429 });
   }
   const body = (await req.json().catch(() => ({}))) as { token?: unknown };

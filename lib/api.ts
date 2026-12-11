@@ -3,6 +3,8 @@
 import type { ApplicationCounts } from '@/lib/application-counts';
 import type { ReportRange, ReportingSummary } from '@/lib/reporting-summary';
 import type { CompliancePeriod, ComplianceSummary } from '@/lib/compliance-stats';
+import { technicianQueryString } from '@/lib/technician-query';
+import type { Paged } from '@/lib/paging';
 import { handleUnauthorized } from '@/lib/session-expiry';
 import useSWR, { mutate } from 'swr';
 import useSWRInfinite from 'swr/infinite';
@@ -63,6 +65,13 @@ export class ApiError extends Error {
     this.data = data;
     this.code = typeof data?.code === 'string' ? data.code : undefined;
   }
+}
+
+/** Revalidates a list's plain and paged/filtered cache entries (`/api/x` and `/api/x?page=2&...`). */
+async function revalidateList(path: string) {
+  await mutate((key) => typeof key === 'string' && (key === path || key.startsWith(`${path}?`)));
+  // The admin tab badges count open applications, so they change whenever an application does.
+  if (path.endsWith('-applications')) await mutate('/api/admin/application-counts');
 }
 
 async function fetcher<T>(url: string): Promise<T> {
@@ -363,6 +372,46 @@ export function useTechnicians(q?: string, enabled = true) {
   return useSWR<Technician[]>(enabled ? url : null, fetcher);
 }
 
+export interface TechnicianFilterInput {
+  search?: string;
+  province?: string;
+  district?: string;
+  specialization?: string;
+  skills?: string;
+  status?: string;
+  employment?: string;
+  certification?: string;
+  membershipStatus?: string;
+}
+
+export interface TechnicianPageSummary {
+  total: number;
+  active: number;
+  employed: number;
+  provinces: number;
+  towns: number;
+  validCertificates: number;
+}
+
+export interface TechnicianPage extends Paged<Technician> {
+  /** Counted over every record matching the filters, not just this page. */
+  summary: TechnicianPageSummary;
+  /** Registry-wide totals per province, ignoring filters. */
+  provinceCounts: Array<{ province: string; total: number }>;
+}
+
+/** One page of the registry, searched and filtered in the database. */
+export function useTechnicianPage(filters: TechnicianFilterInput = {}, page = 1, pageSize = 25, enabled = true) {
+  const qs = technicianQueryString({ ...filters, page, pageSize });
+  return useSWR<TechnicianPage>(enabled ? `/api/technicians?${qs}` : null, fetcher, { keepPreviousData: true });
+}
+
+/** Every record matching the filters (up to the server cap), for exports. */
+export function fetchAllTechnicians(filters: TechnicianFilterInput = {}): Promise<Technician[]> {
+  const qs = technicianQueryString({ ...filters });
+  return fetcher<Technician[]>(`/api/technicians${qs ? `?${qs}` : ''}`);
+}
+
 export function useTechnician(id: string | undefined) {
   return useSWR<Technician>(id ? `/api/technicians/${id}` : null, fetcher);
 }
@@ -417,7 +466,7 @@ export function useTechnicianCertificationDocuments(technicianId: string | undef
 
 export async function updateTechnician(id: string, body: Partial<Technician>): Promise<Technician> {
   const result = await patch<Technician>(`/api/technicians/${id}`, body);
-  await mutate('/api/technicians');
+  await revalidateList('/api/technicians');
   await mutate(`/api/technicians/${id}`);
   return result;
 }
@@ -438,14 +487,14 @@ export async function uploadTechnicianPhoto(id: string, file: File): Promise<Tec
   });
 
   const result = await patch<Technician>(`/api/technicians/${id}`, { photoKey: r2Key });
-  await mutate('/api/technicians');
+  await revalidateList('/api/technicians');
   await mutate(`/api/technicians/${id}`);
   return result;
 }
 
 export async function createTechnician(body: Partial<Technician>): Promise<Technician> {
   const result = await post<Technician>('/api/technicians', body);
-  await mutate('/api/technicians');
+  await revalidateList('/api/technicians');
   return result;
 }
 
@@ -458,7 +507,7 @@ export async function deleteTechnician(id: string): Promise<void> {
     const data = await res.json().catch(() => ({})) as { error?: string };
     throw new Error(data.error ?? `Request failed: ${res.status}`);
   }
-  await mutate('/api/technicians');
+  await revalidateList('/api/technicians');
   await mutate(`/api/technicians/${id}`);
 }
 
@@ -482,7 +531,7 @@ export async function createSupplierApplication(
   body: Omit<SupplierRegistration, 'id' | 'status' | 'submittedAt' | 'registrationNumber'> & { password: string }
 ): Promise<SupplierApplicationRecord> {
   const result = await post<SupplierApplicationRecord>('/api/supplier-applications', body);
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
   return result;
 }
 
@@ -490,7 +539,7 @@ export async function completeInvitedSupplierApplication(
   body: Omit<SupplierRegistration, 'id' | 'status' | 'submittedAt' | 'registrationNumber'>,
 ): Promise<SupplierApplicationRecord> {
   const result = await post<SupplierApplicationRecord>('/api/supplier-applications/complete-invite', body);
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
   return result;
 }
 
@@ -498,7 +547,7 @@ export type AdminCreateSupplierInput = { email: string; region: string };
 
 export async function adminCreateSupplier(body: AdminCreateSupplierInput): Promise<{ inviteUrl: string; emailSent: boolean }> {
   const result = await post<{ inviteUrl: string; emailSent: boolean }>('/api/supplier-applications/admin-create', body);
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
   return result;
 }
 
@@ -528,24 +577,24 @@ export async function submitContractorOnboarding(
 
 export async function setSupplierImportQuota(id: string, importQuotaKg: number | null): Promise<void> {
   await patch(`/api/supplier-applications/${id}/quota`, { importQuotaKg });
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
 }
 
 export async function approveSupplierApplication(id: string): Promise<SupplierApplicationRecord> {
   const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/approve`);
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
   return result;
 }
 
 export async function markSupplierApplicationUnderReview(id: string): Promise<SupplierApplicationRecord> {
   const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/review`);
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
   return result;
 }
 
 export async function rejectSupplierApplication(id: string, notes?: RejectionNotes): Promise<SupplierApplicationRecord> {
   const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/reject`, notes ?? {});
-  await mutate('/api/supplier-applications');
+  await revalidateList('/api/supplier-applications');
   return result;
 }
 
@@ -600,13 +649,42 @@ export async function createLedgerEntry(body: Omit<SupplierLedgerEntry, 'id'>): 
 
 export type StudentApplicationInput = Omit<StudentApplication, 'id' | 'status' | 'submittedAt' | 'reviewedAt' | 'reviewedBy' | 'reviewNote'> & { password: string };
 
+export interface ApplicationPageQuery {
+  /** open (submitted + under review), submitted, under-review, approved, rejected or all. */
+  status?: string;
+  q?: string;
+  page?: number;
+  pageSize?: number;
+}
+
+function useApplicationsPage<T>(path: string, query: ApplicationPageQuery, enabled: boolean) {
+  const qs = technicianQueryString({ page: 1, pageSize: 25, ...query });
+  return useSWR<Paged<T>>(enabled ? `${path}?${qs}` : null, fetcher, { keepPreviousData: true });
+}
+
+export function useStudentApplicationsPage(query: ApplicationPageQuery, enabled = true) {
+  return useApplicationsPage<StudentApplication & { emailUnconfirmed?: boolean }>('/api/student-applications', query, enabled);
+}
+
+export function useTechnicianApplicationsPage(query: ApplicationPageQuery, enabled = true) {
+  return useApplicationsPage<TechnicianApplication & { emailUnconfirmed?: boolean }>('/api/technician-applications', query, enabled);
+}
+
+export function useSupplierApplicationsPage(query: ApplicationPageQuery, enabled = true) {
+  return useApplicationsPage<SupplierApplicationRecord>('/api/supplier-applications', query, enabled);
+}
+
+export function useRegistrationApplicationsPage(query: ApplicationPageQuery, enabled = true) {
+  return useApplicationsPage<RegistrationApplication>('/api/registration-applications', query, enabled);
+}
+
 export function useStudentApplications() {
   return useSWR<StudentApplication[]>('/api/student-applications', fetcher);
 }
 
 export async function createStudentApplication(body: StudentApplicationInput): Promise<StudentApplication> {
   const result = await post<StudentApplication>('/api/student-applications', body);
-  await mutate('/api/student-applications');
+  await revalidateList('/api/student-applications');
   return result;
 }
 
@@ -614,13 +692,13 @@ export type AdminCreateStudentInput = Omit<StudentApplication, 'id' | 'status' |
 
 export async function adminCreateStudent(body: AdminCreateStudentInput): Promise<{ id: string; status: string }> {
   const result = await post<{ id: string; status: string }>('/api/student-applications/admin-create', body);
-  await mutate('/api/student-applications');
+  await revalidateList('/api/student-applications');
   return result;
 }
 
 export async function approveStudentApplication(id: string): Promise<StudentApplication> {
   const result = await post<StudentApplication>(`/api/student-applications/${id}/approve`);
-  await mutate('/api/student-applications');
+  await revalidateList('/api/student-applications');
   return result;
 }
 
@@ -632,7 +710,7 @@ export interface RejectionNotes {
 
 export async function rejectStudentApplication(id: string, notes?: RejectionNotes): Promise<StudentApplication> {
   const result = await post<StudentApplication>(`/api/student-applications/${id}/reject`, notes ?? {});
-  await mutate('/api/student-applications');
+  await revalidateList('/api/student-applications');
   return result;
 }
 
@@ -809,13 +887,13 @@ export async function createRegistrationApplication(
 
 export async function approveRegistrationApplication(id: string): Promise<RegistrationApplication> {
   const result = await post<RegistrationApplication>(`/api/registration-applications/${id}/approve`);
-  await mutate('/api/registration-applications');
+  await revalidateList('/api/registration-applications');
   return result;
 }
 
 export async function rejectRegistrationApplication(id: string, notes?: RejectionNotes): Promise<RegistrationApplication> {
   const result = await post<RegistrationApplication>(`/api/registration-applications/${id}/reject`, notes ?? {});
-  await mutate('/api/registration-applications');
+  await revalidateList('/api/registration-applications');
   return result;
 }
 
@@ -841,14 +919,14 @@ export async function createTechnicianApplication(
   body: TechnicianApplicationInput,
 ): Promise<TechnicianApplication> {
   const result = await post<TechnicianApplication>('/api/technician-applications', body);
-  await mutate('/api/technician-applications');
+  await revalidateList('/api/technician-applications');
   return result;
 }
 
 export async function approveTechnicianApplication(id: string, options?: { linkToExisting?: boolean }): Promise<TechnicianApplication> {
   const result = await post<TechnicianApplication>(`/api/technician-applications/${id}/approve`, options?.linkToExisting ? { linkToExisting: true } : undefined);
-  await mutate('/api/technician-applications');
-  await mutate('/api/technicians');
+  await revalidateList('/api/technician-applications');
+  await revalidateList('/api/technicians');
   await mutate((key) => typeof key === 'string' && key.startsWith('/api/memberships'));
   return result;
 }
@@ -859,7 +937,7 @@ export async function rejectTechnicianApplication(
 ): Promise<TechnicianApplication> {
   const body = typeof payload === 'string' ? { notes: payload } : (payload ?? {});
   const result = await post<TechnicianApplication>(`/api/technician-applications/${id}/reject`, body);
-  await mutate('/api/technician-applications');
+  await revalidateList('/api/technician-applications');
   return result;
 }
 

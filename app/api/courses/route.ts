@@ -11,7 +11,7 @@ import { isFieldWorkerRole } from '@/lib/field-worker';
 export async function GET(req: Request) {
   let session;
   try {
-    session = await requireRole(req, ['lecturer', 'trainer', 'org_admin', 'student', 'technician', 'contractor']);
+    session = await requireRole(req, ['lecturer', 'trainer', 'org_admin', 'student', 'technician', 'contractor', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }

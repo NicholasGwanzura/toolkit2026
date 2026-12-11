@@ -9,7 +9,7 @@ import { rangeMsFor, type SimpleDateRange } from '@/lib/dateRange';
 /** The admin dashboard's headline figures, worked out in the database rather than the browser. */
 export async function GET(req: Request) {
   try {
-    await requireRole(req, ['org_admin']);
+    await requireRole(req, ['org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }

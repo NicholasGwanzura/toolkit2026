@@ -11,7 +11,7 @@ import { requireApprovedSupplier } from '@/lib/server/supplier-access';
 export async function GET(req: Request) {
   let session;
   try {
-    session = await requireRole(req, ['vendor', 'org_admin']);
+    session = await requireRole(req, ['vendor', 'org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }

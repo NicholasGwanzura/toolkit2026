@@ -13,7 +13,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  if (!checkRateLimit(`sizing-advice:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`sizing-advice:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many requests. Try again shortly.' }, { status: 429 });
   }
 

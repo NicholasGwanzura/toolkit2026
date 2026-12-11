@@ -43,3 +43,7 @@ next-env.d.ts
 
 # OCR engine files, copied from node_modules at build time (scripts/copy-ocr-assets.mjs)
 /public/ocr/
+
+# Playwright
+/playwright-report/
+/test-results/

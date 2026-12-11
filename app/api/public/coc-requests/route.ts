@@ -7,7 +7,7 @@ import { cocRequests } from '@/db/schema/index';
 // Public COC verification lookup — only ever returns approved certificates, and only the
 // fields relevant to confirming legitimacy (no internal review notes).
 export async function GET(req: Request) {
-  const limited = publicLookupLimit(req, 'coc');
+  const limited = await publicLookupLimit(req, 'coc');
   if (limited) return limited;
   const url = new URL(req.url);
   const q = url.searchParams.get('q');

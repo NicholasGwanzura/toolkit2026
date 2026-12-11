@@ -26,7 +26,7 @@ function toUserSession(user: typeof users.$inferSelect, region?: string): UserSe
 }
 
 export async function POST(req: Request) {
-  if (!checkRateLimit(`login:${getClientIp(req)}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`login:${getClientIp(req)}`, LOGIN_RATE_LIMIT, LOGIN_RATE_WINDOW_MS)) {
     return NextResponse.json(
       { error: 'Too many login attempts. Please try again later.' },
       { status: 429, headers: { 'Retry-After': String(LOGIN_RATE_WINDOW_MS / 1000) } },
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   }
 
   const failureKey = `login-fail:${email}`;
-  if (isRateLimited(failureKey, ACCOUNT_FAILURE_LIMIT)) {
+  if (await isRateLimited(failureKey, ACCOUNT_FAILURE_LIMIT)) {
     return NextResponse.json(
       { error: 'Too many failed attempts for this account. Please wait 15 minutes or reset your password.' },
       { status: 429, headers: { 'Retry-After': String(LOGIN_RATE_WINDOW_MS / 1000) } },
@@ -69,7 +69,7 @@ export async function POST(req: Request) {
 
   // Generic error for both "no such user" and "wrong password" to avoid leaking
   // which emails are registered.
-  const invalidCredentials = () => {
+  const invalidCredentials = async () => {
     checkRateLimit(failureKey, ACCOUNT_FAILURE_LIMIT, LOGIN_RATE_WINDOW_MS);
     return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
   };
@@ -83,12 +83,12 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: applicantState.message, code: applicantState.code }, { status: 403 });
       }
     }
-    return invalidCredentials();
+    return await invalidCredentials();
   }
 
   const passwordMatches = await verifyPassword(password, user.passwordHash);
   if (!passwordMatches) {
-    return invalidCredentials();
+    return await invalidCredentials();
   }
 
   if (user.status !== 'active') {

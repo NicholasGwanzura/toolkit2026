@@ -18,7 +18,7 @@ const SUBJECT_LABELS: Record<string, string> = {
 };
 
 export async function POST(req: Request) {
-  if (!checkRateLimit(`contact:${getClientIp(req)}`, CONTACT_RATE_LIMIT, CONTACT_RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`contact:${getClientIp(req)}`, CONTACT_RATE_LIMIT, CONTACT_RATE_WINDOW_MS)) {
     return NextResponse.json(
       { error: 'Too many messages. Please try again later.' },
       { status: 429, headers: { 'Retry-After': String(CONTACT_RATE_WINDOW_MS / 1000) } },

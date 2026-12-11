@@ -29,11 +29,11 @@ describe('getClientIp', () => {
 });
 
 describe('checkRateLimit', () => {
-  it('allows up to the limit, then blocks, per key', () => {
+  it('allows up to the limit, then blocks, per key', async () => {
     const key = `test:${Math.random()}`;
-    expect([1, 2, 3].map(() => checkRateLimit(key, 3, 60_000))).toEqual([true, true, true]);
-    expect(checkRateLimit(key, 3, 60_000)).toBe(false);
-    expect(checkRateLimit(`${key}:other`, 3, 60_000)).toBe(true);
+    expect([await checkRateLimit(key, 3, 60_000), await checkRateLimit(key, 3, 60_000), await checkRateLimit(key, 3, 60_000)]).toEqual([true, true, true]);
+    expect(await checkRateLimit(key, 3, 60_000)).toBe(false);
+    expect(await checkRateLimit(`${key}:other`, 3, 60_000)).toBe(true);
   });
 });
 
@@ -47,10 +47,10 @@ describe('client IP platform headers', () => {
 describe('unknown client IP', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('is limited far more leniently than a known address and warns once', () => {
+  it('is limited far more leniently than a known address and warns once', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const key = `login:${getClientIp(req({}))}`;
-    for (let i = 0; i < 31; i++) expect(checkRateLimit(key, 30, 60_000)).toBe(true);
+    for (let i = 0; i < 31; i++) expect(await checkRateLimit(key, 30, 60_000)).toBe(true);
     expect(warn.mock.calls.length).toBeLessThanOrEqual(1);
   });
 });

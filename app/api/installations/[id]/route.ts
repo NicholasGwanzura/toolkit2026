@@ -21,6 +21,7 @@ function toInstallation(row: typeof installations.$inferSelect): Installation {
     equipmentId: row.equipmentId ?? undefined,
     status: row.status as Installation['status'],
     images: row.images,
+    imageCount: row.images.length + row.imageKeys.length,
     checklistSnapshot: row.checklistSnapshot ?? null,
     cocRequested: row.cocRequested,
     cocApproved: row.cocApproved,

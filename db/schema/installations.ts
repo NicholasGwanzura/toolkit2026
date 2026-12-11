@@ -28,6 +28,8 @@ export const installations = pgTable('installations', {
   equipmentId: uuid('equipment_id'),
   status: installationStatusEnum('status').notNull().default('pending'),
   images: jsonb('images').notNull().$type<string[]>().default([]),
+  // R2 object keys for evidence photos stored outside Postgres; `images` keeps legacy base64 photos.
+  imageKeys: jsonb('image_keys').notNull().$type<string[]>().default([]),
   checklistSnapshot: jsonb('checklist_snapshot').$type<InstallationChecklistSnapshot | null>(),
   cocRequested: boolean('coc_requested').notNull().default(false),
   cocApproved: boolean('coc_approved').notNull().default(false),

@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useStudentApplications } from '@/lib/api';
+import { useStudentApplicationsPage } from '@/lib/api';
+import { Pager } from '@/components/ui/Pager';
 import { useAuth } from '@/lib/auth';
 import { Users, Mail, Phone, Search, GraduationCap, Calendar, UserPlus } from 'lucide-react';
 
@@ -13,23 +14,34 @@ const STATUS_BADGE: Record<string, string> = {
     rejected: 'bg-rose-50 text-rose-800 border-rose-200',
 };
 
+const PAGE_SIZE = 25;
+
 export default function StudentDirectoryPage() {
     const { user, isLoading: authLoading } = useAuth();
-    const { data: students, error, isLoading } = useStudentApplications();
     const [searchTerm, setSearchTerm] = useState('');
     const [filterStatus, setFilterStatus] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    useEffect(() => {
+        const timer = setTimeout(() => setDebouncedSearch(searchTerm.trim()), 300);
+        return () => clearTimeout(timer);
+    }, [searchTerm]);
 
-    const filteredStudents = useMemo(() => {
-        const data = students ?? [];
-        const term = searchTerm.trim().toLowerCase();
-        return data.filter(s => {
-            const matchesSearch = !term ||
-                [s.firstName, s.lastName, s.email, s.polytech, s.fieldOfStudy, s.studentIdNumber]
-                    .join(' ').toLowerCase().includes(term);
-            const matchesStatus = !filterStatus || s.status === filterStatus;
-            return matchesSearch && matchesStatus;
-        });
-    }, [students, searchTerm, filterStatus]);
+    // Any filter change goes back to the first page.
+    const [page, setPage] = useState(1);
+    const viewKey = `${filterStatus}|${debouncedSearch}`;
+    const [lastViewKey, setLastViewKey] = useState(viewKey);
+    if (viewKey !== lastViewKey) {
+        setLastViewKey(viewKey);
+        setPage(1);
+    }
+
+    const { data: studentsPage, error, isLoading } = useStudentApplicationsPage({ status: filterStatus || 'all', q: debouncedSearch, page, pageSize: PAGE_SIZE });
+    const filteredStudents = studentsPage?.items ?? [];
+    // Totals for the summary cards come from the database, one cheap count per status.
+    const totalStudents = useStudentApplicationsPage({ status: 'all', pageSize: 1 }).data?.total ?? 0;
+    const approvedStudents = useStudentApplicationsPage({ status: 'approved', pageSize: 1 }).data?.total ?? 0;
+    const pendingStudents = useStudentApplicationsPage({ status: 'open', pageSize: 1 }).data?.total ?? 0;
+    const rejectedStudents = useStudentApplicationsPage({ status: 'rejected', pageSize: 1 }).data?.total ?? 0;
 
     if (authLoading || isLoading) {
         return <div className="p-8 text-sm text-slate-500">Loading…</div>;
@@ -66,10 +78,10 @@ export default function StudentDirectoryPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <SummaryCard label="Total Students" value={(students ?? []).length} />
-                <SummaryCard label="Approved" value={(students ?? []).filter(s => s.status === 'approved').length} />
-                <SummaryCard label="Pending Review" value={(students ?? []).filter(s => s.status === 'submitted' || s.status === 'under-review').length} />
-                <SummaryCard label="Institutions" value={new Set((students ?? []).map(s => s.polytech)).size} />
+                <SummaryCard label="Total Students" value={totalStudents} />
+                <SummaryCard label="Approved" value={approvedStudents} />
+                <SummaryCard label="Pending Review" value={pendingStudents} />
+                <SummaryCard label="Rejected" value={rejectedStudents} />
             </div>
 
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
@@ -155,6 +167,9 @@ export default function StudentDirectoryPage() {
                         <Users className="h-10 w-10 mx-auto mb-3 text-gray-300" />
                         No student records found.
                     </div>
+                )}
+                {studentsPage && (
+                    <Pager page={studentsPage.page} pageSize={studentsPage.pageSize} total={studentsPage.total} onPage={setPage} />
                 )}
             </div>
         </div>

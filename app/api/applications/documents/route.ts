@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp } from '@/lib/server/rate-limit';
 
 /** An applicant uploads one proof document. The token from their confirmation email is the key. */
 export async function POST(req: Request) {
-  if (!checkRateLimit(`application-document:${getClientIp(req)}`, 20, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`application-document:${getClientIp(req)}`, 20, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many uploads. Please wait a few minutes and try again.' }, { status: 429 });
   }
 

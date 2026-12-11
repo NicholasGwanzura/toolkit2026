@@ -1,7 +1,11 @@
 import { toSupplierRegistration } from '@/lib/server/request-serializers';
+import { parseApplicationListQuery } from '@/lib/application-list-query';
+import { pagedBody } from '@/lib/paging';
+import { applicationListWhere } from '@/lib/server/application-list';
+import { MAX_LIST_ROWS, capRows } from '@/lib/server/list-limits';
 import { ACCOUNT_EXISTS_MESSAGE, accountExistsFor } from '@/lib/server/applicant-lookup';
 import { NextResponse } from 'next/server';
-import { and, eq, or } from 'drizzle-orm';
+import { and, count, desc, eq, or } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { supplierApplications } from '@/db/schema/index';
 import { readSessionFromRequest } from '@/lib/server/auth';
@@ -44,10 +48,28 @@ export async function GET(req: Request) {
     return NextResponse.json(rows.map(toSupplierRegistration));
   }
 
-  if (session.role === 'org_admin') {
-    const rows = await db.select().from(supplierApplications);
-    const unconfirmed = await pendingVerificationIds('supplier_application', rows.map((row) => row.id));
-    return NextResponse.json(rows.map((row) => ({ ...toSupplierRegistration(row), emailUnconfirmed: unconfirmed.has(row.id) })));
+  if (session.role === 'org_admin' || session.role === 'nou_officer') {
+    const query = parseApplicationListQuery(new URL(req.url).searchParams);
+    const where = applicationListWhere(query, supplierApplications.status, [
+      supplierApplications.companyName, supplierApplications.contactName, supplierApplications.email,
+    ]);
+    const toBody = async (rows: Array<typeof supplierApplications.$inferSelect>) => {
+      const unconfirmed = await pendingVerificationIds('supplier_application', rows.map((row) => row.id));
+      return rows.map((row) => ({ ...toSupplierRegistration(row), emailUnconfirmed: unconfirmed.has(row.id) }));
+    };
+
+    if (query.paging) {
+      const [rows, [{ total }]] = await Promise.all([
+        db.select().from(supplierApplications).where(where).orderBy(desc(supplierApplications.submittedAt))
+          .limit(query.paging.pageSize).offset(query.paging.offset),
+        db.select({ total: count() }).from(supplierApplications).where(where),
+      ]);
+      return NextResponse.json(pagedBody(await toBody(rows), Number(total), query.paging));
+    }
+
+    const { rows, headers } = capRows(await db.select().from(supplierApplications).where(where)
+      .orderBy(desc(supplierApplications.submittedAt)).limit(MAX_LIST_ROWS + 1));
+    return NextResponse.json(await toBody(rows), { headers });
   }
 
   return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -57,7 +79,7 @@ export async function POST(req: Request) {
   if (!SELF_SIGNUP_OPEN.supplier) {
     return NextResponse.json({ error: 'Supplier access is invitation-only. Contact HEVACRAZ or your organisation administrator to request onboarding.' }, { status: 403 });
   }
-  if (!checkRateLimit(`supplier-application:${getClientIp(req)}`, SIGNUP_RATE_LIMIT, SIGNUP_RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`supplier-application:${getClientIp(req)}`, SIGNUP_RATE_LIMIT, SIGNUP_RATE_WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many applications from this address. Try again later.' }, { status: 429 });
   }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -25,10 +25,11 @@ import {
   rejectStudentApplication,
   rejectSupplierApplication,
   rejectTechnicianApplication,
-  useRegistrationApplications,
-  useStudentApplications,
-  useSupplierApplications,
-  useTechnicianApplications,
+  useApplicationCounts,
+  useRegistrationApplicationsPage,
+  useStudentApplicationsPage,
+  useSupplierApplicationsPage,
+  useTechnicianApplicationsPage,
   type RejectionNotes,
 } from '@/lib/api';
 import { APPLICANT_ROLES } from '@/lib/application-roles';
@@ -40,6 +41,9 @@ import type {
   TechnicianApplication,
 } from '@/types/index';
 import type { SupplierApplicationRecord } from '@/lib/api';
+import { Pager } from '@/components/ui/Pager';
+
+const PAGE_SIZE = 25;
 
 type Lane = 'students' | 'technicians' | 'professionals' | 'suppliers';
 type StatusFilter = 'open' | 'approved' | 'rejected' | 'all';
@@ -50,23 +54,6 @@ const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
   { id: 'rejected', label: 'Rejected' },
   { id: 'all', label: 'All' },
 ];
-
-/** Narrows a lane's applications by status and by a search over name and email. */
-function filterApplications<T extends { status: ApplicationStatus; email: string }>(
-  apps: T[],
-  filter: StatusFilter,
-  search: string,
-  nameOf: (app: T) => string,
-): T[] {
-  const needle = search.trim().toLowerCase();
-  return apps.filter((app) => {
-    const statusOk =
-      filter === 'all' ||
-      (filter === 'open' ? app.status === 'submitted' || app.status === 'under-review' : app.status === filter);
-    const searchOk = !needle || `${nameOf(app)} ${app.email}`.toLowerCase().includes(needle);
-    return statusOk && searchOk;
-  });
-}
 
 const LANE_META: Record<Lane, { label: string; icon: React.ComponentType<{ className?: string }>; accent: string }> = {
   students: { label: 'Students', icon: GraduationCap, accent: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
@@ -186,22 +173,35 @@ export default function ApplicationsAdminPage() {
     title: string;
   } | null>(null);
 
-  const studentsResp = useStudentApplications();
-  const techsResp = useTechnicianApplications();
-  const suppliersResp = useSupplierApplications();
-  const professionalsResp = useRegistrationApplications();
+  // Debounce the search box so each keystroke is not a request, and go back to page one on any change.
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+  const [page, setPage] = useState(1);
+  const viewKey = `${active}|${statusFilter}|${debouncedSearch}`;
+  const [lastViewKey, setLastViewKey] = useState(viewKey);
+  if (viewKey !== lastViewKey) {
+    setLastViewKey(viewKey);
+    setPage(1);
+  }
 
-  // Only applications whose email is confirmed count as waiting for review.
-  const counts = useMemo(() => {
-    const ready = (apps: Array<{ status: ApplicationStatus; emailUnconfirmed?: boolean }> | undefined) =>
-      (apps ?? []).filter((a) => a.status === 'submitted' && !a.emailUnconfirmed).length;
-    return {
-      students: ready(studentsResp.data),
-      technicians: ready(techsResp.data),
-      professionals: ready(professionalsResp.data),
-      suppliers: ready(suppliersResp.data),
-    };
-  }, [studentsResp.data, techsResp.data, professionalsResp.data, suppliersResp.data]);
+  const query = { status: statusFilter, q: debouncedSearch, page, pageSize: PAGE_SIZE };
+  const studentsResp = useStudentApplicationsPage(query, active === 'students');
+  const techsResp = useTechnicianApplicationsPage(query, active === 'technicians');
+  const suppliersResp = useSupplierApplicationsPage(query, active === 'suppliers');
+  const professionalsResp = useRegistrationApplicationsPage(query, active === 'professionals');
+  const activeResp = { students: studentsResp, technicians: techsResp, suppliers: suppliersResp, professionals: professionalsResp }[active];
+
+  // Open applications with a confirmed email are the ones waiting for review (counted in the database).
+  const { data: applicationCounts } = useApplicationCounts();
+  const counts = {
+    students: applicationCounts?.byLane.students.awaitingReview ?? 0,
+    technicians: applicationCounts?.byLane.technicians.awaitingReview ?? 0,
+    professionals: applicationCounts?.byLane.professionals.awaitingReview ?? 0,
+    suppliers: applicationCounts?.byLane.suppliers.awaitingReview ?? 0,
+  };
 
   if (authLoading) {
     return (
@@ -349,7 +349,7 @@ export default function ApplicationsAdminPage() {
           error={studentsResp.error}
           empty="No student applications match."
         >
-          {filterApplications(studentsResp.data ?? [], statusFilter, search, (a) => `${a.firstName} ${a.lastName}`).map((app) => (
+          {(studentsResp.data?.items ?? []).map((app) => (
             <StudentRow
               key={app.id}
               app={app}
@@ -373,7 +373,7 @@ export default function ApplicationsAdminPage() {
           error={techsResp.error}
           empty="No technician applications match."
         >
-          {filterApplications(techsResp.data ?? [], statusFilter, search, (a) => a.name).map((app) => (
+          {(techsResp.data?.items ?? []).map((app) => (
             <TechnicianRow
               key={app.id}
               app={app}
@@ -393,7 +393,7 @@ export default function ApplicationsAdminPage() {
           error={professionalsResp.error}
           empty="No trainer, lecturer or contractor applications match."
         >
-          {filterApplications(professionalsResp.data ?? [], statusFilter, search, (a) => `${a.firstName} ${a.lastName}`).map((app) => (
+          {(professionalsResp.data?.items ?? []).map((app) => (
             <ProfessionalRow
               key={app.id}
               app={app}
@@ -417,7 +417,7 @@ export default function ApplicationsAdminPage() {
           error={suppliersResp.error}
           empty="No supplier applications match."
         >
-          {filterApplications(suppliersResp.data ?? [], statusFilter, search, (a) => `${a.companyName} ${a.contactName}`).map((app) => (
+          {(suppliersResp.data?.items ?? []).map((app) => (
             <SupplierRow
               key={app.id}
               app={app}
@@ -429,6 +429,10 @@ export default function ApplicationsAdminPage() {
             />
           ))}
         </LaneSection>
+      )}
+
+      {activeResp.data && (
+        <Pager page={activeResp.data.page} pageSize={activeResp.data.pageSize} total={activeResp.data.total} onPage={setPage} />
       )}
 
       {rejectTarget && (

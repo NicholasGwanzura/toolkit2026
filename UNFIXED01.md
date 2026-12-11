@@ -4,17 +4,17 @@ _Updated 2026-10-28. This is a punch list of what is deliberately incomplete, no
 
 ## Product/workflow gaps
 
-- **NOU and HEVACRAZ approvals share one role.** Both supplier-reorder stages
-  (`/api/supplier-reorders/[id]/hevacraz-approve` and `.../nou-approve`) require only
-  `org_admin`, and the schema has no NOU-specific role. One admin can approve both stages.
-  Fixing this needs a product decision: a new role, a sub-permission, or per-user flags.
 - **Exams are incomplete end-to-end.** The certifications page's "Start Exam" is a local
   simulation, and there is no student exam-submission UI, so the trainer gradebook stays empty.
   Either build the submission flow or hide both halves until it exists.
-- **FieldToolkit installations are localStorage-only.** Check `lib/platformStore.ts`; there is
-  still no installations table or API route for that flow.
-- **Image annotations store full base64 images in localStorage.** This risks quota exhaustion
-  and silent loss when the device cache is cleared. Moving them to R2 is the eventual fix.
+- **Field images and installation photos: R2 backfill must be run once in production.**
+  Installations and annotated field images are server-backed (`/api/installations`,
+  `/api/field-images`) with an IndexedDB offline queue; nothing new is written to localStorage,
+  and a one-time client migration (`lib/legacy-local-migration.ts`) uploads and clears any old
+  localStorage copies. With the `R2_*` variables set, new images go to R2 (`object_key` /
+  `image_keys`) and are served by short-lived signed URLs. Existing base64 rows keep working until
+  migrated: run `npx tsx scripts/migrate-field-images-to-r2.ts` (dry run) then `--apply`. Not yet
+  exercised against a real bucket. `coc_requests.evidence_images` still stores base64 copies.
 - **Vendor ledger attestations are self-reported.** "Reported to NOU" and "shared with client"
   have no counter-signature.
 
@@ -25,22 +25,26 @@ _Updated 2026-10-28. This is a punch list of what is deliberately incomplete, no
   on cost and patchy-connectivity grounds.
 - **R2 course-material uploads have never been exercised end-to-end.** Code and credentials
   are in place, but no real upload has been verified against the bucket.
-- **No end-to-end or browser test suite.** Vitest covers pure logic and API validation
-  (`npm test`); there are no Playwright/Cypress tests and no automated UI checks.
-- **Rate limiting is in-memory.** It assumes a single app instance; multi-replica deploys need
-  a shared store such as Redis.
+- **End-to-end coverage is a smoke suite, not exhaustive.** Playwright (`npm run test:e2e`, also
+  the `e2e` CI job) runs a production build against a real Postgres and covers sign-in per role,
+  route protection, the invite flow, the public registry search, the COC request/approve/verify
+  flow, technician sign-up, and the two-stage supplier reorder approval. Everything else (admin
+  user editing, courses, field toolkit, voice assistant, other sign-up paths) has no browser tests.
+- **Rate limiting is in-memory unless Upstash Redis is configured.** Set
+  `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` to share limits across replicas and
+  deploys; without them (or if Redis errors or times out, ~500ms) it falls back to the
+  per-instance in-memory store. The Redis path has only been tested against a mocked fetch.
 - **No APM/error tracking.** Uptime is checked hourly through `/api/health`, but there is no
   Sentry-style exception tracking or latency metrics.
 
 ## Never verified in a browser
 
-Every recent change was confirmed with typecheck, lint, unit tests, build, and compiled-output
-inspection. A manual click-through is still worth doing for:
+Covered by the Playwright suite (no longer manual): the invite flow up to the shown/copyable link
+(`/admin/invites` → `/accept-invite` → login; the emailed copy needs a real Resend key), and the COC
+flow (`/jobs/request-coc` → `/admin/coc-requests` approve → PDF download event → `/verify-coc`). The PDF
+contents and QR code are not inspected. A manual click-through is still worth doing for:
 
-- Invite flow: `/admin/invites` → email/copied link → `/accept-invite` → login
 - `/admin/users` role and status editing
-- COC request flow: `/jobs/request-coc` → `/admin/coc-requests` → approve → PDF/QR →
-  `/verify-coc`
 - Course material upload/download against the real R2 bucket
 - The Gemini voice assistant answering a refrigerant-safety question
 - The CSP and protective headers across the main dashboards (check the browser console)

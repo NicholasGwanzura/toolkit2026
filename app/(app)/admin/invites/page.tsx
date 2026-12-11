@@ -10,6 +10,7 @@ const ROLES = [
   { value: 'lecturer', label: 'Lecturer' },
   { value: 'student', label: 'Student' },
   { value: 'org_admin', label: 'Org Admin' },
+  { value: 'nou_officer', label: 'NOU Officer' },
 ];
 
 const STATUS_STYLES: Record<InviteStatus, string> = {

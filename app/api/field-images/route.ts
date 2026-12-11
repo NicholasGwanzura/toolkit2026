@@ -6,6 +6,7 @@ import { fieldImageRecords } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { isFieldWorkerRole } from '@/lib/field-worker';
 import { fieldImageMatchesDeclaredType, MAX_FIELD_IMAGES_PER_USER } from '@/lib/server/field-image';
+import { resolveImageSrc, storeImage, removeStoredImage } from '@/lib/server/field-image-storage';
 import { recordedTime, validClientRef } from '@/lib/offline-record';
 
 const imageRecordSchema = z.object({
@@ -22,6 +23,22 @@ const imageRecordSchema = z.object({
   clientRef: z.string().optional(),
   recordedAt: z.string().optional(),
 });
+
+type Row = typeof fieldImageRecords.$inferSelect;
+
+// imageDataUrl is a short-lived signed URL for images in R2 and the stored data URL for legacy rows;
+// both work as an <img> source.
+async function toResponse(row: Row) {
+  return {
+    id: row.id,
+    jobId: row.jobId,
+    beforeAfter: row.beforeAfter,
+    annotationsJson: row.annotationsJson,
+    gpsTag: row.gpsTag ?? undefined,
+    imageDataUrl: await resolveImageSrc(row),
+    createdAt: row.createdAt.toISOString(),
+  };
+}
 
 export async function GET(req: Request) {
   let session;
@@ -40,15 +57,7 @@ export async function GET(req: Request) {
     .where(isFieldWorkerRole(session.role) ? eq(fieldImageRecords.technicianId, session.id) : undefined)
     .orderBy(desc(fieldImageRecords.createdAt))
     .limit(limit);
-  return NextResponse.json(rows.map(row => ({
-    id: row.id,
-    jobId: row.jobId,
-    beforeAfter: row.beforeAfter,
-    annotationsJson: row.annotationsJson,
-    gpsTag: row.gpsTag ?? undefined,
-    imageDataUrl: row.imageDataUrl,
-    createdAt: row.createdAt.toISOString(),
-  })), { headers: { 'Cache-Control': 'private, no-store' } });
+  return NextResponse.json(await Promise.all(rows.map(toResponse)), { headers: { 'Cache-Control': 'private, no-store' } });
 }
 
 export async function POST(req: Request) {
@@ -83,24 +92,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `You have reached the limit of ${MAX_FIELD_IMAGES_PER_USER} stored field images. Delete older images before adding more.` }, { status: 409 });
     }
   }
-  if (!row) [row] = await db.insert(fieldImageRecords).values({
-    clientRef,
-    createdAt: recordedTime(body.recordedAt, new Date()),
-    technicianId: session.id,
-    jobId: body.jobId,
-    beforeAfter: body.beforeAfter,
-    annotationsJson: body.annotationsJson,
-    gpsTag: body.gpsTag || null,
-    imageDataUrl: body.imageDataUrl,
-  }).returning();
+  const stored = row ? null : await storeImage('field-images', session.id, body.imageDataUrl);
+  if (!row && stored) try {
+    [row] = await db.insert(fieldImageRecords).values({
+      clientRef,
+      createdAt: recordedTime(body.recordedAt, new Date()),
+      technicianId: session.id,
+      jobId: body.jobId,
+      beforeAfter: body.beforeAfter,
+      annotationsJson: body.annotationsJson,
+      gpsTag: body.gpsTag || null,
+      imageDataUrl: stored.imageDataUrl,
+      objectKey: stored.objectKey,
+    }).returning();
+  } catch (err) {
+    // Do not leave an uploaded object behind a row that was never written.
+    await removeStoredImage(stored.objectKey).catch(() => undefined);
+    throw err;
+  }
 
-  return NextResponse.json({
-    id: row.id,
-    jobId: row.jobId,
-    beforeAfter: row.beforeAfter,
-    annotationsJson: row.annotationsJson,
-    gpsTag: row.gpsTag ?? undefined,
-    imageDataUrl: row.imageDataUrl,
-    createdAt: row.createdAt.toISOString(),
-  }, { status: created ? 201 : 200, headers: { 'Cache-Control': 'private, no-store' } });
+  return NextResponse.json(await toResponse(row), { status: created ? 201 : 200, headers: { 'Cache-Control': 'private, no-store' } });
 }

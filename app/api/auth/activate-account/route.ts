@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!registrationNumber || !email || registrationNumber.length > 40 || email.length > 254 || !email.includes('@')) {
     return NextResponse.json({ error: 'Enter your registration number and the email address on your registry record.' }, { status: 400 });
   }
-  if (!checkRateLimit(`activate:${getClientIp(req)}`, PER_VISITOR_LIMIT, WINDOW_MS) || !checkRateLimit(`activate-email:${email}`, PER_EMAIL_LIMIT, WINDOW_MS)) {
+  if (!await checkRateLimit(`activate:${getClientIp(req)}`, PER_VISITOR_LIMIT, WINDOW_MS) || !await checkRateLimit(`activate-email:${email}`, PER_EMAIL_LIMIT, WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many requests. Please try again in a few minutes.' }, { status: 429, headers: { 'Retry-After': '900' } });
   }
 

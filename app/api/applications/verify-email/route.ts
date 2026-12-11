@@ -4,7 +4,7 @@ import { checkRateLimit, getClientIp } from '@/lib/server/rate-limit';
 
 /** Called by the /verify-email page when an applicant opens the link in their confirmation email. */
 export async function POST(req: Request) {
-  if (!checkRateLimit(`verify-email:${getClientIp(req)}`, 30, 15 * 60 * 1000)) {
+  if (!await checkRateLimit(`verify-email:${getClientIp(req)}`, 30, 15 * 60 * 1000)) {
     return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
   }
   const body = (await req.json().catch(() => ({}))) as { token?: unknown };

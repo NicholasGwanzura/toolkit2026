@@ -28,7 +28,7 @@ function toCertificateRecord(row: typeof trainerCertificateRequests.$inferSelect
 
 // Public certificate verification lookup — only ever returns issued certificates.
 export async function GET(req: Request) {
-  const limited = publicLookupLimit(req, 'certificates');
+  const limited = await publicLookupLimit(req, 'certificates');
   if (limited) return limited;
   const url = new URL(req.url);
   const q = url.searchParams.get('q');

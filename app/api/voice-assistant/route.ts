@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  if (!checkRateLimit(`voice-assistant:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`voice-assistant:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many requests. Try again shortly.' }, { status: 429 });
   }
 

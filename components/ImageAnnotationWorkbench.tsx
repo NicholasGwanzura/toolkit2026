@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ImagePlus, MapPin, Save } from 'lucide-react';
 import { createFieldImageRecord, useFieldImageRecords } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { migrateLegacyLocalImages } from '@/lib/legacy-local-migration';
 import { useOfflineQueue } from '@/lib/offline-queue';
 import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import type { ImageRecord } from '@/types/index';
@@ -28,6 +29,11 @@ export function ImageAnnotationWorkbench() {
     const { user } = useAuth();
     const offline = useOfflineQueue<Omit<ImageRecord, 'id' | 'createdAt'>>('field-images', user?.id, (item) =>
         createFieldImageRecord({ ...item.payload, clientRef: item.ref, recordedAt: item.savedAt }));
+
+    // Photos older versions kept only in this browser's localStorage are sent to the server once.
+    useEffect(() => {
+        if (user?.id) void migrateLegacyLocalImages();
+    }, [user?.id]);
 
     const markerLabel = useMemo(() => `Issue ${annotations.length + 1}`, [annotations.length]);
 

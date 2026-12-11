@@ -8,10 +8,13 @@ import autoTable from 'jspdf-autotable';
 import { jsPDF } from 'jspdf';
 import { Technician } from '@/types/index';
 import { useAuth } from '@/lib/auth';
-import { useTechnicians } from '@/lib/api';
+import { fetchAllTechnicians, useTechnicianPage } from '@/lib/api';
+import { Pager } from '@/components/ui/Pager';
 import { RegistryLoginsPanel } from '@/components/admin/RegistryLoginsPanel';
 import { TECHNICIAN_SPECIALIZATIONS, ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { SHOW_TECHNICIAN_SKILLS, TECHNICIAN_SKILLS, technicianSkillsLabel } from '@/lib/technician-skills';
+
+const PAGE_SIZE = 25;
 
 type CertificationFilter = '' | 'valid' | 'expired' | 'pending';
 
@@ -40,87 +43,48 @@ function TechnicianRegistryContent() {
     );
   }, [selectedProvince]);
 
-  const { data: techniciansData, error: techniciansError, isLoading: techniciansLoading } = useTechnicians(searchTerm.trim() || undefined);
+  const filters = useMemo(() => ({
+    search: searchTerm.trim(),
+    province: selectedProvince,
+    district: selectedDistrict,
+    specialization: selectedSpecialization,
+    skills: TECHNICIAN_SKILLS.find((option) => option.label === selectedSkills)?.value ?? '',
+    status: selectedStatus,
+    employment: selectedEmploymentStatus,
+    certification: selectedCertificationStatus,
+  }), [searchTerm, selectedProvince, selectedDistrict, selectedSpecialization, selectedSkills, selectedStatus, selectedEmploymentStatus, selectedCertificationStatus]);
 
-  const filteredTechnicians = useMemo(() => {
-    const data = techniciansData ?? [];
-    const term = searchTerm.trim().toLowerCase();
+  // Any filter change goes back to the first page.
+  const [page, setPage] = useState(1);
+  const filterKey = JSON.stringify(filters);
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey);
+    setPage(1);
+  }
 
-    return data.filter(tech => {
-      const matchesSearch =
-        !term ||
-        [
-          tech.name,
-          tech.registrationNumber,
-          tech.nationalId,
-          tech.specialization,
-          tech.province,
-          tech.district,
-          tech.contactNumber,
-          tech.email ?? '',
-          tech.employer ?? '',
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(term);
+  const { data: techniciansPage, error: techniciansError, isLoading: techniciansLoading } = useTechnicianPage(filters, page, PAGE_SIZE);
+  const filteredTechnicians = useMemo(() => techniciansPage?.items ?? [], [techniciansPage]);
+  const registrySummary = techniciansPage?.summary ?? { total: 0, active: 0, employed: 0, provinces: 0, towns: 0, validCertificates: 0 };
+  const [exporting, setExporting] = useState(false);
 
-      const matchesProvince = !selectedProvince || tech.province === selectedProvince;
-      const matchesDistrict = !selectedDistrict || tech.district === selectedDistrict;
-      const matchesSpecialization = !selectedSpecialization || tech.specialization === selectedSpecialization;
-      const matchesSkills = !selectedSkills || technicianSkillsLabel(tech.technicianSkills) === selectedSkills;
-      const matchesStatus = !selectedStatus || tech.status === selectedStatus;
-      const matchesEmploymentStatus = !selectedEmploymentStatus || tech.employmentStatus === selectedEmploymentStatus;
-      const matchesCertificationStatus =
-        !selectedCertificationStatus ||
-        tech.certifications.some(certification => certification.status === selectedCertificationStatus);
-
-      return (
-        matchesSearch &&
-        matchesProvince &&
-        matchesDistrict &&
-        matchesSpecialization &&
-        matchesSkills &&
-        matchesStatus &&
-        matchesEmploymentStatus &&
-        matchesCertificationStatus
-      );
-    });
-  }, [
-    techniciansData,
-    searchTerm,
-    selectedProvince,
-    selectedDistrict,
-    selectedSpecialization, selectedSkills,
-    selectedStatus,
-    selectedEmploymentStatus,
-    selectedCertificationStatus,
-  ]);
-
-  const registrySummary = useMemo(() => {
-    return {
-      total: filteredTechnicians.length,
-      active: filteredTechnicians.filter(tech => tech.status === 'active').length,
-      employed: filteredTechnicians.filter(tech => tech.employmentStatus === 'employed').length,
-      provinces: new Set(
-        filteredTechnicians
-          .map((tech) => tech.province)
-          .filter((province) => ZIMBABWE_PROVINCES.some((known) => known.name === province))
-      ).size,
-      towns: new Set(filteredTechnicians.map(tech => tech.district)).size,
-      validCertificates: filteredTechnicians.filter(tech =>
-        tech.certifications.some(certification => certification.status === 'valid')
-      ).length,
-    };
-  }, [filteredTechnicians]);
-
-  const exportPdf = () => {
+  const exportPdf = async () => {
+    setExporting(true);
+    let all: Technician[];
+    try {
+      all = await fetchAllTechnicians(filters);
+    } catch {
+      setExporting(false);
+      return;
+    }
+    setExporting(false);
     const doc = new jsPDF({ orientation: 'landscape' });
 
     doc.setFontSize(18);
     doc.text('National RAC Technician Verification and Competency Registry Report', 14, 18);
     doc.setFontSize(10);
     doc.text(`Generated: ${new Date().toLocaleString('en-ZW')}`, 14, 26);
-    doc.text(`Records: ${filteredTechnicians.length}`, 14, 32);
+    doc.text(`Records: ${all.length}`, 14, 32);
 
     autoTable(doc, {
       startY: 38,
@@ -136,7 +100,7 @@ function TechnicianRegistryContent() {
         'Contact',
         'Email',
       ]],
-      body: filteredTechnicians.map(tech => [
+      body: all.map(tech => [
         tech.name,
         tech.registrationNumber,
         tech.province,
@@ -209,10 +173,11 @@ function TechnicianRegistryContent() {
           )}
           <button
             onClick={exportPdf}
+            disabled={exporting}
             className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800"
           >
             <Download className="h-4 w-4" />
-            Export PDF Report
+            {exporting ? 'Preparing report...' : 'Export PDF Report'}
           </button>
         </div>
       </div>
@@ -353,12 +318,15 @@ function TechnicianRegistryContent() {
           ))}
         </div>
 
-        {filteredTechnicians.length === 0 && (
+        {!techniciansLoading && filteredTechnicians.length === 0 && (
           <div className="p-12 text-center">
             <Search className="mx-auto mb-4 h-12 w-12 text-gray-400" />
             <h3 className="mb-2 text-lg font-semibold text-gray-900">No technicians found</h3>
             <p className="text-gray-500">Adjust your filters to broaden the registry search.</p>
           </div>
+        )}
+        {techniciansPage && (
+          <Pager page={techniciansPage.page} pageSize={techniciansPage.pageSize} total={techniciansPage.total} onPage={setPage} />
         )}
       </div>
     </div>

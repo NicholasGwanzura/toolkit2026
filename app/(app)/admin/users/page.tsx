@@ -14,6 +14,7 @@ const ROLES = [
   { value: 'trainer', label: 'Trainer' },
   { value: 'lecturer', label: 'Lecturer' },
   { value: 'student', label: 'Student' },
+  { value: 'nou_officer', label: 'NOU Officer' },
 ];
 
 const STATUSES = [
@@ -202,6 +203,7 @@ const ROLE_FILTERS = [
   { value: 'student', label: 'Students' },
   { value: 'contractor', label: 'Contractors' },
   { value: 'org_admin', label: 'Org Admins' },
+  { value: 'nou_officer', label: 'NOU Officers' },
 ];
 
 export default function AdminUsersPage() {

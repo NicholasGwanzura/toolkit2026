@@ -6,10 +6,13 @@ import { Search, Filter, Plus, Edit2, Trash2, CheckCircle, XCircle, Clock, Chevr
 import { Technician } from '@/types/index';
 import { ZIMBABWE_PROVINCES, TECHNICIAN_SPECIALIZATIONS } from '@/constants/registry';
 import { useClientSession } from '@/lib/useClientSession';
-import { useTechnicians, updateTechnician, deleteTechnician, useMemberships, createMembership } from '@/lib/api';
+import { useTechnicianPage, fetchAllTechnicians, updateTechnician, deleteTechnician, useMemberships, createMembership } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useToast } from '@/components/ui/Toast';
+import { Pager } from '@/components/ui/Pager';
+
+const PAGE_SIZE = 25;
 
 const PENDING_CERTIFICATIONS: Array<{ id: string; tech: string; cert: string; date: string; score: string; details: string }> = [];
 
@@ -31,8 +34,27 @@ export default function ManageTechniciansPage() {
   const [examModal, setExamModal] = useState<typeof PENDING_CERTIFICATIONS[number] | null>(null);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
-  const { data: techniciansData, error: techniciansError, isLoading: techniciansLoading } = useTechnicians();
+  const filters = useMemo(() => ({
+    search: searchTerm.trim(),
+    province: selectedProvince,
+    specialization: selectedSpecialization,
+    status: selectedStatus,
+    membershipStatus: selectedMembershipStatus,
+  }), [searchTerm, selectedProvince, selectedSpecialization, selectedStatus, selectedMembershipStatus]);
+
+  // Any filter change goes back to the first page.
+  const [page, setPage] = useState(1);
+  const filterKey = JSON.stringify(filters);
+  const [lastFilterKey, setLastFilterKey] = useState(filterKey);
+  if (filterKey !== lastFilterKey) {
+    setLastFilterKey(filterKey);
+    setPage(1);
+  }
+
+  const { data: techniciansPage, error: techniciansError, isLoading: techniciansLoading } = useTechnicianPage(filters, page, PAGE_SIZE);
   const { data: membershipsData } = useMemberships();
+  const filteredTechnicians = useMemo(() => techniciansPage?.items ?? [], [techniciansPage]);
+  const provinceStats = useMemo(() => techniciansPage?.provinceCounts ?? [], [techniciansPage]);
 
   const membershipByTechnicianId = useMemo(() => {
     const map = new Map<string, NonNullable<typeof membershipsData>[number]>();
@@ -43,54 +65,6 @@ export default function ManageTechniciansPage() {
     }
     return map;
   }, [membershipsData]);
-
-  const provinceStats = useMemo(() => {
-    const byProvince = new Map<string, number>();
-    for (const t of techniciansData ?? []) {
-      byProvince.set(t.province, (byProvince.get(t.province) ?? 0) + 1);
-    }
-    return [...byProvince.entries()].map(([province, total]) => ({ province, total })).sort((a, b) => b.total - a.total);
-  }, [techniciansData]);
-
-  const filteredTechnicians = useMemo(() => {
-    const data = techniciansData ?? [];
-    let filtered = [...data];
-
-    if (searchTerm) {
-      const term = searchTerm.toLowerCase();
-      filtered = filtered.filter(tech =>
-        tech.name.toLowerCase().includes(term) ||
-        tech.registrationNumber.toLowerCase().includes(term) ||
-        tech.nationalId.toLowerCase().includes(term) ||
-        tech.specialization.toLowerCase().includes(term) ||
-        (tech.email ?? '').toLowerCase().includes(term) ||
-        tech.contactNumber.toLowerCase().includes(term) ||
-        (membershipByTechnicianId.get(tech.id)?.membershipNumber ?? '').toLowerCase().includes(term)
-      );
-    }
-
-    if (selectedProvince) {
-      filtered = filtered.filter(tech => tech.province === selectedProvince);
-    }
-
-    if (selectedSpecialization) {
-      filtered = filtered.filter(tech => tech.specialization === selectedSpecialization);
-    }
-
-    if (selectedStatus) {
-      filtered = filtered.filter(tech => tech.status === selectedStatus);
-    }
-
-    if (selectedMembershipStatus) {
-      filtered = filtered.filter(tech => {
-        const membership = membershipByTechnicianId.get(tech.id);
-        if (selectedMembershipStatus === 'none') return !membership;
-        return membership?.status === selectedMembershipStatus;
-      });
-    }
-
-    return filtered;
-  }, [searchTerm, selectedProvince, selectedSpecialization, selectedStatus, selectedMembershipStatus, techniciansData, membershipByTechnicianId]);
 
   const getStatusBadge = (status: string) => {
     const styles = {
@@ -162,7 +136,7 @@ export default function ManageTechniciansPage() {
   const confirmSuspend = async () => {
     if (!suspendTargetId) return;
     const id = suspendTargetId;
-    const techName = techniciansData?.find((t) => t.id === id)?.name ?? 'Technician';
+    const techName = filteredTechnicians.find((t) => t.id === id)?.name ?? 'Technician';
     setSuspendTargetId(null);
     setMutationError(null);
     setBusyId(id);
@@ -200,9 +174,16 @@ export default function ManageTechniciansPage() {
     }
   };
 
-  const exportCSV = () => {
+  const exportCSV = async () => {
+    let all: Technician[];
+    try {
+      all = await fetchAllTechnicians(filters);
+    } catch (err) {
+      toastError(err instanceof Error ? err.message : 'Export failed');
+      return;
+    }
     const headers = ['Name', 'Registration Number', 'National ID', 'RAC Sub-sector', ...(SHOW_TECHNICIAN_SKILLS ? ['Technician Skills'] : []), 'Province', 'District', 'Status', 'Employment Status', 'Employer', 'Contact', 'Email', 'Expiry Date'];
-    const rows = filteredTechnicians.map(t => [
+    const rows = all.map(t => [
       t.name, t.registrationNumber, t.nationalId, t.specialization, ...(SHOW_TECHNICIAN_SKILLS ? [technicianSkillsLabel(t.technicianSkills)] : []),
       t.province, t.district, t.status, t.employmentStatus,
       t.employer ?? '', t.contactNumber, t.email ?? '', t.expiryDate,
@@ -215,7 +196,7 @@ export default function ManageTechniciansPage() {
     a.download = `technician-registry-${new Date().toISOString().split('T')[0]}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    success(`Exported ${filteredTechnicians.length} technician records`);
+    success(`Exported ${all.length} technician records`);
   };
 
   const approveCert = (id: string, techName: string, certName: string) => {
@@ -528,6 +509,9 @@ export default function ManageTechniciansPage() {
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">No technicians found</h3>
                 <p className="text-gray-500">Try adjusting your search or filter criteria</p>
               </div>
+            )}
+            {techniciansPage && (
+              <Pager page={techniciansPage.page} pageSize={techniciansPage.pageSize} total={techniciansPage.total} onPage={setPage} />
             )}
           </div>
         </>

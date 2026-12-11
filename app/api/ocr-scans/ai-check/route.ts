@@ -19,7 +19,7 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  if (!checkRateLimit(`nameplate-ai:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
+  if (!await checkRateLimit(`nameplate-ai:${session.id}`, RATE_LIMIT, RATE_WINDOW_MS)) {
     return NextResponse.json({ error: 'Too many AI checks. Try again in a few minutes.' }, { status: 429 });
   }
 

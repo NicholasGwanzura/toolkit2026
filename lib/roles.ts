@@ -14,6 +14,7 @@ export const ROLES: Record<string, UserRole> = {
   LECTURER: 'lecturer',
   STUDENT: 'student',
   CONTRACTOR: 'contractor',
+  NOU_OFFICER: 'nou_officer',
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -24,4 +25,5 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   lecturer: 'Lecturer',
   student: 'Student',
   contractor: 'Contractor',
+  nou_officer: 'NOU Officer',
 };

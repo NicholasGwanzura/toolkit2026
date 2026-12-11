@@ -9,7 +9,7 @@ import { escapeLike } from '@/lib/server/sql-like';
 const MAX_RESULTS = 20;
 
 export async function GET(req: Request) {
-  const limited = publicLookupLimit(req, 'technicians');
+  const limited = await publicLookupLimit(req, 'technicians');
   if (limited) return limited;
   const url = new URL(req.url);
   const q = url.searchParams.get('q')?.trim();
