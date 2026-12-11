@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, XCircle, Loader2, UserPlus } from 'lucide-react';
+import { useAuth } from '@/lib/auth';
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -16,6 +17,7 @@ interface InvitePreview {
 
 function AcceptInviteContent() {
   const router = useRouter();
+  const { updateUser } = useAuth();
   const searchParams = useSearchParams();
   const token = searchParams.get('token') ?? '';
 
@@ -74,6 +76,8 @@ function AcceptInviteContent() {
         vendor: '/supplier-onboarding',
         contractor: '/contractor-onboarding',
       };
+      // The auth provider loaded before this session cookie existed, and client navigation does not remount it.
+      updateUser(data.user);
       router.push(redirectByRole[data.user?.role] ?? '/dashboard');
     } catch {
       setSubmitError('Something went wrong. Try again.');

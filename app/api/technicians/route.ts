@@ -9,6 +9,8 @@ import { and, asc, count, desc, eq, ilike, or, sql, type SQL } from 'drizzle-orm
 import { db } from '@/db/client';
 import { memberships, technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
+import { requireApprovedSupplier } from '@/lib/server/supplier-access';
+import { toPublicTechnician } from '@/lib/server/public-technician';
 import type { Technician } from '@/types/index';
 
 function toTechnician(row: typeof technicians.$inferSelect, includeSensitive = false): Technician {
@@ -42,13 +44,19 @@ function toTechnician(row: typeof technicians.$inferSelect, includeSensitive = f
 export async function GET(req: Request) {
   let session;
   try {
-    session = await requireRole(req, ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin', 'nou_officer']);
+    session = await requireRole(req, ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin', 'nou_officer', 'vendor']);
+    // Suppliers need the registry to log a sale or find a buyer, which only approved suppliers may do.
+    if (session.role === 'vendor') session = await requireApprovedSupplier(req);
   } catch (e) {
     return e as Response;
   }
 
   const params = new URL(req.url).searchParams;
   const isAdmin = session.role === 'org_admin';
+  // Suppliers get the public-registry view only.
+  const serialize = session.role === 'vendor'
+    ? toPublicTechnician
+    : (row: typeof technicians.$inferSelect) => toTechnician(row, isAdmin);
   const q = params.get('q');
   const filters = parseTechnicianFilters(params);
   const paging = parsePaging(params);
@@ -92,7 +100,7 @@ export async function GET(req: Request) {
   if (!paging) {
     const fetched = await db.select().from(technicians).where(where).orderBy(asc(technicians.name), asc(technicians.id)).limit(MAX_LIST_ROWS + 1);
     const { rows, headers } = capRows(fetched);
-    return NextResponse.json(rows.map((row) => toTechnician(row, isAdmin)), { headers });
+    return NextResponse.json(rows.map(serialize), { headers });
   }
 
   const knownProvinces = ZIMBABWE_PROVINCES.map((province) => province.name);
@@ -114,7 +122,7 @@ export async function GET(req: Request) {
 
   const { total, ...summary } = totals;
   return NextResponse.json({
-    ...pagedBody(rows.map((row) => toTechnician(row, isAdmin)), Number(total), paging),
+    ...pagedBody(rows.map(serialize), Number(total), paging),
     // Counted over everything that matches the filters, not just this page.
     summary: { total: Number(total), ...summary },
     // Registry-wide, ignoring filters: feeds the province quick-filter chips.

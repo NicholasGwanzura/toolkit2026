@@ -396,6 +396,7 @@ export default function VendorReportingPanel({
                                 onChange={(event) => updateSaleForm('technicianId', event.target.value)}
                                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
                             >
+                                <option value="">Select a technician</option>
                                 {activeTechnicians.map((technician) => (
                                     <option key={technician.id} value={technician.id}>
                                         {technician.name} · {technician.registrationNumber} · {technician.employer ?? 'Independent'}
@@ -543,10 +544,6 @@ export default function VendorReportingPanel({
                                 <div className="rounded-xl rounded-lg border border-gray-200 bg-white p-4">
                                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">RAC Sub-sector</p>
                                     <p className="mt-2 text-sm font-semibold text-gray-900">{selectedTechnician.specialization}</p>
-                                </div>
-                                <div className="rounded-xl rounded-lg border border-gray-200 bg-white p-4">
-                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Contact</p>
-                                    <p className="mt-2 text-sm font-semibold text-gray-900">{selectedTechnician.contactNumber}</p>
                                 </div>
                             </div>
                         </div>

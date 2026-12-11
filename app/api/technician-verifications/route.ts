@@ -5,8 +5,8 @@ import { db } from '@/db/client';
 import { technicianVerifications, technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { requireApprovedSupplier } from '@/lib/server/supplier-access';
+import { toPublicTechnician } from '@/lib/server/public-technician';
 import type { TechnicianVerification, VerificationMethod, VerificationResult } from '@/lib/platformStore';
-import type { Technician } from '@/types/index';
 
 function toVerification(row: typeof technicianVerifications.$inferSelect): TechnicianVerification {
   return {
@@ -18,32 +18,6 @@ function toVerification(row: typeof technicianVerifications.$inferSelect): Techn
     technicianId: row.technicianId ?? undefined,
     result: row.result as VerificationResult,
     createdAt: row.createdAt.toISOString(),
-  };
-}
-
-function toTechnician(row: typeof technicians.$inferSelect): Technician {
-  return {
-    id: row.id,
-    name: row.name,
-    nationalId: row.nationalId,
-    registrationNumber: row.registrationNumber,
-    region: row.region,
-    province: row.province,
-    district: row.district,
-    contactNumber: row.contactNumber,
-    email: row.email ?? undefined,
-    specialization: row.specialization,
-    certifications: row.certifications as Technician['certifications'],
-    trainingHistory: row.trainingHistory as Technician['trainingHistory'],
-    employmentStatus: row.employmentStatus as Technician['employmentStatus'],
-    employer: row.employer ?? undefined,
-    refrigerantsHandled: row.refrigerantsHandled as string[],
-    supplierId: row.supplierId ?? undefined,
-    registrationDate: row.registrationDate,
-    expiryDate: row.expiryDate,
-    status: row.status as Technician['status'],
-    lastRenewalDate: row.lastRenewalDate ?? undefined,
-    nextRenewalDate: row.nextRenewalDate ?? undefined,
   };
 }
 
@@ -126,7 +100,8 @@ export async function POST(req: Request) {
     .returning();
 
   return NextResponse.json({
-    technician: techRow ? toTechnician(techRow) : null,
+    // Public-registry view only: a lookup by partial name must not hand out ID numbers or contact details.
+    technician: techRow ? toPublicTechnician(techRow) : null,
     result,
     verification: toVerification(inserted),
   }, { status: 201 });
