@@ -62,7 +62,7 @@ export default function RewardsHub({ adminView = false }: { adminView?: boolean 
       </section>
 
       <section>
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">How to earn points</h2>
+        <h2 className="mb-4 text-lg font-semibold text-gray-900">How to Earn Points</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {(summary?.breakdown ?? []).map(item => (
             <article key={item.label} className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
@@ -77,7 +77,7 @@ export default function RewardsHub({ adminView = false }: { adminView?: boolean 
       <RedemptionHistory redemptions={redemptions} />
 
       <section>
-        <h2 className="mb-4 text-lg font-semibold text-gray-900">Redeem rewards</h2>
+        <h2 className="mb-4 text-lg font-semibold text-gray-900">Redeem Rewards</h2>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TECHNICIAN_REWARDS.map((reward) => {
             const canRedeem = !loadingBalance && currentPoints >= reward.points;
@@ -117,7 +117,7 @@ export default function RewardsHub({ adminView = false }: { adminView?: boolean 
         <ConfirmModal
           title={`Redeem ${confirming.title}?`}
           body={`This uses ${confirming.points} of your ${currentPoints} points. They are held while an administrator reviews the request. If it is not approved, they come back to you.`}
-          confirmLabel="Request this reward"
+          confirmLabel="Request This Reward"
           onConfirm={() => handleRedeem(confirming.id)}
           onCancel={() => setConfirmId(null)}
         />
@@ -168,16 +168,16 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
   return (
     <div className="space-y-6">
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <OverviewCard label="Waiting for review" value={counts.pending.length} />
-        <OverviewCard label="Points held by waiting requests" value={pendingPoints} />
-        <OverviewCard label="Fulfilled, all time" value={counts.fulfilled} />
-        <OverviewCard label="Rejected, all time" value={counts.rejected} />
+        <OverviewCard label="Waiting for Review" value={counts.pending.length} />
+        <OverviewCard label="Points Held by Waiting Requests" value={pendingPoints} />
+        <OverviewCard label="Fulfilled, All Time" value={counts.fulfilled} />
+        <OverviewCard label="Rejected, All Time" value={counts.rejected} />
       </section>
 
       <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Redemption requests</h3>
+            <h3 className="text-lg font-semibold text-gray-900">Redemption Requests</h3>
             <p className="text-sm text-gray-500">From technicians, contractors and suppliers. The person is notified when you decide.</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -220,7 +220,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
                       </p>
                     )}
                     <button type="button" onClick={() => setLookupUserId(lookupUserId === redemption.userId ? null : redemption.userId)} className="mt-2 text-xs font-semibold text-blue-700 underline">
-                      {lookupUserId === redemption.userId ? 'Hide earnings' : 'View earnings'}
+                      {lookupUserId === redemption.userId ? 'Hide Earnings' : 'View Earnings'}
                     </button>
                     {lookupUserId === redemption.userId && <EarningsPanel userId={redemption.userId} />}
                   </div>
@@ -240,10 +240,10 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
       </section>
 
       <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        <h3 className="text-lg font-semibold text-gray-900">Reward catalogue</h3>
+        <h3 className="text-lg font-semibold text-gray-900">Reward Catalogue</h3>
         <p className="text-sm text-gray-500">What people can currently redeem.</p>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
-          <CatalogueList title="Technician and contractor" items={TECHNICIAN_REWARDS.map(r => ({ id: r.id, title: r.title, sub: r.vendor, points: r.points }))} />
+          <CatalogueList title="Technician and Contractor" items={TECHNICIAN_REWARDS.map(r => ({ id: r.id, title: r.title, sub: r.vendor, points: r.points }))} />
           <CatalogueList title="Supplier" items={VENDOR_REWARDS.map(r => ({ id: r.id, title: r.title, sub: r.detail, points: r.points }))} />
         </div>
       </section>
@@ -252,7 +252,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
         <ConfirmModal
           title={`Fulfil ${fulfilTarget.rewardTitle}?`}
           body={`This spends ${fulfilTarget.pointsCost} of ${fulfilTarget.userName}'s points and tells them the reward is fulfilled.`}
-          confirmLabel="Fulfil reward"
+          confirmLabel="Fulfil Reward"
           onConfirm={() => review(fulfilTarget, 'approve')}
           onCancel={() => setFulfilTarget(null)}
         />
@@ -262,7 +262,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
         <ReasonModal
           title={`Reject ${rejectTarget.rewardTitle}`}
           description={`${rejectTarget.userName} will be told why, and their ${rejectTarget.pointsCost} points become available again.`}
-          confirmLabel="Reject request"
+          confirmLabel="Reject Request"
           onConfirm={(reason) => review(rejectTarget, 'reject', reason)}
           onCancel={() => setRejectTarget(null)}
         />

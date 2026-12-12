@@ -90,7 +90,7 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
         {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
         <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
           <button type="button" onClick={onClose} disabled={busy} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">Cancel</button>
-          <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{busy ? 'Saving…' : record ? 'Save changes' : 'Add equipment'}</button>
+          <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{busy ? 'Saving…' : record ? 'Save Changes' : 'Add Equipment'}</button>
         </div>
       </form>
     </Dialog>

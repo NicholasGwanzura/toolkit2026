@@ -114,7 +114,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
 
           {editing ? (
             <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-gray-200 bg-gray-50 p-4">
-              <h3 className="text-sm font-bold text-gray-900">Edit your profile</h3>
+              <h3 className="text-sm font-bold text-gray-900">Edit Your Profile</h3>
               <label className="block text-xs font-semibold uppercase text-gray-500">
                 Full name
                 <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal normal-case text-gray-900 outline-none focus:border-[#B45309]" />
@@ -130,7 +130,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
               {profileMessage?.kind === 'error' && <p role="alert" className="text-xs font-semibold text-red-600">{profileMessage.text}</p>}
               <div className="flex justify-end gap-2">
                 <button type="button" onClick={() => { setEditing(false); setName(user?.name ?? ''); setRegion(user?.region ?? ''); setProfileMessage(null); }} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800">Cancel</button>
-                <button type="submit" disabled={profileBusy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{profileBusy ? 'Saving…' : 'Save profile'}</button>
+                <button type="submit" disabled={profileBusy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{profileBusy ? 'Saving…' : 'Save Profile'}</button>
               </div>
             </form>
           ) : (
@@ -164,7 +164,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
             </div>
             {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-green-600">{profileMessage.text}</p>}
             <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">
-              <Pencil className="h-4 w-4" aria-hidden="true" /> Edit profile
+              <Pencil className="h-4 w-4" aria-hidden="true" /> Edit Profile
             </button>
           </div>
           )}

@@ -12,7 +12,7 @@ export async function loginViaForm(page: Page, email: string, password = PASSWOR
   await page.goto('/login');
   await page.getByLabel(/work or company email/i).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
 }
 
 /** Field wrapper used by the sign-up forms: a label followed by its control. */

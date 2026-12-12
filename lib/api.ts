@@ -414,6 +414,31 @@ export function fetchAllTechnicians(filters: TechnicianFilterInput = {}): Promis
   return fetcher<Technician[]>(`/api/technicians${qs ? `?${qs}` : ''}`);
 }
 
+export interface NationalCertificateEntry {
+  id: string;
+  kind: 'certificate' | 'id_card';
+  certificateNumber: string;
+  verificationToken: string;
+  issuedAt: string;
+  expiresAt: string;
+  issuedBy: string;
+  status: 'valid' | 'expired' | 'revoked' | 'superseded';
+  revokedAt: string | null;
+  revokedReason: string | null;
+  revokedBy: string | null;
+  supersededAt: string | null;
+}
+
+export interface NationalCertificatesResponse {
+  certificate: { current: NationalCertificateEntry | null; history: NationalCertificateEntry[] };
+  idCard: { current: NationalCertificateEntry | null; history: NationalCertificateEntry[] };
+  blockedReason: string | null;
+}
+
+export function useNationalCertificates(technicianId: string | undefined) {
+  return useSWR<NationalCertificatesResponse>(technicianId ? `/api/technicians/${technicianId}/national-certificate` : null, fetcher);
+}
+
 export function useTechnician(id: string | undefined) {
   return useSWR<Technician>(id ? `/api/technicians/${id}` : null, fetcher);
 }
@@ -1118,6 +1143,12 @@ export async function reviewCertificateRequest(
   action: 'approve' | 'reject' | 'issue',
 ): Promise<TrainerCertificateRequest> {
   const result = await post<TrainerCertificateRequest>(`/api/certificate-requests/${id}/${action}`);
+  await mutate('/api/certificate-requests');
+  return result;
+}
+
+export async function revokeCertificate(id: string, reason: string): Promise<TrainerCertificateRequest> {
+  const result = await post<TrainerCertificateRequest>(`/api/certificate-requests/${id}/revoke`, { reason });
   await mutate('/api/certificate-requests');
   return result;
 }

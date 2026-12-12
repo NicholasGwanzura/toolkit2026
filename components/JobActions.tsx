@@ -89,12 +89,12 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                 {job.status === 'scheduled' && (blocked ? (
                     <button type="button" onClick={() => setPanel(panel === 'checklist' ? 'none' : 'checklist')}
                         className={`${button} min-h-11 border-indigo-100 bg-indigo-50 text-indigo-700 hover:bg-indigo-100`}>
-                        <ListChecks className="h-3.5 w-3.5" /> Checklist ({outstanding.length} open)
+                        <ListChecks className="h-3.5 w-3.5" /> Checklist ({outstanding.length} Open)
                     </button>
                 ) : (
                     <button type="button" disabled={busy} onClick={() => run(() => updatePlannerJob(job.id, { status: 'in-progress' }))}
                         className={`${button} min-h-11 border-indigo-100 bg-indigo-50 text-indigo-700 hover:bg-indigo-100`}>
-                        <Play className="h-3.5 w-3.5" /> Start job
+                        <Play className="h-3.5 w-3.5" /> Start Job
                     </button>
                 ))}
                 {!(blocked && job.status === 'scheduled') && <button type="button" onClick={() => setPanel(panel === 'complete' ? 'none' : 'complete')}
@@ -113,7 +113,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                 </button>}
                 <button type="button" onClick={() => setPanel(panel === 'follow-up' ? 'none' : 'follow-up')}
                     className={`${button} min-h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>
-                    Needs follow-up
+                    Needs Follow-Up
                 </button>
                 {!isDone && (
                     <button type="button" onClick={() => setPanel(panel === 'edit' ? 'none' : 'edit')}
@@ -124,7 +124,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                 {!isDone && (
                     <button type="button" onClick={() => setPanel(panel === 'cancel' ? 'none' : 'cancel')}
                         className={`${button} min-h-11 border-rose-100 bg-white text-rose-700 hover:bg-rose-50`}>
-                        Cancel job
+                        Cancel Job
                     </button>
                 )}
             </div>}
@@ -182,7 +182,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                     )}
                     <button type="button" disabled={busy || !editDate || !editLocation.trim()} onClick={saveEdit}
                         className="w-full rounded-lg bg-[#B45309] px-3 py-2 text-xs font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">
-                        {busy ? 'Saving…' : 'Save changes'}
+                        {busy ? 'Saving…' : 'Save Changes'}
                     </button>
                 </div>
             )}
@@ -219,7 +219,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                     )}
                     <button type="button" disabled={busy || !note.trim() || (panel === 'complete' && newSystemIncomplete)} onClick={() => submitStatus(panel === 'complete' ? 'completed' : panel === 'cancel' ? 'cancelled' : 'follow-up')}
                         className="w-full rounded-lg bg-[#B45309] px-3 py-2 text-xs font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">
-                        {busy ? 'Saving…' : panel === 'complete' ? 'Mark job complete' : panel === 'cancel' ? 'Cancel this job' : 'Save follow-up'}
+                        {busy ? 'Saving…' : panel === 'complete' ? 'Mark Job Complete' : panel === 'cancel' ? 'Cancel This Job' : 'Save Follow-Up'}
                     </button>
                 </div>
             )}

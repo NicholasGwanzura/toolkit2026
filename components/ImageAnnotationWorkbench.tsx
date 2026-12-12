@@ -252,7 +252,7 @@ export function ImageAnnotationWorkbench() {
                         />
                     </label>
                     <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60">
-                        {locating ? 'Finding location…' : 'Use my location'}
+                        {locating ? 'Finding Location…' : 'Use My Location'}
                     </button>
 
                     <div className="border border-gray-200 bg-gray-50 p-4">
@@ -278,7 +278,7 @@ export function ImageAnnotationWorkbench() {
                             ))}
                             {imageDataUrl && (
                                 <button type="button" onClick={() => addMarker(50, 50)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#b45309]">
-                                    <Plus className="h-4 w-4" aria-hidden="true" /> Add marker at centre
+                                    <Plus className="h-4 w-4" aria-hidden="true" /> Add Marker at Centre
                                 </button>
                             )}
                         </div>
@@ -291,7 +291,7 @@ export function ImageAnnotationWorkbench() {
                         className="inline-flex items-center gap-2 bg-[#1C1917] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#292524] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <Save className="h-4 w-4" />
-                        Save annotated image
+                        Save Annotated Image
                     </button>
 
                     {notice && (
@@ -314,7 +314,7 @@ export function ImageAnnotationWorkbench() {
                 />
             </div>
             <div className="mt-6 border-t border-gray-200 pt-5">
-                <h3 className="text-sm font-semibold text-gray-800">Recently saved evidence</h3>
+                <h3 className="text-sm font-semibold text-gray-800">Recently Saved Evidence</h3>
                 {savedRecordsError ? (
                     <p className="mt-2 text-sm text-rose-700">Could not load saved evidence. Check your connection and refresh.</p>
                 ) : savedRecords.length === 0 ? (

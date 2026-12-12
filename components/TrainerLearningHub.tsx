@@ -151,7 +151,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
         <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-4">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Training calendar</p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">Upcoming sessions with venue and fees</h2>
+            <h2 className="mt-2 text-2xl font-bold text-gray-900">Upcoming Sessions with Venue and Fees</h2>
             <p className="mt-2 text-sm leading-6 text-gray-600">
               Anything you add here also appears in the public landing-page training schedule.
             </p>
@@ -205,21 +205,21 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
         <form onSubmit={handleSubmit} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-4">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">{editingId ? 'Edit session' : 'Add session'}</p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">{editingId ? 'Update this session' : 'Schedule a session'}</h2>
+            <h2 className="mt-2 text-2xl font-bold text-gray-900">{editingId ? 'Update This Session' : 'Schedule a Session'}</h2>
             <p className="mt-2 text-sm leading-6 text-gray-600">
               {editingId ? 'Change the details and save; the calendar updates immediately.' : 'Add the details, dates, venue, and fee.'}
             </p>
           </div>
 
           <div className="grid gap-4">
-            <Field label="Session title">
+            <Field label="Session Title">
               <input
                 value={form.title}
                 onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
                 className={INPUT}
               />
             </Field>
-            <Field label="Details and learner outcomes">
+            <Field label="Details and Learner Outcomes">
               <textarea
                 value={form.summary}
                 onChange={(event) => setForm((current) => ({ ...current, summary: event.target.value }))}
@@ -288,7 +288,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
               className="inline-flex items-center gap-2 bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {editingId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Schedule session'}
+              {submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Schedule Session'}
             </button>
             {editingId && (
               <button
@@ -297,7 +297,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
                 disabled={submitting}
                 className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Discard changes
+                Discard Changes
               </button>
             )}
           </div>
@@ -309,7 +309,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
           )}
         </form>
       </section>
-      <ConfirmModal open={toCancel !== null} title={`Cancel "${toCancel?.title ?? ''}"?`} description="It will be removed from the training calendar." confirmLabel="Cancel session" cancelLabel="Keep session" onConfirm={() => { if (toCancel) void handleCancelTraining(toCancel); }} onCancel={() => setToCancel(null)} />
+      <ConfirmModal open={toCancel !== null} title={`Cancel "${toCancel?.title ?? ''}"?`} description="It will be removed from the training calendar." confirmLabel="Cancel Session" cancelLabel="Keep Session" onConfirm={() => { if (toCancel) void handleCancelTraining(toCancel); }} onCancel={() => setToCancel(null)} />
     </div>
   );
 }

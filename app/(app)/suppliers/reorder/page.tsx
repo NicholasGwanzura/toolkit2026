@@ -119,7 +119,7 @@ export default function ReorderPage() {
             </div>
 
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-gray-900">Submit reorder request</h2>
+                <h2 className="text-base font-semibold text-gray-900">Submit Reorder Request</h2>
                 <p className="mt-1 text-sm text-gray-500">All fields except supplier notes are required.</p>
 
                 {successMsg && (
@@ -137,11 +137,11 @@ export default function ReorderPage() {
                 <form onSubmit={handleSubmit} className="mt-6 grid gap-5 md:grid-cols-2">
                     <fieldset id="reorder-gas" tabIndex={-1} aria-describedby={errors.gasType ? 'reorder-gasType-error' : undefined}>
                         <legend className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                            Gas type
+                            Gas Type
                         </legend>
                         <div className="mt-2">
                             <RefrigerantAutocomplete
-                                label="Gas type"
+                                label="Gas Type"
                                 value={refrigerant}
                                 onSelect={setRefrigerant}
                                 placeholder="Search refrigerant — e.g. R-410A, R-32…"
@@ -221,14 +221,14 @@ export default function ReorderPage() {
                             disabled={submitting}
                             className="inline-flex items-center gap-2 bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
                         >
-                            {submitting ? 'Submitting...' : 'Submit reorder request'}
+                            {submitting ? 'Submitting...' : 'Submit Reorder Request'}
                         </button>
                     </div>
                 </form>
             </div>
 
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-gray-900">Your reorder history</h2>
+                <h2 className="text-base font-semibold text-gray-900">Your Reorder History</h2>
                 <p className="mt-1 text-sm text-gray-500">{myReorders.length} request{myReorders.length !== 1 ? 's' : ''} linked to your account.</p>
 
                 {myReorders === undefined ? (
@@ -275,7 +275,7 @@ export default function ReorderPage() {
 
                                 {reorder.status === 'rejected' && reorder.rejectionReason && (
                                     <div className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                                        <span className="font-semibold">Rejection reason</span>
+                                        <span className="font-semibold">Rejection Reason</span>
                                         {reorder.rejectedBy && (
                                             <span className="ml-1 text-xs text-rose-500">({reorder.rejectedBy === 'hevacraz' ? 'HEVACRAZ' : 'NOU'})</span>
                                         )}

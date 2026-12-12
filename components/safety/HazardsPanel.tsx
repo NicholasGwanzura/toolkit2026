@@ -561,7 +561,7 @@ export default function HazardsPanel() {
                                         onClick={() => { setArticleSearch(''); setSelectedCategory(''); }}
                                         className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-700"
                                     >
-                                        Clear filters
+                                        Clear Filters
                                     </button>
                                 </div>
                             ) : (

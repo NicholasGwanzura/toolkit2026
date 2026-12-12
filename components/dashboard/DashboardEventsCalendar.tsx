@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { CalendarDays, MapPin, ArrowRight } from 'lucide-react';
+import { CalendarDays, MapPin } from 'lucide-react';
+import { Panel, PanelEmpty, PanelLoading } from './DashboardCard';
 import { useTrainingSessions } from '@/lib/api';
 
 function formatDate(value: string) {
@@ -20,37 +20,22 @@ export default function DashboardEventsCalendar() {
     .slice(0, 4);
 
   return (
-    <section className="overflow-hidden rounded-lg border border-[#E7E5E4] bg-white" aria-labelledby="dashboard-events-title">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E7E5E4] px-5 py-4">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
-            <CalendarDays className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 id="dashboard-events-title" className="text-base font-semibold text-[#1C1917]">Upcoming Events</h2>
-            <p className="mt-0.5 text-xs text-[#78716C]">Training sessions and events open to all dashboard users</p>
-          </div>
-        </div>
-        <Link href="/events" className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-[#D97706] hover:text-[#b45309] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]">
-          Open full calendar <ArrowRight className="h-4 w-4" aria-hidden="true" />
-        </Link>
-      </div>
-
+    <Panel id="dashboard-events" title="Upcoming Events" subtitle="Training sessions and events open to all dashboard users" action={{ href: '/events', label: 'Open Full Calendar' }}>
       {isLoading ? (
-        <p className="px-5 py-6 text-sm text-[#78716C]">Loading upcoming events…</p>
+        <PanelLoading label="Loading upcoming events" className="m-4 h-16" />
       ) : error ? (
-        <p role="alert" className="px-5 py-6 text-sm text-red-700">Events could not be loaded. Open the full calendar to try again.</p>
+        <p role="alert" className="px-5 py-6 text-sm text-red-800 sm:px-6">Events could not be loaded. Open the full calendar to try again.</p>
       ) : upcoming.length === 0 ? (
-        <p className="px-5 py-6 text-sm text-[#78716C]">No upcoming events are scheduled yet.</p>
+        <PanelEmpty icon={CalendarDays}>No upcoming events are scheduled yet.</PanelEmpty>
       ) : (
-        <ul className="divide-y divide-[#E7E5E4]">
+        <ul className="divide-y divide-[#E5E0DB]">
           {upcoming.map((session) => (
-            <li key={session.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <li key={session.id} className="flex flex-col gap-2 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-[#1C1917]">{session.title}</p>
-                <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#78716C]">{session.summary}</p>
+                <p className="mt-1 line-clamp-2 text-xs leading-5 text-[#57534E]">{session.summary}</p>
               </div>
-              <div className="shrink-0 space-y-1 text-xs text-[#57534E] sm:text-right">
+              <div className="shrink-0 space-y-1 text-xs text-[#44403C] sm:text-right">
                 <p>{formatDate(session.startDate)}{new Date(session.startDate).toDateString() !== new Date(session.endDate).toDateString() ? ` – ${formatDate(session.endDate)}` : ''}</p>
                 <p>{formatTime(session.startDate)} – {formatTime(session.endDate)}</p>
                 <p className="inline-flex items-center gap-1 sm:justify-end"><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{session.venue}, {session.province}</p>
@@ -59,6 +44,6 @@ export default function DashboardEventsCalendar() {
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }

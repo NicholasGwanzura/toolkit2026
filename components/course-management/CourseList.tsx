@@ -20,9 +20,9 @@ type Filter = 'all' | CourseStatus;
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'draft', label: 'Drafts' },
-  { id: 'pending_nou', label: 'Awaiting admin approval' },
+  { id: 'pending_nou', label: 'Awaiting Admin Approval' },
   { id: 'approved', label: 'Approved' },
-  { id: 'rejected', label: 'Needs changes' },
+  { id: 'rejected', label: 'Needs Changes' },
 ];
 
 const formatDate = (iso: string) => new Intl.DateTimeFormat('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
@@ -138,7 +138,7 @@ export function CourseList() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
             <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search courses" className="min-h-10 w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20" />
           </label>
-          <Button leadingIcon={Plus} onClick={() => setCreating(true)}>New course</Button>
+          <Button leadingIcon={Plus} onClick={() => setCreating(true)}>New Course</Button>
         </div>
       </div>
 
@@ -149,7 +149,7 @@ export function CourseList() {
           <BookOpen className="mx-auto h-9 w-9 text-gray-300" aria-hidden="true" />
           <p className="mt-3 font-semibold text-gray-800">{courses.length === 0 ? 'You have not created a course yet.' : 'No courses match.'}</p>
           <p className="mt-1 text-sm text-gray-600">{courses.length === 0 ? 'A course is a set of modules learners work through, then an exam.' : 'Change the filter or the search.'}</p>
-          {courses.length === 0 && <div className="mt-4"><Button leadingIcon={Plus} onClick={() => setCreating(true)}>Create your first course</Button></div>}
+          {courses.length === 0 && <div className="mt-4"><Button leadingIcon={Plus} onClick={() => setCreating(true)}>Create Your First Course</Button></div>}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
@@ -182,7 +182,7 @@ export function CourseList() {
                           <span className="whitespace-nowrap text-sm text-gray-700">{entry.enrolled} enrolled</span>
                           <span className="block text-xs text-gray-500">{entry.passRate === null ? 'no graded exams yet' : `${Math.round(entry.passRate)}% pass rate`}{entry.pendingGrading > 0 ? `, ${entry.pendingGrading} to grade` : ''}</span>
                         </>
-                      ) : <span className="text-xs text-gray-400">Not live</span>}
+                      ) : <span className="text-xs text-gray-400">Not Live</span>}
                     </TableCell>
                     <TableCell><span className="whitespace-nowrap text-xs text-gray-600">{formatDate(course.updatedAt)}</span></TableCell>
                     <TableCell>

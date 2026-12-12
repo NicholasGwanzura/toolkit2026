@@ -46,7 +46,7 @@ export default function AdminCocRequestsPage() {
         if (!(await confirm({
             title: `Approve the certificate for ${request.clientName}?`,
             description: `This issues certificate ${request.certificateNumber} to ${request.technicianName}. Anyone with the link or QR code can verify it.`,
-            confirmLabel: 'Approve and issue',
+            confirmLabel: 'Approve and Issue',
         }))) return;
         await handleReview(request.id, 'approve');
     };
@@ -100,7 +100,7 @@ export default function AdminCocRequestsPage() {
             <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
                 <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4">
                     <Clock className="h-4 w-4 text-amber-500" />
-                    <h2 className="text-sm font-semibold text-gray-900">Pending review ({pending.length})</h2>
+                    <h2 className="text-sm font-semibold text-gray-900">Pending Review ({pending.length})</h2>
                 </div>
 
                 {isLoading ? (
@@ -131,7 +131,7 @@ export default function AdminCocRequestsPage() {
                                             className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
                                         >
                                             <ChevronDown className={`h-3.5 w-3.5 transition ${expandedId === request.id ? 'rotate-180' : ''}`} />
-                                            Review file
+                                            Review File
                                         </button>
                                         <button
                                             onClick={() => {
@@ -373,7 +373,7 @@ function CocReviewDrilldown({
                             Cancel
                         </button>
                         <button type="button" onClick={onConfirmReject} disabled={busy} className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50">
-                            Confirm rejection
+                            Confirm Rejection
                         </button>
                     </div>
                 </div>

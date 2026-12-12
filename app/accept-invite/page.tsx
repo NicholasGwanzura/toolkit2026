@@ -102,7 +102,7 @@ function AcceptInviteContent() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: '#B45309' }}>
               HEVACRAZ / NOU
             </p>
-            <h1 className="text-xl font-bold" style={{ color: '#1C1917' }}>Accept your invite</h1>
+            <h1 className="text-xl font-bold" style={{ color: '#1C1917' }}>Accept Your Invite</h1>
           </div>
         </div>
 
@@ -117,7 +117,7 @@ function AcceptInviteContent() {
             <XCircle className="mx-auto mb-2 h-7 w-7 text-rose-500" />
             <p className="text-sm font-semibold text-rose-800">{loadError}</p>
             <Link href="/login" className="mt-3 inline-block text-sm font-semibold text-[#B45309]">
-              Go to login
+              Go to Login
             </Link>
           </div>
         )}
@@ -133,13 +133,13 @@ function AcceptInviteContent() {
             </div>
 
             <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-4">
-              <FormField id="invite-name" label="Full name" required error={fields.errorFor('invite-name')}>
+              <FormField id="invite-name" label="Full Name" required error={fields.errorFor('invite-name')}>
                 <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
               </FormField>
               <FormField id="invite-password" label="Password" required error={fields.errorFor('invite-password')} hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}>
                 <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
               </FormField>
-              <FormField id="invite-confirm" label="Confirm password" required error={fields.errorFor('invite-confirm')}>
+              <FormField id="invite-confirm" label="Confirm Password" required error={fields.errorFor('invite-confirm')}>
                 <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputClass} />
               </FormField>
 
@@ -151,7 +151,7 @@ function AcceptInviteContent() {
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#92400E] disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
-                Create account
+                Create Account
               </button>
             </form>
           </>

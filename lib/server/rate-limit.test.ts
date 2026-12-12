@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { checkRateLimit, getClientIp } from './rate-limit';
+import { checkRateLimit, failedLookupBlocked, getClientIp, publicLookupLimit, recordFailedLookup } from './rate-limit';
 
 const req = (headers: Record<string, string>) => new Request('https://example.test/', { headers });
 
@@ -52,5 +52,26 @@ describe('unknown client IP', () => {
     const key = `login:${getClientIp(req({}))}`;
     for (let i = 0; i < 31; i++) expect(await checkRateLimit(key, 30, 60_000)).toBe(true);
     expect(warn.mock.calls.length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('public lookup limits', () => {
+  it('apply the normal limit to an unknown address, not the lenient one', async () => {
+    const name = `t${Math.random()}`;
+    const anon = new Request('https://example.test/');
+    const results: Array<Response | null> = [];
+    for (let i = 0; i < 4; i++) results.push(await publicLookupLimit(anon, name, 3));
+    expect(results.slice(0, 3)).toEqual([null, null, null]);
+    expect(results[3]?.status).toBe(429);
+  });
+
+  it('cuts off a visitor after repeated failed lookups, separately from the general limit', async () => {
+    const name = `t${Math.random()}`;
+    const visitor = new Request('https://example.test/', { headers: { 'x-real-ip': '41.60.9.9' } });
+    expect(await failedLookupBlocked(visitor, name, 3)).toBeNull();
+    for (let i = 0; i < 3; i++) await recordFailedLookup(visitor, name, 3);
+    expect((await failedLookupBlocked(visitor, name, 3))?.status).toBe(429);
+    const other = new Request('https://example.test/', { headers: { 'x-real-ip': '41.60.9.10' } });
+    expect(await failedLookupBlocked(other, name, 3)).toBeNull();
   });
 });

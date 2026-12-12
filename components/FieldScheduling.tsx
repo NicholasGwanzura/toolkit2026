@@ -209,7 +209,7 @@ export default function FieldScheduling() {
                         {bookingError && <p role="alert" className="text-sm font-medium text-rose-700">{bookingError}</p>}
                         <div className="flex justify-end gap-2">
                             <button type="button" onClick={() => setBooking(null)} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800">Cancel</button>
-                            <button type="submit" disabled={schedulingId !== null} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{schedulingId ? 'Scheduling…' : 'Create job'}</button>
+                            <button type="submit" disabled={schedulingId !== null} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{schedulingId ? 'Scheduling…' : 'Create Job'}</button>
                         </div>
                     </form>
                 )}
@@ -278,7 +278,7 @@ export default function FieldScheduling() {
                                     onClick={() => setScope(prev => (prev === 'own' ? 'fleet' : 'own'))}
                                     className="flex w-full items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:bg-white"
                                 >
-                                    {scope === 'own' ? 'Own equipment' : 'Fleet view'}
+                                    {scope === 'own' ? 'Own Equipment' : 'Fleet View'}
                                     <TimerReset className="h-4 w-4 text-gray-400" />
                                 </button>
                             </div>
@@ -327,7 +327,7 @@ export default function FieldScheduling() {
                                 <p className="text-sm text-gray-500">Maintenance view with predictive actions.</p>
                             </div>
                             <button type="button" onClick={() => setAdding(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white transition hover:bg-[#92400E]">
-                                <Plus className="h-4 w-4" aria-hidden="true" /> Add equipment
+                                <Plus className="h-4 w-4" aria-hidden="true" /> Add Equipment
                             </button>
                         </div>
 
@@ -401,7 +401,7 @@ export default function FieldScheduling() {
                                     <>
                                         <p>No equipment is on your register yet.</p>
                                         <button type="button" onClick={() => setAdding(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 transition hover:bg-gray-50">
-                                            <Plus className="h-4 w-4" aria-hidden="true" /> Add your first equipment
+                                            <Plus className="h-4 w-4" aria-hidden="true" /> Add Your First Equipment
                                         </button>
                                     </>
                                 ) : 'No equipment matches the current filters.'}

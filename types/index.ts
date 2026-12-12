@@ -595,6 +595,11 @@ export interface TrainerCertificateRequest {
   adminReviewer?: string;
   certificateNumber?: string;
   issuedAt?: string;
+  /** Fixed when the certificate was issued. */
+  expiresAt?: string;
+  revokedAt?: string;
+  revokedReason?: string;
+  revokedBy?: string;
   verificationToken?: string;
   verificationUrl?: string;
   cpdCredits?: number;
@@ -1059,7 +1064,13 @@ export interface CertificateRecord {
   expiryDate: string;
   verificationToken: string;
   verificationUrl: string;
-  status: 'valid' | 'expired' | 'revoked' | 'pending';
+  status: 'valid' | 'expired' | 'revoked' | 'pending' | 'superseded';
+  revokedAt?: string;
+  revokedReason?: string;
+  /** Set for national certificates and ID cards (not for training certificates). */
+  kind?: 'certificate' | 'id_card';
+  registrationNumber?: string;
+  licenceClasses?: string[];
 }
 
 export interface GasUsageByJobTypeEntry {

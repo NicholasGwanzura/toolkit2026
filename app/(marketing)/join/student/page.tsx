@@ -1,8 +1,9 @@
 'use client';
 
+import { Button } from '@/components/marketing/Button';
 import Link from 'next/link';
 import { useState } from 'react';
-import { GraduationCap, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
+import { GraduationCap, ArrowLeft, Loader2 } from 'lucide-react';
 import { createStudentApplication } from '@/lib/api';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
@@ -33,7 +34,7 @@ const FIELDS_OF_STUDY = [
 
 export default function JoinStudentPage() {
   if (!SELF_SIGNUP_OPEN.student) {
-    return <SignupClosedNotice title="Student registration is closed" accent="#5A7D5A" />;
+    return <SignupClosedNotice title="Student Registration Is Closed" accent="#5A7D5A" />;
   }
 
   return <JoinStudentForm />;
@@ -118,26 +119,25 @@ function JoinStudentForm() {
             className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#1C1917] transition-colors mb-5"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to paths
+            Back to Paths
           </Link>
           <div className="flex items-start gap-4">
             <div
-              className="shrink-0 p-2.5 mt-1 rounded-lg"
+              className="shrink-0 p-2.5 mt-1 rounded-md"
               style={{ backgroundColor: 'rgba(90,125,90,0.12)', color: '#5A7D5A' }}
             >
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
               <p className="text-[#5A7D5A] text-[11px] font-semibold tracking-[0.22em] uppercase mb-2">
-                Student Registration
+                Student registration
               </p>
-              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight leading-[1.1]" style={{ color: '#1C1917' }}>
-                Verify your Polytechnic
-                <br className="hidden sm:block" /> enrolment
+              <h1 className="text-3xl sm:text-4xl font-bold tracking-tight " style={{ color: '#1C1917' }}>
+                Verify Your Polytechnic Enrolment
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
-                The $7/year Student plan is for currently-enrolled Polytechnic students in Zimbabwe.
-                After you confirm your email you can upload your student ID; our team verifies within two working days.
+                The $7/year Student plan is for currently enrolled Polytechnic students in Zimbabwe.
+                After you confirm your email you can upload your student ID. Our team verifies it within two working days.
               </p>
             </div>
           </div>
@@ -146,7 +146,7 @@ function JoinStudentForm() {
 
       <section className="pb-20 sm:pb-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border p-6 sm:p-8 rounded-xl" style={{ borderColor: '#E5E0DB' }}>
+          <div className="bg-white border p-6 sm:p-8 rounded-lg" style={{ borderColor: '#E5E0DB' }}>
             {application ? (
               <ApplicationSubmittedNotice
                 name={application.firstName}
@@ -161,26 +161,26 @@ function JoinStudentForm() {
                 <RequiredNote />
                 <fieldset className="space-y-5">
                   <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
-                    Your details
+                    Your Details
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <FormField id="firstName" label="First name" required error={fields.errorFor('firstName')}>
+                    <FormField id="firstName" label="First Name" required error={fields.errorFor('firstName')}>
                       <input
                         autoComplete="given-name"
                         type="text"
                         value={form.firstName}
                         onChange={(e) => update('firstName', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
-                    <FormField id="lastName" label="Last name" required error={fields.errorFor('lastName')}>
+                    <FormField id="lastName" label="Last Name" required error={fields.errorFor('lastName')}>
                       <input
                         autoComplete="family-name"
                         type="text"
                         value={form.lastName}
                         onChange={(e) => update('lastName', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
@@ -192,7 +192,7 @@ function JoinStudentForm() {
                         type="email"
                         value={form.email}
                         onChange={(e) => update('email', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
@@ -203,7 +203,7 @@ function JoinStudentForm() {
                         placeholder="+263..."
                         value={form.phone}
                         onChange={(e) => update('phone', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
@@ -216,18 +216,18 @@ function JoinStudentForm() {
                         minLength={8}
                         value={form.password}
                         onChange={(e) => update('password', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
-                    <FormField id="confirmPassword" label="Confirm password" required error={fields.errorFor('confirmPassword')}>
+                    <FormField id="confirmPassword" label="Confirm Password" required error={fields.errorFor('confirmPassword')}>
                       <input
                         autoComplete="new-password"
                         type="password"
                         minLength={8}
                         value={form.confirmPassword}
                         onChange={(e) => update('confirmPassword', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
@@ -246,7 +246,7 @@ function JoinStudentForm() {
                       <select
                         value={form.polytech}
                         onChange={(e) => update('polytech', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       >
                         <option value="">Select...</option>
@@ -255,11 +255,11 @@ function JoinStudentForm() {
                         ))}
                       </select>
                     </FormField>
-                    <FormField id="fieldOfStudy" label="Field of study" required error={fields.errorFor('fieldOfStudy')}>
+                    <FormField id="fieldOfStudy" label="Field of Study" required error={fields.errorFor('fieldOfStudy')}>
                       <select
                         value={form.fieldOfStudy}
                         onChange={(e) => update('fieldOfStudy', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       >
                         <option value="">Select...</option>
@@ -273,7 +273,7 @@ function JoinStudentForm() {
                     <select
                       value={form.province}
                       onChange={(e) => update('province', e.target.value)}
-                      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                       style={{ borderColor: '#E5E0DB' }}
                     >
                       <option value="">Select...</option>
@@ -283,28 +283,28 @@ function JoinStudentForm() {
                     </select>
                   </FormField>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <FormField id="studentId" label="Student ID number" required error={fields.errorFor('studentId')}>
+                    <FormField id="studentId" label="Student ID Number" required error={fields.errorFor('studentId')}>
                       <input
                         type="text"
                         value={form.studentId}
                         onChange={(e) => update('studentId', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
-                    <FormField id="enrolmentYear" label="Enrolment year" required error={fields.errorFor('enrolmentYear')}>
+                    <FormField id="enrolmentYear" label="Enrolment Year" required error={fields.errorFor('enrolmentYear')}>
                       <input
                         type="number"
                         min={2020}
                         max={new Date().getFullYear() + 1}
                         value={form.enrolmentYear}
                         onChange={(e) => update('enrolmentYear', Number(e.target.value))}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
                         style={{ borderColor: '#E5E0DB' }}
                       />
                     </FormField>
                   </div>
-                  <div className="rounded-lg border p-4 text-sm leading-6" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9', color: '#44403C' }}>
+                  <div className="rounded-md border p-4 text-sm leading-6" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9', color: '#44403C' }}>
                     <strong style={{ color: '#1C1917' }}>Your student ID comes next.</strong> After you submit, we email you a link. When you
                     confirm your email you can upload your student ID or enrolment letter (PDF, JPG or PNG, up to 5 MB).
                   </div>
@@ -321,24 +321,16 @@ function JoinStudentForm() {
                 <FormProblems count={fields.invalidCount} error={error} />
 
                 <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
-                    style={{ backgroundColor: '#5A7D5A' }}
-                  >
+                  <Button type="submit" disabled={submitting}>
                     {submitting ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                         Submitting...
                       </>
                     ) : (
-                      <>
-                        Submit application
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                      </>
+                      'Submit Application'
                     )}
-                  </button>
+                  </Button>
                   <p className="text-xs text-gray-500">
                     No payment is taken through this form. The HEVACRAZ team reviews every application.
                   </p>

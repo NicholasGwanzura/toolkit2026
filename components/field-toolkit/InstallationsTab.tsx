@@ -222,7 +222,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
       />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-[#1C1917]">Installation records</h2>
+          <h2 className="text-xl font-bold tracking-tight text-[#1C1917]">Installation Records</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-[#78716C]">
             File the site work, attach evidence photos and request a Certificate of Conformity once the checklist is complete.
           </p>
@@ -239,16 +239,16 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
           className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#D97706]/30 transition hover:bg-[#92400E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
         >
           <PlusCircle className="h-4 w-4" aria-hidden="true" />
-          Record installation
+          Record Installation
         </button>
       </div>
 
       {summary.total > 0 && (
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Metric label="Total" value={summary.total} icon={PackageCheck} hint="All installation records" />
-        <Metric label="Pending review" value={summary.pending} icon={Clock} hint="Waiting for administrator" tone="amber" />
-        <Metric label="COC pending" value={summary.cocPending} icon={FileCheck} hint="With the review team" tone="blue" />
-        <Metric label="COC ready" value={summary.cocReady} icon={CheckCircle2} hint="Certificates issued" tone="emerald" />
+        <Metric label="Pending Review" value={summary.pending} icon={Clock} hint="Waiting for administrator" tone="amber" />
+        <Metric label="COC Pending" value={summary.cocPending} icon={FileCheck} hint="With the review team" tone="blue" />
+        <Metric label="COC Ready" value={summary.cocReady} icon={CheckCircle2} hint="Certificates issued" tone="emerald" />
       </div>
       )}
 
@@ -313,7 +313,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title="Record an installation"
+        title="Record an Installation"
         description={user ? `Saving as ${user.name}. Attach the checklist and evidence photos before requesting a COC.` : 'Attach the checklist and evidence photos before requesting a COC.'}
         icon={<ClipboardCheck className="h-5 w-5" />}
         footer={
@@ -325,7 +325,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
               </button>
               <button type="submit" form="new-installation" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E]">
                 <Save className="h-4 w-4" aria-hidden="true" />
-                Save installation
+                Save Installation
               </button>
             </div>
           </div>
@@ -339,24 +339,24 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
                 ? `Checklist attached${checklist.reference ? ` (filled in for ${checklist.reference})` : ''}: ${checklist.completedItems} of ${checklist.totalItems} items${checklistComplete ? '' : '. A COC needs every item answered.'}`
                 : 'No checklist attached yet. Complete one first if you will need a COC.'}
             </span>
-            <button type="button" onClick={onGoToChecklist} className="font-semibold text-[#b45309] underline underline-offset-2">{checklist ? 'Review checklist' : 'Open checklist'}</button>
+            <button type="button" onClick={onGoToChecklist} className="font-semibold text-[#b45309] underline underline-offset-2">{checklist ? 'Review Checklist' : 'Open Checklist'}</button>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Field label="Client name" htmlFor="inst-client">
+            <Field label="Client Name" htmlFor="inst-client">
               <input id="inst-client" required aria-invalid={Boolean(errors.clientName)} value={form.clientName} onChange={e => { setForm({ ...form, clientName: e.target.value }); setErrors(prev => ({ ...prev, clientName: '' })); }} className={inputClass} placeholder="Shoprite Bulawayo" />
               {errors.clientName && <p role="alert" className="text-xs text-rose-700">{errors.clientName}</p>}
             </Field>
-            <Field label="Site location" htmlFor="inst-location">
+            <Field label="Site Location" htmlFor="inst-location">
               <input id="inst-location" required aria-invalid={Boolean(errors.location)} value={form.location} onChange={e => { setForm({ ...form, location: e.target.value }); setErrors(prev => ({ ...prev, location: '' })); }} className={inputClass} placeholder="Town or site address" />
               {errors.location && <p role="alert" className="text-xs text-rose-700">{errors.location}</p>}
             </Field>
-            <Field label="Job type" htmlFor="inst-type">
+            <Field label="Job Type" htmlFor="inst-type">
               <select id="inst-type" value={form.jobType} onChange={e => setForm({ ...form, jobType: e.target.value as JobType })} className={inputClass}>
                 {JOB_TYPE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </Field>
-            <Field label="Floor space (m²)" htmlFor="inst-floor">
+            <Field label="Floor Space (M²)" htmlFor="inst-floor">
               <div className="relative">
                 <Ruler className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
                 <input id="inst-floor" type="number" min="0" step="any" value={form.floorSpace} onChange={e => setForm({ ...form, floorSpace: e.target.value })} className={`${inputClass} pl-10`} placeholder="24" inputMode="decimal" />
@@ -364,7 +364,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
             </Field>
           </div>
 
-          <Field label="Job details" htmlFor="inst-details">
+          <Field label="Job Details" htmlFor="inst-details">
             <textarea id="inst-details" required aria-invalid={Boolean(errors.jobDetails)} rows={4} value={form.jobDetails} onChange={e => { setForm({ ...form, jobDetails: e.target.value }); setErrors(prev => ({ ...prev, jobDetails: '' })); }} className="w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20" placeholder="Equipment, commissioning notes, pressure and vacuum checks, handover status." />
           </Field>
           {errors.jobDetails && <p role="alert" className="text-xs text-rose-700">{errors.jobDetails}</p>}
@@ -373,7 +373,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addPhotos} className="hidden" aria-label="Add evidence photos" />
             <button type="button" onClick={() => fileInput.current?.click()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-dashed border-[#D6D3D1] bg-[#FAFAF9] px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:border-[#D97706] hover:text-[#b45309]">
               <Camera className="h-4 w-4" aria-hidden="true" />
-              {formPhotos.length > 0 ? `${formPhotos.length} of ${MAX_PHOTOS} photos · add more` : 'Add evidence photos'}
+              {formPhotos.length > 0 ? `${formPhotos.length} of ${MAX_PHOTOS} photos · add more` : 'Add Evidence Photos'}
             </button>
             {formPhotos.length > 0 && (
               <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-5">
@@ -444,10 +444,10 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
 
   const statusClass = installation.status === 'approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : installation.status === 'rejected' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700';
   const coc = installation.cocApproved
-    ? { label: 'COC ready', className: 'border-emerald-200 bg-emerald-50 text-emerald-700', icon: CheckCircle2 }
+    ? { label: 'COC Ready', className: 'border-emerald-200 bg-emerald-50 text-emerald-700', icon: CheckCircle2 }
     : installation.cocRequested
-      ? { label: 'COC pending', className: 'border-blue-200 bg-blue-50 text-blue-700', icon: Clock }
-      : { label: 'COC not requested', className: 'border-[#E7E5E4] bg-[#FAFAF9] text-[#57534E]', icon: FileCheck };
+      ? { label: 'COC Pending', className: 'border-blue-200 bg-blue-50 text-blue-700', icon: Clock }
+      : { label: 'COC Not Requested', className: 'border-[#E7E5E4] bg-[#FAFAF9] text-[#57534E]', icon: FileCheck };
   const CocIcon = coc.icon;
   const snapshot = installation.checklistSnapshot;
   const checklistComplete = snapshot ? snapshot.completedItems === snapshot.totalItems : false;
@@ -484,7 +484,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#1C1917] transition hover:border-[#D97706]"
             >
               <CheckSquare className="h-4 w-4" aria-hidden="true" />
-              {savedChecklist ? 'Attach saved checklist' : 'Fill in checklist'}
+              {savedChecklist ? 'Attach Saved Checklist' : 'Fill in Checklist'}
             </button>
           )}
           {!installation.cocRequested && (
@@ -495,7 +495,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FileCheck className="h-4 w-4" aria-hidden="true" />
-              {checklistComplete ? 'Request COC' : 'Checklist incomplete'}
+              {checklistComplete ? 'Request COC' : 'Checklist Incomplete'}
             </button>
           )}
           {installation.cocRequested && !installation.cocApproved && (
@@ -510,14 +510,14 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
       <Modal
         open={attachOpen}
         onClose={() => setAttachOpen(false)}
-        title="Attach the saved checklist?"
+        title="Attach the Saved Checklist?"
         description={`${installation.clientName} · ${new Date(installation.installationDate).toLocaleDateString('en-ZW')}`}
         icon={<CheckSquare className="h-5 w-5" />}
         size="sm"
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <button type="button" onClick={() => setAttachOpen(false)} className="min-h-11 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#57534E]">Cancel</button>
-            <button type="button" onClick={() => { setAttachOpen(false); onAttachChecklist(installation); }} className="min-h-11 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white hover:bg-[#92400E]">Attach checklist</button>
+            <button type="button" onClick={() => { setAttachOpen(false); onAttachChecklist(installation); }} className="min-h-11 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white hover:bg-[#92400E]">Attach Checklist</button>
           </div>
         }
       >
@@ -576,7 +576,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FileCheck className="h-4 w-4" aria-hidden="true" />
-              Send for review
+              Send for Review
             </button>
           </div>
         }

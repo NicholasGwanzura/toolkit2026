@@ -25,3 +25,4 @@ export * from './email-log';
 export * from './contractors';
 export * from './registration-applications';
 export * from './notifications';
+export * from './national-certificates';

@@ -74,7 +74,7 @@ export default function AdminInvitesPage() {
     if (!(await confirm({
       title: `Revoke the invite to ${to}?`,
       description: `The link already sent to ${to} will stop working. You would need to create a new invite.`,
-      confirmLabel: 'Revoke invite',
+      confirmLabel: 'Revoke Invite',
       variant: 'danger',
     }))) return;
     setError(null);
@@ -190,14 +190,14 @@ export default function AdminInvitesPage() {
             className="inline-flex items-center gap-2 bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
           >
             <UserPlus className="h-4 w-4" />
-            {submitting ? 'Creating…' : 'Create invite'}
+            {submitting ? 'Creating…' : 'Create Invite'}
           </button>
         </div>
       </form>
 
       <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">All invites</h2>
+          <h2 className="text-sm font-semibold text-gray-900">All Invites</h2>
           <div className="flex flex-wrap gap-2">
             <input
               type="search"
@@ -264,7 +264,7 @@ export default function AdminInvitesPage() {
                           className="inline-flex items-center gap-1.5 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
                         >
                           {copiedId === invite.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
-                          {copiedId === invite.id ? 'Copied' : 'Copy link'}
+                          {copiedId === invite.id ? 'Copied' : 'Copy Link'}
                         </button>
                         <button
                           onClick={() => void handleRevoke(invite.id, invite.email)}

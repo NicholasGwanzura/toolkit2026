@@ -127,7 +127,7 @@ export interface SupplierReorder {
 // ---------------------------------------------------------------------------
 
 export type VerificationMethod = 'reg_number' | 'qr' | 'name';
-export type VerificationResult = 'valid' | 'expired' | 'revoked' | 'not_found';
+export type VerificationResult = 'valid' | 'expired' | 'revoked' | 'not_found' | 'not_verified';
 
 export interface TechnicianVerification {
     id: string;

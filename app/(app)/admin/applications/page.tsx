@@ -56,7 +56,7 @@ type Lane = 'students' | 'technicians' | 'professionals' | 'suppliers';
 type StatusFilter = 'open' | 'approved' | 'rejected' | 'all';
 
 const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
-  { id: 'open', label: 'Needs action' },
+  { id: 'open', label: 'Needs Action' },
   { id: 'approved', label: 'Approved' },
   { id: 'rejected', label: 'Rejected' },
   { id: 'all', label: 'All' },
@@ -65,7 +65,7 @@ const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
 const LANE_META: Record<Lane, { label: string; icon: React.ComponentType<{ className?: string }>; accent: string }> = {
   students: { label: 'Students', icon: GraduationCap, accent: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
   technicians: { label: 'Technicians', icon: Wrench, accent: 'text-blue-700 bg-blue-50 border-blue-200' },
-  professionals: { label: 'Trainers, lecturers & contractors', icon: UserRoundCog, accent: 'text-violet-700 bg-violet-50 border-violet-200' },
+  professionals: { label: 'Trainers, Lecturers & Contractors', icon: UserRoundCog, accent: 'text-violet-700 bg-violet-50 border-violet-200' },
   suppliers: { label: 'Suppliers', icon: Building2, accent: 'text-amber-700 bg-amber-50 border-amber-200' },
 };
 
@@ -199,7 +199,7 @@ function ApplicationsQueue() {
     if (!linkToExisting && !(await confirm({
       title: `Approve ${name}?`,
       description: approvalConsequence(lane, name),
-      confirmLabel: 'Approve application',
+      confirmLabel: 'Approve Application',
     }))) return;
     setActing(true);
     setActionError(null);
@@ -585,7 +585,7 @@ function TechnicianRow({
             <MetaLine icon={Phone}>{app.contactNumber}</MetaLine>
             <MetaLine icon={ShieldCheck}>{app.registrationNumber}</MetaLine>
             <Link href={`/admin/applicants/${app.id}`} className="text-xs font-semibold text-blue-700 hover:underline">
-              Full review page
+              Full Review Page
             </Link>
           </div>
           <p className="text-xs text-gray-500">

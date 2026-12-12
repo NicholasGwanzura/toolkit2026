@@ -112,40 +112,40 @@ export default function ContractorOnboardingPage() {
     <main className="mx-auto max-w-3xl p-4 py-10 sm:p-8">
       <div className="mb-7">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Contractor onboarding</p>
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">Complete your contractor profile</h1>
+        <h1 className="mt-2 text-3xl font-bold text-gray-900">Complete Your Contractor Profile</h1>
         <p className="mt-2 text-gray-600">Tell us about your business and the work you do, so HEVACRAZ and NOU can match you to the right opportunities.</p>
       </div>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <Field name="companyName" label="Company name *" error={errors.companyName}>
+          <Field name="companyName" label="Company Name *" error={errors.companyName}>
             <input type="text" {...control('companyName')} value={form.companyName} onChange={(e) => set('companyName', e.target.value)} autoComplete="organization" />
           </Field>
-          <Field name="contactName" label="Contact name *" error={errors.contactName}>
+          <Field name="contactName" label="Contact Name *" error={errors.contactName}>
             <input type="text" {...control('contactName')} value={contactName} onChange={(e) => set('contactName', e.target.value)} autoComplete="name" />
           </Field>
           <Field name="phone" label="Phone *" error={errors.phone}>
             <input type="tel" {...control('phone')} value={form.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
           </Field>
-          <Field name="tradeSpecialization" label="Trade specialization *" error={errors.tradeSpecialization}>
+          <Field name="tradeSpecialization" label="Trade Specialization *" error={errors.tradeSpecialization}>
             <select {...control('tradeSpecialization')} value={form.tradeSpecialization} onChange={(e) => set('tradeSpecialization', e.target.value)}>
               <option value="">Select specialization</option>
               {TRADE_SPECIALIZATIONS.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </Field>
-          <Field name="yearsInOperation" label="Years in operation *" error={errors.yearsInOperation}>
+          <Field name="yearsInOperation" label="Years in Operation *" error={errors.yearsInOperation}>
             <select {...control('yearsInOperation')} value={form.yearsInOperation} onChange={(e) => set('yearsInOperation', e.target.value)}>
               <option value="">Select range</option>
               {YEARS_OPTIONS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </Field>
-          <Field name="teamSize" label="Team size *" error={errors.teamSize}>
+          <Field name="teamSize" label="Team Size *" error={errors.teamSize}>
             <select {...control('teamSize')} value={form.teamSize} onChange={(e) => set('teamSize', e.target.value)}>
               <option value="">Select range</option>
               {TEAM_SIZE_OPTIONS.map((t) => <option key={t} value={t}>{t}</option>)}
             </select>
           </Field>
-          <Field name="hasSafetyCertification" label="Safety certification on file? *" error={errors.hasSafetyCertification}>
+          <Field name="hasSafetyCertification" label="Safety Certification on File? *" error={errors.hasSafetyCertification}>
             <select {...control('hasSafetyCertification')} value={form.hasSafetyCertification} onChange={(e) => set('hasSafetyCertification', e.target.value)}>
               <option value="">Select an answer</option>
               {CERTIFICATION_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -154,7 +154,7 @@ export default function ContractorOnboardingPage() {
         </div>
 
         <fieldset id="contractor-servicesOffered" tabIndex={-1} aria-describedby={errors.servicesOffered ? 'contractor-servicesOffered-error' : undefined}>
-          <legend className="mb-2 block text-sm font-medium text-gray-700">Services offered * (select all that apply)</legend>
+          <legend className="mb-2 block text-sm font-medium text-gray-700">Services Offered * (Select All That Apply)</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {SERVICE_OPTIONS.map((service) => (
               <label key={service} className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
@@ -175,7 +175,7 @@ export default function ContractorOnboardingPage() {
 
         <div className="flex justify-end">
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60">
-            {submitting ? 'Submitting…' : 'Submit profile'}
+            {submitting ? 'Submitting…' : 'Submit Profile'}
           </button>
         </div>
       </form>

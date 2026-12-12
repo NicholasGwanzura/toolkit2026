@@ -5,7 +5,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { sql } from 'drizzle-orm';
 import * as schema from '../db/schema/index';
 import { hashPassword } from '../lib/server/password';
-import { PASSWORD, REORDER, TECHNICIANS, USERS } from './users';
+import { CERTIFICATE, PASSWORD, REORDER, TECHNICIANS, USERS } from './users';
 
 const connectionString = process.env.DATABASE_URL ?? 'postgres://postgres@localhost:5544/coolpro_e2e';
 const host = new URL(connectionString).hostname;
@@ -96,6 +96,28 @@ async function main() {
     purpose: 'Restock for the winter servicing season',
     reorderType: 'purchase',
     status: 'pending_hevacraz',
+  });
+
+  // One issued certificate the revocation spec can check, revoke and re-check.
+  const [holder] = await db.select().from(schema.technicians).limit(1);
+  const issuedAt = new Date();
+  await db.insert(schema.trainerCertificateRequests).values({
+    technicianId: holder.id,
+    technicianName: holder.name,
+    technicianRegistrationNumber: holder.registrationNumber,
+    technicianCompany: 'E2E Cooling',
+    trainerName: USERS.trainer.name,
+    trainerEmail: USERS.trainer.email,
+    courseTitle: 'Revocation Course',
+    examDate: issuedAt.toISOString().slice(0, 10),
+    theoryScore: 80,
+    practicalScore: 80,
+    overallScore: 80,
+    status: 'issued',
+    issuedAt,
+    expiresAt: new Date(Date.UTC(issuedAt.getUTCFullYear() + 2, issuedAt.getUTCMonth(), Math.min(issuedAt.getUTCDate(), 28))),
+    certificateNumber: CERTIFICATE.number,
+    verificationToken: CERTIFICATE.token,
   });
 
   console.log('[e2e/seed] database seeded');

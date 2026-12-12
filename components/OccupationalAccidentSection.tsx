@@ -383,7 +383,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
             {!isAdmin && (queue.items.length > 0 || queue.storageProblem) && (
                 <div className="border-b border-stone-200 p-4">
                     <WaitingToSync
-                        label="Incident reports"
+                        label="Incident Reports"
                         items={queue.items.map(item => ({ ref: item.ref, title: item.payload.jobSite, detail: `${item.payload.severity}, ${item.payload.clientName}`, savedAt: item.savedAt, problem: queue.failed[item.ref] }))}
                         isOnline={queue.isOnline}
                         syncing={queue.syncing}

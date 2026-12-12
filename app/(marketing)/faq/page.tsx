@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, GraduationCap, Wrench, Factory, HelpCircle } from 'lucide-react';
+import { GraduationCap, Wrench, Factory, HelpCircle, Plus, Minus } from 'lucide-react';
 import { FinalCTA } from '@/components/marketing/FinalCTA';
 import { APPLICANT_ROLES } from '@/lib/application-roles';
 
@@ -19,7 +19,7 @@ const FAQS: FAQ[] = [
     category: 'general',
     question: 'How do I become a certified HEVACRAZ member?',
     answer:
-      'Register on our platform, submit your qualifications, and complete the verification process. Once approved, you receive your certification and access to all member tools. Start at the Join page to pick the right track for you.',
+      'Register on the platform, submit your qualifications and complete the verification process. Once approved, you receive your certification and access to the member tools. Start at the Join page and choose the track that applies to you.',
   },
   {
     category: 'general',
@@ -82,7 +82,7 @@ const FAQS: FAQ[] = [
     category: 'technicians',
     question: 'How does the technician registry help me find clients?',
     answer:
-      'The public registry is searchable by potential clients seeking verified HVAC-R professionals. Having a complete profile with certifications and reviews significantly increases your visibility and credibility. Businesses verify registry standing before awarding contracts.',
+      'The public registry is searchable by potential clients seeking verified HVAC-R professionals. A complete profile with your certifications helps clients find and check you. Businesses verify registry standing before awarding contracts.',
   },
   {
     category: 'technicians',
@@ -108,7 +108,7 @@ const FAQS: FAQ[] = [
     category: 'suppliers',
     question: 'How do suppliers join HEVACRAZ?',
     answer:
-      `Apply online using Register as Supplier on the Join page, with your company, contact and refrigerant details. Confirm your email, then HEVACRAZ and the NOU review the application, which usually takes ${APPLICANT_ROLES.supplier.reviewTime}. Once approved, the account unlocks the Verify Buyer tool and Reorder queue.`,
+      `Apply online using Register as Supplier on the Join page, with your company, contact and refrigerant details. Confirm your email, then HEVACRAZ and the NOU review the application, which usually takes ${APPLICANT_ROLES.supplier.reviewTime}. Once approved, the account can use the Verify Buyer tool and the Reorder queue.`,
   },
   {
     category: 'suppliers',
@@ -137,7 +137,7 @@ const FAQS: FAQ[] = [
 ];
 
 const CATEGORIES: { id: Category | 'all'; label: string; icon?: React.ReactNode; accent?: string }[] = [
-  { id: 'all', label: 'All questions', icon: <HelpCircle className="h-3.5 w-3.5" /> },
+  { id: 'all', label: 'All Questions', icon: <HelpCircle className="h-3.5 w-3.5" /> },
   { id: 'students', label: 'Students', icon: <GraduationCap className="h-3.5 w-3.5" />, accent: '#5A7D5A' },
   { id: 'technicians', label: 'Technicians', icon: <Wrench className="h-3.5 w-3.5" />, accent: '#B45309' },
   { id: 'suppliers', label: 'Suppliers', icon: <Factory className="h-3.5 w-3.5" />, accent: '#1C1917' },
@@ -184,26 +184,20 @@ export default function FaqPage() {
   return (
     <div style={{ backgroundColor: '#ffffff' }}>
       {/* Hero */}
-      <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 relative overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
-        <div
-          aria-hidden
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[200px] opacity-[0.08] pointer-events-none blur-3xl"
-          style={{ background: 'radial-gradient(closest-side, #D97706, transparent 70%)' }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 " style={{ backgroundColor: '#ffffff' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Support</p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08]" style={{ color: '#1C1917' }}>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
             Frequently Asked Questions
           </h1>
           <p className="mt-5 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Answers organised by who you are. Jump to students, technicians, or suppliers, or browse
-            everything.
+            Answers grouped for students, technicians and suppliers.
           </p>
         </div>
       </section>
 
       {/* Category chips */}
-      <div className="sticky top-[72px] sm:top-[80px] z-30 bg-white/95 backdrop-blur-sm border-b" style={{ borderColor: '#E5E0DB' }}>
+      <div className="sticky top-[72px] sm:top-[80px] z-30 bg-white border-b" style={{ borderColor: '#E5E0DB' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 overflow-x-auto py-3 scrollbar-none">
             {CATEGORIES.map((c) => {
@@ -213,8 +207,8 @@ export default function FaqPage() {
                 <button
                   key={c.id}
                   onClick={() => setFilter(c.id)}
-                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium transition-all border ${
-                    active ? 'text-white shadow-sm' : 'text-[#1C1917]/80 hover:text-[#1C1917] hover:bg-[#FAFAF9]'
+                  className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3.5 py-2 text-sm font-medium transition-colors border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
+                    active ? 'text-white' : 'text-[#1C1917]/80 hover:text-[#1C1917] hover:bg-[#FAFAF9]'
                   }`}
                   style={{
                     backgroundColor: active ? accent : 'white',
@@ -242,15 +236,15 @@ export default function FaqPage() {
               <section key={cat} id={cat} aria-labelledby={`heading-${cat}`}>
                 <header className="mb-6 flex items-start gap-3">
                   <span
-                    className="shrink-0 inline-flex p-2 mt-0.5"
-                    style={{ backgroundColor: `${meta.accent}15`, color: meta.accent }}
+                    aria-hidden="true"
+                    className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-md bg-[#5A7D5A]/10 text-[#5A7D5A]"
                   >
                     {meta.icon}
                   </span>
                   <div>
                     <h2
                       id={`heading-${cat}`}
-                      className="text-xl sm:text-2xl font-bold tracking-tight"
+                      className="text-xl font-semibold"
                       style={{ color: '#1C1917' }}
                     >
                       {meta.label}
@@ -259,43 +253,37 @@ export default function FaqPage() {
                   </div>
                 </header>
 
-                <ul className="space-y-3 sm:space-y-4">
+                <ul className="space-y-4">
                   {items.map((faq, idx) => {
                     const key = `${cat}-${idx}`;
                     const open = openKey === key;
                     return (
                       <li key={key}>
                         <div
-                          className={`border overflow-hidden bg-white transition-all duration-200 ${
-                            open ? 'shadow-md' : 'hover:shadow-sm'
-                          }`}
-                          style={{ borderColor: open ? meta.accent + '55' : '#E7E5E4' }}
+                          className={`overflow-hidden rounded-lg border bg-white ${open ? 'border-[#1C1917]/30' : 'border-[#E5E0DB]'}`}
                         >
                           <button
                             onClick={() => setOpenKey(open ? null : key)}
-                            className="w-full px-5 sm:px-6 py-5 text-left flex justify-between items-center gap-4 transition-colors hover:bg-gray-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset"
-                            style={open ? { outlineColor: meta.accent } : undefined}
+                            className="w-full px-6 py-5 text-left flex justify-between items-center gap-4 transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
                             aria-expanded={open}
                           >
-                            <span className="font-semibold text-base sm:text-lg tracking-tight" style={{ color: '#1C1917' }}>
+                            <span className="font-semibold text-base" style={{ color: '#1C1917' }}>
                               {faq.question}
                             </span>
                             <span
-                              className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
-                                open ? 'text-white rotate-90' : 'bg-[#FAFAF9] text-[#D4A574]'
-                              }`}
-                              style={open ? { backgroundColor: meta.accent } : undefined}
+                              aria-hidden="true"
+                              className="shrink-0 flex items-center justify-center w-8 h-8 text-[#1C1917]"
                             >
-                              <ArrowRight className="h-4 w-4" />
+                              {open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                             </span>
                           </button>
                           <div
-                            className={`grid transition-all duration-300 ${
+                            className={`grid transition-[grid-template-rows] duration-200 ${
                               open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                             }`}
                           >
                             <div className="overflow-hidden">
-                              <div className="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-gray-600 leading-relaxed">
+                              <div className="px-6 pb-5 text-sm leading-6 text-gray-600">
                                 {faq.answer}
                               </div>
                             </div>
@@ -315,8 +303,8 @@ export default function FaqPage() {
 
           <p className="text-center text-sm text-gray-500 pt-4">
             Still have questions?{' '}
-            <a href="/contact" className="font-semibold hover:underline" style={{ color: '#B45309' }}>
-              Contact us
+            <a href="/contact" className="font-semibold underline underline-offset-4" style={{ color: '#B45309' }}>
+              Contact Us
             </a>
             .
           </p>

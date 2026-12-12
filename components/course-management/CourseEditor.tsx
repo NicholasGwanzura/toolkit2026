@@ -181,7 +181,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
     }
   };
 
-  if (error) return <p role="alert" className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Could not open this course: {error.message}. <Link href="/learn/manage" className="font-semibold underline">Back to courses</Link></p>;
+  if (error) return <p role="alert" className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Could not open this course: {error.message}. <Link href="/learn/manage" className="font-semibold underline">Back to Courses</Link></p>;
   if (isLoading || !course || !draft || !readiness) return <p className="p-4 text-sm text-gray-500">Opening the course…</p>;
 
   const readOnly = !editable;
@@ -190,11 +190,11 @@ export function CourseEditor({ courseId }: { courseId: string }) {
   return (
     <div className="space-y-5">
       <div>
-        <Link href="/learn/manage" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> All courses</Link>
+        <Link href="/learn/manage" className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-gray-900"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> All Courses</Link>
         <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="truncate text-2xl font-bold text-gray-900">{draft.title.trim() || 'Untitled course'}</h1>
+              <h1 className="truncate text-2xl font-bold text-gray-900">{draft.title.trim() || 'Untitled Course'}</h1>
               <StatusPill status={course.status} />
             </div>
             <p className="mt-1 text-sm text-gray-600">{draft.modules.length} module{draft.modules.length === 1 ? '' : 's'}, {formatMinutes(minutes)}, pass mark {draft.passMark}%, {draft.cpdCredits} CPD credits</p>
@@ -202,12 +202,12 @@ export function CourseEditor({ courseId }: { courseId: string }) {
           <div className="flex flex-wrap items-center gap-3">
             {editable && <SaveIndicator state={saveState} />}
             {editable && <Button variant="secondary" leadingIcon={Trash2} onClick={() => setConfirmDelete(true)}>Delete</Button>}
-            {editable && <Button leadingIcon={Send} disabled={!readiness.ready || submitting} onClick={() => setConfirmSubmit(true)} aria-describedby={readiness.ready ? undefined : 'submit-blocked-reason'}>{submitting ? 'Submitting…' : 'Submit for approval'}</Button>}
+            {editable && <Button leadingIcon={Send} disabled={!readiness.ready || submitting} onClick={() => setConfirmSubmit(true)} aria-describedby={readiness.ready ? undefined : 'submit-blocked-reason'}>{submitting ? 'Submitting…' : 'Submit for Approval'}</Button>}
           </div>
         </div>
         {editable && !readiness.ready && (
           <p id="submit-blocked-reason" className="mt-2 text-sm text-gray-600 lg:text-right">
-            To submit, finish the checklist on the <button type="button" onClick={() => setSection('review')} className="font-semibold text-[#B45309] underline">Review tab</button>.
+            To submit, finish the checklist on the <button type="button" onClick={() => setSection('review')} className="font-semibold text-[#B45309] underline">Review Tab</button>.
           </p>
         )}
       </div>
@@ -236,7 +236,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
 
         <TabPanel id="details" className="pt-5">
           <div className="max-w-2xl space-y-5">
-            <Input label="Course title" value={draft.title} onChange={(value) => update({ title: value })} isDisabled={readOnly} hint={`${draft.title.trim().length} of ${MAX_TITLE} characters`} />
+            <Input label="Course Title" value={draft.title} onChange={(value) => update({ title: value })} isDisabled={readOnly} hint={`${draft.title.trim().length} of ${MAX_TITLE} characters`} />
             <div className="space-y-1.5">
               <label htmlFor="course-description" className="text-sm font-medium text-gray-800">Description</label>
               <textarea id="course-description" rows={5} value={draft.description} disabled={readOnly} onChange={(e) => update({ description: e.target.value })} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm leading-6 outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20 disabled:bg-gray-50 disabled:text-gray-500" />
@@ -244,10 +244,10 @@ export function CourseEditor({ courseId }: { courseId: string }) {
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="space-y-2">
-                <Slider label="Pass mark" minValue={1} maxValue={100} value={draft.passMark} onChange={(value) => update({ passMark: Number(value) })} isDisabled={readOnly} />
+                <Slider label="Pass Mark" minValue={1} maxValue={100} value={draft.passMark} onChange={(value) => update({ passMark: Number(value) })} isDisabled={readOnly} />
                 <p className="text-xs text-gray-500">A learner needs at least {draft.passMark}% in the exam to pass. Learners get three attempts.</p>
               </div>
-              <Input label="CPD credits" type="number" value={String(draft.cpdCredits)} onChange={(value) => update({ cpdCredits: Number(value) })} isDisabled={readOnly} hint="0 to 100. Printed on certificates for this course." />
+              <Input label="CPD Credits" type="number" value={String(draft.cpdCredits)} onChange={(value) => update({ cpdCredits: Number(value) })} isDisabled={readOnly} hint="0 to 100. Printed on certificates for this course." />
             </div>
           </div>
         </TabPanel>
@@ -273,7 +273,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
                 />
               ))}
             </ul>
-            {!readOnly && <Button variant="secondary" leadingIcon={Plus} onClick={addModule}>Add module</Button>}
+            {!readOnly && <Button variant="secondary" leadingIcon={Plus} onClick={addModule}>Add Module</Button>}
           </div>
         </TabPanel>
 
@@ -284,7 +284,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
         <TabPanel id="review" className="pt-5">
           <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
             <section aria-labelledby="readiness-heading" className="space-y-3">
-              <h2 id="readiness-heading" className="text-lg font-semibold text-gray-900">Ready to submit?</h2>
+              <h2 id="readiness-heading" className="text-lg font-semibold text-gray-900">Ready to Submit?</h2>
               <ul className="space-y-2">
                 {readiness.items.map((item) => (
                   <li key={item.id} className="flex items-start gap-2.5 text-sm">
@@ -302,7 +302,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
               <p className="text-xs text-gray-500">Once submitted, the course is locked while an administrator reviews it. If they send it back, you will see why here.</p>
             </section>
             <section aria-labelledby="preview-heading" className="space-y-3">
-              <h2 id="preview-heading" className="text-lg font-semibold text-gray-900">What learners will see</h2>
+              <h2 id="preview-heading" className="text-lg font-semibold text-gray-900">What Learners Will See</h2>
               <div className="space-y-3 rounded-lg border border-gray-200 bg-gray-50 p-4">
                 <p className="font-semibold text-gray-900">{draft.title.trim() || 'Untitled course'}</p>
                 <p className="whitespace-pre-line text-sm leading-6 text-gray-700">{draft.description.trim() || 'No description yet.'}</p>
@@ -320,9 +320,9 @@ export function CourseEditor({ courseId }: { courseId: string }) {
         </TabPanel>
       </Tabs>
 
-      <ConfirmModal open={confirmSubmit} variant="default" title="Submit this course for approval?" description="An administrator will review it. You cannot edit it while it waits. If they send it back you will see their reason here." confirmLabel="Submit" onConfirm={() => void submit()} onCancel={() => setConfirmSubmit(false)} />
-      <ConfirmModal open={confirmDelete} title="Delete this course?" description="The course and its uploaded files are removed. This cannot be undone." confirmLabel="Delete course" onConfirm={() => void remove()} onCancel={() => setConfirmDelete(false)} />
-      <ConfirmModal open={removeIndex !== null} title={`Remove module ${removeIndex === null ? '' : removeIndex + 1}?`} description="Its content and any files attached to it are removed from the course." confirmLabel="Remove module" onConfirm={confirmRemove} onCancel={() => setRemoveIndex(null)} />
+      <ConfirmModal open={confirmSubmit} variant="default" title="Submit This Course for Approval?" description="An administrator will review it. You cannot edit it while it waits. If they send it back you will see their reason here." confirmLabel="Submit" onConfirm={() => void submit()} onCancel={() => setConfirmSubmit(false)} />
+      <ConfirmModal open={confirmDelete} title="Delete This Course?" description="The course and its uploaded files are removed. This cannot be undone." confirmLabel="Delete Course" onConfirm={() => void remove()} onCancel={() => setConfirmDelete(false)} />
+      <ConfirmModal open={removeIndex !== null} title={`Remove module ${removeIndex === null ? '' : removeIndex + 1}?`} description="Its content and any files attached to it are removed from the course." confirmLabel="Remove Module" onConfirm={confirmRemove} onCancel={() => setRemoveIndex(null)} />
     </div>
   );
 }

@@ -1,6 +1,13 @@
 "use client";
 
 import type { SizingInputs } from '@/types/index';
+import type { ClimateLevel } from '@/lib/zimbabwe-climate';
+
+/** The town and level chosen in the site picker; townId null means the conditions were typed by hand. */
+export interface SiteSelection {
+  townId: string | null;
+  level: ClimateLevel;
+}
 
 export type SizingCalculator = 'wizard' | 'superheat' | 'pt-chart' | 'leak-rate' | 'converter';
 
@@ -38,6 +45,7 @@ export interface SizingSession {
   converter: ConverterInputs;
   refrigerant: string;
   loadKw: number;
+  site?: SiteSelection;
 }
 
 /** A session that was never named, kept so a reload or a lost signal does not cost the work. */
@@ -51,6 +59,7 @@ export interface SizingDraft {
   converter: ConverterInputs;
   refrigerant: string;
   loadKw: number;
+  site?: SiteSelection;
 }
 
 const MAX_SESSIONS = 20;

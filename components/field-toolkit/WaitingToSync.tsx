@@ -35,7 +35,7 @@ export function WaitingToSync({ label, items, isOnline, syncing, storageProblem,
             </p>
             {!syncing && (
               <button type="button" onClick={onRetry} disabled={!isOnline} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-amber-300 bg-white px-3 text-sm font-semibold text-amber-950 disabled:opacity-60">
-                <RefreshCw className="h-4 w-4" aria-hidden="true" /> {isOnline ? 'Sync now' : 'Waiting for signal'}
+                <RefreshCw className="h-4 w-4" aria-hidden="true" /> {isOnline ? 'Sync Now' : 'Waiting for Signal'}
               </button>
             )}
           </div>
@@ -50,7 +50,7 @@ export function WaitingToSync({ label, items, isOnline, syncing, storageProblem,
                 </div>
                 {item.problem && (
                   <div className="flex shrink-0 gap-1">
-                    <button type="button" onClick={() => onRetryItem(item.ref)} className="min-h-11 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-800">Try again</button>
+                    <button type="button" onClick={() => onRetryItem(item.ref)} className="min-h-11 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-800">Try Again</button>
                     <button type="button" onClick={() => onDiscard(item.ref)} aria-label={`Discard ${item.title}`} className="min-h-11 rounded-lg border border-gray-300 px-3 text-gray-700"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                   </div>
                 )}

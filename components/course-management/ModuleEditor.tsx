@@ -85,7 +85,7 @@ export function ModuleEditor({ courseId, module, index, count, readOnly, open, o
 
       {open && (
         <div id={panelId} className="space-y-4 border-t border-gray-200 p-4">
-          <Input label="Module title" value={module.title} onChange={(value) => onChange({ title: value })} isDisabled={readOnly} />
+          <Input label="Module Title" value={module.title} onChange={(value) => onChange({ title: value })} isDisabled={readOnly} />
           <div className="space-y-1.5">
             <label htmlFor={`${panelId}-content`} className="text-sm font-medium text-gray-800">Learning content</label>
             <textarea
@@ -99,7 +99,7 @@ export function ModuleEditor({ courseId, module, index, count, readOnly, open, o
             <p className="text-xs text-gray-500">Start a line with # for a heading or - for a list. Web addresses become links for learners.</p>
           </div>
           <div className="max-w-40">
-            <Input label="Time (minutes)" type="number" value={String(module.minutes)} onChange={(value) => onChange({ minutes: Number(value) })} isDisabled={readOnly} hint="1 to 480" />
+            <Input label="Time (Minutes)" type="number" value={String(module.minutes)} onChange={(value) => onChange({ minutes: Number(value) })} isDisabled={readOnly} hint="1 to 480" />
           </div>
 
           <div className="space-y-2">

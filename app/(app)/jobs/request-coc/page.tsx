@@ -93,8 +93,8 @@ function RequestCoCForm() {
                     You will be notified once it is issued.
                 </p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                    <Link href="/field-operations?tab=logs" className="rounded-lg bg-[#B45309] px-4 py-3 text-sm font-semibold text-white hover:bg-[#92400E]">Back to jobs</Link>
-                    <button type="button" onClick={() => { setSubmitted(false); setInstallationId(''); }} className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-50">View my requests</button>
+                    <Link href="/field-operations?tab=logs" className="rounded-lg bg-[#B45309] px-4 py-3 text-sm font-semibold text-white hover:bg-[#92400E]">Back to Jobs</Link>
+                    <button type="button" onClick={() => { setSubmitted(false); setInstallationId(''); }} className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-50">View My Requests</button>
                 </div>
             </div>
         );
@@ -177,10 +177,10 @@ function RequestCoCForm() {
                         {installations && (
                             <div className="flex flex-wrap gap-2">
                                 <Link href={recordInstallationHref} className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 hover:bg-gray-50">
-                                    Record installation{job ? ' for this job' : ''}
+                                    Record Installation{job ? ' for this job' : ''}
                                 </Link>
                                 <Link href="/field-toolkit?tab=checklist" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-[#b45309] underline underline-offset-2">
-                                    Fill in a checklist
+                                    Fill in a Checklist
                                 </Link>
                             </div>
                         )}
@@ -190,9 +190,9 @@ function RequestCoCForm() {
                             {[
                                 ['Client / Project', selected.clientName],
                                 ['Location', selected.location ?? 'Not recorded'],
-                                ['Equipment type', JobTypeLabels[selected.jobType] ?? selected.jobType],
-                                ['Completion date', formatDate(selected.installationDate)],
-                                ['Installation details', selected.jobDetails || 'Not recorded'],
+                                ['Equipment Type', JobTypeLabels[selected.jobType] ?? selected.jobType],
+                                ['Completion Date', formatDate(selected.installationDate)],
+                                ['Installation Details', selected.jobDetails || 'Not recorded'],
                             ].map(([label, value]) => (
                                 <div key={label}>
                                     <dt className="text-xs font-semibold uppercase tracking-wide text-gray-600">{label}</dt>
@@ -263,7 +263,7 @@ function RequestCoCForm() {
                 <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
                     <div className="flex items-center gap-2 border-b border-gray-100 px-5 py-4">
                         <Clock className="h-4 w-4 text-gray-400" />
-                        <h2 className="text-sm font-semibold text-gray-900">Your COC requests</h2>
+                        <h2 className="text-sm font-semibold text-gray-900">Your COC Requests</h2>
                     </div>
                     <div className="divide-y divide-gray-100">
                         {myRequests.map(request => (

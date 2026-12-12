@@ -111,7 +111,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
 
   return (
     <section className="mt-6 border-t border-[#E5E0DB] pt-6 text-left" aria-labelledby="documents-heading">
-      <h2 id="documents-heading" className="text-base font-bold text-[#1C1917]">Add your supporting documents</h2>
+      <h2 id="documents-heading" className="text-base font-bold text-[#1C1917]">Add Your Supporting Documents</h2>
       <p className="mt-1 text-sm leading-6 text-gray-600">
         {hint || 'Reviewers look at these to verify your application.'} PDF, JPG or PNG, up to {MAX_DOCUMENT_BYTES / 1024 / 1024} MB each, {limit} files at most. You can come back to this page from your confirmation email any time before a decision is made.
       </p>

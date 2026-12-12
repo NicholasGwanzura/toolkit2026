@@ -161,13 +161,13 @@ function TechnicianRegistryContent() {
                 href="/technician-registry/add"
                 className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50"
               >
-                Add technician
+                Add Technician
               </Link>
               <Link
                 href="/technician-registry/manage"
                 className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition-colors hover:bg-gray-50"
               >
-                Manage registry
+                Manage Registry
               </Link>
             </>
           )}
@@ -190,7 +190,7 @@ function TechnicianRegistryContent() {
         <SummaryCard label="Employed" value={registrySummary.employed} />
         <SummaryCard label="Provinces" value={registrySummary.provinces} />
         <SummaryCard label="Towns" value={registrySummary.towns} />
-        <SummaryCard label="Valid Certs (all technicians)" value={registrySummary.validCertificates} />
+        <SummaryCard label="Valid Certs (All Technicians)" value={registrySummary.validCertificates} />
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
@@ -224,7 +224,7 @@ function TechnicianRegistryContent() {
             options={availableDistricts}
           />
           <FilterSelect
-            label="RAC Sub-sector"
+            label="RAC Sub-Sector"
             value={selectedSpecialization}
             onChange={setSelectedSpecialization}
             options={TECHNICIAN_SPECIALIZATIONS}
@@ -321,7 +321,7 @@ function TechnicianRegistryContent() {
         {!techniciansLoading && filteredTechnicians.length === 0 && (
           <div className="p-12 text-center">
             <Search className="mx-auto mb-4 h-12 w-12 text-gray-400" />
-            <h3 className="mb-2 text-lg font-semibold text-gray-900">No technicians found</h3>
+            <h3 className="mb-2 text-lg font-semibold text-gray-900">No Technicians Found</h3>
             <p className="text-gray-500">Adjust your filters to broaden the registry search.</p>
           </div>
         )}

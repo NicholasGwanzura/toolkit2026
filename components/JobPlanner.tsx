@@ -129,7 +129,7 @@ export default function JobPlanner() {
     const stats = [
         { label: 'Scheduled',   value: jobs.filter(j => j.status === 'scheduled').length,  icon: CalendarDays,  color: 'bg-indigo-50 text-indigo-600' },
         { label: 'In Progress', value: jobs.filter(j => j.status === 'in-progress').length,icon: Clock3,        color: 'bg-amber-50 text-amber-600' },
-        { label: 'Follow-up',   value: jobs.filter(j => j.status === 'follow-up').length,  icon: ShieldAlert,   color: 'bg-rose-50 text-rose-600' },
+        { label: 'Follow-Up',   value: jobs.filter(j => j.status === 'follow-up').length,  icon: ShieldAlert,   color: 'bg-rose-50 text-rose-600' },
     ];
 
     // Client filter options are derived from real jobs (not a fixed list) so the picker
@@ -254,10 +254,10 @@ export default function JobPlanner() {
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                     {[
-                        { label: 'Next 7 days', from: daysFromToday(0), to: daysFromToday(7) },
-                        { label: 'Next 30 days', from: daysFromToday(0), to: daysFromToday(30) },
-                        { label: 'Default window', from: daysFromToday(-30), to: daysFromToday(60) },
-                        { label: 'All dates', from: '0000-01-01', to: '9999-12-31' },
+                        { label: 'Next 7 Days', from: daysFromToday(0), to: daysFromToday(7) },
+                        { label: 'Next 30 Days', from: daysFromToday(0), to: daysFromToday(30) },
+                        { label: 'Default Window', from: daysFromToday(-30), to: daysFromToday(60) },
+                        { label: 'All Dates', from: '0000-01-01', to: '9999-12-31' },
                     ].map(range => (
                         <button key={range.label} type="button" onClick={() => { setStartDate(range.from); setEndDate(range.to); }}
                             className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 hover:bg-gray-50">
@@ -462,7 +462,7 @@ export default function JobPlanner() {
                             {safetyItems.length > 0 && (
                                 <fieldset className="rounded-lg border border-amber-200 bg-amber-50 p-4">
                                     <legend className="flex items-center gap-2 px-1 text-sm font-bold text-amber-900">
-                                        <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Pre-job safety checks
+                                        <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Pre-Job Safety Checks
                                     </legend>
                                     <p className="text-xs text-amber-900">You can book the job with these open. Tick each one on site; the job cannot start until all are ticked.</p>
                                     <div className="mt-3 space-y-2">

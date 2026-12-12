@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ActionTile } from './DashboardCard';
 import {
   BookOpen,
   Briefcase,
@@ -35,30 +35,22 @@ export const FIELD_TOOLS: Tool[] = [
 
 export function DigitalToolkitLauncher() {
   return (
-    <nav aria-label="Toolkit quick access" className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-      {FIELD_TOOLS.map((tool) => {
-        const Icon = tool.icon;
-        return (
-          <Link
-            key={tool.href}
-            href={tool.href}
-            className="group flex min-h-24 flex-col gap-2 rounded-xl border border-[#E7E5E4] bg-white p-4 shadow-sm transition hover:border-[#B45309]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2"
-          >
-            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#FEF3C7] text-[#B45309] transition group-hover:bg-[#B45309] group-hover:text-white">
-              <Icon className="h-5 w-5" aria-hidden="true" />
+    <nav aria-label="Toolkit quick access" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {FIELD_TOOLS.map((tool) => (
+        <ActionTile
+          key={tool.href}
+          href={tool.href}
+          title={tool.title}
+          detail={tool.detail}
+          icon={tool.icon}
+          compact
+          offline={tool.offline && (
+            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#5A7D5A]/40 bg-[#EEF3EE] px-2 py-0.5 text-xs font-semibold text-[#2F4A2F]">
+              <WifiOff className="h-3 w-3" aria-hidden="true" /> Works offline
             </span>
-            <span>
-              <span className="block text-sm font-semibold text-[#1C1917]">{tool.title}</span>
-              <span className="block text-xs leading-5 text-[#78716C]">{tool.detail}</span>
-              {tool.offline && (
-                <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
-                  <WifiOff className="h-3 w-3" aria-hidden="true" /> Works offline
-                </span>
-              )}
-            </span>
-          </Link>
-        );
-      })}
+          )}
+        />
+      ))}
     </nav>
   );
 }

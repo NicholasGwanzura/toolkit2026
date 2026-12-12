@@ -6,21 +6,21 @@ import { useAuditLogPage } from '@/lib/api';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 
 const ENTITY_LABELS: Record<string, string> = {
-  technician_application: 'Technician application',
-  student_application: 'Student application',
-  supplier_application: 'Supplier application',
-  registration_application: 'Registration application',
+  technician_application: 'Technician Application',
+  student_application: 'Student Application',
+  supplier_application: 'Supplier Application',
+  registration_application: 'Registration Application',
   membership: 'Membership',
   user: 'User',
   invite: 'Invite',
   course: 'Course',
-  exam_submission: 'Exam grading',
-  certificate_request: 'Certificate request',
-  coc_request: 'COC request',
-  supplier_reorder: 'Refrigerant reorder',
-  trade_permit: 'Trade permit',
-  supplier_compliance: 'Supplier compliance',
-  accident: 'Accident investigation',
+  exam_submission: 'Exam Grading',
+  certificate_request: 'Certificate Request',
+  coc_request: 'COC Request',
+  supplier_reorder: 'Refrigerant Reorder',
+  trade_permit: 'Trade Permit',
+  supplier_compliance: 'Supplier Compliance',
+  accident: 'Accident Investigation',
 };
 
 const labelFor = (type: string) => ENTITY_LABELS[type] ?? type.replace(/_/g, ' ');
@@ -72,7 +72,7 @@ export default function AuditTrailPage() {
       {error && (
         <div role="alert" className="flex items-center justify-between gap-3 border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <span>The audit trail could not be loaded.</span>
-          <button type="button" onClick={() => mutate()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold hover:bg-rose-100">Try again</button>
+          <button type="button" onClick={() => mutate()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold hover:bg-rose-100">Try Again</button>
         </div>
       )}
 

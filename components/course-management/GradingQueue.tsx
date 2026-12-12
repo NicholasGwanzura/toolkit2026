@@ -57,7 +57,7 @@ export function GradingQueue() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SegmentedControl aria-label="Filter submissions" selectedKeys={[filter]} onSelectionChange={(keys) => { const next = [...keys][0] as Filter | undefined; if (next) { setFilter(next); setPage(1); } }}>
-          <SegmentedControlItem id="pending">To grade {counts.pending}</SegmentedControlItem>
+          <SegmentedControlItem id="pending">To Grade {counts.pending}</SegmentedControlItem>
           <SegmentedControlItem id="graded">Graded {counts.graded}</SegmentedControlItem>
           <SegmentedControlItem id="all">All {counts.all}</SegmentedControlItem>
         </SegmentedControl>
@@ -186,7 +186,7 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p>{submission.studentName} has used all {MAX_EXAM_ATTEMPTS} attempts. Earlier results stay on record.</p>
-                <Button variant="secondary" disabled={busy} onClick={() => void reset()}>Give {MAX_EXAM_ATTEMPTS} more attempts</Button>
+                <Button variant="secondary" disabled={busy} onClick={() => void reset()}>Give {MAX_EXAM_ATTEMPTS} More Attempts</Button>
               </div>
             )}
           </div>
@@ -195,10 +195,10 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
         {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
         <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
           <Button variant="secondary" onClick={onClose}>{locked ? 'Close' : 'Cancel'}</Button>
-          {!locked && <Button disabled={!valid || busy} onClick={() => setConfirmGrade(true)}>{busy ? 'Saving…' : 'Save grade'}</Button>}
+          {!locked && <Button disabled={!valid || busy} onClick={() => setConfirmGrade(true)}>{busy ? 'Saving…' : 'Save Grade'}</Button>}
         </div>
         {!locked && <p className="text-xs text-gray-500">The learner is told their score and result. A grade cannot be changed once saved.</p>}
-        <ConfirmModal open={confirmGrade} variant="default" title={`Save ${numeric}% for ${submission.studentName}?`} description={`This is a ${passed ? 'pass' : 'fail'} against the pass mark of ${passMark}%. The learner is told, and the grade cannot be changed afterwards.`} confirmLabel="Save grade" onConfirm={() => void save()} onCancel={() => setConfirmGrade(false)} />
+        <ConfirmModal open={confirmGrade} variant="default" title={`Save ${numeric}% for ${submission.studentName}?`} description={`This is a ${passed ? 'pass' : 'fail'} against the pass mark of ${passMark}%. The learner is told, and the grade cannot be changed afterwards.`} confirmLabel="Save Grade" onConfirm={() => void save()} onCancel={() => setConfirmGrade(false)} />
       </div>
     </Dialog>
   );

@@ -43,9 +43,9 @@ export function NewCourseDialog({ isOpen, onOpenChange }: { isOpen: boolean; onO
   };
 
   return (
-    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} title="New course" description="Start with the basics. Nothing is visible to learners until an administrator approves it.">
+    <Dialog isOpen={isOpen} onOpenChange={onOpenChange} title="New Course" description="Start with the basics. Nothing is visible to learners until an administrator approves it.">
       <form onSubmit={(event) => { event.preventDefault(); void create(); }} className="space-y-4">
-        <Input label="Course title" value={title} onChange={setTitle} placeholder="Safe handling of R-290" isRequired />
+        <Input label="Course Title" value={title} onChange={setTitle} placeholder="Safe handling of R-290" isRequired />
         <div className="space-y-1.5">
           <label htmlFor="new-course-description" className="text-sm font-medium text-gray-800">What will learners get from it?</label>
           <textarea id="new-course-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={textareaClass} />
@@ -61,7 +61,7 @@ export function NewCourseDialog({ isOpen, onOpenChange }: { isOpen: boolean; onO
         {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
         <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="submit" disabled={!ready || busy}>{busy ? 'Creating…' : 'Create draft'}</Button>
+          <Button type="submit" disabled={!ready || busy}>{busy ? 'Creating…' : 'Create Draft'}</Button>
         </div>
       </form>
     </Dialog>

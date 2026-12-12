@@ -27,7 +27,7 @@ export default function LearnPage() {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">{isTrainer ? 'Training sessions' : isAdmin ? 'Training Operations' : 'My learning'}</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{isTrainer ? 'Training Sessions' : isAdmin ? 'Training Operations' : 'My Learning'}</h1>
                     <p className="text-gray-500 mt-1">
                         {managesTraining
                             ? 'Schedule in-person sessions with a date, venue and fee'
@@ -35,7 +35,7 @@ export default function LearnPage() {
                     </p>
                     {isTrainer && (
                         <p className="mt-1 text-sm text-gray-600">
-                            Online courses, with modules and exams, are in <Link href="/learn/manage" className="font-semibold text-blue-700 underline">My courses</Link>.
+                            Online courses, with modules and exams, are in <Link href="/learn/manage" className="font-semibold text-blue-700 underline">My Courses</Link>.
                         </p>
                     )}
                 </div>

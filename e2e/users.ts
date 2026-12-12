@@ -17,3 +17,6 @@ export const TECHNICIANS = [
 ] as const;
 
 export const REORDER = { vendorName: 'Cold Chain Supplies', gasType: 'R-290', quantityKg: '25' } as const;
+
+/** A seeded, issued course certificate (see e2e/seed.ts). */
+export const CERTIFICATE = { number: 'HEV-E2E000000000001', token: 'verify-e2e-token-0001', course: 'Revocation Course' } as const;

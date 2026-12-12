@@ -92,7 +92,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
         if (aiSuggestion.chargeKg != null && aiSuggestion.chargeKg !== result.chargeKg) {
             changes.push({
                 field: 'chargeKg',
-                label: 'Factory charge',
+                label: 'Factory Charge',
                 from: result.chargeKg !== undefined ? `${result.chargeKg} kg` : 'Not detected',
                 to: `${aiSuggestion.chargeKg} kg`,
             });
@@ -364,7 +364,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.24em] text-stone-400">OCR nameplate scanning</p>
-                    <h2 className="mt-1.5 text-xl font-bold text-stone-900">Scan a nameplate</h2>
+                    <h2 className="mt-1.5 text-xl font-bold text-stone-900">Scan a Nameplate</h2>
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-stone-600">
                         Read the model, serial, refrigerant and factory charge from a photo. Recognition runs on this device.
                     </p>
@@ -407,19 +407,19 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                         <div className="space-y-3 p-3">
                             <div className="flex flex-wrap items-center gap-2">
                                 <button type="button" onClick={() => rotate(-1)} disabled={isScanning} className="inline-flex min-h-9 items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50">
-                                    <RotateCcw className="h-3.5 w-3.5" /> Rotate left
+                                    <RotateCcw className="h-3.5 w-3.5" /> Rotate Left
                                 </button>
                                 <button type="button" onClick={() => rotate(1)} disabled={isScanning} className="inline-flex min-h-9 items-center gap-1.5 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 disabled:opacity-50">
-                                    <RotateCw className="h-3.5 w-3.5" /> Rotate right
+                                    <RotateCw className="h-3.5 w-3.5" /> Rotate Right
                                 </button>
                                 {crop && (
                                     <button type="button" onClick={() => setCrop(null)} className="min-h-9 border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100">
-                                        Clear crop
+                                        Clear Crop
                                     </button>
                                 )}
                                 <button type="button" onClick={runScan} disabled={isScanning} className="ml-auto inline-flex min-h-9 items-center gap-2 bg-[#B45309] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#92400E] disabled:opacity-60">
                                     {isScanning ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <ScanText className="h-3.5 w-3.5" />}
-                                    {isScanning ? 'Reading plate…' : result ? 'Scan again' : 'Scan nameplate'}
+                                    {isScanning ? 'Reading Plate…' : result ? 'Scan Again' : 'Scan Nameplate'}
                                 </button>
                             </div>
                             <p className="text-xs text-stone-500">
@@ -510,7 +510,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
 
                                     {result.chargeKg !== undefined && (
                                         <div className="flex items-center justify-between gap-3 border border-stone-200 bg-stone-50 px-3 py-2.5">
-                                            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Factory charge</span>
+                                            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Factory Charge</span>
                                             <span className="text-sm font-semibold text-stone-900">{result.chargeKg} kg <span className="font-normal text-stone-500">· fills the gas register</span></span>
                                         </div>
                                     )}
@@ -539,7 +539,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                                 className="inline-flex min-h-8 items-center gap-1.5 border border-[#D97706] bg-white px-2.5 py-1 text-xs font-semibold text-[#b45309] transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60"
                                             >
                                                 {aiBusy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                                                {aiBusy ? 'Checking…' : aiSuggestion ? 'Check again' : 'Check with AI'}
+                                                {aiBusy ? 'Checking…' : aiSuggestion ? 'Check Again' : 'Check with AI'}
                                             </button>
                                         </div>
 
@@ -587,7 +587,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                                                 disabled={aiApplied}
                                                                 className="inline-flex min-h-8 items-center gap-1.5 bg-stone-900 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
                                                             >
-                                                                {aiApplied ? 'Applied — check the fields' : 'Apply AI suggestions'}
+                                                                {aiApplied ? 'Applied — Check the Fields' : 'Apply AI Suggestions'}
                                                             </button>
                                                         </>
                                                     ) : (
@@ -622,7 +622,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                             className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-60"
                                         >
                                             {isSaving ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-                                            {isSaving ? 'Saving…' : confirmed ? 'Confirmed' : 'Confirm and save'}
+                                            {isSaving ? 'Saving…' : confirmed ? 'Confirmed' : 'Confirm and Save'}
                                         </button>
                                         {result.refrigerantCode && onUseRefrigerant && (
                                             <button
@@ -689,7 +689,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                 {scan.refrigerantCode ? (
                                     <span className="shrink-0 border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900">{scan.refrigerantCode}</span>
                                 ) : (
-                                    <span className="shrink-0 text-xs text-stone-400">No refrigerant</span>
+                                    <span className="shrink-0 text-xs text-stone-400">No Refrigerant</span>
                                 )}
                             </li>
                         ))}

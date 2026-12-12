@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyJobType, applyProcessingMode } from './sizing-presets';
+import { applyJobType, applyPanels, applyProcessingMode } from './sizing-presets';
 import type { SizingInputs } from '@/types/index';
 
 const base = { jobType: 'FREEZER_ROOM', processingMode: 'FREEZING', freezeStorageTemp: -18, holdTargetTemp: 2, productTargetTempC: -18 } as unknown as SizingInputs;
@@ -19,5 +19,16 @@ describe('sizing presets', () => {
   });
   it('keeps the job temperature when storage mode is chosen', () => {
     expect(applyProcessingMode(base, 'HOLDING').holdTargetTemp).toBe(-18);
+  });
+  it('recomputes U-values when a panel changes', () => {
+    const next = applyPanels({ ...base, insulationType: 'PU', wallPanelMm: 100, ceilingPanelMm: 100, floorInsulationMm: 100 } as SizingInputs, { wallPanelMm: 150 });
+    expect(next.wallUValue).toBeCloseTo(1 / (0.17 + 0.15 / 0.023), 6);
+    expect(next.ceilingUValue).toBeCloseTo(1 / (0.17 + 0.1 / 0.023), 6);
+    expect(next.floorUValue).toBeCloseTo(1 / (0.17 + 0.15 / 1.4 + 0.1 / 0.023), 6);
+  });
+  it('lets a better insulation type lower the U-value', () => {
+    const pu = applyPanels({ ...base, wallPanelMm: 100, ceilingPanelMm: 100, floorInsulationMm: 100 } as SizingInputs, { insulationType: 'PU' });
+    const eps = applyPanels(pu, { insulationType: 'EPS' });
+    expect(eps.wallUValue).toBeGreaterThan(pu.wallUValue);
   });
 });

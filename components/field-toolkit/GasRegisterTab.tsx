@@ -264,7 +264,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-[#1C1917]">Refrigerant register</h2>
+          <h2 className="text-xl font-bold tracking-tight text-[#1C1917]">Refrigerant Register</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-[#78716C]">
             Record every charge, recovery and leak repair. Entries sync automatically and each one exports as a branded service record.
           </p>
@@ -276,7 +276,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
             className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-[#D97706]/30 transition hover:bg-[#92400E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
           >
             <PlusCircle className="h-4 w-4" aria-hidden="true" />
-            New log entry
+            New Log Entry
           </button>
         )}
       </div>
@@ -291,10 +291,10 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
 
       {(history.length > 0 || pendingCount > 0 || failedLogs.length > 0) && (
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <StatCard label="Logs on record" value={String(stats.logs)} hint={`${stats.verified} with verified supplier`} />
-        <StatCard label="Refrigerant recorded" value={`${stats.kg.toLocaleString()} kg`} hint={`${stats.monthKg.toLocaleString()} kg this month`} tone="sage" />
-        <StatCard label="Awaiting sync" value={String(pendingCount)} hint={isOnline ? 'Saved on this device' : 'You are offline'} tone="amber" />
-        <StatCard label="Refused by server" value={String(failedLogs.length)} hint={failedLogs.length ? 'Needs attention' : 'Nothing to fix'} tone={failedLogs.length ? 'rose' : 'stone'} />
+        <StatCard label="Logs on Record" value={String(stats.logs)} hint={`${stats.verified} with verified supplier`} />
+        <StatCard label="Refrigerant Recorded" value={`${stats.kg.toLocaleString()} kg`} hint={`${stats.monthKg.toLocaleString()} kg this month`} tone="sage" />
+        <StatCard label="Awaiting Sync" value={String(pendingCount)} hint={isOnline ? 'Saved on this device' : 'You are offline'} tone="amber" />
+        <StatCard label="Refused by Server" value={String(failedLogs.length)} hint={failedLogs.length ? 'Needs attention' : 'Nothing to fix'} tone={failedLogs.length ? 'rose' : 'stone'} />
       </div>
       )}
 
@@ -323,7 +323,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               <li key={log.id} className="flex flex-col gap-2 rounded-lg bg-white p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <span><strong>{log.clientName}</strong>, {log.amount} kg {log.refrigerantType}. <span className="text-rose-700">{failed[log.id]}</span></span>
                 <span className="flex shrink-0 gap-2">
-                  <button type="button" onClick={() => retryFailed(log.id)} className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">Try again</button>
+                  <button type="button" onClick={() => retryFailed(log.id)} className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">Try Again</button>
                   <button type="button" onClick={() => discard(log.id)} className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />Remove</button>
                 </span>
               </li>
@@ -337,7 +337,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 text-base font-bold text-[#1C1917]">
               <History className="h-4 w-4 text-[#78716C]" aria-hidden="true" />
-              Recent activity
+              Recent Activity
               {user && <span className="text-sm font-medium text-[#b45309]">for {user.name}</span>}
             </h3>
             <span className="text-xs font-medium text-[#78716C]">{visibleHistory.length} of {history.length} shown</span>
@@ -420,7 +420,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
-        title="New log entry"
+        title="New Log Entry"
         description="Record the refrigerant work for this site. Fields marked with an error must be fixed before saving."
         icon={<PlusCircle className="h-5 w-5" />}
         size="lg"
@@ -433,7 +433,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               </button>
               <button type="submit" form="new-gas-log" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E]">
                 <Save className="h-4 w-4" aria-hidden="true" />
-                Save log entry
+                Save Log Entry
               </button>
             </div>
           </div>
@@ -441,7 +441,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
       >
         <form id="new-gas-log" onSubmit={handleSubmit} noValidate className="space-y-5" aria-label="New log entry">
           <fieldset>
-            <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#78716C]">What did you do?</legend>
+            <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#78716C]">What Did You Do?</legend>
             <div className="grid grid-cols-3 gap-2">
               {ACTIONS.map(action => (
                 <button
@@ -471,22 +471,22 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
           </fieldset>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Planner job" hint="Optional · fills client and site" htmlFor="log-job">
+            <Field label="Planner Job" hint="Optional · fills client and site" htmlFor="log-job">
               <select id="log-job" value={form.plannerJobId} onChange={e => chooseJob(e.target.value)} className={inputClass}>
                 <option value="">Not linked to a job</option>
                 {openJobs.map(job => <option key={job.id} value={job.id}>{job.clientName}, {job.scheduledDate}</option>)}
               </select>
             </Field>
-            <Field label="Job type" htmlFor="log-type">
+            <Field label="Job Type" htmlFor="log-type">
               <select id="log-type" value={form.jobType} onChange={e => setForm({ ...form, jobType: e.target.value as JobType })} className={inputClass}>
                 {JOB_TYPE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </Field>
-            <Field label="Client name" htmlFor="log-client">
+            <Field label="Client Name" htmlFor="log-client">
               <input id="log-client" value={form.clientName} onChange={e => { setForm({ ...form, clientName: e.target.value }); clearError('clientName'); }} aria-invalid={Boolean(errors.clientName)} className={inputClass} placeholder="Shoprite Bulawayo" />
               {errors.clientName && <p role="alert" className="text-xs text-rose-700">{errors.clientName}</p>}
             </Field>
-            <Field label="Work location" htmlFor="log-location">
+            <Field label="Work Location" htmlFor="log-location">
               <input id="log-location" value={form.location} onChange={e => setForm({ ...form, location: e.target.value })} className={inputClass} placeholder="Unit 3 roof, aisle 4 freezer" />
             </Field>
             <Field label="Refrigerant">
@@ -506,7 +506,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               <input id="log-amount" type="number" inputMode="decimal" min="0" step="0.001" value={form.amount} onChange={e => { setForm({ ...form, amount: e.target.value }); clearError('amount'); }} aria-invalid={Boolean(errors.amount)} className={inputClass} placeholder="0.00" />
               {errors.amount && <p role="alert" className="text-xs text-rose-700">{errors.amount}</p>}
             </Field>
-            <Field label="Approved supplier" htmlFor="log-supplier">
+            <Field label="Approved Supplier" htmlFor="log-supplier">
               <select id="log-supplier" value={form.approvedSupplierId} onChange={e => setForm({ ...form, approvedSupplierId: e.target.value })} disabled={suppliersLoading} className={`${inputClass} disabled:bg-[#F5F5F4] disabled:text-[#78716C]`}>
                 <option value="">{suppliersLoading ? 'Loading suppliers…' : 'No approved supplier'}</option>
                 {suppliers.map(supplier => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
@@ -548,7 +548,7 @@ function StatCard({ label, value, hint, tone = 'stone' }: { label: string; value
 function SyncChip({ state }: { state: LogState }) {
   const map = {
     synced: { label: 'Synced', className: 'bg-emerald-50 text-emerald-700' },
-    pending: { label: 'On this device', className: 'bg-amber-50 text-amber-700' },
+    pending: { label: 'On This Device', className: 'bg-amber-50 text-amber-700' },
     failed: { label: 'Refused', className: 'bg-rose-50 text-rose-700' },
   } as const;
   return <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${map[state].className}`}>{map[state].label}</span>;
@@ -576,7 +576,7 @@ function SyncBanner({ isOnline, syncing, pending, failedCount, onRetry }: { isOn
             <p className="mt-1 text-xs text-amber-700">Saved on this device, not yet on the central database.</p>
           </div>
         </div>
-        {!syncing && <button type="button" onClick={onRetry} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#B45309] px-4 py-2 text-sm font-semibold text-white hover:bg-[#92400E]"><RefreshCw className="h-4 w-4" aria-hidden="true" />Sync now</button>}
+        {!syncing && <button type="button" onClick={onRetry} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-[#B45309] px-4 py-2 text-sm font-semibold text-white hover:bg-[#92400E]"><RefreshCw className="h-4 w-4" aria-hidden="true" />Sync Now</button>}
       </div>
     );
   }

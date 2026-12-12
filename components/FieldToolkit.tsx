@@ -26,8 +26,8 @@ const TABS: Array<{ id: ToolkitTab; label: string; hint: string; icon: LucideIco
   { id: 'scan', label: 'Scan', hint: 'Read a nameplate', icon: ScanText },
   { id: 'checklist', label: 'Checklist', hint: 'Verify the work', icon: CheckSquare },
   { id: 'installations', label: 'Installations', hint: 'Jobs and COCs', icon: ClipboardCheck },
-  { id: 'register', label: 'Gas register', hint: 'Refrigerant logs', icon: FileText },
-  { id: 'photos', label: 'Photo notes', hint: 'Annotate evidence', icon: Camera },
+  { id: 'register', label: 'Gas Register', hint: 'Refrigerant logs', icon: FileText },
+  { id: 'photos', label: 'Photo Notes', hint: 'Annotate evidence', icon: Camera },
 ];
 
 function parseTab(value: string | null): ToolkitTab {

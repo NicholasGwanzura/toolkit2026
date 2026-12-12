@@ -26,7 +26,7 @@ export function CoursePage({ courseId, preview = false }: { courseId: string; pr
     return (
       <div role="alert" className="mx-auto max-w-md py-12 text-center">
         <BookOpen className="mx-auto mb-4 h-12 w-12 text-gray-300" />
-        <h2 className="mb-2 text-lg font-semibold text-gray-900">Course not found</h2>
+        <h2 className="mb-2 text-lg font-semibold text-gray-900">Course Not Found</h2>
         <p className="mb-4 text-sm text-gray-500">This course does not exist, or you do not have access to it.</p>
         <Link href="/learn" className="inline-block bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800">Back to the Learning Hub</Link>
       </div>
@@ -112,7 +112,7 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
       {preview ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
           <p className="max-w-2xl text-sm text-blue-950">You are previewing this course as an administrator. Nothing here counts as learner progress.</p>
-          <Link href={`/learn/manage/${course.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">Manage course</Link>
+          <Link href={`/learn/manage/${course.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">Manage Course</Link>
         </div>
       ) : (
         <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"><CourseStepper stage={stage} /></div>
@@ -121,14 +121,14 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
       {!enrolled && !preview && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
           <p className="max-w-2xl text-sm text-amber-950">{course.description}</p>
-          <Button onClick={() => void start()} disabled={busy} className="min-h-11 bg-[#B45309] text-white hover:bg-[#92400E]">{busy ? 'Starting…' : 'Start course'}</Button>
+          <Button onClick={() => void start()} disabled={busy} className="min-h-11 bg-[#B45309] text-white hover:bg-[#92400E]">{busy ? 'Starting…' : 'Start Course'}</Button>
         </div>
       )}
 
       {learning.error && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-800">
           <span>{learning.error}</span>
-          {learning.retry && <Button variant="secondary" onClick={() => void learning.retry?.()}>Try again</Button>}
+          {learning.retry && <Button variant="secondary" onClick={() => void learning.retry?.()}>Try Again</Button>}
         </div>
       )}
 
@@ -185,10 +185,10 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-5">
                   <div className="flex flex-wrap items-center gap-2">
                     {moduleIndex > 0 && <button type="button" onClick={() => goTo(moduleIndex - 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 text-sm font-semibold text-gray-800 hover:bg-gray-50"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Previous</button>}
-                    {isComplete && <button type="button" onClick={() => void learning.setModuleComplete(moduleIndex, false)} className="min-h-11 px-2 text-sm font-medium text-gray-600 underline hover:text-gray-900">Mark as not complete</button>}
+                    {isComplete && <button type="button" onClick={() => void learning.setModuleComplete(moduleIndex, false)} className="min-h-11 px-2 text-sm font-medium text-gray-600 underline hover:text-gray-900">Mark as Not Complete</button>}
                   </div>
                   <button type="button" onClick={() => void completeAndContinue()} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white transition hover:bg-[#92400E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:opacity-60">
-                    {busy ? 'Saving…' : isComplete ? (isLast ? 'Go to the exam' : 'Next module') : (isLast ? 'Mark complete' : 'Mark complete and continue')}
+                    {busy ? 'Saving…' : isComplete ? (isLast ? 'Go to the Exam' : 'Next Module') : (isLast ? 'Mark Complete' : 'Mark Complete and Continue')}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </button>
                 </div>

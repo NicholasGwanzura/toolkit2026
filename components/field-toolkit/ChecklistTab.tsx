@@ -17,9 +17,9 @@ interface ChecklistTabProps {
 type StatusFilter = 'all' | 'outstanding' | 'completed';
 
 const FILTER_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
-  { value: 'all', label: 'All items' },
-  { value: 'outstanding', label: 'Outstanding only' },
-  { value: 'completed', label: 'Completed only' },
+  { value: 'all', label: 'All Items' },
+  { value: 'outstanding', label: 'Outstanding Only' },
+  { value: 'completed', label: 'Completed Only' },
 ];
 
 const sectionId = (category: string) => `checklist-section-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -210,7 +210,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm font-semibold text-[#78716C] transition hover:border-[#D97706] hover:text-[#b45309]"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                Clear ticks
+                Clear Ticks
               </button>
             )}
           </div>
@@ -218,7 +218,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
 
         <div className="px-4 py-4 sm:px-5">
           <div className="flex items-baseline justify-between gap-3">
-            <h3 className="text-lg font-semibold text-[#1C1917]">{type === 'installation' ? 'New installation verification' : 'Regassing and service checklist'}</h3>
+            <h3 className="text-lg font-semibold text-[#1C1917]">{type === 'installation' ? 'New Installation Verification' : 'Regassing and Service Checklist'}</h3>
             <p className="text-sm font-semibold text-[#1C1917]" aria-live="polite">{doneItems} of {totalItems} · {percent}%</p>
           </div>
           <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E7E5E4]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Checklist progress">
@@ -259,7 +259,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
             </p>
             {filter !== 'all' && (
               <button type="button" onClick={() => setFilter('all')} className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-[#E7E5E4] bg-white px-4 text-sm font-semibold text-[#1C1917] transition hover:border-[#D97706] hover:text-[#b45309]">
-                Show all items
+                Show All Items
               </button>
             )}
           </div>
@@ -343,7 +343,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             {saved && (
               <button type="button" onClick={onGoToInstallations} className="inline-flex min-h-11 items-center justify-center rounded-lg px-3 text-sm font-semibold text-[#b45309] underline underline-offset-4 transition hover:text-[#92400e]">
-                Continue to installations
+                Continue to Installations
               </button>
             )}
             <button
@@ -362,7 +362,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1C1917] px-6 py-2.5 font-semibold text-white transition hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
-              Save checklist
+              Save Checklist
             </button>
           </div>
         </div>
@@ -371,7 +371,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
       <Modal
         open={pendingSwitch !== null}
         onClose={() => setPendingSwitch(null)}
-        title="Switch checklist type?"
+        title="Switch Checklist Type?"
         description="Switching clears the items you have ticked in this checklist."
         size="sm"
         icon={<RotateCcw className="h-5 w-5" aria-hidden="true" />}
@@ -382,14 +382,14 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               onClick={() => setPendingSwitch(null)}
               className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white px-4 text-sm font-semibold text-[#1C1917] transition hover:border-[#D6D3D1]"
             >
-              Keep this checklist
+              Keep This Checklist
             </button>
             <button
               type="button"
               onClick={confirmSwitch}
               className="inline-flex min-h-10 items-center justify-center rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white transition hover:bg-[#92400E]"
             >
-              Switch and clear ticks
+              Switch and Clear Ticks
             </button>
           </div>
         )}
@@ -403,7 +403,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
       <Modal
         open={resetOpen}
         onClose={() => setResetOpen(false)}
-        title="Clear all ticks?"
+        title="Clear All Ticks?"
         description="Every item in this checklist goes back to outstanding."
         size="sm"
         icon={<RotateCcw className="h-5 w-5" aria-hidden="true" />}
@@ -414,14 +414,14 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               onClick={() => setResetOpen(false)}
               className="inline-flex min-h-10 items-center justify-center rounded-lg border border-[#E7E5E4] bg-white px-4 text-sm font-semibold text-[#1C1917] transition hover:border-[#D6D3D1]"
             >
-              Keep ticks
+              Keep Ticks
             </button>
             <button
               type="button"
               onClick={confirmReset}
               className="inline-flex min-h-10 items-center justify-center rounded-lg bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
             >
-              Clear all ticks
+              Clear All Ticks
             </button>
           </div>
         )}

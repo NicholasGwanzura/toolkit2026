@@ -1,9 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
 import {
-  ArrowRight,
   BadgeCheck,
   CheckCircle2,
   Factory,
@@ -12,10 +10,11 @@ import {
   Lock,
   MailCheck,
   Presentation,
-  Sparkles,
   UserRoundCheck,
   Wrench,
 } from 'lucide-react';
+import { ButtonLink, AnchorButton } from '@/components/marketing/Button';
+import { Card, CardBody, CardIcon, CardTitle } from '@/components/marketing/Card';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import { APPLICANT_ROLES } from '@/lib/application-roles';
 
@@ -32,130 +31,109 @@ type JoinPath = {
   features: string[];
   cta: string;
   href: string;
-  accent: string;
-  accentSoft: string;
-  border: string;
 };
 
 const PATHS: JoinPath[] = [
   {
     slug: 'student',
     label: 'Student',
-    eyebrow: 'Learning track',
-    icon: <GraduationCap className="h-5 w-5" />,
-    title: 'Start as a Polytechnic student',
-    audience: 'For enrolled HVAC-R, refrigeration, electrical, mechanical, and building services students.',
-    outcome: 'Unlock learning tools, field references, discounted sessions, and an entry-level certification path.',
+    eyebrow: 'Learning Track',
+    icon: <GraduationCap />,
+    title: 'Polytechnic Student',
+    audience: 'For enrolled HVAC-R, refrigeration, electrical, mechanical and building services students.',
+    outcome: 'Learning tools, field references, discounted sessions and an entry-level certification path.',
     timeline: `Reviewed in ${APPLICANT_ROLES.student.reviewTime}`,
     proof: 'Student ID or enrolment proof',
     features: ['Learning Hub access', 'Field toolkit basics', 'Student registry status'],
-    cta: 'Join as Student',
+    cta: 'Apply as a Student',
     href: '/join/student',
-    accent: '#5A7D5A',
-    accentSoft: 'rgba(90,125,90,0.12)',
-    border: 'rgba(90,125,90,0.28)',
   },
   {
     slug: 'technician',
     label: 'Technician',
-    eyebrow: 'Registry track',
-    icon: <Wrench className="h-5 w-5" />,
-    title: 'Get verified as a working technician',
+    eyebrow: 'Registry Track',
+    icon: <Wrench />,
+    title: 'Working Technician',
     audience: 'For HVAC-R and refrigeration technicians who need a public, QR-verifiable credential.',
-    outcome: 'Appear in the national registry and use digital tools for jobs, COCs, permits, and refrigerant handling.',
+    outcome: 'Listing in the national registry, and digital tools for jobs, COCs, permits and refrigerant handling.',
     timeline: `Reviewed in ${APPLICANT_ROLES.technician.reviewTime}`,
     proof: 'National ID, experience, certificates',
     features: ['Public verification listing', 'COC request workflow', 'CPD and renewal tracking'],
-    cta: 'Register as Technician',
+    cta: 'Register as a Technician',
     href: '/join/technician',
-    accent: '#1E40AF',
-    accentSoft: 'rgba(30,64,175,0.10)',
-    border: 'rgba(30,64,175,0.24)',
   },
   {
     slug: 'trainer',
     label: 'Trainer / Assessor',
-    eyebrow: 'Training track',
-    icon: <Presentation className="h-5 w-5" />,
-    title: 'Train and assess technicians',
+    eyebrow: 'Training Track',
+    icon: <Presentation />,
+    title: 'Trainer or Assessor',
     audience: 'For accredited trainers and assessors who deliver and examine HVAC-R training.',
-    outcome: 'Create courses, grade learner exams, and put technicians forward for certificates.',
+    outcome: 'Create courses, grade learner exams and put technicians forward for certificates.',
     timeline: `Reviewed in ${APPLICANT_ROLES.trainer.reviewTime}`,
     proof: 'Qualifications and assessment experience',
     features: ['Course builder', 'Exam grading', 'Certificate requests'],
-    cta: 'Apply as Trainer',
+    cta: 'Apply as a Trainer',
     href: '/join/trainer',
-    accent: '#7C3AED',
-    accentSoft: 'rgba(124,58,237,0.10)',
-    border: 'rgba(124,58,237,0.24)',
   },
   {
     slug: 'lecturer',
     label: 'Lecturer',
-    eyebrow: 'Training track',
-    icon: <GraduationCap className="h-5 w-5" />,
-    title: 'Teach at a college or polytechnic',
+    eyebrow: 'Training Track',
+    icon: <GraduationCap />,
+    title: 'College or Polytechnic Lecturer',
     audience: 'For lecturers at colleges and polytechnics teaching refrigeration and air conditioning.',
     outcome: 'Publish approved courses for your students and manage their assessments.',
     timeline: `Reviewed in ${APPLICANT_ROLES.lecturer.reviewTime}`,
     proof: 'Institution and teaching background',
     features: ['Course builder', 'Exam grading', 'Training sessions'],
-    cta: 'Apply as Lecturer',
+    cta: 'Apply as a Lecturer',
     href: '/join/lecturer',
-    accent: '#0E7490',
-    accentSoft: 'rgba(14,116,144,0.10)',
-    border: 'rgba(14,116,144,0.24)',
   },
   {
     slug: 'contractor',
     label: 'Contractor',
-    eyebrow: 'Business track',
-    icon: <HardHat className="h-5 w-5" />,
-    title: 'Register your contracting business',
+    eyebrow: 'Business Track',
+    icon: <HardHat />,
+    title: 'Contracting Business',
     audience: 'For installation, ductwork, electrical and general contractors working with HVAC-R equipment.',
-    outcome: 'Plan jobs, log refrigerant use, request certificates for completed work, and verify the technicians you hire.',
+    outcome: 'Plan jobs, log refrigerant use, request certificates for completed work and verify the technicians you hire.',
     timeline: `Reviewed in ${APPLICANT_ROLES.contractor.reviewTime}`,
     proof: 'Company, trade and safety details',
     features: ['Job planner and logs', 'Certificate requests', 'Technician verification'],
-    cta: 'Register as Contractor',
+    cta: 'Register as a Contractor',
     href: '/join/contractor',
-    accent: '#B45309',
-    accentSoft: 'rgba(180,83,9,0.10)',
-    border: 'rgba(180,83,9,0.24)',
   },
   {
     slug: 'supplier',
     label: 'Supplier',
-    eyebrow: 'Compliance track',
-    icon: <Factory className="h-5 w-5" />,
-    title: 'Register as an approved supplier',
+    eyebrow: 'Compliance Track',
+    icon: <Factory />,
+    title: 'Approved Supplier',
     audience: 'For businesses selling regulated refrigerants into the Zimbabwe market.',
-    outcome: 'Verify buyers before sale, submit reorders for review, and maintain auditable compliance records.',
+    outcome: 'Verify buyers before sale, submit reorders for review and keep auditable compliance records.',
     timeline: `HEVACRAZ and NOU review, ${APPLICANT_ROLES.supplier.reviewTime}`,
     proof: 'Company, tax, and licence details',
     features: ['Buyer verification', 'Two-stage reorder approval', 'Supplier ledger reporting'],
-    cta: 'Register as Supplier',
+    cta: 'Register as a Supplier',
     href: '/supplier-register',
-    accent: '#B45309',
-    accentSoft: 'rgba(180,83,9,0.12)',
-    border: 'rgba(180,83,9,0.28)',
   },
 ];
 
 const STEPS = [
   {
-    icon: <UserRoundCheck className="h-5 w-5" />,
-    title: 'Choose your role',
+    icon: <UserRoundCheck />,
+    title: 'Choose Your Role',
     body: 'Each path asks only for the evidence needed to verify that role.',
   },
   {
-    icon: <MailCheck className="h-5 w-5" />,
-    title: 'Confirm your email',
+    icon: <MailCheck />,
+    title: 'Confirm Your Email',
     body: 'We email you a link. Your application is reviewed once you click it.',
   },
   {
-    icon: <BadgeCheck className="h-5 w-5" />,
-    title: 'Get approved',
+    icon: <BadgeCheck />,
+    title: 'Get Approved',
     body: 'An administrator reviews your application. We email you the decision, and approved accounts can log in straight away.',
   },
 ];
@@ -163,122 +141,101 @@ const STEPS = [
 export default function JoinPage() {
   return (
     <main className="min-h-screen bg-[#FAFAF9]">
-      <section className="relative overflow-hidden bg-[#111827] pt-28 text-white sm:pt-32">
-        <div className="absolute inset-0">
-          <Image
-            src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?w=1800&h=1100&fit=crop"
-            alt="HVAC technician servicing refrigeration equipment"
-            fill
-            unoptimized
-            sizes="100vw"
-            className="h-full w-full object-cover opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#111827] via-[#111827]/90 to-[#111827]/55" />
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#FAFAF9] to-transparent" />
-        </div>
-
-        <div className="relative mx-auto max-w-7xl px-4 pb-14 sm:px-6 lg:px-8 lg:pb-16">
+      <section className="relative overflow-hidden bg-[#1C1917] pt-28 text-white sm:pt-32">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-16">
           <div className="max-w-2xl">
-            <div className="mb-6 inline-flex items-center gap-2 border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/80 backdrop-blur">
-              <Sparkles className="h-3.5 w-3.5 text-[#F5B66B]" />
-              Join HEVACRAZ
-            </div>
-            <h1 className="text-4xl font-bold leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl text-balance">
-              Zimbabwe&rsquo;s Digital <span className="whitespace-nowrap">HVAC-R</span> Registration System
+            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-white/80">Join HEVACRAZ</p>
+            <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-balance">
+              HVAC-R Registration in Zimbabwe
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-white/72">
-              Every role has its own verification path. Pick the one that matches you, confirm your email, and an administrator will review your application and email you the decision.
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/75">
+              Each role has its own verification path. Choose the one that applies to you, confirm your email, and an administrator will review your application and email you the decision.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <a
-                href="#join-paths"
-                className="inline-flex items-center justify-center gap-2 bg-[#B45309] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-black/20 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F5B66B]"
-              >
-                Compare join paths
-                <ArrowRight className="h-4 w-4" />
-              </a>
-              <Link
+              <AnchorButton href="#join-paths" variant="inverse">
+                Compare Join Paths
+              </AnchorButton>
+              <ButtonLink
                 href="/login"
-                className="inline-flex items-center justify-center gap-2 border border-white/25 px-6 py-3.5 text-sm font-semibold text-white/90 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                variant="inverse-outline"
               >
-                Already approved? Sign in
-              </Link>
+                Already Approved? Sign In
+              </ButtonLink>
             </div>
           </div>
-
+          <Image
+              src="/images/site/technician-servicing-ac.webp"
+              alt="A technician kneeling at a split air-conditioner outdoor unit on a house wall with manifold gauges connected"
+              width={1920}
+              height={1071}
+              sizes="(min-width: 1024px) 560px, 100vw"
+              priority
+              className="w-full rounded-lg border border-white/15 object-cover aspect-[16/10]"
+            />
         </div>
       </section>
 
-      <section id="join-paths" className="relative -mt-10 pb-16 sm:pb-20">
+      <section id="join-paths" className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {PATHS.map((path) => {
               const isOpen = SELF_SIGNUP_OPEN[path.slug];
               return (
-              <article
-                key={path.slug}
-                className="flex min-h-full flex-col border bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl sm:p-6"
-                style={{ borderColor: path.border }}
-              >
+              <Card key={path.slug} as="article">
                 <div className="flex items-start justify-between gap-4">
-                  <div
-                    className="inline-flex items-center gap-2 px-3 py-2 text-sm font-bold"
-                    style={{ backgroundColor: path.accentSoft, color: path.accent }}
-                  >
-                    {path.icon}
-                    {path.label}
-                  </div>
+                  <CardIcon>{path.icon}</CardIcon>
                   {isOpen ? (
-                    <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-gray-500">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
                       {path.eyebrow}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 bg-gray-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-gray-500">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#FAFAF9] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
                       <Lock className="h-3 w-3" />
                       Closed
                     </span>
                   )}
                 </div>
 
-                <h2 className="mt-6 text-2xl font-bold tracking-tight text-[#1C1917]">{path.title}</h2>
-                <p className="mt-3 text-sm leading-6 text-gray-600">{path.audience}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5A7D5A]">{path.label}</p>
+                <h2 className="mt-1 text-lg font-semibold leading-snug text-[#1C1917]">{path.title}</h2>
+                <CardBody>{path.audience}</CardBody>
 
-                <div className="mt-5 border-y border-gray-100 py-5">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-gray-500">What you unlock</p>
-                  <p className="mt-2 text-sm leading-6 text-[#44403C]">{path.outcome}</p>
+                <div className="mt-5 border-y border-[#E5E0DB] py-5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">What it covers</p>
+                  <p className="mt-2 text-sm leading-6 text-gray-600">{path.outcome}</p>
                 </div>
 
                 <div className="grid gap-3 pt-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  <div className="bg-[#FAFAF9] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500">Review</p>
+                  <div className="rounded-md bg-[#FAFAF9] p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Review</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.timeline}</p>
                   </div>
-                  <div className="bg-[#FAFAF9] p-3">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gray-500">Proof</p>
+                  <div className="rounded-md bg-[#FAFAF9] p-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Proof</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.proof}</p>
                   </div>
                 </div>
 
                 <ul className="mt-5 space-y-2.5">
                   {path.features.map((feature) => (
-                    <li key={feature} className="flex items-start gap-2.5 text-sm text-gray-700">
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" style={{ color: path.accent }} />
+                    <li key={feature} className="flex items-start gap-2.5 text-sm leading-6 text-gray-600">
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
 
                 <div className="mt-auto pt-6">
-                  <Link
+                  <ButtonLink
                     href={path.href}
-                    className="flex h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-bold text-white shadow-sm transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-                    style={{ backgroundColor: isOpen ? path.accent : '#78716C' }}
+                    variant={isOpen ? 'primary' : 'secondary'}
+                    fullWidth
+                    trailingIcon={isOpen ? undefined : <Lock className="h-4 w-4" aria-hidden="true" />}
                   >
                     {isOpen ? path.cta : 'Registration Closed'}
-                    {isOpen ? <ArrowRight className="h-4 w-4" /> : <Lock className="h-4 w-4" />}
-                  </Link>
+                  </ButtonLink>
                 </div>
-              </article>
+              </Card>
               );
             })}
           </div>
@@ -290,31 +247,27 @@ export default function JoinPage() {
           <div className="grid gap-8 border-y border-[#E5E0DB] py-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B45309]">What happens next</p>
-              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917]">Confirm your email, get reviewed, then the right dashboard opens.</h2>
+              <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917]">What Happens After You Apply</h2>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-3">
               {STEPS.map((step) => (
-                <div key={step.title} className="bg-white p-5 shadow-sm">
-                  <div className="mb-4 inline-flex bg-[#F5F5F4] p-2 text-[#B45309]">{step.icon}</div>
-                  <h3 className="text-sm font-bold text-[#1C1917]">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-gray-600">{step.body}</p>
-                </div>
+                <Card key={step.title}>
+                  <CardIcon>{step.icon}</CardIcon>
+                  <CardTitle>{step.title}</CardTitle>
+                  <CardBody>{step.body}</CardBody>
+                </Card>
               ))}
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 bg-[#1C1917] p-6 text-white sm:flex-row sm:items-center">
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg bg-[#1C1917] p-6 text-white sm:flex-row sm:items-center">
             <div>
-              <p className="text-sm font-bold">Not sure which path fits?</p>
-              <p className="mt-1 text-sm text-white/65">Send a note and HEVACRAZ can route you to the correct application.</p>
+              <p className="text-sm font-bold">Not sure which path applies?</p>
+              <p className="mt-1 text-sm text-white/65">Send a message and HEVACRAZ will direct you to the correct application.</p>
             </div>
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center gap-2 bg-white px-5 py-3 text-sm font-bold text-[#1C1917] transition hover:bg-[#F5F5F4]"
-            >
-              Contact the team
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <ButtonLink href="/contact" variant="inverse">
+              Contact Us
+            </ButtonLink>
           </div>
         </div>
       </section>

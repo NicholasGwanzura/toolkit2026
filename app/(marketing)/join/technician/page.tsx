@@ -1,10 +1,10 @@
 'use client';
 
+import { Button } from '@/components/marketing/Button';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   Loader2,
   Plus,
   ShieldCheck,
@@ -22,8 +22,8 @@ import { ConsentCheckbox, FormField, FormProblems, RequiredNote, useFieldErrors 
 import { confirmPasswordError, emailError, passwordError, required } from '@/lib/form-validation';
 import type { TechnicianApplication, TechnicianApplicationCertification, TechnicianSurveyData } from '@/types/index';
 
-const ACCENT = '#1E40AF';
-const ACCENT_TINT = 'rgba(30,64,175,0.10)';
+const ACCENT = '#5A7D5A';
+const ACCENT_TINT = 'rgba(90,125,90,0.10)';
 const BORDER = '#E5E0DB';
 const BG_INPUT = '#FAFAF9';
 
@@ -71,7 +71,7 @@ const INITIAL: FormState = {
 
 export default function JoinTechnicianPage() {
   if (!SELF_SIGNUP_OPEN.technician) {
-    return <SignupClosedNotice title="Technician registration is closed" accent={ACCENT} />;
+    return <SignupClosedNotice title="Technician Registration Is Closed" accent={ACCENT} />;
   }
 
   return <JoinTechnicianForm />;
@@ -179,11 +179,11 @@ function JoinTechnicianForm() {
             className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#1C1917] transition-colors mb-5"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to paths
+            Back to Paths
           </Link>
           <div className="flex items-start gap-4">
             <div
-              className="shrink-0 p-2.5 mt-1 rounded-lg"
+              className="shrink-0 p-2.5 mt-1 rounded-md"
               style={{ backgroundColor: ACCENT_TINT, color: ACCENT }}
             >
               <Wrench className="h-6 w-6" />
@@ -193,19 +193,17 @@ function JoinTechnicianForm() {
                 className="text-[11px] font-semibold tracking-[0.22em] uppercase mb-2"
                 style={{ color: ACCENT }}
               >
-                Technician Registration
+                Technician registration
               </p>
               <h1
-                className="text-3xl sm:text-4xl font-bold tracking-tight leading-[1.1]"
+                className="text-3xl sm:text-4xl font-bold tracking-tight "
                 style={{ color: '#1C1917' }}
               >
-                Register on the national
-                <br className="hidden sm:block" /> technician registry
+                Register on the National Technician Registry
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
-                Submit your credentials for review by HEVACRAZ. Once approved, you appear in the Public
-                Verification Portal and can be hired by any business needing certified refrigerant
-                handlers in Zimbabwe.
+                Submit your credentials for review by HEVACRAZ. Once approved, you appear in the public
+                verification portal, where businesses in Zimbabwe can check your certification.
               </p>
             </div>
           </div>
@@ -232,7 +230,7 @@ function JoinTechnicianForm() {
                     Identity
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <FormField {...field('tech-name')} label="Full name" required>
+                    <FormField {...field('tech-name')} label="Full Name" required>
                       <Input
                         value={form.name}
                         onChange={(v) => update('name', v)}
@@ -262,7 +260,7 @@ function JoinTechnicianForm() {
                   </div>
                   <p className="text-xs text-gray-500">
                     Your HEVACRAZ registration number is issued automatically once your application is
-                    submitted — you don&apos;t need to supply one.
+                    submitted, so you don&apos;t need to supply one.
                   </p>
                 </fieldset>
 
@@ -274,7 +272,7 @@ function JoinTechnicianForm() {
                     Practice
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <FormField id="tech-years" label="Years of experience">
+                    <FormField id="tech-years" label="Years of Experience">
                       <Input
                         type="number"
                         min={0}
@@ -283,7 +281,7 @@ function JoinTechnicianForm() {
                         onChange={(v) => update('yearsExperience', Number(v) || 0)}
                       />
                     </FormField>
-                    <FormField {...field('tech-specialization')} label="RAC Sub-sector" required>
+                    <FormField {...field('tech-specialization')} label="RAC Sub-Sector" required>
                       <Select
                         value={form.specialization}
                         onChange={(v) => update('specialization', v)}
@@ -313,7 +311,7 @@ function JoinTechnicianForm() {
                         </Select>
                       </FormField>
                     )}
-                    <FormField id="tech-employment" label="Employment status" required>
+                    <FormField id="tech-employment" label="Employment Status" required>
                       <Select
                         value={form.employmentStatus}
                         onChange={(v) => update('employmentStatus', v as FormState['employmentStatus'])}
@@ -384,7 +382,7 @@ function JoinTechnicianForm() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => toggleRefrigerant(r)}
-                            className="px-3 py-2.5 text-sm font-semibold border transition-colors rounded-lg"
+                            className="px-3 py-2.5 text-sm font-semibold border transition-colors rounded-md"
                             style={{
                               borderColor: active ? ACCENT : BORDER,
                               backgroundColor: active ? ACCENT_TINT : '#ffffff',
@@ -402,7 +400,7 @@ function JoinTechnicianForm() {
                 <fieldset className="space-y-4 pt-5 border-t" style={{ borderColor: BORDER }}>
                   <div className="flex items-center justify-between">
                     <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                      Certifications (optional)
+                      Certifications (Optional)
                     </legend>
                     <button
                       type="button"
@@ -411,20 +409,20 @@ function JoinTechnicianForm() {
                       style={{ color: ACCENT }}
                     >
                       <Plus className="h-3.5 w-3.5" />
-                      Add certificate
+                      Add Certificate
                     </button>
                   </div>
                   {form.certifications.length === 0 ? (
                     <p className="text-xs text-gray-500">
                       You can attach training and trade certificates here. Skip if your registration
-                      number alone is sufficient — HEVACRAZ will follow up if more is needed.
+                      number alone is sufficient. HEVACRAZ will follow up if more is needed.
                     </p>
                   ) : (
                     <div className="space-y-3">
                       {form.certifications.map((cert, idx) => (
                         <div
                           key={idx}
-                          className="border p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-lg"
+                          className="border p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-md"
                           style={{ borderColor: BORDER, backgroundColor: BG_INPUT }}
                         >
                           <Input
@@ -449,7 +447,7 @@ function JoinTechnicianForm() {
                             <button
                               type="button"
                               onClick={() => removeCertification(idx)}
-                              className="shrink-0 p-2 border text-rose-600 hover:bg-rose-50 transition-colors rounded-lg"
+                              className="shrink-0 p-2 border text-rose-600 hover:bg-rose-50 transition-colors rounded-md"
                               style={{ borderColor: BORDER }}
                               aria-label="Remove certification"
                             >
@@ -464,19 +462,19 @@ function JoinTechnicianForm() {
 
                 <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
                   <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
-                    Choose a password
+                    Choose a Password
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <FormField {...field('tech-password')} label="Password" required hint="At least 8 characters. You will sign in with it once approved.">
                       <Input type="password" autoComplete="new-password" value={form.password} onChange={(v) => update('password', v)} />
                     </FormField>
-                    <FormField {...field('tech-confirmPassword')} label="Confirm password" required>
+                    <FormField {...field('tech-confirmPassword')} label="Confirm Password" required>
                       <Input type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(v) => update('confirmPassword', v)} />
                     </FormField>
                   </div>
                 </fieldset>
 
-                <details className="rounded-lg border p-4" style={{ borderColor: BORDER }}>
+                <details className="rounded-md border p-4" style={{ borderColor: BORDER }}>
                   <summary className="cursor-pointer text-sm font-semibold text-[#1C1917]">
                     Sector survey (optional). Open to answer
                   </summary>
@@ -504,24 +502,16 @@ function JoinTechnicianForm() {
                 <FormProblems count={fields.invalidCount} error={error} />
 
                 <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
-                    style={{ backgroundColor: ACCENT }}
-                  >
+                  <Button type="submit" disabled={submitting}>
                     {submitting ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                         Submitting...
                       </>
                     ) : (
-                      <>
-                        Submit registration
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                      </>
+                      'Submit Registration'
                     )}
-                  </button>
+                  </Button>
                   <p className="inline-flex items-center gap-1.5 text-xs text-gray-500">
                     <ShieldCheck className="h-4 w-4" style={{ color: ACCENT }} />
                     HEVACRAZ verifies all submissions before publication.
@@ -551,7 +541,7 @@ function Input({
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent rounded-lg"
+      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-md"
       style={{ borderColor: BORDER }}
     />
   );
@@ -571,7 +561,7 @@ function Select({
       {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
+      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
       style={{ borderColor: BORDER }}
     >
       {children}

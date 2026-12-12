@@ -362,7 +362,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', compact = f
             className="text-sm font-medium underline underline-offset-2"
             style={{ color: '#D97706' }}
           >
-            Clear all
+            Clear All
           </button>
         )}
 
@@ -470,7 +470,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', compact = f
                                   ? 'Waitlist only'
                                   : `${session.seatsRemaining} of ${session.seats} seats left`}
                                 {nearlyFull && !isFull && (
-                                  <span className="ml-2 text-[10px] uppercase tracking-wider">Almost full</span>
+                                  <span className="ml-2 text-[10px] uppercase tracking-wider">Almost Full</span>
                                 )}
                               </dd>
                             </div>
@@ -490,7 +490,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', compact = f
                               className="group/btn mt-6 inline-flex items-center justify-center gap-2 w-full py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md"
                               style={{ backgroundColor: isFull ? '#4B5563' : '#B45309' }}
                             >
-                              {isFull ? 'Ask about the waitlist' : reserveHref.startsWith('mailto:') ? 'Email us to reserve' : 'Contact us to reserve'}
+                              {isFull ? 'Ask About the Waitlist' : reserveHref.startsWith('mailto:') ? 'Email Us to Reserve' : 'Contact Us to Reserve'}
                               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
                             </Link>
                           )}

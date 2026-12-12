@@ -23,6 +23,7 @@ export const verificationResultEnum = pgEnum('verification_result', [
   'expired',
   'revoked',
   'not_found',
+  'not_verified',
 ]);
 
 // Matches SupplierReorder interface

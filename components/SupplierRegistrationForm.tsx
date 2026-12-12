@@ -162,10 +162,10 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
         <RequiredNote />
         <fieldset className="space-y-5">
           <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
-            Company details
+            Company Details
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField {...field('supplier-companyName')} label="Company name">
+            <FormField {...field('supplier-companyName')} label="Company Name">
               <Input
                 autoComplete="organization"
                 value={form.companyName}
@@ -174,14 +174,14 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
                 placeholder="Zimbabwe Refrigeration Supplies"
               />
             </FormField>
-            <FormField id="supplier-tradingName" label="Trading name">
+            <FormField id="supplier-tradingName" label="Trading Name">
               <Input
                 value={form.tradingName}
                 onChange={(v) => update('tradingName', v)}
                 placeholder="Optional"
               />
             </FormField>
-            <FormField id="supplier-type" label="Supplier type" required>
+            <FormField id="supplier-type" label="Supplier Type" required>
               <Select
                 value={form.supplierType}
                 onChange={(v) => update('supplierType', v as SupplierRegistration['supplierType'])}
@@ -206,7 +206,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             Contact
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField {...field('supplier-contactName')} label="Contact name">
+            <FormField {...field('supplier-contactName')} label="Contact Name">
               <Input
                 autoComplete="name"
                 value={form.contactName}
@@ -245,7 +245,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
                 required
               />
             </FormField>}
-            {!inviteOnly && <FormField {...field('supplier-confirmPassword')} label="Confirm password">
+            {!inviteOnly && <FormField {...field('supplier-confirmPassword')} label="Confirm Password">
               <Input
                 type="password"
                 autoComplete="new-password"
@@ -267,7 +267,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
                 ))}
               </Select>
             </FormField>
-            <FormField {...field('supplier-city')} label="City / town">
+            <FormField {...field('supplier-city')} label="City / Town">
               <Input
                 autoComplete="address-level2"
                 value={form.city}
@@ -277,7 +277,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
               />
             </FormField>
           </div>
-          <FormField {...field('supplier-address')} label="Physical address">
+          <FormField {...field('supplier-address')} label="Physical Address">
             <Textarea
               autoComplete="street-address"
                 value={form.address}
@@ -292,7 +292,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
         <fieldset className="space-y-3 pt-5 border-t" style={{ borderColor: BORDER }}>
           <div className="flex items-baseline justify-between gap-2">
             <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-              Refrigerants supplied
+              Refrigerants Supplied
             </legend>
             <span className="text-[11px] font-medium" style={{ color: ACCENT }}>
               Choose at least one
@@ -342,7 +342,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             Optional
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField id="supplier-taxNumber" label="Tax number">
+            <FormField id="supplier-taxNumber" label="Tax Number">
               <Input
                 value={form.taxNumber}
                 onChange={(v) => update('taxNumber', v)}
@@ -350,7 +350,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
               />
             </FormField>
           </div>
-          <FormField id="supplier-notes" label="Website / notes">
+          <FormField id="supplier-notes" label="Website / Notes">
             <Textarea
               value={form.notes}
               onChange={(v) => update('notes', v)}

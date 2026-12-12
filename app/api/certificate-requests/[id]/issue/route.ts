@@ -8,6 +8,7 @@ import { trainerCertificateRequests } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { recordAuditEvent } from '@/lib/server/audit';
 import { toTrainerCertificateRequest } from '@/lib/server/request-serializers';
+import { certificateExpiry } from '@/lib/certificates';
 import { DEFAULT_CPD_CREDITS } from '@/lib/server/lms-validation';
 
 function generateCertificateNumber() {
@@ -37,11 +38,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: 'Only an admin-approved certificate request can be issued.' }, { status: 409 });
   }
 
+  const issuedAt = new Date();
   const [updated] = await db
     .update(trainerCertificateRequests)
     .set({
       status: 'issued',
-      issuedAt: new Date(),
+      issuedAt,
+      expiresAt: certificateExpiry(issuedAt),
       certificateNumber: existing.certificateNumber ?? generateCertificateNumber(),
       verificationToken: existing.verificationToken ?? generateVerificationToken(),
       cpdCredits: existing.cpdCredits ?? DEFAULT_CPD_CREDITS,

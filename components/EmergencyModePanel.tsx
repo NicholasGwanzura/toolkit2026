@@ -78,7 +78,7 @@ export function EmergencyModePanel() {
                     className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold transition ${emergencyMode ? 'bg-white text-gray-900 hover:bg-gray-100' : 'bg-rose-700 text-white hover:bg-rose-800'}`}
                 >
                     {emergencyMode ? <X className="h-4 w-4" aria-hidden="true" /> : <AlertTriangle className="h-4 w-4" aria-hidden="true" />}
-                    {emergencyMode ? 'Turn off emergency mode' : 'Activate emergency mode'}
+                    {emergencyMode ? 'Turn Off Emergency Mode' : 'Activate Emergency Mode'}
                     {!emergencyMode && <WifiOff className="h-4 w-4" aria-hidden="true" />}
                 </button>
             </div>

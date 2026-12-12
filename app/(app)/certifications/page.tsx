@@ -14,11 +14,12 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { CertificateQRCode } from '@/components/CertificateQRCode';
+import { RevokeCertificateDialog } from '@/components/admin/RevokeCertificateDialog';
 import { CertificationDocumentsPanel } from '@/components/CertificationDocumentsPanel';
 import { useAuth } from '@/lib/auth';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
-import { certificateExpiry, passedAwaitingCertificate } from '@/lib/certificates';
-import { useTechnicians, useMyStanding, useCertificateRequests, createCertificateRequest, reviewCertificateRequest, useExamSubmissions, useCourses } from '@/lib/api';
+import { passedAwaitingCertificate, storedCertificateExpiry } from '@/lib/certificates';
+import { useTechnicians, useMyStanding, useCertificateRequests, createCertificateRequest, reviewCertificateRequest, revokeCertificate, useExamSubmissions, useCourses } from '@/lib/api';
 
 
 type TrainerFormState = {
@@ -68,6 +69,9 @@ export default function CertificationsPage() {
   const [selectedRegion, setSelectedRegion] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [notice, setNotice] = useState('');
+  const [revoking, setRevoking] = useState<{ id: string; certificateNumber: string; holder: string } | null>(null);
+  const [revokeBusy, setRevokeBusy] = useState(false);
+  const [revokeError, setRevokeError] = useState('');
   const [trainerForm, setTrainerForm] = useState<TrainerFormState>({
     examSubmissionId: '',
     technicianId: '',
@@ -147,6 +151,21 @@ export default function CertificationsPage() {
       }
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to update this request.');
+    }
+  };
+
+  const handleRevoke = async (reason: string) => {
+    if (!revoking) return;
+    setRevokeBusy(true);
+    setRevokeError('');
+    try {
+      await revokeCertificate(revoking.id, reason);
+      setNotice(`Certificate ${revoking.certificateNumber} has been revoked. The public verification page now shows it as revoked.`);
+      setRevoking(null);
+    } catch (err) {
+      setRevokeError(err instanceof Error ? err.message : 'Failed to revoke this certificate.');
+    } finally {
+      setRevokeBusy(false);
     }
   };
 
@@ -257,6 +276,18 @@ export default function CertificationsPage() {
           </div>
         </div>
 
+        {notice && <p role="status" className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-800">{notice}</p>}
+        {revoking && (
+          <RevokeCertificateDialog
+            certificateNumber={revoking.certificateNumber}
+            holder={revoking.holder}
+            busy={revokeBusy}
+            error={revokeError}
+            onConfirm={handleRevoke}
+            onCancel={() => setRevoking(null)}
+          />
+        )}
+
         <div className="space-y-4">
           {filteredAdminRequests.map((request) => (
             <div key={request.id} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
@@ -274,8 +305,8 @@ export default function CertificationsPage() {
                     {request.examSubmissionId ? 'Linked to graded exam' : 'Manual entry (not linked to an exam)'}
                   </p>
                 </div>
-                <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700">
-                  {request.status.replace(/-/g, ' ')}
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${request.revokedAt ? 'bg-rose-50 text-rose-700' : 'bg-gray-100 text-gray-700'}`}>
+                  {request.revokedAt ? 'revoked' : request.status.replace(/-/g, ' ')}
                 </span>
               </div>
 
@@ -288,6 +319,25 @@ export default function CertificationsPage() {
 
               {request.notes && (
                 <p className="mt-4 text-sm text-gray-600">{request.notes}</p>
+              )}
+
+              {request.status === 'issued' && request.certificateNumber && (
+                <div className="mt-4 flex flex-wrap items-center gap-3">
+                  <p className="font-mono text-xs font-semibold text-emerald-700">{request.certificateNumber}</p>
+                  {request.revokedAt ? (
+                    <p className="text-sm text-rose-700">
+                      Revoked {formatDate(request.revokedAt)}{request.revokedBy ? ` by ${request.revokedBy}` : ''}: {request.revokedReason}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => { setRevokeError(''); setRevoking({ id: request.id, certificateNumber: request.certificateNumber!, holder: request.technicianName }); }}
+                      className="border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100"
+                    >
+                      Revoke Certificate
+                    </button>
+                  )}
+                </div>
               )}
 
               {request.status === 'submitted-for-admin-approval' && (
@@ -485,7 +535,7 @@ export default function CertificationsPage() {
                       rel="noreferrer"
                       className="inline-flex text-sm font-semibold text-blue-600 transition hover:text-blue-700"
                     >
-                      Open verification link
+                      Open Verification Link
                     </a>
                   </div>
                 )}
@@ -510,7 +560,7 @@ export default function CertificationsPage() {
       <div>
         <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
           <Award className="h-5 w-5 text-amber-500" />
-          Certificates issued from course exams
+          Certificates Issued from Course Exams
         </h2>
         {notice && <p role="status" className="mb-3 break-all rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-800">{notice}</p>}
         {pendingCerts.length > 0 && (
@@ -535,9 +585,10 @@ export default function CertificationsPage() {
           <div className="grid gap-4">
             {issuedCerts.map(cert => {
               const issueDate = cert.issuedAt ?? cert.submittedAt;
-              const expiry = certificateExpiry(issueDate);
+              const expiry = storedCertificateExpiry({ issuedAt: issueDate, expiresAt: cert.expiresAt });
               const daysLeft = Math.ceil((expiry.getTime() - nowRef) / (1000 * 60 * 60 * 24));
-              const isExpired = daysLeft <= 0;
+              const isRevoked = Boolean(cert.revokedAt);
+              const isExpired = isRevoked || daysLeft <= 0;
               const isExpiringSoon = daysLeft > 0 && daysLeft <= 30;
               return (
                 <div key={cert.id} className="bg-white border border-gray-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
@@ -548,7 +599,7 @@ export default function CertificationsPage() {
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <p className="font-bold text-gray-900">{cert.courseTitle}</p>
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isExpired ? 'bg-red-50 text-red-700' : isExpiringSoon ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                        {isExpired ? 'Expired' : isExpiringSoon ? `${daysLeft} days left` : 'Valid'}
+                        {isRevoked ? 'Revoked' : isExpired ? 'Expired' : isExpiringSoon ? `${daysLeft} days left` : 'Valid'}
                       </span>
                     </div>
                     <p className="text-xs text-gray-500">HEVACRAZ · No. {cert.certificateNumber}</p>
@@ -561,7 +612,7 @@ export default function CertificationsPage() {
                     <div className="flex flex-shrink-0 flex-wrap items-center gap-3">
                       <button type="button" onClick={() => void copyProofLink(cert.verificationUrl!)}
                         className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50">
-                        Copy proof link
+                        Copy Proof Link
                       </button>
                       <a href={cert.verificationUrl} target="_blank" rel="noreferrer"
                         className="flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 transition-colors">
@@ -578,7 +629,7 @@ export default function CertificationsPage() {
 
       {registryQualifications.length > 0 && (
         <div>
-          <h2 className="text-lg font-bold text-gray-900 mb-1">Qualifications on your registry record</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-1">Qualifications on Your Registry Record</h2>
           <p className="mb-4 text-sm text-gray-600">Recorded on your technician registry entry. These are separate from the course certificates above.</p>
           <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
             {registryQualifications.map(item => (

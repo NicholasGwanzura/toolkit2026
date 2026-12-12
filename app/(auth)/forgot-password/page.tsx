@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Button } from '@/components/marketing/Button';
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, Mail } from 'lucide-react';
 
@@ -35,8 +36,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white p-4">
-      <section className="w-full max-w-md rounded-lg border border-[#E7E5E4] p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Reset your password</h1>
+      <section className="w-full max-w-md rounded-lg border border-[#E7E5E4] p-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Reset Your Password</h1>
         <p className="mt-2 text-sm leading-6 text-[#78716C]">
           Enter your account email. If it matches an active account, we’ll send a secure, single-use reset link.
         </p>
@@ -58,12 +59,12 @@ export default function ForgotPasswordPage() {
           </div>
           {message && <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p>}
           {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-          <button type="submit" disabled={submitting} className="w-full rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50">
-            {submitting ? 'Sending…' : 'Send reset link'}
-          </button>
+          <Button type="submit" disabled={submitting} fullWidth>
+            {submitting ? 'Sending…' : 'Send Reset Link'}
+          </Button>
         </form>
         <Link href="/login" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#78716C] hover:text-[#1C1917]">
-          <ArrowLeft className="h-4 w-4" /> Back to sign in
+          <ArrowLeft className="h-4 w-4" /> Back to Sign In
         </Link>
       </section>
     </main>

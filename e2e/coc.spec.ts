@@ -18,10 +18,10 @@ test('a technician requests a COC, an admin approves it, and it verifies publicl
   await page.goto('/admin/coc-requests');
   const pending = page.locator('div.px-5.py-4').filter({ hasText: 'Mbare Cold Storage' });
   await expect(pending).toHaveCount(1);
-  await pending.getByRole('button', { name: 'Review file' }).click();
+  await pending.getByRole('button', { name: 'Review File' }).click();
   await pending.getByRole('button', { name: 'Approve', exact: true }).click();
-  await page.getByRole('button', { name: 'Approve and issue' }).click();
-  await expect(page.getByRole('heading', { name: /Pending review \(0\)/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Approve and Issue' }).click();
+  await expect(page.getByRole('heading', { name: /Pending Review \(0\)/ })).toBeVisible();
 
   // 3. The technician sees the approved certificate, can download its PDF, and it verifies publicly.
   await context.clearCookies();
@@ -42,7 +42,7 @@ test('a technician requests a COC, an admin approves it, and it verifies publicl
   await page.goto('/verify-coc');
   await page.getByPlaceholder(/Certificate number/).fill(issued!.certificateNumber);
   await page.getByLabel('Verification token').fill(issued!.verificationToken);
-  await page.getByRole('button', { name: 'Verify' }).click();
+  await page.getByRole('button', { name: 'Verify', exact: true }).click();
   await expect(page.getByText(issued!.certificateNumber)).toBeVisible();
   await expect(page.getByText(USERS.technician.name)).toBeVisible();
 });

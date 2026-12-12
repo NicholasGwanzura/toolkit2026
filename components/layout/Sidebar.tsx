@@ -237,7 +237,7 @@ export function Sidebar({ className, onClose }: SidebarProps & { className?: str
                     {emergencyMode && (
                         <Link href="/emergency-mode" onClick={onClose} className="flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1917]">
                             <LifeBuoy className="h-4 w-4 flex-shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                            Open emergency guide
+                            Open Emergency Guide
                         </Link>
                     )}
                     <button

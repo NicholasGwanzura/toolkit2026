@@ -4,8 +4,8 @@ export default function CertificateVerificationPage() {
   return (
     <TechnicianVerificationPortal
       variant="embedded"
-      heading="Public Verification Portal"
-      description="Check that a technician is registered, by registration number or name. A HEVACRAZ / CertifyZim training certificate can also be checked by its number or QR share link."
+      heading="Check a Technician or Certificate"
+      description="Look up a technician in the national registry by registration number or name, or check a training certificate by its number and verification token. This is the same check the public sees."
     />
   );
 }

@@ -3,7 +3,8 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import { ButtonLink } from '@/components/marketing/Button';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 
 const PRIMARY_LINKS = [
@@ -75,8 +76,8 @@ export function SiteNav() {
   }, [mobileMenuOpen]);
 
   const navClass = scrolled
-    ? 'fixed w-full z-50 transition-all duration-300 backdrop-blur-md bg-white/90 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_20px_-6px_rgba(0,0,0,0.08)] py-3'
-    : 'fixed w-full z-50 transition-all duration-300 bg-white/95 backdrop-blur-sm py-4';
+    ? 'fixed w-full z-50 transition-colors duration-300 bg-white border-b border-[#E5E0DB] py-3'
+    : 'fixed w-full z-50 transition-colors duration-300 bg-white border-b border-[#E5E0DB] py-4';
 
   return (
     <>
@@ -86,7 +87,7 @@ export function SiteNav() {
             {/* Logo */}
             <Link
               href="/"
-              className="group flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
+              className="flex items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
               aria-label="HEVACRAZ home"
             >
               <div className="flex items-center gap-2.5">
@@ -99,7 +100,7 @@ export function SiteNav() {
                 <img
                   src="/logos/hevacraz-logo.jpeg"
                   alt="HEVACRAZ"
-                  className="h-9 w-9 rounded-full object-cover transition-transform duration-300 group-hover:-rotate-6"
+                  className="h-9 w-9 rounded-full object-cover"
                 />
                 <span className="text-lg font-bold tracking-tight text-[#1C1917]">HEVACRAZ</span>
               </div>
@@ -134,30 +135,16 @@ export function SiteNav() {
             {/* Right CTAs (desktop). The homepage hero carries Join and Sign in, so its header offers verification. */}
             <div className="hidden lg:flex items-center gap-2">
               {pathname === '/' ? (
-              <Link
-                href="/verify-technician"
-                className="group inline-flex items-center gap-1.5 font-semibold py-2.5 px-5 text-sm text-white transition-all duration-200 shadow-sm hover:shadow-md hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-                style={{ backgroundColor: '#B45309' }}
-              >
-                Verify a Technician
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
+              <ButtonLink href="/verify-technician">Verify a Technician</ButtonLink>
               ) : (
               <>
               <Link
                 href="/login"
                 className="font-medium text-sm px-3 py-2 rounded-sm transition-colors text-[#1C1917]/90 hover:text-[#1C1917] hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
               >
-                Sign in
+                Sign In
               </Link>
-              <Link
-                href="/join"
-                className="group inline-flex items-center gap-1.5 font-semibold py-2.5 px-5 text-sm text-white transition-all duration-200 shadow-sm hover:shadow-md hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-                style={{ backgroundColor: '#B45309' }}
-              >
-                Join Now
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-              </Link>
+              <ButtonLink href="/join">Join</ButtonLink>
               </>
               )}
             </div>
@@ -183,7 +170,7 @@ export function SiteNav() {
       {mobileMenuOpen && (
         <>
           <div
-            className="lg:hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-sm animate-[fadeIn_180ms_ease-out]"
+            className="lg:hidden fixed inset-0 z-40 bg-black/40 animate-[fadeIn_180ms_ease-out]"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
@@ -210,7 +197,6 @@ export function SiteNav() {
                         }`}
                       >
                         <span>{link.name}</span>
-                        <ArrowRight className={`h-4 w-4 ${active ? 'text-[#B45309]' : 'text-gray-300'}`} />
                       </Link>
                     </li>
                   );
@@ -222,7 +208,6 @@ export function SiteNav() {
                     className="flex items-center justify-between py-4 font-medium text-base text-[#1C1917]"
                   >
                     <span>Verify a Technician</span>
-                    <ArrowRight className="h-4 w-4 text-gray-300" />
                   </Link>
                 </li>
                 <li>
@@ -231,30 +216,23 @@ export function SiteNav() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-between py-4 font-medium text-base text-[#1C1917]"
                   >
-                    <span>Sign in</span>
-                    <ArrowRight className="h-4 w-4 text-gray-300" />
+                    <span>Sign In</span>
                   </Link>
                 </li>
               </ul>
 
               <div className="mt-3 grid grid-cols-1 gap-3 pb-5">
-                <Link
-                  href="/join"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 w-full font-semibold py-4 px-5 text-base text-white transition-all shadow-sm hover:brightness-110"
-                  style={{ backgroundColor: '#B45309' }}
-                >
+                <ButtonLink href="/join" onClick={() => setMobileMenuOpen(false)} fullWidth>
                   Join HEVACRAZ
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <Link
+                </ButtonLink>
+                <ButtonLink
                   href={SELF_SIGNUP_OPEN.supplier ? '/supplier-register' : '/contact'}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full rounded-lg text-center font-medium py-3 px-5 text-sm border transition-colors hover:bg-[#FAFAF9] text-gray-600"
-                  style={{ borderColor: '#E5E0DB' }}
+                  variant="secondary"
+                  fullWidth
                 >
-                  {SELF_SIGNUP_OPEN.supplier ? 'Register as a supplier' : 'Supplier onboarding'}
-                </Link>
+                  {SELF_SIGNUP_OPEN.supplier ? 'Register as a Supplier' : 'Supplier Onboarding'}
+                </ButtonLink>
               </div>
             </div>
           </div>

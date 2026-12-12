@@ -138,7 +138,6 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
             { name: 'COC Requests', href: '/admin/coc-requests', icon: FileText, roles: ['org_admin'], badge: 'cocRequests' },
             { name: 'Certificate Requests', href: '/certifications', icon: Award, roles: ['org_admin'], badge: 'certificateRequests' },
             { name: 'Course Approvals', href: '/learn/approvals', icon: ClipboardCheck, roles: ['org_admin'], badge: 'courseApprovals' },
-            { name: 'Supplier Compliance', href: '/supplier-compliance', icon: FileCheck, roles: ['org_admin'], badge: 'supplierCompliance' },
             { name: 'Accidents', href: '/admin/accidents', icon: AlertTriangle, roles: ['org_admin'], badge: 'openAccidents' },
             { name: 'Reward Requests', href: '/rewards', icon: Gift, roles: ['org_admin'], badge: 'rewardRequests' },
             { name: 'Email Log', href: '/admin/email-log', icon: Mail, roles: ['org_admin'], badge: 'emailProblems' },
@@ -176,7 +175,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         label: 'Reporting & System',
         items: [
             { name: 'Reporting', href: '/admin/reporting', icon: BarChart3, roles: ['org_admin'] },
-            { name: 'NOU Dashboard', href: '/nou-dashboard', icon: Landmark, roles: ['org_admin'] },
+            { name: 'NOU Dashboard', href: '/nou-dashboard', icon: Landmark, roles: ['org_admin'], badge: 'supplierCompliance' },
             { name: 'Refrigerant Analytics', href: '/admin/refrigerant-analytics', icon: LineChart, roles: ['org_admin'] },
             { name: 'Catalogue Sync', href: '/admin/refrigerants', icon: RefreshCcw, roles: ['org_admin'] },
             { name: 'Audit Trail', href: '/admin/audit-trail', icon: History, roles: ['org_admin'] },

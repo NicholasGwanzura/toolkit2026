@@ -1,67 +1,80 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  Award,
-  Calendar,
-  CheckCircle,
-  ExternalLink,
-  Info,
-  MapPin,
-  Search,
-  ShieldCheck,
-  User,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle, ExternalLink, Info, Loader2, Search, ShieldCheck, Award } from 'lucide-react';
 import { CertificateQRCode } from '@/components/CertificateQRCode';
+import { Button } from '@/components/marketing/Button';
+import { Card } from '@/components/marketing/Card';
+import {
+  DetailGrid,
+  ExpiryLine,
+  VerificationResult,
+  VerifyPageHeader,
+  bannerKindFor,
+  formatDay,
+} from '@/components/verify/VerificationResult';
 import { SITE_URL } from '@/lib/site-url';
-import { certificateVerdict, matchTechnicians, technicianVerdict, type VerdictTone } from '@/lib/verification-status';
-import type { CertificateRecord, Technician } from '@/types/index';
+import { nationalCertificateVerdict } from '@/lib/national-certificate';
+import {
+  certificateVerdict,
+  matchTechnicians,
+  technicianVerdict,
+  type PublicTechnicianRecord,
+} from '@/lib/verification-status';
+import type { CertificateRecord } from '@/types/index';
 
 type SearchMode = 'registration' | 'name' | 'certificate';
 
 type CertificateLookup = CertificateRecord & { holder?: { status: string; expiryDate: string } | null };
 
 type SearchOutcome =
-  | { kind: 'technicians'; matches: Technician[]; selected: Technician | null }
+  | { kind: 'technicians'; matches: PublicTechnicianRecord[]; selected: PublicTechnicianRecord | null; mode: 'registration' | 'name' }
   | { kind: 'certificate'; certificate: CertificateLookup }
-  | { kind: 'none' }
+  | { kind: 'none'; mode: SearchMode }
   | { kind: 'error'; message: string };
 
-/** The public API returns at most this many name matches. */
-const MAX_RESULTS = 20;
+/** Name search is capped on the server too. */
+const MAX_NAME_RESULTS = 5;
+const MIN_NAME_LENGTH = 3;
 
-const VERDICT_STYLES: Record<VerdictTone, { badge: string; panel: string; Icon: typeof CheckCircle }> = {
-  verified: { badge: 'bg-[#3F6B3F] text-white', panel: 'border-emerald-200 bg-emerald-50 text-emerald-900', Icon: CheckCircle },
-  warning: { badge: 'bg-[#92400E] text-white', panel: 'border-amber-200 bg-amber-50 text-amber-900', Icon: AlertCircle },
-  invalid: { badge: 'bg-[#B91C1C] text-white', panel: 'border-red-200 bg-red-50 text-red-900', Icon: XCircle },
-};
+const MODES: Array<{ value: SearchMode; label: string }> = [
+  { value: 'registration', label: 'Registration' },
+  { value: 'name', label: 'Name' },
+  { value: 'certificate', label: 'Certificate' },
+];
 
-function formatDate(value?: string) {
-  if (!value || Number.isNaN(new Date(value).getTime())) return 'Not available';
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+interface InitialState {
+  searchMode: SearchMode;
+  searchQuery: string;
+  verificationToken: string;
+  /** A certificate link that carries both the number and the token is checked automatically. */
+  autoCertificate: boolean;
+  /** A certificate link that carries only one of the two. */
+  incompleteLink: boolean;
 }
 
-function getInitialPortalState() {
+function getInitialPortalState(): InitialState {
   if (typeof window === 'undefined') {
-    return { searchMode: 'registration' as SearchMode, searchQuery: '', verificationToken: '' };
+    return { searchMode: 'registration', searchQuery: '', verificationToken: '', autoCertificate: false, incompleteLink: false };
   }
-
   const params = new URLSearchParams(window.location.search);
+  const query = params.get('q')?.trim() ?? '';
+  const token = params.get('token')?.trim() ?? '';
   const mode = params.get('mode');
-  const searchMode: SearchMode =
-    mode === 'name' || mode === 'certificate' || mode === 'registration' ? mode : 'registration';
-
+  // A link with a token can only be a certificate link, whatever `mode` says.
+  const searchMode: SearchMode = token || mode === 'certificate' ? 'certificate' : mode === 'name' ? 'name' : 'registration';
   return {
     searchMode,
-    searchQuery: params.get('q') ?? '',
-    verificationToken: params.get('token') ?? '',
+    searchQuery: query,
+    verificationToken: token,
+    autoCertificate: searchMode === 'certificate' && Boolean(query && token),
+    incompleteLink: searchMode === 'certificate' && Boolean(query || token) && !(query && token),
   };
 }
 
 async function readError(response: Response) {
   const body = await response.json().catch(() => ({})) as { error?: string };
+  if (response.status === 429) return 'Too many searches. Wait a minute and try again.';
   return body.error ?? 'Verification is unavailable right now. Try again shortly.';
 }
 
@@ -72,27 +85,27 @@ async function runLookup(query: string, mode: SearchMode, token: string): Promis
       const response = await fetch(`/api/public/certificates?${params}`);
       if (!response.ok) return { kind: 'error', message: await readError(response) };
       const [certificate] = await response.json() as CertificateLookup[];
-      return certificate ? { kind: 'certificate', certificate } : { kind: 'none' };
+      return certificate ? { kind: 'certificate', certificate } : { kind: 'none', mode };
     }
-    const response = await fetch(`/api/public/technicians?q=${encodeURIComponent(query.trim())}`);
+    const params = new URLSearchParams({ q: query.trim(), mode });
+    const response = await fetch(`/api/public/technicians?${params}`);
     if (!response.ok) return { kind: 'error', message: await readError(response) };
-    const matches = matchTechnicians(query, mode, await response.json() as Technician[]);
-    if (matches.length === 0) return { kind: 'none' };
-    return { kind: 'technicians', matches, selected: matches.length === 1 ? matches[0] : null };
+    const matches = matchTechnicians(query, mode, await response.json() as PublicTechnicianRecord[]);
+    if (matches.length === 0) return { kind: 'none', mode };
+    return { kind: 'technicians', matches, selected: matches.length === 1 ? matches[0] : null, mode };
   } catch {
     return { kind: 'error', message: 'Verification is unavailable right now. Check your connection and try again.' };
   }
 }
 
-function VerdictBadge({ tone, label }: { tone: VerdictTone; label: string }) {
-  const { badge, Icon } = VERDICT_STYLES[tone];
-  return (
-    <span className={`inline-flex w-fit items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold ${badge}`}>
-      <Icon className="h-4 w-4" aria-hidden="true" />
-      {label}
-    </span>
-  );
-}
+const NOT_FOUND_COPY: Record<SearchMode, string> = {
+  registration: 'Not found. Check the number, or this person may not be registered.',
+  name: 'Not found. Check the spelling, or this person may not be registered.',
+  certificate: 'Not found. Check the certificate number and token, or this certificate may not exist.',
+};
+
+const INPUT =
+  'w-full rounded-md border border-[#D6D3D1] bg-white py-3 text-base text-[#1C1917] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]';
 
 interface TechnicianVerificationPortalProps {
   /** "public" is the standalone page inside the site layout; "embedded" renders inside the app shell. */
@@ -103,16 +116,18 @@ interface TechnicianVerificationPortalProps {
 
 export default function TechnicianVerificationPortal({
   variant = 'public',
-  heading = 'Public Verification Portal',
+  heading = 'Verify a Technician or Certificate',
   description = 'Check that a technician is registered, by registration number or name. A HEVACRAZ / CertifyZim training certificate can also be checked by its number or QR share link.',
 }: TechnicianVerificationPortalProps) {
   const [initialState] = useState(getInitialPortalState);
   const [searchQuery, setSearchQuery] = useState(initialState.searchQuery);
   const [searchMode, setSearchMode] = useState<SearchMode>(initialState.searchMode);
   const [verificationToken, setVerificationToken] = useState(initialState.verificationToken);
+  const [linkMode, setLinkMode] = useState(initialState.autoCertificate);
   const [outcome, setOutcome] = useState<SearchOutcome | null>(null);
+  const [checkedAt, setCheckedAt] = useState<Date | null>(null);
   const [searchedFor, setSearchedFor] = useState('');
-  const [isSearching, setIsSearching] = useState(false);
+  const [isSearching, setIsSearching] = useState(initialState.autoCertificate);
   const [fieldErrors, setFieldErrors] = useState<{ query?: string; token?: string }>({});
 
   const isPublic = variant === 'public';
@@ -124,13 +139,17 @@ export default function TechnicianVerificationPortal({
     setOutcome(null);
     const next = await runLookup(query, mode, token);
     setSearchedFor(query.trim());
+    setCheckedAt(new Date());
     setOutcome(next);
     setIsSearching(false);
   }, []);
 
   useEffect(() => {
-    const { searchQuery: query, searchMode: mode, verificationToken: token } = initialState;
-    if (query && (mode !== 'certificate' || token)) void search(query, mode, token);
+    if (initialState.autoCertificate) {
+      void search(initialState.searchQuery, 'certificate', initialState.verificationToken);
+    } else if (initialState.searchQuery && !initialState.incompleteLink && initialState.searchMode !== 'certificate') {
+      void search(initialState.searchQuery, initialState.searchMode, '');
+    }
   }, [initialState, search]);
 
   const handleSearch = (event: React.FormEvent) => {
@@ -138,6 +157,8 @@ export default function TechnicianVerificationPortal({
     const errors: { query?: string; token?: string } = {};
     if (!searchQuery.trim()) {
       errors.query = searchMode === 'name' ? 'Enter a technician name.' : searchMode === 'registration' ? 'Enter a registration number.' : 'Enter the certificate number.';
+    } else if (searchMode === 'name' && searchQuery.trim().length < MIN_NAME_LENGTH) {
+      errors.query = `Enter at least ${MIN_NAME_LENGTH} characters of the name.`;
     }
     if (searchMode === 'certificate' && !verificationToken.trim()) {
       errors.token = 'Enter the verification token from the certificate link or QR code.';
@@ -150,67 +171,89 @@ export default function TechnicianVerificationPortal({
     void search(searchQuery, searchMode, verificationToken);
   };
 
+  const switchMode = (mode: SearchMode) => {
+    setSearchMode(mode);
+    setOutcome(null);
+    setFieldErrors({});
+  };
+
   const queryLabel =
-    searchMode === 'registration' ? 'Registration number' : searchMode === 'name' ? 'Technician name' : 'Certificate number';
+    searchMode === 'registration' ? 'Registration Number' : searchMode === 'name' ? 'Technician Name' : 'Certificate Number';
 
   const technician = outcome?.kind === 'technicians' ? outcome.selected : null;
   const certificate = outcome?.kind === 'certificate' ? outcome.certificate : null;
-  const verdict = certificate
-    ? certificateVerdict(certificate, certificate.holder)
-    : technician
-      ? technicianVerdict(technician)
-      : null;
+  const now = checkedAt ?? new Date();
   const certificateLink = certificate
     ? `${typeof window === 'undefined' ? SITE_URL : window.location.origin}/verify-technician?mode=certificate&q=${encodeURIComponent(certificate.certificateNumber)}&token=${certificate.verificationToken}`
     : '';
 
+  const technicianVerdictFor = technician ? technicianVerdict(technician, now) : null;
+  const certificateVerdictFor = certificate
+    ? certificate.kind
+      ? nationalCertificateVerdict(
+          { kind: certificate.kind, expiresAt: certificate.expiryDate, revokedAt: certificate.revokedAt, revokedReason: certificate.revokedReason, supersededAt: certificate.status === 'superseded' ? certificate.issueDate : null },
+          certificate.holder,
+          now,
+        )
+      : certificateVerdict(certificate, certificate.holder, now)
+    : null;
+
   return (
     <div className={isPublic ? 'bg-white pt-20' : undefined}>
-      <div className={isPublic ? 'mx-auto max-w-5xl px-3 py-8 sm:px-4 md:px-6 md:py-14' : 'mx-auto max-w-5xl'}>
-        <div className={isPublic ? 'mb-10 text-center' : 'mb-8'}>
-          <div className={`mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-[#B45309] ${isPublic ? 'mx-auto' : ''}`}>
-            <ShieldCheck className="h-8 w-8 text-white" aria-hidden="true" />
-          </div>
-          <h1 className={`mb-4 font-bold text-[#1C1917] ${isPublic ? 'text-4xl' : 'text-2xl'}`}>{heading}</h1>
-          <p className={`text-[#57534E] ${isPublic ? 'mx-auto max-w-3xl text-lg' : 'max-w-3xl text-sm'}`}>
-            {description}
-          </p>
-        </div>
+      <div className={isPublic ? 'mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14' : 'mx-auto max-w-3xl'}>
+        <VerifyPageHeader heading={heading} description={description} centered={isPublic} compact={!isPublic} />
 
-        <div className="rounded-xl mb-8 border border-[#E7E5E4] bg-white p-5 shadow-sm sm:p-8">
-          <div className="mb-4 flex items-center gap-2">
-            <User className="h-5 w-5 text-[#B45309]" aria-hidden="true" />
-            <h2 className="font-semibold uppercase text-[#1C1917]">Verify a technician</h2>
-          </div>
+        {linkMode ? (
+          <Card className="mb-8 h-auto" padding="md">
+            <p className="text-sm text-[#57534E]">
+              {isSearching ? 'Checking the certificate from your link...' : 'Certificate checked from your link.'}
+            </p>
+            <div className="mt-4">
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setLinkMode(false);
+                  setOutcome(null);
+                  setSearchQuery('');
+                  setVerificationToken('');
+                }}
+              >
+                Check Another Certificate
+              </Button>
+            </div>
+          </Card>
+        ) : (
+          <Card className="mb-8 h-auto" padding="md">
+            <form onSubmit={handleSearch} noValidate>
+              <div className="flex flex-col gap-5">
+                {initialState.incompleteLink && !outcome && (
+                  <p role="status" className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#1C1917]">
+                    This link is incomplete. A certificate check needs both the certificate number and its verification
+                    token. Ask whoever sent it for the full link, or enter the missing detail below.
+                  </p>
+                )}
 
-          <form onSubmit={handleSearch} noValidate>
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap gap-1 rounded-lg border border-[#E7E5E4] p-1" role="group" aria-label="Search by">
-                {([
-                  { value: 'registration', label: 'By Registration' },
-                  { value: 'name', label: 'By Name' },
-                  { value: 'certificate', label: 'By Certificate' },
-                ] as const).map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={searchMode === option.value}
-                    onClick={() => {
-                      setSearchMode(option.value);
-                      setOutcome(null);
-                      setFieldErrors({});
-                    }}
-                    className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors ${
-                      searchMode === option.value ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]'
-                    }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+                <div
+                  className="grid grid-cols-3 gap-1 rounded-lg bg-[#F5F5F4] p-1"
+                  role="group"
+                  aria-label="Search by"
+                >
+                  {MODES.map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      aria-pressed={searchMode === option.value}
+                      onClick={() => switchMode(option.value)}
+                      className={`min-h-11 rounded-md px-2 text-center text-sm font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${
+                        searchMode === option.value ? 'bg-[#1C1917] text-white shadow-sm' : 'text-[#57534E] hover:bg-white'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
 
-              <div className="flex flex-col gap-4 md:flex-row md:items-start">
-                <div className="flex-1">
+                <div>
                   <label htmlFor="verify-query" className="mb-2 block text-sm font-medium text-[#1C1917]">{queryLabel}</label>
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
@@ -220,7 +263,8 @@ export default function TechnicianVerificationPortal({
                       value={searchQuery}
                       onChange={(event) => setSearchQuery(event.target.value)}
                       aria-invalid={fieldErrors.query ? true : undefined}
-                      aria-describedby={fieldErrors.query ? 'verify-query-error' : undefined}
+                      aria-describedby={fieldErrors.query ? 'verify-query-error verify-help' : 'verify-help'}
+                      autoComplete="off"
                       placeholder={
                         searchMode === 'registration'
                           ? 'Enter registration number (e.g. ZIM/TECH/2023/001)'
@@ -228,14 +272,15 @@ export default function TechnicianVerificationPortal({
                             ? 'Enter technician name'
                             : 'Enter certificate number'
                       }
-                      className="w-full rounded-lg border border-[#D6D3D1] py-3 pl-12 pr-4 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+                      className={`${INPUT} pl-12 pr-4`}
                     />
                   </div>
                   {fieldErrors.query && <p id="verify-query-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.query}</p>}
                 </div>
+
                 {searchMode === 'certificate' && (
-                  <div className="md:w-72">
-                    <label htmlFor="verify-token" className="mb-2 block text-sm font-medium text-[#1C1917]">Verification token</label>
+                  <div>
+                    <label htmlFor="verify-token" className="mb-2 block text-sm font-medium text-[#1C1917]">Verification Token</label>
                     <input
                       id="verify-token"
                       type="text"
@@ -243,158 +288,167 @@ export default function TechnicianVerificationPortal({
                       onChange={(event) => setVerificationToken(event.target.value)}
                       aria-invalid={fieldErrors.token ? true : undefined}
                       aria-describedby={fieldErrors.token ? 'verify-token-error' : undefined}
-                      className="w-full rounded-lg border border-[#D6D3D1] px-4 py-3 font-mono focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+                      autoComplete="off"
+                      className={`${INPUT} px-4 font-mono`}
                     />
                     {fieldErrors.token && <p id="verify-token-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.token}</p>}
                   </div>
                 )}
-                <button
-                  type="submit"
-                  disabled={isSearching}
-                  className="rounded-lg bg-[#B45309] px-8 py-3 font-semibold text-white transition-colors hover:bg-[#92400E] disabled:opacity-50 md:mt-7"
-                >
-                  {isSearching ? 'Searching...' : 'Search'}
-                </button>
+
+                <Button type="submit" size="lg" fullWidth disabled={isSearching}>
+                  {isSearching ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Search className="h-4 w-4" aria-hidden="true" />}
+                  {isSearching ? 'Checking...' : 'Check'}
+                </Button>
               </div>
-            </div>
-          </form>
+            </form>
 
-          <p className="mt-6 border-t border-[#E7E5E4] pt-6 text-sm text-[#57534E]">
-            {searchMode === 'certificate'
-              ? 'Certificate lookups need the exact certificate number and its verification token. Both are in the certificate\u2019s share link and QR code.'
-              : 'Search the live registry by an exact registration number or the beginning of a technician name.'}
-          </p>
-        </div>
+            <p id="verify-help" className="mt-5 border-t border-[#E5E0DB] pt-5 text-sm text-[#57534E]">
+              {searchMode === 'certificate'
+                ? 'Certificate and ID card checks need the exact number and its verification token. Both are in the QR code and share link printed on the document.'
+                : searchMode === 'name'
+                  ? `Type at least ${MIN_NAME_LENGTH} characters of a first or last name. At most ${MAX_NAME_RESULTS} people are shown, so use the registration number if there are many matches.`
+                  : 'Enter the full registration number exactly as printed on the technician’s card or certificate. Capital letters and spacing do not matter.'}
+            </p>
+          </Card>
+        )}
 
-        <div aria-live="polite">
-          {outcome?.kind === 'error' && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-800">{outcome.message}</div>
+        <div aria-live="polite" aria-atomic="false" className="space-y-6">
+          {outcome?.kind === 'error' && checkedAt && (
+            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-5 text-[#1C1917]">{outcome.message}</p>
           )}
 
-          {outcome?.kind === 'none' && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
-              <AlertCircle className="mx-auto mb-4 h-16 w-16 text-red-500" aria-hidden="true" />
-              <h3 className="mb-2 text-2xl font-bold text-red-800">No Match Found</h3>
-              <p className="text-[#44403C]">
-                We couldn&apos;t find a technician or certificate matching <strong>{searchedFor}</strong>. Check it and try
-                again.
-              </p>
-            </div>
+          {outcome?.kind === 'none' && checkedAt && (
+            <VerificationResult
+              banner="not-found"
+              summary={NOT_FOUND_COPY[outcome.mode]}
+              reference={searchedFor}
+              checkedAt={checkedAt}
+              actions={
+                outcome.mode === 'registration' ? (
+                  <Button variant="secondary" onClick={() => switchMode('name')}>
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                    Search by Name Instead
+                  </Button>
+                ) : undefined
+              }
+            />
           )}
 
           {outcome?.kind === 'technicians' && outcome.matches.length > 1 && (
-            <div className="mb-6 rounded-xl border border-[#E7E5E4] bg-white p-5">
-              <h3 className="font-semibold text-[#1C1917]">{outcome.matches.length} technicians match. Choose the right one.</h3>
-              {outcome.matches.length >= MAX_RESULTS && (
-                <p className="mt-1 text-sm text-[#57534E]">Only the first {MAX_RESULTS} are shown. Type more of the name, or search by registration number.</p>
+            <Card className="h-auto" padding="md" as="section">
+              <h2 className="font-semibold text-[#1C1917]">{outcome.matches.length} technicians match. Choose the right one.</h2>
+              {outcome.matches.length >= MAX_NAME_RESULTS && (
+                <p className="mt-1 text-sm text-[#57534E]">Only the first {MAX_NAME_RESULTS} are shown. Type more of the name, or search by registration number.</p>
               )}
-              <ul className="mt-3 divide-y divide-[#E7E5E4]">
+              <ul className="mt-3 divide-y divide-[#E5E0DB]">
                 {outcome.matches.map((match) => {
-                  const standing = technicianVerdict(match);
+                  const standing = technicianVerdict(match, now);
                   return (
                     <li key={match.id}>
                       <button
                         type="button"
                         aria-pressed={outcome.selected?.id === match.id}
                         onClick={() => setOutcome({ ...outcome, selected: match })}
-                        className={`flex w-full flex-col gap-2 px-3 py-3 text-left hover:bg-[#FAFAF9] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
+                        className={`flex min-h-11 w-full flex-col gap-1 px-3 py-3 text-left hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
                       >
                         <span>
                           <span className="block font-semibold text-[#1C1917]">{match.name}</span>
-                          <span className="block text-sm text-[#57534E]">{match.registrationNumber} · {match.province || match.region}</span>
+                          <span className="block text-sm text-[#57534E]">{match.registrationNumber} · {match.province}</span>
                         </span>
-                        <VerdictBadge tone={standing.tone} label={standing.label} />
+                        <span className="text-sm font-semibold text-[#1C1917]">{standing.verified ? 'Valid' : standing.label}</span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
-            </div>
+            </Card>
           )}
 
-          {verdict && (
-            <div className="overflow-hidden rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
-              <div className="bg-[#1C1917] px-5 py-6 sm:px-8">
-                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                  <div>
-                    <h3 className="text-2xl font-bold text-white">{technician?.name ?? certificate?.technicianName}</h3>
-                    <p className="font-mono text-stone-300">
-                      {certificate?.certificateNumber ?? technician?.registrationNumber}
-                    </p>
-                  </div>
-                  <VerdictBadge tone={verdict.tone} label={verdict.label} />
+          {technician && technicianVerdictFor && checkedAt && (
+            <VerificationResult
+              key={technician.id}
+              banner={bannerKindFor(technicianVerdictFor)}
+              summary={technicianVerdictFor.summary}
+              title={technician.name}
+              reference={technician.registrationNumber}
+              checkedAt={checkedAt}
+            >
+              <DetailGrid
+                items={[
+                  ['Province', technician.province || 'Not recorded'],
+                  ['Registration Status', technician.status.charAt(0).toUpperCase() + technician.status.slice(1)],
+                  ['Registration Expiry', <ExpiryLine key="exp" value={technician.expiryDate} now={now} />],
+                ]}
+              />
+              <div>
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-[#57534E]">Licence Classes Held</h3>
+                {technician.licenceClasses.length > 0 ? (
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {technician.licenceClasses.map((name) => (
+                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-sm text-[#57534E]">No licence classes are recorded.</p>
+                )}
+              </div>
+              <p className="text-sm text-[#57534E]">
+                This checks the registry only. To check a training certificate, use the Certificate tab with its number and token.
+              </p>
+            </VerificationResult>
+          )}
+
+          {certificate && certificateVerdictFor && checkedAt && (
+            <VerificationResult
+              key={certificate.id}
+              banner={bannerKindFor(certificateVerdictFor)}
+              summary={certificateVerdictFor.summary}
+              title={certificate.technicianName}
+              reference={certificate.certificateNumber}
+              checkedAt={checkedAt}
+            >
+              <DetailGrid
+                items={[
+                  ['Certificate', certificate.certificateType],
+                  ...(certificate.registrationNumber ? ([['Registration Number', certificate.registrationNumber]] as Array<[string, string]>) : []),
+                  ['Issuing Body', certificate.issuingBody],
+                  ['Issued', formatDay(certificate.issueDate)],
+                  ['Expiry', <ExpiryLine key="exp" value={certificate.expiryDate} now={now} />],
+                  ...(certificate.status === 'revoked'
+                    ? ([['Revoked', `${formatDay(certificate.revokedAt)}${certificate.revokedReason ? `: ${certificate.revokedReason}` : ''}`]] as Array<[string, string]>)
+                    : []),
+                ]}
+              />
+              {certificate.licenceClasses && certificate.licenceClasses.length > 0 && (
+                <div>
+                  <h3 className="text-sm font-semibold uppercase tracking-wider text-[#57534E]">Licence Classes</h3>
+                  <ul className="mt-2 flex flex-wrap gap-2">
+                    {certificate.licenceClasses.map((name) => (
+                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="grid gap-4 print:hidden sm:grid-cols-[auto_1fr] sm:items-start">
+                <CertificateQRCode value={certificateLink} title="Shareable Verification QR" />
+                <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                  <p className="text-sm font-semibold text-[#1C1917]">Shareable link</p>
+                  <a
+                    href={certificateLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#B45309] underline-offset-4 hover:underline"
+                  >
+                    Open Shareable Link
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
                 </div>
               </div>
-
-              <p className={`border-b px-5 py-4 text-sm font-semibold sm:px-8 ${VERDICT_STYLES[verdict.tone].panel}`}>
-                {verdict.summary}
-              </p>
-
-              {technician && (
-                <div className="space-y-4 p-5 sm:p-8">
-                  <h4 className="border-b pb-2 text-lg font-semibold text-[#1C1917]">Technician Details</h4>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <div className="flex items-center gap-3">
-                      <MapPin className="h-5 w-5 text-[#78716C]" aria-hidden="true" />
-                      <span className="text-[#44403C]">{technician.region}, Zimbabwe</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Award className="h-5 w-5 text-[#78716C]" aria-hidden="true" />
-                      <span className="text-[#44403C]">{technician.specialization}</span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Calendar className="h-5 w-5 text-[#78716C]" aria-hidden="true" />
-                      <span className="text-[#44403C]">Registration expiry: {formatDate(technician.expiryDate)}</span>
-                    </div>
-                  </div>
-                  <p className="text-sm text-[#57534E]">
-                    This checks the registry only. To check a training certificate, search &ldquo;By Certificate&rdquo; with its number and token.
-                  </p>
-                </div>
-              )}
-
-              {certificate && (
-                <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.15fr_0.85fr]">
-                  <div className="space-y-4">
-                    <h4 className="border-b pb-2 text-lg font-semibold text-[#1C1917]">Certificate Details</h4>
-                    <dl className="grid gap-3 md:grid-cols-2">
-                      {[
-                        ['Certificate', certificate.certificateType],
-                        ['Issuing body', certificate.issuingBody],
-                        ['Issued', formatDate(certificate.issueDate)],
-                        ['Expiry', formatDate(certificate.expiryDate)],
-                      ].map(([label, value]) => (
-                        <div key={label} className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-4">
-                          <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-[#57534E]">{label}</dt>
-                          <dd className="mt-2 font-semibold text-[#1C1917]">{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-
-                  <div className="space-y-4">
-                    <CertificateQRCode value={certificateLink} title="Shareable Verification QR" />
-                    <div className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-5">
-                      <p className="text-sm font-semibold text-[#1C1917]">Verification token</p>
-                      <p className="mt-2 break-all font-mono text-sm text-[#57534E]">{certificate.verificationToken}</p>
-                      <a
-                        href={certificateLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#B45309] transition hover:text-[#92400E]"
-                      >
-                        Open shareable link
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+            </VerificationResult>
           )}
         </div>
 
-        <div className="mt-12 rounded-xl bg-[#1C1917] p-6 text-white sm:p-8">
+        <Card tone="dark" padding="lg" className="mt-12 h-auto" as="section">
           <div className="mb-6 flex items-center gap-3">
             <Info className="h-6 w-6 text-[#f5b66b]" aria-hidden="true" />
             <h2 className="text-2xl font-bold">Why Verification Matters</h2>
@@ -414,7 +468,7 @@ export default function TechnicianVerificationPortal({
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       </div>
     </div>
   );

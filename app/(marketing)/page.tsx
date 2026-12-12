@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Button, ButtonLink } from '@/components/marketing/Button';
+import { Card, CardBody, CardIcon, CardTitle } from '@/components/marketing/Card';
 import Image from 'next/image';
 import {
-  ArrowRight,
   CheckCircle,
   Landmark,
   UserCheck,
@@ -33,81 +34,81 @@ const HERO_SLIDES = [
   {
     src: '/images/hero/zimbabwe-hvac-rooftop.webp',
     alt: 'Zimbabwean HVAC technician inspecting rooftop units in Harare',
-    label: 'Harare rooftop',
+    label: 'Harare Rooftop',
   },
   {
     src: '/images/hero/zimbabwe-cold-chain-market.webp',
     alt: 'Zimbabwean refrigeration technician checking a market cold room',
-    label: 'Cold chain',
+    label: 'Cold Chain',
   },
   {
     src: '/images/hero/zimbabwe-hvac-training.webp',
     alt: 'Zimbabwean HVAC-R trainees reviewing an air conditioning training rig',
-    label: 'Skills training',
+    label: 'Skills Training',
   },
 ];
 
 const WHY = [
   {
-    icon: <Landmark className="h-7 w-7" />,
+    icon: <Landmark />,
     eyebrow: 'For the NOU',
     body:
-      'Real-time oversight of every authorised HFC and HCFC handler in Zimbabwe. Auto-generated UNEP reports. Grey market detection. Supply chain enforcement.',
+      'Oversight of every authorised HFC and HCFC handler in Zimbabwe, automatically generated UNEP reports, grey market detection and supply chain enforcement.',
   },
   {
-    icon: <UserCheck className="h-7 w-7" />,
+    icon: <UserCheck />,
     eyebrow: 'For Technicians',
     body:
-      'Digital certifications, AI safety guidance, refrigerant tracking, job planner, and client reports in one tool. Accessible from any device.',
+      'Digital certifications, AI safety guidance, refrigerant tracking, a job planner and client reports. Works on any device.',
   },
   {
-    icon: <Globe className="h-7 w-7" />,
+    icon: <Globe />,
     eyebrow: 'For Zimbabwe',
     body:
-      'Stronger environmental compliance. Reduced illegal venting. Traceable refrigerant consumption. Credible Montreal Protocol reporting.',
+      'Environmental compliance, less illegal venting, traceable refrigerant consumption and reporting under the Montreal Protocol.',
   },
 ];
 
 const FEATURES = [
   {
-    icon: <Search className="h-6 w-6" />,
+    icon: <Search />,
     title: 'National Registry',
     body: 'Every certified refrigerant handler in Zimbabwe, verifiable by QR code.',
   },
   {
-    icon: <Wrench className="h-6 w-6" />,
+    icon: <Wrench />,
     title: 'Field Toolkit',
-    body: 'Installation records, COC generation, and refrigerant tracking for every job.',
+    body: 'Installation records, COC generation and refrigerant tracking for each job.',
   },
   {
-    icon: <Mic className="h-6 w-6" />,
-    title: 'Voice AI',
+    icon: <Mic />,
+    title: 'Voice Assistant',
     body:
-      'Real-time safety guidance grounded in ASHRAE 15, ASHRAE 34, and UNEP-ASHRAE procedures, nothing invented.',
+      'Safety guidance based on ASHRAE 15, ASHRAE 34 and UNEP-ASHRAE procedures.',
   },
   {
-    icon: <GitBranch className="h-6 w-6" />,
+    icon: <GitBranch />,
     title: 'Supply Chain Tracking',
-    body: 'Every kilogram of refrigerant from approved supplier to technician to field deployment.',
+    body: 'Refrigerant tracked from approved supplier to technician to field use.',
   },
   {
-    icon: <LayoutDashboard className="h-6 w-6" />,
+    icon: <LayoutDashboard />,
     title: 'NOU Compliance Dashboard',
-    body: 'Live regulatory oversight with automated UNEP reporting.',
+    body: 'Regulatory oversight and automated UNEP reporting.',
   },
   {
-    icon: <QrCode className="h-6 w-6" />,
+    icon: <QrCode />,
     title: 'Certifications',
-    body: 'Digital, tamper-proof, QR-verified. No more paper certificates.',
+    body: 'Digital, QR-verified certificates that replace paper.',
   },
 ];
 
 const PARTNERS = [
-  { icon: <Landmark className="h-5 w-5" />, name: 'National Ozone Unit Zimbabwe' },
+  { icon: <Landmark />, name: 'National Ozone Unit Zimbabwe' },
   { logo: '/logos/hevacraz-logo.jpeg', name: 'HEVACRAZ' },
-  { icon: <Globe className="h-5 w-5" />, name: 'UNEP OzonAction' },
+  { icon: <Globe />, name: 'UNEP OzonAction' },
   { logo: '/logos/ministry-of-environment.jpeg', name: 'Ministry of Environment, Climate and Tourism' },
-  { icon: <Briefcase className="h-5 w-5" />, name: 'Multilateral Fund for the Implementation of the Montreal Protocol' },
+  { icon: <Briefcase />, name: 'Multilateral Fund for the Implementation of the Montreal Protocol' },
 ];
 
 const INSTITUTIONAL_LINKS: {
@@ -157,42 +158,23 @@ export default function HomePage() {
                 fill
                 priority={index === 0}
                 sizes="100vw"
-                className={`object-cover object-center scale-105 motion-safe:animate-[slowZoom_24s_ease-out_infinite_alternate] transition-opacity duration-1000 ${
+                className={`object-cover object-center transition-opacity duration-1000 ${
                 activeHeroSlide === index ? 'opacity-100' : 'opacity-0'
               }`}
               />
             ) : null
           ))}
-          <div className="absolute inset-0 bg-black/65" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/90 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-br from-transparent via-transparent to-[#D97706]/10" />
+          <div className="absolute inset-0 bg-black/75" />
         </div>
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 sm:py-36 md:py-40">
           <div className="max-w-5xl">
-            <div className="flex flex-wrap items-center gap-3 mb-5 sm:mb-6">
-              <p className="inline-flex items-center gap-3 text-[#D97706] text-xs sm:text-sm font-semibold tracking-[0.18em] sm:tracking-[0.22em] uppercase">
-                <span className="inline-block w-6 h-px bg-[#D97706]" />
-                National Ozone Unit Platform
-              </p>
-              <span
-                className="inline-flex items-center px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] border"
-                style={{
-                  borderColor: 'rgba(217,119,6,0.45)',
-                  color: '#f5b66b',
-                  backgroundColor: 'rgba(217,119,6,0.1)',
-                }}
-              >
-                Live Now
-              </span>
-            </div>
+            <p className="text-[#D97706] text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase mb-5">
+              National Ozone Unit Platform
+            </p>
 
-            <h1 className="text-[2.5rem] leading-[1.08] sm:text-6xl md:text-7xl font-bold text-white mb-5 sm:mb-6 tracking-tight text-balance">
-              Zimbabwe’s Digital{' '}
-              <span className="bg-gradient-to-r from-white via-white to-[#f5b66b] bg-clip-text text-transparent">
-                <span className="whitespace-nowrap">HVAC-R</span> <span className="whitespace-nowrap">Registration System</span>
-              </span>
+            <h1 className="text-4xl leading-tight sm:text-5xl md:text-6xl font-bold text-white mb-5 sm:mb-6 tracking-tight text-balance">
+              Zimbabwe’s <span className="whitespace-nowrap">HVAC-R</span> Registration System
             </h1>
             <p className="text-white/80 text-base sm:text-lg md:text-xl mb-8 sm:mb-10 leading-relaxed max-w-2xl">
               Check that a refrigeration or air-conditioning technician is registered, apply to join,
@@ -200,46 +182,35 @@ export default function HomePage() {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <Link
-                href="/verify-technician"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg font-semibold py-4 px-8 text-base text-white shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 hover:brightness-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-                style={{ backgroundColor: '#B45309' }}
-              >
-                Check a technician
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
-              <Link
-                href="/join"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white py-4 px-8 text-base font-semibold text-[#1C1917] transition-colors hover:bg-[#F5F5F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              >
+              <ButtonLink href="/verify-technician" variant="inverse" size="lg">
+                Check a Technician
+              </ButtonLink>
+              <ButtonLink href="/join" variant="inverse-outline" size="lg">
                 Register
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/40 hover:border-white hover:bg-white/10 text-white font-medium py-4 px-8 text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              >
-                Sign in
-              </Link>
+              </ButtonLink>
+              <ButtonLink href="/login" variant="inverse-outline" size="lg">
+                Sign In
+              </ButtonLink>
             </div>
 
             <p className="mt-5 text-xs sm:text-sm text-white/60 tracking-wide">
-              Aligned with the Kigali Amendment · Montreal Protocol · SI 49 of 2023
+              Aligned with the Kigali Amendment, the Montreal Protocol and SI 49 of 2023
             </p>
 
-            <button
-              type="button"
+            <Button
+              variant="inverse-outline"
               onClick={() => setPaused((value) => !value)}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 px-3 text-xs font-medium text-white/80 hover:bg-white/10 motion-reduce:hidden"
+              className="mt-4 motion-reduce:hidden"
             >
               {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
-              {paused ? 'Play photos' : 'Pause photos'}
-            </button>
+              {paused ? 'Play Photos' : 'Pause Photos'}
+            </Button>
 
           </div>
         </div>
 
         {/* Institutional trust bar */}
-        <div className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10 backdrop-blur-sm bg-black/30">
+        <div className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10 bg-black/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] sm:text-xs font-medium text-white/70 uppercase tracking-[0.18em]">
               {HERO_TAGS.map((tag) => (
@@ -256,42 +227,19 @@ export default function HomePage() {
       {/* Why This Platform Exists */}
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
-              Why This Platform Exists
-            </p>
-            <h2
-              className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight"
-              style={{ color: '#1C1917' }}
-            >
-              Value for every stakeholder
+          <div className="mb-10 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
+              Who the Platform Serves
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {WHY.map((w) => (
-              <div
-                key={w.eyebrow}
-                className="group relative p-7 sm:p-8 bg-white border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#D97706]/40"
-                style={{ borderColor: '#E5E0DB' }}
-              >
-                <div
-                  className="inline-flex p-3.5 mb-6 transition-colors duration-300 group-hover:bg-[#D97706]/10"
-                  style={{ backgroundColor: '#FAFAF9' }}
-                >
-                  <span
-                    className="transition-colors duration-300 group-hover:text-[#B45309]"
-                    style={{ color: '#5A7D5A' }}
-                  >
-                    {w.icon}
-                  </span>
-                </div>
-                <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-gray-500 mb-2">
-                  {w.eyebrow}
-                </p>
-                <p className="text-sm sm:text-[15px] text-gray-700 leading-relaxed">{w.body}</p>
-              </div>
+              <Card key={w.eyebrow}>
+                <CardIcon>{w.icon}</CardIcon>
+                <CardTitle as="p">{w.eyebrow}</CardTitle>
+                <CardBody>{w.body}</CardBody>
+              </Card>
             ))}
           </div>
         </div>
@@ -300,45 +248,19 @@ export default function HomePage() {
       {/* Features */}
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
-              Platform Capabilities
-            </p>
-            <h2
-              className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight"
-              style={{ color: '#1C1917' }}
-            >
-              What the platform delivers
+          <div className="mb-10 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
+              What the Platform Includes
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {FEATURES.map((f) => (
-              <div
-                key={f.title}
-                className="group relative p-7 sm:p-8 bg-white border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#D97706]/40"
-                style={{ borderColor: '#E5E0DB' }}
-              >
-                <div
-                  className="inline-flex p-3 mb-6 transition-colors duration-300 group-hover:bg-[#D97706]/10"
-                  style={{ backgroundColor: '#FAFAF9' }}
-                >
-                  <span
-                    className="transition-colors duration-300 group-hover:text-[#B45309]"
-                    style={{ color: '#5A7D5A' }}
-                  >
-                    {f.icon}
-                  </span>
-                </div>
-                <h3
-                  className="text-lg sm:text-xl font-bold mb-3 tracking-tight"
-                  style={{ color: '#1C1917' }}
-                >
-                  {f.title}
-                </h3>
-                <p className="text-sm sm:text-[15px] text-gray-600 leading-relaxed">{f.body}</p>
-              </div>
+              <Card key={f.title}>
+                <CardIcon>{f.icon}</CardIcon>
+                <CardTitle>{f.title}</CardTitle>
+                <CardBody>{f.body}</CardBody>
+              </Card>
             ))}
           </div>
         </div>
@@ -347,65 +269,37 @@ export default function HomePage() {
       {/* Backed By */}
       <section className="py-16 sm:py-20" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10 sm:mb-12">
-            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
-              Backed By
-            </p>
-            <h2
-              className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight"
-              style={{ color: '#1C1917' }}
-            >
-              The institutions behind the platform
+          <div className="mb-8 sm:mb-10">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
+              Institutions
             </h2>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
             {PARTNERS.map((p) => (
-              <div
-                key={p.name}
-                className="group flex flex-col items-start gap-3 bg-white border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md hover:border-[#D97706]/40"
-                style={{ borderColor: '#E5E0DB' }}
-              >
-                <span
-                  className="inline-flex p-2 transition-colors group-hover:bg-[#D97706]/10"
-                  style={{ backgroundColor: '#FAFAF9', color: '#5A7D5A' }}
-                >
+              <Card key={p.name} className="gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#5A7D5A]/10 text-[#5A7D5A] [&>svg]:h-5 [&>svg]:w-5">
                   {p.logo ? (
                     <Image src={p.logo} alt={p.name} width={20} height={20} className="h-5 w-5 rounded-full object-cover" />
                   ) : (
-                    <span className="transition-colors group-hover:text-[#B45309]">{p.icon}</span>
+                    p.icon
                   )}
                 </span>
-                <p
-                  className="text-[13px] sm:text-sm font-semibold tracking-tight leading-snug"
-                  style={{ color: '#1C1917' }}
-                >
-                  {p.name}
-                </p>
-              </div>
+                <p className="text-sm font-semibold leading-snug text-[#1C1917]">{p.name}</p>
+              </Card>
             ))}
           </div>
 
           <p className="mt-8 text-center text-xs sm:text-sm text-gray-500 max-w-2xl mx-auto leading-relaxed">
-            This platform operationalises Zimbabwe’s international commitments under the Montreal
-            Protocol and the Kigali Amendment.
+            The platform supports Zimbabwe’s commitments under the Montreal Protocol and the Kigali
+            Amendment.
           </p>
         </div>
       </section>
 
       {/* Institutional attribution band */}
-      <section className="relative py-16 sm:py-20 overflow-hidden" style={{ backgroundColor: '#1C1917' }}>
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-px"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(217,119,6,0.5), transparent)' }}
-        />
-        <div
-          aria-hidden
-          className="absolute -bottom-32 -left-24 w-[520px] h-[520px] opacity-[0.08] pointer-events-none"
-          style={{ background: 'radial-gradient(closest-side, #D97706, transparent 70%)' }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 sm:py-20" style={{ backgroundColor: '#1C1917' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
             <div>
               <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-4">
@@ -431,20 +325,19 @@ export default function HomePage() {
                         href={l.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex items-center gap-2 text-sm text-white/80 hover:text-[#D97706] transition-colors"
+                        className="inline-flex min-h-8 items-center gap-2 text-sm text-white/80 underline-offset-4 hover:text-white hover:underline transition-colors"
                       >
                         <span>{l.label}</span>
-                        <ExternalLink className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" />
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </li>
                   ) : (
                     <li key={l.label}>
                       <Link
                         href={l.href}
-                        className="group inline-flex items-center gap-2 text-sm text-white/80 hover:text-[#D97706] transition-colors"
+                        className="inline-flex min-h-8 items-center text-sm text-white/80 underline-offset-4 hover:text-white hover:underline transition-colors"
                       >
                         <span>{l.label}</span>
-                        <ArrowRight className="h-3.5 w-3.5 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200" />
                       </Link>
                     </li>
                   ),

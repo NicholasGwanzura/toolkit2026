@@ -496,27 +496,31 @@ export async function sendMembershipConfirmationEmail(input: {
   });
 }
 
-function certificateEmailHtml(input: { name: string; certificateNumber: string }): string {
+function certificateEmailHtml(input: { name: string; certificateNumber: string; validUntil?: string; verifyUrl?: string }): string {
   const name = escapeHtml(input.name);
   const certificateNumber = escapeHtml(input.certificateNumber);
+  const validUntil = input.validUntil ? escapeHtml(input.validUntil) : '';
+  const verifyUrl = input.verifyUrl ? escapeHtml(input.verifyUrl) : '';
   return emailShell(`
     <p style="color: ${BRAND.green}; font-size: 12px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; margin: 0 0 10px;">Certificate of competency</p>
     <p style="color: ${BRAND.ink}; font-size: 22px; font-weight: 750; margin: 0 0 12px;">Your certificate is attached, ${name}</p>
     <p style="color: ${BRAND.ink}; font-size: 14px; line-height: 1.7; margin: 0;">
-      Your National Certificate of Competency (${certificateNumber}) is attached to this email as a PDF.
-      It carries a QR code that can be scanned at any time to independently verify it on the public
-      HEVACRAZ registry.
+      Your National Certificate of Competency (${certificateNumber}) is attached to this email as a PDF${validUntil ? `. It is valid until ${validUntil}, as long as your registration stays active` : ''}.
+      It carries a QR code that anyone can scan to verify it on the public HEVACRAZ registry.
     </p>
+    ${verifyUrl ? `<p style="color: ${BRAND.ink}; font-size: 14px; line-height: 1.7; margin: 14px 0 0;"><a href="${verifyUrl}" style="color: ${BRAND.green}; font-weight: 700;">Verify this certificate online</a></p>` : ''}
   `, `Your certificate ${certificateNumber} is attached.`);
 }
 
-/** Emails a pre-generated certificate PDF (built client-side with the technician's photo/QR) as an attachment. */
+/** Emails the stored national certificate, drawn on the server, as an attachment. */
 export async function sendCertificateEmail(input: {
   email: string;
   name: string;
   certificateNumber: string;
   pdfBase64: string;
   fileName: string;
+  validUntil?: string;
+  verifyUrl?: string;
   log?: EmailLogContext;
 }): Promise<SendResult> {
   return deliver({

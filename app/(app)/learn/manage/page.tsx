@@ -31,7 +31,7 @@ function ManageCourses() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Course management</h1>
+        <h1 className="text-2xl font-bold text-gray-900">Course Management</h1>
         <p className="mt-1 text-sm text-gray-600">Build courses, send them for approval, and grade learners&apos; exams.</p>
       </div>
       <Tabs selectedKey={tab} onSelectionChange={(key) => router.replace(`/learn/manage${key === 'grading' ? '?tab=grading' : ''}`, { scroll: false })} className="gap-0">

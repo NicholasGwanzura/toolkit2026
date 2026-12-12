@@ -10,7 +10,7 @@ test('an admin invites a user, who sets a password and signs in', async ({ page,
   await page.goto('/admin/invites');
   await page.getByPlaceholder('name@example.com').fill(email);
   await page.getByLabel('Role', { exact: true }).selectOption('lecturer');
-  await page.getByRole('button', { name: 'Create invite' }).click();
+  await page.getByRole('button', { name: 'Create Invite' }).click();
 
   // With no email provider configured, the page shows the link to share by hand.
   await expect(page.getByText(/Email could not be sent/)).toBeVisible();
@@ -26,7 +26,7 @@ test('an admin invites a user, who sets a password and signs in', async ({ page,
   const passwords = page.locator('input[type="password"]');
   await passwords.nth(0).fill(password);
   await passwords.nth(1).fill(password);
-  await page.getByRole('button', { name: 'Create account' }).click();
+  await page.getByRole('button', { name: 'Create Account' }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
   // And can sign in again from scratch.

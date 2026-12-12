@@ -36,7 +36,7 @@ export default function AddContractorPage() {
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Invite a contractor</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Invite a Contractor</h1>
           <p className="mt-1 text-gray-500">Contractor access is invitation-only. The recipient completes their own profile and questionnaire.</p>
         </div>
       </div>
@@ -58,7 +58,7 @@ export default function AddContractorPage() {
         <div className="flex justify-end gap-3">
           <button type="button" onClick={() => router.push('/admin/contractors')} className="rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Cancel</button>
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60">
-            <Mail className="h-4 w-4" /> {submitting ? 'Sending…' : 'Send secure invite'}
+            <Mail className="h-4 w-4" /> {submitting ? 'Sending…' : 'Send Secure Invite'}
           </button>
         </div>
       </form>

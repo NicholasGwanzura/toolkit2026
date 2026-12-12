@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, UserPlus } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import ComplianceDashboard from '@/components/ComplianceDashboard';
+import { DashboardHeader, FOCUS_RING } from '@/components/dashboard/DashboardCard';
 
 export default function AdminPage() {
     const { user: session, isLoading } = useAuth();
@@ -11,7 +12,7 @@ export default function AdminPage() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#D97706]"></div>
+                <div role="status" aria-label="Loading" className="h-8 w-8 animate-spin rounded-full border-b-2 border-[#B45309]"></div>
             </div>
         );
     }
@@ -20,30 +21,25 @@ export default function AdminPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Compliance Report</h1>
-                    <p className="mt-1 text-gray-500">
-                        National compliance figures for the selected period. Operational queues live on the Admin Dashboard.
-                    </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                    <Link
-                        href="/dashboard"
-                        className="inline-flex items-center justify-center gap-2 border border-[#E7E5E4] bg-white px-4 py-2.5 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9]"
-                    >
-                        Admin Dashboard
-                        <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                        href="/admin/invites"
-                        className="inline-flex items-center justify-center gap-2 bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-                    >
-                        <UserPlus className="h-4 w-4" />
-                        Invite users
-                    </Link>
-                </div>
-            </div>
+            <DashboardHeader
+                title="Compliance Report"
+                subtitle="National compliance figures for the selected period. Operational queues live on the Admin Dashboard."
+            >
+                <Link
+                    href="/dashboard"
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
+                >
+                    Admin Dashboard
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                    href="/admin/invites"
+                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] ${FOCUS_RING}`}
+                >
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    Invite Users
+                </Link>
+            </DashboardHeader>
             <ComplianceDashboard />
         </div>
     );

@@ -116,7 +116,7 @@ export default function ManageTechniciansPage() {
       title: `Grant ${name} a membership?`,
       description: `This creates an active HEVACRAZ membership for ${name}, valid through 31 December ${new Date().getFullYear()}, and emails them if they have an address on file.${
         status === 'active' ? '' : ` Their registry status will also change from ${status} to active.`}`,
-      confirmLabel: 'Grant membership',
+      confirmLabel: 'Grant Membership',
       variant: status === 'suspended' ? 'warning' : 'default',
     }))) return;
     await run(id, () => createMembership({ technicianId: id, activateTechnician: true }), `Membership granted to ${name}.`);
@@ -210,7 +210,7 @@ export default function ManageTechniciansPage() {
       </div>
 
       <p className="text-sm">
-        <Link href="/certifications" className="font-semibold text-blue-700 hover:underline">Go to certificate requests</Link>
+        <Link href="/certifications" className="font-semibold text-blue-700 hover:underline">Go to Certificate Requests</Link>
       </p>
 
           {/* Province summary */}
@@ -319,7 +319,7 @@ export default function ManageTechniciansPage() {
                             <div className="flex flex-wrap items-center gap-2">
                               {membership?.status !== 'active' && (
                                 <button type="button" onClick={() => void handleGrantMembership(technician)} disabled={busy} className={`${ROW_ACTION} border-green-300 text-green-800 hover:bg-green-50`}>
-                                  Grant membership
+                                  Grant Membership
                                 </button>
                               )}
                               {technician.status === 'active' ? (
@@ -346,7 +346,7 @@ export default function ManageTechniciansPage() {
             {filteredTechnicians.length === 0 && (
               <div className="p-12 text-center">
                 <Search className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No technicians found</h3>
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Technicians Found</h3>
                 <p className="text-gray-500">Try adjusting your search or filter criteria</p>
               </div>
             )}

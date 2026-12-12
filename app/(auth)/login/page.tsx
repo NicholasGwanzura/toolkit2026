@@ -5,7 +5,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { loginByEmail } from '@/lib/auth';
-import { Lock, Mail, ArrowRight } from 'lucide-react';
+import { Lock, Mail } from 'lucide-react';
+import { Button } from '@/components/marketing/Button';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import { loginDestination } from '@/lib/login-destination';
 
@@ -84,7 +85,7 @@ function LoginPageContent() {
             <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917]">Sign In</h1>
           </div>
 
-          <div className="rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
+          <div className="rounded-lg border border-[#E7E5E4] bg-white">
             <div className="space-y-5 p-6">
               {fieldErrors.form && (
                 <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700">
@@ -130,31 +131,28 @@ function LoginPageContent() {
                   {fieldErrors.password && <p id="password-error" className="text-xs text-red-700">{fieldErrors.password}</p>}
                 </div>
 
-                <button
-                  type="submit" disabled={isLoading}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] disabled:opacity-50"
-                >
+                <Button type="submit" disabled={isLoading} fullWidth>
                   {isLoading
                     ? <div role="status" aria-label="Signing in" className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                    : <><span>Sign in</span><ArrowRight className="h-4 w-4" aria-hidden="true" /></>
+                    : <span>Sign In</span>
                   }
-                </button>
+                </Button>
               </form>
 
               <div className="space-y-2 border-t border-[#E7E5E4] pt-4 text-center text-sm leading-6 text-[#57534E]">
                 <p>
                   New here?{' '}
-                  <Link href="/join" className="font-semibold text-[#B45309] hover:text-[#92400E]">Join and create an account</Link>
+                  <Link href="/join" className="font-semibold text-[#B45309] hover:text-[#92400E]">Join and Create an Account</Link>
                 </p>
                 {SELF_SIGNUP_OPEN.supplier && (
                   <p>
                     Selling refrigerants?{' '}
-                    <Link href="/supplier-register" className="font-semibold text-[#B45309] hover:text-[#92400E]">Register as a supplier</Link>
+                    <Link href="/supplier-register" className="font-semibold text-[#B45309] hover:text-[#92400E]">Register as a Supplier</Link>
                   </p>
                 )}
                 <p>
                   On the technician registry but never signed in?{' '}
-                  <Link href="/activate-account" className="font-semibold text-[#B45309] hover:text-[#92400E]">Activate your account</Link>
+                  <Link href="/activate-account" className="font-semibold text-[#B45309] hover:text-[#92400E]">Activate Your Account</Link>
                 </p>
               </div>
             </div>

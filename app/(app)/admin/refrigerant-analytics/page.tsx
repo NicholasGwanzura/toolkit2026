@@ -36,7 +36,7 @@ export default function RefrigerantAnalyticsPage() {
       <div role="alert" className="space-y-3 rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
         <p className="font-semibold">Refrigerant analytics could not be loaded.</p>
         <p>{error instanceof Error ? error.message : 'The server returned an error.'} Nothing on this page should be read as zero until it loads.</p>
-        <button type="button" onClick={() => mutate()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-800 hover:bg-rose-100">Try again</button>
+        <button type="button" onClick={() => mutate()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-800 hover:bg-rose-100">Try Again</button>
       </div>
     );
   }
@@ -56,7 +56,7 @@ export default function RefrigerantAnalyticsPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <ChartCard title="Most Charged Refrigerants (kg, excluding recovery)">
+        <ChartCard title="Most Charged Refrigerants (kg, Excluding Recovery)">
           {!hasKg(data.mostUsed) ? <Empty>No charge or leak-repair gas has been logged yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
             <BarChart data={data.mostUsed}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -68,7 +68,7 @@ export default function RefrigerantAnalyticsPage() {
           </ResponsiveContainer>}
         </ChartCard>
 
-        <ChartCard title="Most Installed (planned and completed jobs, cancelled excluded)">
+        <ChartCard title="Most Installed (Planned and Completed Jobs, Cancelled Excluded)">
           {data.mostInstalled.length === 0 ? <Empty>No jobs with a refrigerant have been planned yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
             <BarChart data={data.mostInstalled}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -92,7 +92,7 @@ export default function RefrigerantAnalyticsPage() {
           </ResponsiveContainer>}
         </ChartCard>
 
-        <ChartCard title="Regulatory Classification (kg, categories overlap)">
+        <ChartCard title="Regulatory Classification (kg, Categories Overlap)">
           <p className="-mt-2 mb-2 text-xs text-gray-500">A gas can be in several categories, so these bars add up to more than the total logged.</p>
           {classes.length === 0 ? <Empty>No gas has been logged yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
             <BarChart data={classes} layout="vertical" margin={{ left: 40, bottom: 12 }}>
@@ -107,13 +107,13 @@ export default function RefrigerantAnalyticsPage() {
             <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
               <p className="font-semibold">Gas logged under names the catalogue does not recognise:</p>
               <p className="mt-1">{data.unlinked.map((u) => `${u.refrigerant} (${u.totalKg} kg, ${u.count} log${u.count === 1 ? '' : 's'})`).join(', ')}</p>
-              <Link href="/refrigerants" className="mt-1 inline-block font-semibold underline">Check the refrigerant catalogue</Link>
+              <Link href="/refrigerants" className="mt-1 inline-block font-semibold underline">Check the Refrigerant Catalogue</Link>
             </div>
           )}
         </ChartCard>
 
         <div className="lg:col-span-2">
-          <ChartCard title="Monthly Usage Trend (last 6 months)">
+          <ChartCard title="Monthly Usage Trend (Last 6 Months)">
             <div className="mb-2 flex items-center gap-1.5 text-xs text-gray-500">
               <TrendingUp className="h-3.5 w-3.5" /> Total kg logged per month across all refrigerants and actions, including recovery
             </div>

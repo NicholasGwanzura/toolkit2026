@@ -173,9 +173,9 @@ function JobsAndLogsPanel() {
     return (
         <div className="space-y-6">
             {records.length > 0 && <div className="grid gap-4 md:grid-cols-3">
-                <SummaryCard label="Planner jobs" value={visibleJobs.length} />
+                <SummaryCard label="Planner Jobs" value={visibleJobs.length} />
                 <SummaryCard label="Installations" value={installations.length} />
-                <SummaryCard label="Refrigerant logs" value={logs.length} />
+                <SummaryCard label="Refrigerant Logs" value={logs.length} />
             </div>}
 
             <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -342,7 +342,7 @@ export default function FieldOperations() {
                         onClick={() => router.push('/field-operations?tab=planner')}
                         className="min-h-11 rounded-lg bg-[#B45309] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#92400E]"
                     >
-                        Go to my jobs
+                        Go to My Jobs
                     </button>
                 </div>
             )}

@@ -63,7 +63,7 @@ export function ExamPanel({ courseId, enrolled, modules }: { courseId: string; e
             <p className="mt-1 text-sm text-gray-600">Pass mark {exam.passMark}%. {exam.attemptsLeft} of {exam.maxAttempts} attempt{exam.maxAttempts === 1 ? '' : 's'} left.</p>
           )}
         </div>
-        {exam.canAttempt && <Button onClick={() => setOpen(true)} className={`min-h-11 ${primary}`}>{exam.last ? 'Try again' : 'Take the exam'}</Button>}
+        {exam.canAttempt && <Button onClick={() => setOpen(true)} className={`min-h-11 ${primary}`}>{exam.last ? 'Try Again' : 'Take the Exam'}</Button>}
       </div>
       {!exam.passed && !exam.waitingForGrading && exam.attemptsLeft === 0 && <p className="mt-2 text-sm text-gray-600">You have used all {exam.maxAttempts} attempts. Ask your trainer or HEVACRAZ to give you more.</p>}
       {!exam.canAttempt && !exam.passed && !exam.waitingForGrading && exam.attemptsLeft > 0 && <p className="mt-2 text-sm font-medium text-gray-700">Finish all the modules to unlock the exam.</p>}
@@ -238,13 +238,13 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
             <p className="text-xs text-gray-500">Your answers are kept on this device until you submit. A failed submission uses one of your attempts.</p>
             <div className="flex shrink-0 justify-end gap-2">
               <Button type="button" variant="secondary" onClick={requestClose} disabled={busy} className="min-h-11">Close</Button>
-              <Button type="submit" disabled={busy} className={`min-h-11 ${primary}`}>{busy ? 'Submitting…' : 'Submit answers'}</Button>
+              <Button type="submit" disabled={busy} className={`min-h-11 ${primary}`}>{busy ? 'Submitting…' : 'Submit Answers'}</Button>
             </div>
           </div>
         </form>
       )}
-      <ConfirmModal open={confirmSubmit} variant="default" title="Submit your answers?" description="You cannot change them after this." confirmLabel="Submit" cancelLabel="Keep checking" onConfirm={() => void submit()} onCancel={() => setConfirmSubmit(false)} />
-      <ConfirmModal open={confirmLeave} variant="warning" title="Leave the exam?" description="This does not use an attempt. Your answers stay on this device so you can finish later." confirmLabel="Leave" cancelLabel="Keep going" onConfirm={onClose} onCancel={() => setConfirmLeave(false)} />
+      <ConfirmModal open={confirmSubmit} variant="default" title="Submit Your Answers?" description="You cannot change them after this." confirmLabel="Submit" cancelLabel="Keep Checking" onConfirm={() => void submit()} onCancel={() => setConfirmSubmit(false)} />
+      <ConfirmModal open={confirmLeave} variant="warning" title="Leave the Exam?" description="This does not use an attempt. Your answers stay on this device so you can finish later." confirmLabel="Leave" cancelLabel="Keep Going" onConfirm={onClose} onCancel={() => setConfirmLeave(false)} />
     </Dialog>
   );
 }

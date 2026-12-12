@@ -337,6 +337,20 @@
       "when": 1796973377764,
       "tag": "0047_field_images_r2",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1796973500000,
+      "tag": "0048_certificate_revocation",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797071930553,
+      "tag": "0049_national_certificates",
+      "breakpoints": true
     }
   ]
 }

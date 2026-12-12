@@ -45,7 +45,7 @@ export default function ContractorDirectoryPage() {
     if (!(await confirm({
       title: `Revoke the invite to ${email}?`,
       description: `The link already sent to ${email} will stop working.`,
-      confirmLabel: 'Revoke invite',
+      confirmLabel: 'Revoke Invite',
       variant: 'danger',
     }))) return;
     try {
@@ -142,7 +142,7 @@ export default function ContractorDirectoryPage() {
         {filtered.length === 0 ? (
           <div className="p-12 text-center">
             <HardHat className="mx-auto mb-4 h-10 w-10 text-gray-300" />
-            <h3 className="mb-1 text-lg font-semibold text-gray-900">No contractors found</h3>
+            <h3 className="mb-1 text-lg font-semibold text-gray-900">No Contractors Found</h3>
             <p className="text-gray-500">Invite a contractor to get started, or adjust your filters.</p>
           </div>
         ) : (
@@ -167,12 +167,12 @@ export default function ContractorDirectoryPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     {pendingInviteFor(c.email) && (
                       <>
-                        <button type="button" onClick={() => void handleResend(pendingInviteFor(c.email)!.id, c.email)} className={ROW_BUTTON}>Resend invite</button>
-                        <button type="button" onClick={() => void handleRevoke(pendingInviteFor(c.email)!.id, c.email)} className={ROW_BUTTON}>Revoke invite</button>
+                        <button type="button" onClick={() => void handleResend(pendingInviteFor(c.email)!.id, c.email)} className={ROW_BUTTON}>Resend Invite</button>
+                        <button type="button" onClick={() => void handleRevoke(pendingInviteFor(c.email)!.id, c.email)} className={ROW_BUTTON}>Revoke Invite</button>
                       </>
                     )}
                     <button type="button" onClick={() => setOpenId(openId === c.id ? null : c.id)} aria-expanded={openId === c.id} className={ROW_BUTTON}>
-                      {openId === c.id ? 'Hide details' : 'View details'}
+                      {openId === c.id ? 'Hide Details' : 'View Details'}
                     </button>
                   </div>
                 </div>
@@ -190,17 +190,17 @@ const ROW_BUTTON = 'rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-s
 
 function ContractorDetails({ contractor: c }: { contractor: ContractorApplication }) {
   const fields: Array<[string, string | undefined]> = [
-    ['Contact name', c.contactName],
+    ['Contact Name', c.contactName],
     ['Trade', c.tradeSpecialization],
-    ['Years in operation', c.yearsInOperation],
-    ['Team size', c.teamSize],
-    ['Safety certification', c.hasSafetyCertification],
+    ['Years in Operation', c.yearsInOperation],
+    ['Team Size', c.teamSize],
+    ['Safety Certification', c.hasSafetyCertification],
     ['Services', c.servicesOffered?.join(', ')],
-    ['Biggest challenge', c.biggestChallenge],
-    ['Invited by', c.invitedBy],
+    ['Biggest Challenge', c.biggestChallenge],
+    ['Invited By', c.invitedBy],
     ['Invited', formatDay(c.createdAt)],
     ['Submitted', formatDay(c.submittedAt)],
-    ['Review note', c.reviewNote],
+    ['Review Note', c.reviewNote],
   ];
   return (
     <dl className="mt-4 grid gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">

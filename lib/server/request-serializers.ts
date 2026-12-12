@@ -44,6 +44,10 @@ export function toTrainerCertificateRequest(
     adminReviewer: row.adminReviewer ?? undefined,
     certificateNumber: row.certificateNumber ?? undefined,
     issuedAt: row.issuedAt?.toISOString() ?? undefined,
+    expiresAt: row.expiresAt?.toISOString() ?? undefined,
+    revokedAt: row.revokedAt?.toISOString() ?? undefined,
+    revokedReason: row.revokedReason ?? undefined,
+    revokedBy: row.revokedBy ?? undefined,
     verificationToken: row.verificationToken ?? undefined,
     verificationUrl:
       row.certificateNumber && row.verificationToken

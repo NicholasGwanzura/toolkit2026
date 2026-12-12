@@ -59,9 +59,9 @@ function ReviewPanel({
 
     async function handleApprove() {
         const ok = await confirm({
-            title: 'Approve this course?',
+            title: 'Approve This Course?',
             description: `"${course.title}" by ${course.lecturerName} will be published to learners straight away.`,
-            confirmLabel: 'Approve and publish',
+            confirmLabel: 'Approve and Publish',
         });
         if (!ok) return;
         setSaving(true);
@@ -259,7 +259,7 @@ function ReturnPanel({ course, onClose }: { course: ManagedCourse; onClose: () =
             {notice && <p className="text-xs text-red-600">{notice}</p>}
             <div className="flex gap-2">
                 <button onClick={handleReturn} disabled={busy} className="rounded-md bg-amber-600 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-50">
-                    {busy ? 'Returning...' : 'Return for correction'}
+                    {busy ? 'Returning...' : 'Return for Correction'}
                 </button>
                 <button onClick={onClose} className="rounded-md border border-gray-300 px-3 py-1.5 text-sm text-gray-700">Cancel</button>
             </div>
@@ -373,7 +373,7 @@ export default function LearnApprovalsPage() {
                                 <td className="px-4 py-3 text-gray-500">{formatDate(course.updatedAt)}</td>
                                 <td className="px-4 py-3 text-gray-600">{course.modules.length}</td>
                                 <td className="px-4 py-3">
-                                    <StatusBadge status="pending" label="Awaiting approval" />
+                                    <StatusBadge status="pending" label="Awaiting Approval" />
                                 </td>
                                 <td className="px-4 py-3 text-right">
                                     <button
@@ -402,7 +402,7 @@ export default function LearnApprovalsPage() {
                         <tr className="border-b border-gray-200 bg-gray-50">
                             <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Course Title</th>
                             <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Lecturer</th>
-                            <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Last updated</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Last Updated</th>
                             <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
                         </tr>
                     </thead>
@@ -422,7 +422,7 @@ export default function LearnApprovalsPage() {
                                         onClick={() => setReturning(course)}
                                         className="text-sm font-semibold text-amber-700 hover:underline"
                                     >
-                                        Return for correction
+                                        Return for Correction
                                     </button>
                                 </td>
                             </tr>

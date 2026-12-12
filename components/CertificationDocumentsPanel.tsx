@@ -72,7 +72,7 @@ export function CertificationDocumentsPanel() {
     <div>
       <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-gray-900">
         <UploadCloud className="h-5 w-5 text-gray-500" />
-        Certification documents
+        Certification Documents
       </h2>
       <p className="text-sm leading-6 text-gray-600">
         {data?.hint ?? 'Upload a copy of your national ID and any trade or training certificates.'} PDF, JPG or PNG,

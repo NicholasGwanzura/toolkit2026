@@ -86,7 +86,7 @@ function RejectModal({
                     disabled={!reason.trim()}
                     className="bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
                 >
-                    Confirm rejection
+                    Confirm Rejection
                 </button>
             </div>
         </Dialog>
@@ -288,7 +288,7 @@ export default function ApprovalsPage() {
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-base font-semibold text-gray-900">Pending HEVACRAZ review</h2>
+                        <h2 className="text-base font-semibold text-gray-900">Pending HEVACRAZ Review</h2>
                         <p className="mt-1 text-sm text-gray-500">
                             {pendingHevacraz.length} request{pendingHevacraz.length !== 1 ? 's' : ''} {canHevacraz ? 'awaiting your review' : 'still with HEVACRAZ. They reach you once HEVACRAZ approves them.'}
                         </p>
@@ -316,7 +316,7 @@ export default function ApprovalsPage() {
                                             disabled={acting}
                                             className="rounded-lg inline-flex items-center gap-1.5 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
                                         >
-                                            Approve and send to NOU
+                                            Approve and Send to NOU
                                         </button>
                                         <button
                                             type="button"
@@ -339,7 +339,7 @@ export default function ApprovalsPage() {
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-base font-semibold text-gray-900">Pending NOU review</h2>
+                        <h2 className="text-base font-semibold text-gray-900">Pending NOU Review</h2>
                         <p className="mt-1 text-sm text-gray-500">{pendingNou.length} request{pendingNou.length !== 1 ? 's' : ''} approved by HEVACRAZ and awaiting NOU sign-off</p>
                     </div>
                     <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${pendingNou.length > 0 ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
@@ -417,7 +417,7 @@ export default function ApprovalsPage() {
             {canNou ? <>{nouQueue}{hevacrazQueue}</> : <>{hevacrazQueue}{nouQueue}</>}
 
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-gray-900">Completed reorders</h2>
+                <h2 className="text-base font-semibold text-gray-900">Completed Reorders</h2>
                 <p className="mt-1 text-sm text-gray-500">{history.length} completed (approved + rejected) across all vendors</p>
 
                 {history.length === 0 ? (
@@ -451,7 +451,7 @@ export default function ApprovalsPage() {
                             ? `${confirmTarget.reorder.vendorName} is asking for ${confirmTarget.reorder.quantityKg} kg of ${confirmTarget.reorder.gasType} (${confirmTarget.reorder.reorderType === 'recovery' ? 'return of recovered gas' : 'purchase of new stock'}). A different administrator must then give the NOU approval.`
                             : `This is the final approval for ${confirmTarget.reorder.quantityKg} kg of ${confirmTarget.reorder.gasType}. It counts toward national reporting and the vendor is notified.`
                     }
-                    confirmLabel={confirmTarget.stage === 'hevacraz' ? 'Approve and send' : 'Give final approval'}
+                    confirmLabel={confirmTarget.stage === 'hevacraz' ? 'Approve and Send' : 'Give Final Approval'}
                     onConfirm={handleConfirmApprove}
                     onCancel={() => setConfirmTarget(null)}
                 />

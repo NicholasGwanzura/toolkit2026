@@ -53,7 +53,7 @@ function UserRow({
     if (!(await confirm({
       title: `Change ${user.name}'s role?`,
       description: roleChangeWarning(user.name, user.role as UserRole, role),
-      confirmLabel: 'Change role',
+      confirmLabel: 'Change Role',
       variant: 'warning',
     }))) return;
     setError(null);
@@ -191,7 +191,7 @@ function UserRow({
               disabled={savingReset}
               className="rounded bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
             >
-              {savingReset ? 'Sending…' : 'Send reset link'}
+              {savingReset ? 'Sending…' : 'Send Reset Link'}
             </button>
             {resetError && <p className="w-full text-[11px] text-rose-600">{resetError}</p>}
             {resetNotice && <p className="w-full text-[11px] text-emerald-700">{resetNotice}</p>}
@@ -324,7 +324,7 @@ export default function AdminUsersPage() {
           className="inline-flex shrink-0 items-center justify-center gap-2 bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
         >
           <UserPlus className="h-4 w-4" />
-          Invite users
+          Invite Users
         </Link>
       </div>
 
@@ -369,7 +369,7 @@ export default function AdminUsersPage() {
               className="inline-flex items-center gap-1.5 rounded border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50"
             >
               <UserX className="h-3.5 w-3.5" />
-              {bulkBusy === 'suspended' ? 'Suspending…' : 'Suspend selected'}
+              {bulkBusy === 'suspended' ? 'Suspending…' : 'Suspend Selected'}
             </button>
             <button
               type="button"
@@ -378,7 +378,7 @@ export default function AdminUsersPage() {
               className="inline-flex items-center gap-1.5 rounded border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50"
             >
               <UserCheck className="h-3.5 w-3.5" />
-              {bulkBusy === 'active' ? 'Reactivating…' : 'Reactivate selected'}
+              {bulkBusy === 'active' ? 'Reactivating…' : 'Reactivate Selected'}
             </button>
             <button
               type="button"

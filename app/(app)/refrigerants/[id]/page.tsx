@@ -42,7 +42,7 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
       <div className="p-8 text-center">
         <p className="text-sm text-gray-500">Refrigerant not found.</p>
         <Link href="/refrigerants" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#D97706]">
-          <ArrowLeft className="h-4 w-4" /> Back to catalogue
+          <ArrowLeft className="h-4 w-4" /> Back to Catalogue
         </Link>
       </div>
     );
@@ -54,7 +54,7 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
   return (
     <div className="space-y-6">
       <Link href="/refrigerants" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
-        <ArrowLeft className="h-4 w-4" /> Back to catalogue
+        <ArrowLeft className="h-4 w-4" /> Back to Catalogue
       </Link>
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -82,7 +82,7 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
         </div>
         {safetyClass ? (
           <>
-            <h3 className="mt-5 text-sm font-bold text-gray-900">Handling precautions</h3>
+            <h3 className="mt-5 text-sm font-bold text-gray-900">Handling Precautions</h3>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-800">
               {handlingPrecautions(safetyClass).map((item) => <li key={item}>{item}</li>)}
             </ul>

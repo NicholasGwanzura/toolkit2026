@@ -12,6 +12,7 @@ export type AuditEntityType =
   | 'course'
   | 'exam_submission'
   | 'certificate_request'
+  | 'national_certificate'
   | 'coc_request'
   | 'supplier_reorder'
   | 'trade_permit'

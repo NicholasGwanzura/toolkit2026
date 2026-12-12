@@ -9,9 +9,9 @@ export function formatDate(value: string) {
 }
 
 const STATUS = {
-    requested: { label: 'Waiting for review', icon: Clock3, style: 'bg-amber-50 text-amber-700' },
+    requested: { label: 'Waiting for Review', icon: Clock3, style: 'bg-amber-50 text-amber-700' },
     fulfilled: { label: 'Fulfilled', icon: CheckCircle2, style: 'bg-emerald-50 text-emerald-700' },
-    rejected: { label: 'Not approved', icon: XCircle, style: 'bg-rose-50 text-rose-700' },
+    rejected: { label: 'Not Approved', icon: XCircle, style: 'bg-rose-50 text-rose-700' },
 } as const;
 
 export function StatusChip({ status }: { status: RewardRedemption['status'] }) {
@@ -31,7 +31,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: RewardRedempti
     const visible = showAll ? redemptions : redemptions.slice(0, 5);
     return (
         <section>
-            <h2 className="mb-4 text-lg font-semibold text-gray-900">My redemption requests</h2>
+            <h2 className="mb-4 text-lg font-semibold text-gray-900">My Redemption Requests</h2>
             <ul className="space-y-2">
                 {visible.map(redemption => (
                     <li key={redemption.id} className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
@@ -53,7 +53,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: RewardRedempti
             </ul>
             {redemptions.length > 5 && (
                 <button type="button" onClick={() => setShowAll(v => !v)} className="mt-3 text-xs font-semibold text-blue-700 underline">
-                    {showAll ? 'Show fewer' : `Show all ${redemptions.length}`}
+                    {showAll ? 'Show Fewer' : `Show all ${redemptions.length}`}
                 </button>
             )}
         </section>

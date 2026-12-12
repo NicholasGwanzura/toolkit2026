@@ -47,7 +47,7 @@ export function ApplicationDocuments({
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
       >
         <Paperclip className="h-3.5 w-3.5" />
-        {open ? 'Hide documents' : 'View uploaded documents'}
+        {open ? 'Hide Documents' : 'View Uploaded Documents'}
       </button>
       {open && (
         <div className="mt-2 space-y-1.5">

@@ -23,6 +23,11 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // The certificate PDFs are drawn on the server from the font and logo files in public/.
+  outputFileTracingIncludes: {
+    '/api/technicians/[id]/national-certificate/pdf': ['./public/fonts/public-sans/**', './public/logos/**'],
+    '/api/technicians/[id]/send-certificate': ['./public/fonts/public-sans/**', './public/logos/**'],
+  },
   experimental: {
     cpus: 2,
   },

@@ -15,7 +15,7 @@ export function AccidentSummary() {
       <div className="flex items-start gap-3">
         <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-600" aria-hidden="true" />
         <div>
-          <h2 className="text-base font-semibold text-gray-900">Occupational accidents</h2>
+          <h2 className="text-base font-semibold text-gray-900">Occupational Accidents</h2>
           <p className="mt-0.5 text-sm text-gray-600">
             {error ? 'The accident figures could not be loaded.'
               : !data ? 'Loading…'
@@ -24,7 +24,7 @@ export function AccidentSummary() {
         </div>
       </div>
       <Link href="/admin/accidents" className="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:underline">
-        Review accidents <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        Review Accidents <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </Link>
     </section>
   );

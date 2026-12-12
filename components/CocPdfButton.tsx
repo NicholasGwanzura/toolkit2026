@@ -4,11 +4,12 @@ import { useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { jsPDF } from 'jspdf';
 import { Download, Loader2 } from 'lucide-react';
+import { loadPdfFont } from '@/lib/pdf-font';
+import { formatLongDate } from '@/lib/national-certificate';
 import type { CocRequest } from '@/types/index';
 
 function formatDate(value?: string) {
-  if (!value) return 'N/A';
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+  return value ? formatLongDate(value) : 'N/A';
 }
 
 export function CocPdfButton({ request }: { request: CocRequest }) {
@@ -20,33 +21,38 @@ export function CocPdfButton({ request }: { request: CocRequest }) {
       ? `${window.location.origin}${request.verificationUrl}`
       : request.verificationUrl ?? '';
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     setGenerating(true);
     try {
       const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const FONT = await loadPdfFont(doc);
+      const INK: [number, number, number] = [28, 25, 23];
+      const MUTED: [number, number, number] = [87, 83, 78];
+      const AMBER: [number, number, number] = [180, 83, 9];
+      const origin = typeof window !== 'undefined' ? window.location.origin : '';
+      doc.setProperties({ title: `Certificate of Conformity ${request.certificateNumber}`, author: 'HEVACRAZ' });
 
-      doc.setFillColor(28, 25, 23);
+      doc.setFillColor(...INK);
       doc.rect(0, 0, 210, 30, 'F');
       doc.setTextColor(255, 255, 255);
+      doc.setFont(FONT, 'bold');
       doc.setFontSize(16);
-      doc.setFont('', 'bold');
-      doc.text('HEVACRAZ / National Ozone Unit Zimbabwe', 14, 14);
+      doc.text('HEVACRAZ and National Ozone Unit Zimbabwe', 14, 14);
+      doc.setFont(FONT, 'normal');
       doc.setFontSize(10);
-      doc.setFont('', 'normal');
       doc.text('Certificate of Conformity', 14, 22);
 
-      doc.setTextColor(28, 25, 23);
+      doc.setTextColor(...INK);
+      doc.setFont(FONT, 'bold');
       doc.setFontSize(20);
-      doc.setFont('', 'bold');
-      doc.text('CERTIFICATE OF CONFORMITY', 14, 45);
-
-      doc.setDrawColor(217, 119, 6);
+      doc.text('Certificate of Conformity', 14, 45);
+      doc.setDrawColor(...AMBER);
       doc.setLineWidth(0.5);
       doc.line(14, 50, 196, 50);
 
       const rows: [string, string][] = [
         ['Certificate Number', request.certificateNumber],
-        ['Status', request.status.toUpperCase()],
+        ['Status', request.status.charAt(0).toUpperCase() + request.status.slice(1)],
         ['Client / Project', request.clientName],
         ['Location', request.location],
         ['Technician', request.technicianName],
@@ -57,36 +63,56 @@ export function CocPdfButton({ request }: { request: CocRequest }) {
       ];
 
       let y = 62;
-      doc.setFontSize(10);
       for (const [label, value] of rows) {
-        doc.setFont('', 'bold');
-        doc.setTextColor(120, 113, 108);
+        doc.setFont(FONT, 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(...MUTED);
         doc.text(label.toUpperCase(), 14, y);
-        doc.setFont('', 'normal');
-        doc.setTextColor(28, 25, 23);
-        doc.text(String(value), 14, y + 5);
+        doc.setFont(FONT, 'bold');
+        doc.setFontSize(11);
+        doc.setTextColor(...INK);
+        doc.text(String(value), 14, y + 5.5, { maxWidth: 110 });
         y += 14;
       }
 
       const canvas = canvasRef.current;
       if (canvas) {
-        const qrDataUrl = canvas.toDataURL('image/png');
-        doc.addImage(qrDataUrl, 'PNG', 140, 62, 45, 45);
-        doc.setFontSize(7);
-        doc.setTextColor(120, 113, 108);
-        doc.text('Scan to verify this certificate', 140, 112);
+        doc.addImage(canvas.toDataURL('image/png'), 'PNG', 140, 62, 45, 45);
+        doc.setFont(FONT, 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(...INK);
+        doc.text('Scan to verify', 140, 113);
+        doc.setFont(FONT, 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(...MUTED);
+        doc.text(request.certificateNumber, 140, 118, { maxWidth: 56 });
       }
 
+      // Review line and signatory block
       doc.setDrawColor(229, 224, 219);
-      doc.line(14, y + 4, 196, y + 4);
+      doc.line(14, y + 2, 196, y + 2);
+      const signY = y + 24;
+      doc.setDrawColor(...INK);
+      doc.setLineWidth(0.3);
+      doc.line(14, signY, 84, signY);
+      doc.setFont(FONT, 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(...INK);
+      doc.text(request.reviewedBy || 'Reviewer, HEVACRAZ', 14, signY + 5);
+      doc.setFont(FONT, 'normal');
+      doc.setTextColor(...MUTED);
+      doc.text(`Reviewed for HEVACRAZ${request.reviewedAt ? ` on ${formatLongDate(request.reviewedAt)}` : ''}`, 14, signY + 9.5);
+
       doc.setFontSize(8);
-      doc.setTextColor(156, 163, 175);
+      doc.setTextColor(...MUTED);
       doc.text(
-        'This certificate confirms the installation described above met compliance requirements at the time of review. Verify authenticity at ' + verificationUrl,
+        'This certificate confirms the installation described above met compliance requirements at the time of review. It does not guarantee the condition of the installation since then.',
         14,
-        y + 12,
+        signY + 20,
         { maxWidth: 182 },
       );
+      doc.setFont(FONT, 'bold');
+      doc.text(`Verify at ${origin.replace(/^https?:\/\//, '')}/verify-coc`, 14, signY + 30);
 
       doc.save(`${request.certificateNumber}.pdf`);
     } finally {
@@ -100,7 +126,7 @@ export function CocPdfButton({ request }: { request: CocRequest }) {
         {verificationUrl && <QRCodeCanvas ref={canvasRef} value={verificationUrl} size={256} level="M" />}
       </div>
       <button
-        onClick={handleDownload}
+        onClick={() => void handleDownload()}
         disabled={generating || !verificationUrl}
         title={verificationUrl ? 'Download certificate PDF' : 'Certificate not yet approved'}
         className="inline-flex items-center gap-1.5 border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"

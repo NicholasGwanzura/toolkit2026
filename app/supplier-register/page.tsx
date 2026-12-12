@@ -6,7 +6,7 @@ import { SignupClosedNotice } from '@/components/marketing/SignupClosedNotice';
 
 export default function SupplierRegisterPage() {
   if (!SELF_SIGNUP_OPEN.supplier) {
-    return <SignupClosedNotice title="Supplier access is invitation-only" accent="#B45309" />;
+    return <SignupClosedNotice title="Supplier Access Is Invitation-Only" accent="#B45309" />;
   }
 
   return (
@@ -18,7 +18,7 @@ export default function SupplierRegisterPage() {
             className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#1C1917] transition-colors mb-5"
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to paths
+            Back to Paths
           </Link>
           <div className="flex items-start gap-4">
             <div
@@ -38,8 +38,8 @@ export default function SupplierRegisterPage() {
                 className="text-3xl sm:text-4xl font-bold tracking-tight leading-[1.1]"
                 style={{ color: '#1C1917' }}
               >
-                Register as an approved
-                <br className="hidden sm:block" /> refrigerant supplier
+                Register as an Approved
+                <br className="hidden sm:block" /> Refrigerant Supplier
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
                 Submit company details and refrigerant categories. Approved suppliers gain access to

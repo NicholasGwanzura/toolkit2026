@@ -130,7 +130,7 @@ export default function SupplierComplianceHub({
                 <form onSubmit={submitApplication} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                     <div className="grid gap-4 md:grid-cols-2">
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Certificate type</span>
+                            <span className="font-semibold text-gray-700">Certificate Type</span>
                             <select
                                 value={form.certificateType}
                                 onChange={(event) => setForm((current) => ({ ...current, certificateType: event.target.value as SupplierComplianceApplication['certificateType'] }))}
@@ -142,7 +142,7 @@ export default function SupplierComplianceHub({
                             </select>
                         </label>
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Coverage month</span>
+                            <span className="font-semibold text-gray-700">Coverage Month</span>
                             <input
                                 type="month"
                                 value={form.monthCoverage}
@@ -151,7 +151,7 @@ export default function SupplierComplianceHub({
                             />
                         </label>
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Sites covered</span>
+                            <span className="font-semibold text-gray-700">Sites Covered</span>
                             <input
                                 type="number"
                                 min="1"
@@ -166,7 +166,7 @@ export default function SupplierComplianceHub({
                             <p className="mt-1 text-xs text-gray-500">{application?.contactName ?? session.name}</p>
                         </div>
                         <label className="space-y-2 text-sm md:col-span-2">
-                            <span className="font-semibold text-gray-700">Supporting summary</span>
+                            <span className="font-semibold text-gray-700">Supporting Summary</span>
                             <textarea
                                 rows={5}
                                 value={form.supportingSummary}
@@ -197,7 +197,7 @@ export default function SupplierComplianceHub({
                 </form>
 
                 <aside className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                    <h2 className="text-lg font-semibold text-gray-900">Recent supplier applications</h2>
+                    <h2 className="text-lg font-semibold text-gray-900">Recent Supplier Applications</h2>
                     <p className="mt-1 text-sm text-gray-500">Your latest certificate requests and review status.</p>
 
                     <div className="mt-4 space-y-3">

@@ -8,6 +8,7 @@ import { useComplianceSummary, useOccupationalAccidents } from '@/lib/api';
 import { describeUnknownGwp } from '@/lib/gwp-catalogue';
 import { formatDay } from '@/lib/format-date';
 import { Drilldown } from '@/components/ui/Drilldown';
+import { FOCUS_RING, Notice, PANEL, StatTile } from '@/components/dashboard/DashboardCard';
 import { PERIOD_LABEL, type CompliancePeriod } from '@/lib/compliance-stats';
 
 interface KpiCardProps {
@@ -19,17 +20,11 @@ interface KpiCardProps {
 }
 
 const KpiCard: React.FC<KpiCardProps> = ({ label, value, unit, note, description }) => (
-  <article className="min-w-0 rounded-lg border border-[#E7E5E4] bg-white p-5">
-    <p className="text-sm text-[#78716C]">{label}</p>
-    <p className="mt-2 flex items-baseline gap-1">
-      <span className="text-3xl font-bold text-[#1C1917]">{value}</span>
-      <span className="text-sm font-medium text-[#78716C]">{unit}</span>
-    </p>
-    <p className="mt-2 text-xs text-[#78716C]">{note}</p>
-    <Drilldown label="Calculation and scope" className="mt-3 border-t border-[#F1F0EE] pt-1">
+  <StatTile label={label} value={`${value}${unit === '%' ? '%' : ''}`} note={unit === '%' ? note : `${unit} · ${note}`}>
+    <Drilldown label="Calculation and Scope" className="border-t border-[#E5E0DB] pt-1">
       <p>{description}</p>
     </Drilldown>
-  </article>
+  </StatTile>
 );
 
 const ComplianceDashboard: React.FC = () => {
@@ -65,7 +60,7 @@ const ComplianceDashboard: React.FC = () => {
       ['Active Technicians', `${data.kpis.activeTechnicians}`],
       ['Valid certificates held by active technicians', `${data.kpis.validCertificates}`],
       [`Natural Gas Share (${PERIOD_LABEL[data.period]})`, `${data.kpis.naturalSharePct}%`],
-      ['Pending Reorder Reviews (now)', `${data.kpis.pendingReviewCount}`],
+      ['Pending Reorder Reviews (Now)', `${data.kpis.pendingReviewCount}`],
     ], 34);
     section(['Month', 'Approved reorders (kg)'], data.monthlyVolume.map((row) => [row.month, row.kg.toLocaleString()]));
     section(
@@ -77,7 +72,7 @@ const ComplianceDashboard: React.FC = () => {
       data.expiringCertificates.map((row) => [row.technicianName, row.certificate, formatDay(row.expiryDate)]),
     );
     section(['Occupational accidents', 'Count'], accidents
-      ? [['Reported in total', String(accidents.length)], ['Still open', String(accidents.filter((a) => a.status !== 'Closed').length)]]
+      ? [['Reported in Total', String(accidents.length)], ['Still Open', String(accidents.filter((a) => a.status !== 'Closed').length)]]
       : [['Not loaded when this report was exported', '—']]);
 
     doc.save(`hevacraz-compliance-${new Date().toISOString().slice(0, 10)}.pdf`);
@@ -85,11 +80,11 @@ const ComplianceDashboard: React.FC = () => {
 
   if (error) {
     return (
-      <div role="alert" className="space-y-3 rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+      <div role="alert" className="space-y-3 rounded-lg border border-red-300 bg-red-50 p-6 text-sm text-red-900">
         <p className="font-semibold">The compliance report could not be loaded.</p>
         <p>{error instanceof Error ? error.message : 'The server returned an error.'} Nothing on this page should be read as zero until it loads.</p>
-        <button type="button" onClick={() => void mutate()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-800 hover:bg-rose-100">
-          Try again
+        <button type="button" onClick={() => void mutate()} className={`inline-flex min-h-11 items-center rounded-lg border border-red-300 bg-white px-4 font-semibold text-red-800 hover:bg-red-100 ${FOCUS_RING}`}>
+          Try Again
         </button>
       </div>
     );
@@ -97,8 +92,8 @@ const ComplianceDashboard: React.FC = () => {
 
   if (isLoading || !data) {
     return (
-      <div className="flex items-center justify-center min-h-[300px]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E7E5E4] border-t-[#D97706]" />
+      <div role="status" aria-label="Loading the compliance report" className="flex min-h-[300px] items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#E5E0DB] border-t-[#B45309]" />
       </div>
     );
   }
@@ -108,19 +103,19 @@ const ComplianceDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-[#78716C]">
+        <p className="text-sm text-[#57534E]">
           Figures for <span className="font-semibold text-[#1C1917]">{PERIOD_LABEL[period].toLowerCase()}</span>, unless a card says it is current.
-          {isValidating && <span className="ml-2 text-xs text-[#A8A29E]">Updating…</span>}
+          {isValidating && <span className="ml-2 text-xs text-[#57534E]">Updating…</span>}
         </p>
         <div className="flex flex-wrap items-center gap-3">
-        <div className="flex divide-x divide-[#E7E5E4] rounded-lg border border-[#E7E5E4] bg-white" role="group" aria-label="Reporting period">
+        <div className="flex divide-x divide-[#E7E5E4] rounded-lg border border-[#E5E0DB] bg-white" role="group" aria-label="Reporting period">
           {(Object.keys(PERIOD_LABEL) as CompliancePeriod[]).map(option => (
             <button
               key={option}
               type="button"
               onClick={() => setPeriod(option)}
               aria-pressed={period === option}
-              className={`px-3 py-1.5 text-xs font-semibold transition-colors ${period === option ? 'bg-[#1C1917] text-white' : 'text-[#78716C] hover:bg-[#FAFAF9]'}`}
+              className={`min-h-11 px-3 text-xs font-semibold transition-colors ${FOCUS_RING} ${period === option ? 'bg-[#1C1917] text-white' : 'text-[#44403C] hover:bg-[#FAFAF9]'}`}
             >
               {PERIOD_LABEL[option]}
             </button>
@@ -129,22 +124,19 @@ const ComplianceDashboard: React.FC = () => {
         <button
           type="button"
           onClick={exportPdf}
-          className="inline-flex items-center gap-2 rounded-lg border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-medium text-[#44403C] transition-colors hover:bg-[#FAFAF9]"
+          className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
         >
-          <Download className="h-4 w-4" />
-          Export PDF report
+          <Download className="h-4 w-4" aria-hidden="true" />
+          Export PDF Report
         </button>
         </div>
       </div>
 
       {kpis.unknownGwp.length > 0 && (
-        <p role="status" className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>
-            GWP unknown for {describeUnknownGwp(kpis.unknownGwp)}. This gas is not in the GWP impact figure, so the real total is higher.
-            Check the refrigerant catalogue under Refrigerant Sync.
-          </span>
-        </p>
+        <Notice tone="warning" role="status" icon={AlertTriangle}>
+          GWP unknown for {describeUnknownGwp(kpis.unknownGwp)}. This gas is not in the GWP impact figure, so the real total is higher.
+          Check the refrigerant catalogue under Refrigerant Sync.
+        </Notice>
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -179,81 +171,75 @@ const ComplianceDashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="rounded-lg border border-[#E7E5E4] bg-white p-6 lg:col-span-2">
+        <section aria-labelledby="purchased-title" className={`${PANEL} p-6 lg:col-span-2`}>
           <div className="mb-6">
             <div>
-              <h3 className="text-lg font-semibold text-[#1C1917]">Refrigerant Purchased</h3>
-              <p className="text-sm text-[#78716C]">Approved reorder volume per month, in kg. Rejected and pending reorders are not included.</p>
+              <h2 id="purchased-title" className="text-base font-semibold text-[#1C1917]">Refrigerant Purchased</h2>
+              <p className="text-sm text-[#57534E]">Approved reorder volume per month, in kg. Rejected and pending reorders are not included.</p>
             </div>
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={monthlyVolume} margin={{ left: 8 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F0EE" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E0DB" />
                 <XAxis dataKey="month" interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#57534E' }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#57534E' }} label={{ value: 'kg', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#57534E' }} />
-                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E7E5E4', boxShadow: 'none' }} />
-                <Bar dataKey="kg" name="Approved kg" fill="#D97706" radius={[4, 4, 0, 0]} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E5E0DB', boxShadow: 'none' }} />
+                <Bar dataKey="kg" name="Approved kg" fill="#5A7D5A" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </section>
 
         <div className="space-y-6">
-          <div className="rounded-lg bg-[#1C1917] p-6 text-white">
-            <h4 className="mb-1 text-base font-semibold">Leak Repairs, last 30 days</h4>
-            <p className="mb-4 text-xs text-[#A8A29E]">
+          <section aria-labelledby="leaks-title" className={`${PANEL} p-6`}>
+            <h2 id="leaks-title" className="mb-1 text-base font-semibold text-[#1C1917]">Leak Repairs, Last 30 Days</h2>
+            <p className="mb-4 text-xs text-[#57534E]">
               {leakRepairs.total} reported. Showing the latest {leakRepairs.alerts.length}.
             </p>
             {leakRepairs.alerts.length === 0 ? (
-              <div className="rounded-lg border border-white/10 bg-white/5 p-4 text-sm text-[#D6D3D1]">
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 text-emerald-400" />
-                  <p>
-                    No leak repairs were reported in the last 30 days. They appear here when technicians log them in the Field Toolkit.
-                  </p>
-                </div>
+              <div className="flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+                <p>No leak repairs were reported in the last 30 days. They appear here when technicians log them in the Field Toolkit.</p>
               </div>
             ) : (
-              <div className="space-y-2">
+              <ul className="space-y-2">
                 {leakRepairs.alerts.map((log) => (
-                  <div key={log.id} className="rounded-lg border border-white/10 bg-white/5 p-4 text-sm text-[#D6D3D1]">
-                    <div className="flex items-start gap-3">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                      <div>
-                        <p className="font-semibold text-white">{log.technicianName} · {log.amountKg} kg {log.refrigerantType}</p>
-                        <p className="mt-0.5 text-xs text-[#A8A29E]">{log.clientName} · {new Date(log.timestamp).toLocaleDateString('en-ZW')}</p>
-                      </div>
+                  <li key={log.id} className="flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
+                    <div>
+                      <p className="font-semibold text-[#1C1917]">{log.technicianName} · {log.amountKg} kg {log.refrigerantType}</p>
+                      <p className="mt-0.5 text-xs text-[#57534E]">{log.clientName} · {new Date(log.timestamp).toLocaleDateString('en-ZW')}</p>
                     </div>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
-          </div>
+          </section>
 
-          <div className="rounded-lg border border-amber-100 bg-amber-50 p-6">
-            <h4 className="mb-1 text-base font-semibold text-amber-900">Certificates expiring soon</h4>
-            <p className="mb-4 text-xs text-amber-800">Active technicians, within 90 days or already expired.</p>
+          <section aria-labelledby="expiring-title" className={`${PANEL} p-6`}>
+            <h2 id="expiring-title" className="mb-1 text-base font-semibold text-[#1C1917]">Certificates Expiring Soon</h2>
+            <p className="mb-4 text-xs text-[#57534E]">Active technicians, within 90 days or already expired.</p>
             {expiring.length === 0 ? (
-              <p className="rounded-lg border border-amber-200 bg-white/60 p-3 text-sm text-amber-900">
+              <p className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">
                 No certificates are due for renewal in the next 90 days.
               </p>
             ) : (
-              <div className="space-y-2">
+              <ul className="space-y-2">
                 {expiring.map((row) => (
-                  <div key={`${row.technicianId}-${row.certificate}`} className="flex items-center justify-between gap-3 rounded-lg border border-amber-200 bg-white/60 p-3">
+                  <li key={`${row.technicianId}-${row.certificate}`} className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <span className="min-w-0">
-                      <span className="block truncate text-sm font-semibold text-amber-900">{row.technicianName}</span>
-                      <span className="block truncate text-xs text-amber-800">{row.certificate}</span>
+                      <span className="block truncate text-sm font-semibold text-[#1C1917]">{row.technicianName}</span>
+                      <span className="block truncate text-xs text-[#57534E]">{row.certificate}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-bold text-white ${row.daysLeft < 0 ? 'bg-red-600' : 'bg-amber-500'}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-bold text-white ${row.daysLeft < 0 ? 'bg-red-700' : 'bg-[#B45309]'}`}>
                       {row.daysLeft < 0 ? `${Math.abs(row.daysLeft)} d overdue` : `${row.daysLeft} d left`}
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
-          </div>
+          </section>
         </div>
       </div>
 

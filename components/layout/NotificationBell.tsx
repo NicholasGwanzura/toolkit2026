@@ -57,7 +57,7 @@ export function NotificationBell() {
                   onClick={() => void markNotificationsRead({ all: true })}
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:underline"
                 >
-                  <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                  <CheckCheck className="h-3.5 w-3.5" /> Mark All Read
                 </button>
               )}
             </div>

@@ -131,14 +131,14 @@ export default function EmailLogAdminPage() {
       {summary && (
         <section aria-label={`Last ${summary.days} days`} className="space-y-3">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <SummaryCard label="Emails sent" value={summary.sent + summary.delivered + summary.delayed + problems} note={`Last ${summary.days} days`} tone="neutral" />
+            <SummaryCard label="Emails Sent" value={summary.sent + summary.delivered + summary.delayed + problems} note={`Last ${summary.days} days`} tone="neutral" />
             <SummaryCard label="Delivered" value={summary.delivered} note="Confirmed by the receiving mail server" tone="good" />
             <SummaryCard label="Accepted" value={summary.sent + summary.delayed} note="Taken by the mail service, delivery not confirmed yet" tone="neutral" />
-            <SummaryCard label="Needs attention" value={problems} note={`${summary.failed} failed, ${summary.bounced} bounced, ${summary.complained} spam`} tone="bad" />
+            <SummaryCard label="Needs Attention" value={problems} note={`${summary.failed} failed, ${summary.bounced} bounced, ${summary.complained} spam`} tone="bad" />
           </div>
           {problems > 0 && (
             <button type="button" onClick={() => { setStatus('problems'); setPage(1); }} className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-800 hover:bg-rose-100">
-              <AlertTriangle className="h-4 w-4" /> Show only the {problems} that need attention
+              <AlertTriangle className="h-4 w-4" /> Show Only the {problems} That Need Attention
             </button>
           )}
           {trackingMissing && (
@@ -178,7 +178,7 @@ export default function EmailLogAdminPage() {
           To <input type="date" value={to} onChange={(e) => change(setTo)(e.target.value)} className={inputClass} />
         </label>
         {filtering && (
-          <button type="button" onClick={reset} className="text-sm font-semibold text-blue-700 hover:underline">Clear filters</button>
+          <button type="button" onClick={reset} className="text-sm font-semibold text-blue-700 hover:underline">Clear Filters</button>
         )}
       </div>
 
@@ -239,7 +239,7 @@ export default function EmailLogAdminPage() {
                             disabled={resending === e.id}
                             className="inline-flex items-center gap-1 rounded-lg border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
                           >
-                            <RotateCw className={`h-3.5 w-3.5 ${resending === e.id ? 'animate-spin' : ''}`} /> Send again
+                            <RotateCw className={`h-3.5 w-3.5 ${resending === e.id ? 'animate-spin' : ''}`} /> Send Again
                           </button>
                         )}
                       </td>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Button } from '@/components/marketing/Button';
 import { Loader2 } from 'lucide-react';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { createRegistrationApplication } from '@/lib/api';
@@ -154,21 +155,21 @@ export function RegistrationApplicationForm({
   const inputStyle = { borderColor: BORDER };
 
   return (
-    <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="bg-white border p-6 sm:p-8 rounded-xl space-y-6" style={{ borderColor: BORDER }}>
+    <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="bg-white border p-6 sm:p-8 rounded-lg space-y-6" style={{ borderColor: BORDER }}>
       <RequiredNote />
       <fieldset className="space-y-5">
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Your details</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Your Details</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <FormField {...field('firstName')} label="First name">
+          <FormField {...field('firstName')} label="First Name">
             <input autoComplete="given-name" value={form.firstName} onChange={(e) => update('firstName', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
           </FormField>
-          <FormField {...field('lastName')} label="Last name">
+          <FormField {...field('lastName')} label="Last Name">
             <input autoComplete="family-name" value={form.lastName} onChange={(e) => update('lastName', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
           </FormField>
-          <FormField {...field('email')} label="Email address" hint="We will send a confirmation link here.">
+          <FormField {...field('email')} label="Email Address" hint="We will send a confirmation link here.">
             <input type="email" autoComplete="email" value={form.email} onChange={(e) => update('email', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
           </FormField>
-          <FormField {...field('phone')} label="Phone number">
+          <FormField {...field('phone')} label="Phone Number">
             <input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
           </FormField>
           <FormField {...field('region')} label="Province">
@@ -187,21 +188,21 @@ export function RegistrationApplicationForm({
 
       {role === 'contractor' && (
         <fieldset className="space-y-5">
-          <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Your business</legend>
+          <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Your Business</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField {...field('trade')} label="Main trade">
+            <FormField {...field('trade')} label="Main Trade">
               <select value={contractor.tradeSpecialization} onChange={(e) => setContractor((c) => ({ ...c, tradeSpecialization: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
                 <option value="">Choose a trade</option>
                 {CONTRACTOR_TRADES.map((trade) => <option key={trade} value={trade}>{trade}</option>)}
               </select>
             </FormField>
-            <FormField {...field('years')} label="Years in operation">
+            <FormField {...field('years')} label="Years in Operation">
               <select value={contractor.yearsInOperation} onChange={(e) => setContractor((c) => ({ ...c, yearsInOperation: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
                 <option value="">Choose</option>
                 {YEARS_IN_OPERATION.map((years) => <option key={years} value={years}>{years}</option>)}
               </select>
             </FormField>
-            <FormField {...field('team')} label="Team size">
+            <FormField {...field('team')} label="Team Size">
               <select value={contractor.teamSize} onChange={(e) => setContractor((c) => ({ ...c, teamSize: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
                 <option value="">Choose</option>
                 {TEAM_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
@@ -239,12 +240,12 @@ export function RegistrationApplicationForm({
       </FormField>
 
       <fieldset className="space-y-5">
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Choose a password</legend>
+        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Choose a Password</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <FormField {...field('password')} label="Password" hint="At least 8 characters. You will use it to log in once approved.">
             <input type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => update('password', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
           </FormField>
-          <FormField {...field('confirmPassword')} label="Confirm password">
+          <FormField {...field('confirmPassword')} label="Confirm Password">
             <input type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(e) => update('confirmPassword', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
           </FormField>
         </div>
@@ -262,15 +263,10 @@ export function RegistrationApplicationForm({
 
       <FormProblems count={fields.invalidCount} error={error} />
 
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
-        style={{ backgroundColor: accent }}
-      >
-        {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+      <Button type="submit" disabled={submitting} fullWidth>
+        {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
         {submitting ? 'Submitting…' : `Submit ${APPLICANT_ROLES[role].label.toLowerCase()} application`}
-      </button>
+      </Button>
     </form>
   );
 }

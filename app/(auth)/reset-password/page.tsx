@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ButtonLink, Button } from '@/components/marketing/Button';
 import { FormEvent, Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
@@ -53,16 +54,16 @@ function ResetPasswordForm() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white p-4">
-      <section className="w-full max-w-md rounded-lg border border-[#E7E5E4] p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Choose a new password</h1>
+      <section className="w-full max-w-md rounded-lg border border-[#E7E5E4] p-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Choose a New Password</h1>
         {success ? (
           <div className="mt-4 space-y-4">
             <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
               Your password was changed. You&apos;ve been signed out elsewhere, so sign in again.
             </p>
-            <Link href="/login" className="inline-flex items-center gap-2 rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#92400E]">
-              <ArrowLeft className="h-4 w-4" /> Go to sign in
-            </Link>
+            <ButtonLink href="/login">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Go to Sign In
+            </ButtonLink>
           </div>
         ) : (
           <>
@@ -76,14 +77,14 @@ function ResetPasswordForm() {
               <label htmlFor="confirm-password" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">Confirm new password</label>
               <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-invalid={error && password !== confirmPassword ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} className={inputClass} />
               {error && <p id="reset-error" role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-              <button type="submit" disabled={submitting || !token} className="w-full rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50">
-                {submitting ? 'Updating…' : 'Update password'}
-              </button>
+              <Button type="submit" disabled={submitting || !token} fullWidth>
+                {submitting ? 'Updating…' : 'Update Password'}
+              </Button>
             </form>
           </>
         )}
         {!success && <Link href="/forgot-password" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#78716C] hover:text-[#1C1917]">
-          <ArrowLeft className="h-4 w-4" /> Request a new link
+          <ArrowLeft className="h-4 w-4" /> Request a New Link
         </Link>}
       </section>
     </main>

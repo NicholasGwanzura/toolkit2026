@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { CheckCircle, ArrowRight } from 'lucide-react';
+import { Check, Plus, Minus } from 'lucide-react';
+import { ButtonLink } from '@/components/marketing/Button';
+import { Card, CardBody } from '@/components/marketing/Card';
 import { FinalCTA } from '@/components/marketing/FinalCTA';
 import { APPLICANT_ROLES } from '@/lib/application-roles';
 
@@ -14,19 +15,19 @@ const PRICING_TIERS = [
     features: [
       'Polytechnic ID verification required',
       'Learning Hub access',
-      'Sizing tool & field toolkit',
+      'Sizing tool and field toolkit',
       'Basic registry listing (student)',
       'Entry-level certifications',
       'Discounted training sessions',
     ],
-    cta: 'Verify Student Status',
+    cta: 'Apply as a Student',
     highlighted: false,
-    badge: 'Student Special' as string | null,
+    badge: 'Students' as string | null,
   },
   {
     name: 'Professional',
     price: 'Free',
-    description: 'All tools and certifications',
+    description: 'All portal tools and certifications',
     features: [
       'Full registry listing',
       'All portal tools',
@@ -35,7 +36,7 @@ const PRICING_TIERS = [
       'Priority support',
       'Training discounts',
     ],
-    cta: 'Get Started',
+    cta: 'Apply as a Professional',
     highlighted: true,
     badge: null,
   },
@@ -48,7 +49,7 @@ const PRICING_FAQS = [
   },
   {
     question: 'Do I need formal qualifications to join?',
-    answer: 'Not for the Student tier. The Professional tier requires either a recognised trade qualification OR demonstrated experience verified through our assessment process. Apprentices and self-taught technicians can start with the Student tier (if enrolled) and progress to Professional as they build CPD credits.',
+    answer: 'Not for the Student tier. The Professional tier requires either a recognised trade qualification or demonstrated experience verified through our assessment process. Apprentices and self-taught technicians can start with the Student tier (if enrolled) and progress to Professional as they build CPD credits.',
   },
   {
     question: 'What happens if my certification expires?',
@@ -70,19 +71,14 @@ export default function MembershipPage() {
   return (
     <div style={{ backgroundColor: '#ffffff' }}>
       {/* Page header */}
-      <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 relative overflow-hidden" style={{ backgroundColor: '#ffffff' }}>
-        <div
-          aria-hidden
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[640px] h-[200px] opacity-[0.08] pointer-events-none blur-3xl"
-          style={{ background: 'radial-gradient(closest-side, #D97706, transparent 70%)' }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 " style={{ backgroundColor: '#ffffff' }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Membership</p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08]" style={{ color: '#1C1917' }}>
-            Choose Your Path
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
+            Membership Options
           </h1>
           <p className="mt-5 text-base sm:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed">
-            Free to join as a student or professional, find the path that matches where you are.
+            Membership is free for students and professionals.
           </p>
         </div>
       </section>
@@ -90,131 +86,108 @@ export default function MembershipPage() {
       {/* Pricing tiers */}
       <section className="pb-16 sm:pb-20" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch pt-4 max-w-3xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch max-w-3xl mx-auto">
             {PRICING_TIERS.map((tier, index) => (
-              <div
+              <Card
                 key={index}
-                className={`group relative flex flex-col p-7 sm:p-8 border-2 transition-all duration-300 ${
-                  tier.highlighted
-                    ? 'md:-translate-y-3 md:shadow-xl shadow-lg'
-                    : 'hover:-translate-y-1 hover:shadow-lg'
-                }`}
-                style={{
-                  backgroundColor: tier.highlighted ? '#1C1917' : 'white',
-                  borderColor: tier.highlighted ? '#D97706' : tier.name === 'Student' ? '#5A7D5A' : '#E5E0DB',
-                }}
+                as="article"
+                padding="lg"
+                tone={tier.highlighted ? 'dark' : 'default'}
               >
-                {tier.badge && (
-                  <span
-                    className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] font-bold px-3 py-1 uppercase tracking-[0.18em] whitespace-nowrap"
-                    style={{
-                      backgroundColor: tier.highlighted
-                        ? '#B45309'
-                        : tier.name === 'Student'
-                        ? '#5A7D5A'
-                        : '#1C1917',
-                      color: 'white',
-                    }}
+                <div className="flex items-start justify-between gap-3">
+                  <h3
+                    className={`text-lg font-semibold leading-snug ${tier.highlighted ? 'text-white' : 'text-[#1C1917]'}`}
                   >
-                    {tier.badge}
-                  </span>
-                )}
-                <h3
-                  className="text-xl sm:text-2xl font-bold tracking-tight mt-2"
-                  style={{ color: tier.highlighted ? 'white' : '#1C1917' }}
-                >
-                  {tier.name}
-                </h3>
-                <div className="mt-3 flex items-baseline gap-1">
+                    {tier.name}
+                  </h3>
+                  {tier.badge && (
+                    <span className="shrink-0 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-[#5A7D5A]">
+                      {tier.badge}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-4 flex items-baseline gap-1">
                   <p
-                    className="text-3xl sm:text-4xl font-bold tracking-tight"
-                    style={{ color: tier.highlighted ? 'white' : '#1C1917' }}
+                    className={`text-4xl font-semibold tracking-tight ${tier.highlighted ? 'text-white' : 'text-[#1C1917]'}`}
                   >
                     {tier.price.split('/')[0]}
                   </p>
                   {tier.price.includes('/') && (
-                    <span className={`text-sm ${tier.highlighted ? 'text-gray-400' : 'text-gray-500'}`}>
+                    <span className={`text-sm ${tier.highlighted ? 'text-white/70' : 'text-gray-500'}`}>
                       /{tier.price.split('/')[1]}
                     </span>
                   )}
                 </div>
-                <p className={`mt-2 text-sm ${tier.highlighted ? 'text-gray-300' : 'text-gray-500'}`}>
-                  {tier.description}
-                </p>
-                <div className={`mt-6 h-px ${tier.highlighted ? 'bg-white/10' : 'bg-gray-100'}`} />
+                <CardBody tone={tier.highlighted ? 'dark' : 'default'}>{tier.description}</CardBody>
+                <div className={`mt-6 h-px ${tier.highlighted ? 'bg-white/15' : 'bg-[#E5E0DB]'}`} />
                 <ul className="mt-6 space-y-3 flex-1">
                   {tier.features.map((feature, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <CheckCircle
-                        className="h-5 w-5 shrink-0 mt-0.5"
-                        style={{ color: tier.highlighted ? '#D97706' : '#5A7D5A' }}
+                      <Check
+                        aria-hidden="true"
+                        className={`mt-0.5 h-4 w-4 shrink-0 ${tier.highlighted ? 'text-white' : 'text-[#5A7D5A]'}`}
                       />
-                      <span className={`text-sm sm:text-[15px] ${tier.highlighted ? 'text-gray-200' : 'text-gray-700'}`}>
+                      <span className={`text-sm leading-6 ${tier.highlighted ? 'text-white/85' : 'text-gray-600'}`}>
                         {feature}
                       </span>
                     </li>
                   ))}
                 </ul>
-                <Link
+                <ButtonLink
                   href={tier.name === 'Student' ? '/join/student' : '/join'}
-                  className="mt-8 inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 font-semibold transition-all duration-200 text-white text-center hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-                  style={{ backgroundColor: tier.highlighted ? '#B45309' : '#1C1917' }}
+                  variant={tier.highlighted ? 'inverse' : 'primary'}
+                  fullWidth
+                  className="mt-8"
                 >
                   {tier.cta}
-                </Link>
-              </div>
+                </ButtonLink>
+              </Card>
             ))}
           </div>
           <p className="mt-10 text-center text-sm text-gray-500">
-            Membership is free. Upgrade your track any time from your dashboard.
+            Membership is free. You can change track from your dashboard.
           </p>
         </div>
       </section>
 
       {/* Pricing FAQs */}
-      <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
+      <section className="py-16 sm:py-20" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">FAQs</p>
-            <h2 className="text-3xl sm:text-4xl md:text-[2.5rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
+          <div className="mb-8 sm:mb-10">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
               Membership Questions
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
-          <ul className="space-y-3 sm:space-y-4">
+          <ul className="space-y-4">
             {PRICING_FAQS.map((faq, index) => {
               const open = openFaq === index;
               return (
                 <li key={index}>
                   <div
-                    className={`border overflow-hidden bg-white transition-all duration-200 ${
-                      open ? 'shadow-md border-[#D97706]/30' : 'hover:shadow-sm'
-                    }`}
-                    style={{ borderColor: open ? 'rgba(217,119,6,0.3)' : '#E7E5E4' }}
+                    className="overflow-hidden rounded-lg border border-[#E5E0DB] bg-white"
                   >
                     <button
                       onClick={() => setOpenFaq(open ? null : index)}
-                      className="w-full px-5 sm:px-6 py-5 text-left flex justify-between items-center gap-4 transition-colors hover:bg-gray-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-inset"
+                      className="w-full px-6 py-5 text-left flex justify-between items-center gap-4 transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-inset"
                       aria-expanded={open}
                     >
-                      <span className="font-semibold text-base sm:text-lg tracking-tight" style={{ color: '#1C1917' }}>
+                      <span className="font-semibold text-base" style={{ color: '#1C1917' }}>
                         {faq.question}
                       </span>
                       <span
-                        className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
-                          open ? 'bg-[#B45309] text-white rotate-90' : 'bg-[#FAFAF9] text-[#D4A574]'
-                        }`}
+                        aria-hidden="true"
+                        className="shrink-0 flex items-center justify-center w-8 h-8 text-[#1C1917]"
                       >
-                        <ArrowRight className="h-4 w-4" />
+                        {open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                       </span>
                     </button>
                     <div
-                      className={`grid transition-all duration-300 ${
+                      className={`grid transition-[grid-template-rows] duration-200 ${
                         open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                       }`}
                     >
                       <div className="overflow-hidden">
-                        <div className="px-5 sm:px-6 pb-5 text-sm sm:text-[15px] text-gray-600 leading-relaxed">
+                        <div className="px-6 pb-5 text-sm leading-6 text-gray-600">
                           {faq.answer}
                         </div>
                       </div>

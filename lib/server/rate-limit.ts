@@ -79,8 +79,13 @@ function memoryCheck(key: string, limit: number, windowMs: number): boolean {
 }
 
 /** True when the attempt is allowed (and counted). */
-export async function checkRateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
-  if (key.endsWith(`:${UNKNOWN_CLIENT_IP}`)) {
+export async function checkRateLimit(
+  key: string,
+  limit: number,
+  windowMs: number,
+  options: { lenientUnknownIp?: boolean } = {},
+): Promise<boolean> {
+  if (options.lenientUnknownIp !== false && key.endsWith(`:${UNKNOWN_CLIENT_IP}`)) {
     if (!warnedUnknownIp) {
       warnedUnknownIp = true;
       console.warn('[rate-limit] Could not determine client IP from request headers; using a lenient shared limit. Check proxy headers (x-real-ip, cf-connecting-ip, x-vercel-forwarded-for, x-forwarded-for).');
@@ -130,12 +135,7 @@ export async function resetRateLimit(key: string): Promise<void> {
   }
 }
 
-/**
- * Limits a public lookup by visitor address. Returns a 429 response to send back when the visitor is
- * over the limit, or null when the request may go ahead.
- */
-export async function publicLookupLimit(req: Request, name: string, limit = 60, windowMs = 60_000): Promise<Response | null> {
-  if (await checkRateLimit(`public:${name}:${getClientIp(req)}`, limit, windowMs)) return null;
+function tooManyRequests(windowMs: number): Response {
   return new Response(JSON.stringify({ error: 'Too many requests. Please slow down and try again shortly.' }), {
     status: 429,
     headers: { 'Content-Type': 'application/json', 'Retry-After': String(Math.ceil(windowMs / 1000)) },
@@ -143,10 +143,38 @@ export async function publicLookupLimit(req: Request, name: string, limit = 60, 
 }
 
 /**
+ * Limits a public lookup by visitor address. Returns a 429 response to send back when the visitor is
+ * over the limit, or null when the request may go ahead. Public lookups are small, cheap and the
+ * target of enumeration, so an unknown address gets the normal limit too (never the lenient one).
+ */
+export async function publicLookupLimit(req: Request, name: string, limit = 60, windowMs = 60_000): Promise<Response | null> {
+  if (await checkRateLimit(`public:${name}:${getClientIp(req)}`, limit, windowMs, { lenientUnknownIp: false })) return null;
+  return tooManyRequests(windowMs);
+}
+
+const FAILED_LOOKUP_LIMIT = 10;
+const FAILED_LOOKUP_WINDOW_MS = 10 * 60_000;
+
+/**
+ * Stricter, separate allowance for lookups that found nothing (unknown number, wrong token). Guessing
+ * numbers or tokens means mostly failures, so this cuts a guesser off long before the general limit.
+ * Call before the lookup; returns a 429 to send back, or null.
+ */
+export async function failedLookupBlocked(req: Request, name: string, limit = FAILED_LOOKUP_LIMIT, windowMs = FAILED_LOOKUP_WINDOW_MS): Promise<Response | null> {
+  if (await isRateLimited(`public-failed:${name}:${getClientIp(req)}`, limit)) return tooManyRequests(windowMs);
+  return null;
+}
+
+/** Counts one failed lookup (not found / bad token) against the visitor. */
+export async function recordFailedLookup(req: Request, name: string, limit = FAILED_LOOKUP_LIMIT, windowMs = FAILED_LOOKUP_WINDOW_MS): Promise<void> {
+  await checkRateLimit(`public-failed:${name}:${getClientIp(req)}`, limit, windowMs, { lenientUnknownIp: false });
+}
+
+/**
  * The visitor's address, for rate limiting. Platform headers set by the edge (Cloudflare, Vercel) or
  * the reverse proxy (X-Real-IP) are used first, then the LAST X-Forwarded-For entry, which is the one
  * the proxy appended; anything a visitor sends themselves sits earlier in that list. If no header
- * yields a valid address this returns 'unknown', which checkRateLimit treats leniently.
+ * yields a valid address this returns 'unknown', which checkRateLimit treats leniently (except for public lookups).
  */
 export function getClientIp(req: Request): string {
   for (const name of ['cf-connecting-ip', 'x-vercel-forwarded-for', 'x-real-ip']) {

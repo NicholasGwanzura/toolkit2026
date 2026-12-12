@@ -29,13 +29,13 @@ function ResultPanel({ data }: { data: VerifyTechnicianResult }) {
                 <div className="rounded-lg rounded-lg border border-gray-200 bg-gray-50 p-5 space-y-4">
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 text-sm">
                         <InfoRow label="Name" value={tech.name} />
-                        <InfoRow label="Registration no." value={tech.registrationNumber} />
+                        <InfoRow label="Registration No." value={tech.registrationNumber} />
                         <InfoRow label="Region / Province" value={[...new Set([tech.region, tech.province].filter(Boolean))].join(' / ')} />
-                        <InfoRow label="Registration status" value={tech.status} />
+                        <InfoRow label="Registration Status" value={tech.status} />
                         <InfoRow label="Registered" value={tech.registrationDate} />
                         <InfoRow label="Expiry" value={tech.expiryDate} />
                         {tech.employer && <InfoRow label="Employer" value={tech.employer} />}
-                        <InfoRow label="RAC Sub-sector" value={tech.specialization} />
+                        <InfoRow label="RAC Sub-Sector" value={tech.specialization} />
                     </div>
 
                     {tech.certifications.length > 0 && (
@@ -161,8 +161,8 @@ export default function VerifyBuyerPage() {
     }
 
     const TABS: { id: LookupTab; label: string }[] = [
-        { id: 'reg_number', label: 'By registration number' },
-        { id: 'name', label: 'By name search' },
+        { id: 'reg_number', label: 'By Registration Number' },
+        { id: 'name', label: 'By Name Search' },
     ];
 
     return (

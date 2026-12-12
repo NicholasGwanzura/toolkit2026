@@ -367,7 +367,7 @@ export default function ReportingPage() {
                 summaryError ? (
                     <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
                         <span>The report totals could not be loaded, so no figures are shown. Zero would be misleading.</span>
-                        <button type="button" onClick={() => reloadSummary()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold hover:bg-rose-100">Try again</button>
+                        <button type="button" onClick={() => reloadSummary()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold hover:bg-rose-100">Try Again</button>
                     </div>
                 ) : (
                     <p className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500">Loading report totals…</p>
@@ -383,16 +383,16 @@ export default function ReportingPage() {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                        <PipelineRow label="Student applications" href="/admin/students" pipeline={reports.students} />
-                        <PipelineRow label="Technician applications" href="/admin/applicants" pipeline={{ ...reports.technicians, total: reports.technicians.totalApps }} />
-                        <PipelineRow label="Trainer, lecturer and contractor applications" href="/admin/applications?lane=professionals" pipeline={reports.otherRoles} />
-                        <PipelineRow label="Supplier applications" href="/admin/applications?lane=suppliers" pipeline={reports.suppliers} />
-                        <PipelineRow label="Courses (pending includes drafts)" href="/learn/approvals" pipeline={reports.courses} />
-                        <PipelineRow label="Refrigerant reorders" href="/suppliers/approvals" pipeline={{ total: reports.reorders.total, pending: reports.reorders.pending }} />
+                        <PipelineRow label="Student Applications" href="/admin/students" pipeline={reports.students} />
+                        <PipelineRow label="Technician Applications" href="/admin/applicants" pipeline={{ ...reports.technicians, total: reports.technicians.totalApps }} />
+                        <PipelineRow label="Trainer, Lecturer and Contractor Applications" href="/admin/applications?lane=professionals" pipeline={reports.otherRoles} />
+                        <PipelineRow label="Supplier Applications" href="/admin/applications?lane=suppliers" pipeline={reports.suppliers} />
+                        <PipelineRow label="Courses (Pending Includes Drafts)" href="/learn/approvals" pipeline={reports.courses} />
+                        <PipelineRow label="Refrigerant Reorders" href="/suppliers/approvals" pipeline={{ total: reports.reorders.total, pending: reports.reorders.pending }} />
                     </tbody>
                 </table>
                 <p className="border-t border-gray-100 px-5 py-3 text-sm text-gray-600">
-                    <Link href="/technician-registry" className="font-semibold text-blue-700 hover:underline">Technician registry</Link>
+                    <Link href="/technician-registry" className="font-semibold text-blue-700 hover:underline">Technician Registry</Link>
                     {' '}(all time): {reports.technicians.registered} registered, {reports.technicians.active} active.
                 </p>
             </section>

@@ -92,7 +92,7 @@ export default function VendorRewardsPanel({ session }: { session: UserSession }
                 <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                     <div className="mb-4 flex items-center justify-between gap-3">
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-900">Available vendor rewards</h3>
+                            <h3 className="text-lg font-semibold text-gray-900">Available Vendor Rewards</h3>
                             <p className="text-sm text-gray-500">Rewards unlocked by compliant supply-chain behaviour</p>
                         </div>
                         <Award className="h-5 w-5 text-gray-300" />
@@ -135,14 +135,14 @@ export default function VendorRewardsPanel({ session }: { session: UserSession }
                 <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                     <div className="mb-4 flex items-center justify-between gap-3">
                         <div>
-                            <h3 className="text-lg font-semibold text-gray-900">Compliance milestones</h3>
+                            <h3 className="text-lg font-semibold text-gray-900">Compliance Milestones</h3>
                             <p className="text-sm text-gray-500">Recent filings and certificate requests tied to your supplier account</p>
                         </div>
                         <Link
                             href="/supplier-compliance"
                             className="rounded-lg inline-flex items-center gap-2 border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
                         >
-                            Open compliance module
+                            Open Compliance Module
                             <ArrowRight className="h-4 w-4" />
                         </Link>
                     </div>
@@ -176,7 +176,7 @@ export default function VendorRewardsPanel({ session }: { session: UserSession }
                 <ConfirmModal
                     title={`Redeem ${confirming.title}?`}
                     body={`This uses ${confirming.points} of your ${availablePoints} points. They are held while an administrator reviews the request. If it is not approved, they come back to you.`}
-                    confirmLabel="Request this reward"
+                    confirmLabel="Request This Reward"
                     onConfirm={() => handleRedeem(confirming.id)}
                     onCancel={() => setConfirmId(null)}
                 />

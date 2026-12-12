@@ -13,6 +13,11 @@ describe('certificateBlockedReason', () => {
       expect(certificateBlockedReason({ status, expiryDate: '2027-01-01' }, NOW), status).toContain(status);
     }
   });
+  it('uses the Harare end of day, and blocks a registration with no expiry date', () => {
+    expect(certificateBlockedReason({ status: 'active', expiryDate: '2026-12-11' }, new Date('2026-12-11T21:59:59Z'))).toBeNull();
+    expect(certificateBlockedReason({ status: 'active', expiryDate: '2026-12-11' }, new Date('2026-12-11T22:00:01Z'))).toContain('expired');
+    expect(certificateBlockedReason({ status: 'active', expiryDate: '' }, NOW)).toContain('no registration expiry');
+  });
   it('blocks an expired registration', () => {
     expect(certificateBlockedReason({ status: 'active', expiryDate: '2026-12-10' }, NOW)).toContain('expired');
   });

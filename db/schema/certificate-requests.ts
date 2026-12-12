@@ -32,5 +32,10 @@ export const trainerCertificateRequests = pgTable('trainer_certificate_requests'
   certificateNumber: text('certificate_number'),
   issuedAt: timestamp('issued_at', { withTimezone: true }),
   verificationToken: text('verification_token'),
+  // Fixed when the certificate is issued so a later change to the validity rule cannot move it.
+  expiresAt: timestamp('expires_at', { withTimezone: true }),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  revokedReason: text('revoked_reason'),
+  revokedBy: text('revoked_by'),
   cpdCredits: integer('cpd_credits'),
 });

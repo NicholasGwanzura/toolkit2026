@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { ButtonLink } from '@/components/marketing/Button';
 import { CheckCircle, MailCheck } from 'lucide-react';
 import { APPLICANT_ROLES, type ApplicantRole } from '@/lib/application-roles';
 import { resendApplicationVerification } from '@/lib/api';
@@ -41,9 +41,9 @@ export function ApplicationSubmittedNotice({
   }
 
   const steps = [
-    { title: 'Confirm your email', body: `Open the message we sent to ${email} and click “Confirm my email”. You can then upload your supporting documents.` },
-    { title: 'We review your application', body: `A reviewer checks ${info.reviewFocus}. This usually takes ${info.reviewTime}.` },
-    { title: 'You hear from us', body: 'We email you the decision. If approved, you can log in straight away.' },
+    { title: 'Confirm Your Email', body: `Open the message we sent to ${email} and click “Confirm my email”. You can then upload your supporting documents.` },
+    { title: 'We Review Your Application', body: `A reviewer checks ${info.reviewFocus}. This usually takes ${info.reviewTime}.` },
+    { title: 'You Hear from Us', body: 'We email you the decision. If approved, you can log in straight away.' },
   ];
 
   return (
@@ -51,7 +51,7 @@ export function ApplicationSubmittedNotice({
       <div className="inline-flex p-3 mb-4 rounded-xl" style={{ backgroundColor: accentTint }}>
         <MailCheck className="h-10 w-10" style={{ color: accent }} />
       </div>
-      <h2 className="text-2xl font-bold" style={{ color: '#1C1917' }}>Check your email to finish</h2>
+      <h2 className="text-2xl font-bold" style={{ color: '#1C1917' }}>Check Your Email to Finish</h2>
       <p className="mt-3 text-gray-600 max-w-md mx-auto leading-relaxed">
         Thanks, {name}. We sent a confirmation link to <strong>{email}</strong>. Your application is
         not reviewed until you click it. The link works for 48 hours.
@@ -61,7 +61,7 @@ export function ApplicationSubmittedNotice({
         {steps.map((step, index) => (
           <li key={step.title} className="flex gap-3 rounded-lg border p-3" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9' }}>
             <span
-              className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+              className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold text-white"
               style={{ backgroundColor: accent }}
             >
               {index + 1}
@@ -103,13 +103,7 @@ export function ApplicationSubmittedNotice({
       </div>
 
       <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
-        <Link
-          href="/"
-          className="inline-flex items-center justify-center gap-2 px-5 py-3 font-semibold text-white text-sm rounded-lg"
-          style={{ backgroundColor: '#1C1917' }}
-        >
-          Return home
-        </Link>
+        <ButtonLink href="/">Return Home</ButtonLink>
       </div>
     </div>
   );

@@ -218,7 +218,7 @@ export default function ApplicantsAdminPage() {
             </select>
             {(searchTerm || statusFilter || provinceFilter) && (
               <button onClick={resetFilters} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
-                Clear filters
+                Clear Filters
               </button>
             )}
           </div>

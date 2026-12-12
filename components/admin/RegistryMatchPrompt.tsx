@@ -26,7 +26,7 @@ export function RegistryMatchPrompt({ match, busy, onConfirm, onCancel }: { matc
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={onConfirm} disabled={busy} className="min-h-11 bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-800 disabled:opacity-50">
-          {busy ? 'Approving…' : 'Approve and link to that record'}
+          {busy ? 'Approving…' : 'Approve and Link to That Record'}
         </button>
         <button type="button" onClick={onCancel} disabled={busy} className="min-h-11 border border-amber-400 bg-white px-4 py-2 font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50">
           Cancel

@@ -369,7 +369,7 @@ export default function VendorReportingPanel({
             <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                 <div className="max-w-3xl">
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Vendor reporting</p>
-                    <h3 className="mt-2 text-2xl font-bold text-gray-900">Refrigerant purchase, sales, and NOU reporting</h3>
+                    <h3 className="mt-2 text-2xl font-bold text-gray-900">Refrigerant Purchase, Sales, and NOU Reporting</h3>
                     <p className="mt-2 text-sm leading-6 text-gray-600">
                         Track what you buy, what you sell to clients, and what still needs to be filed to the NOU.
                         Every filter below also controls the exported PDF report.
@@ -426,7 +426,7 @@ export default function VendorReportingPanel({
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">New ledger entry</p>
                             <h4 className="mt-2 text-lg font-semibold text-gray-900">
-                                {isSale ? 'Log refrigerant sold to a registered technician' : 'Log refrigerant you bought'}
+                                {isSale ? 'Log Refrigerant Sold to a Registered Technician' : 'Log Refrigerant You Bought'}
                             </h4>
                             <p className="mt-1 text-sm text-gray-600">
                                 {isSale
@@ -438,7 +438,7 @@ export default function VendorReportingPanel({
                     </div>
 
                     <fieldset className="mt-4 flex gap-5 text-sm">
-                        <legend className="mb-2 font-semibold text-gray-700">Type of entry</legend>
+                        <legend className="mb-2 font-semibold text-gray-700">Type of Entry</legend>
                         {(['sale', 'purchase'] as const).map(direction => (
                             <label key={direction} className="inline-flex items-center gap-2">
                                 <input
@@ -489,7 +489,7 @@ export default function VendorReportingPanel({
                             </div>
                         ) : (
                             <>
-                                <Field name="sourceName" label="Bought from" errors={fieldErrors}>
+                                <Field name="sourceName" label="Bought From" errors={fieldErrors}>
                                     <input
                                         id="ledger-sourceName"
                                         value={saleForm.sourceName}
@@ -498,7 +498,7 @@ export default function VendorReportingPanel({
                                         className={INPUT}
                                     />
                                 </Field>
-                                <Field name="sourceType" label="Their business type" errors={fieldErrors}>
+                                <Field name="sourceType" label="Their Business Type" errors={fieldErrors}>
                                     <select
                                         id="ledger-sourceType"
                                         value={saleForm.sourceType}
@@ -510,7 +510,7 @@ export default function VendorReportingPanel({
                                         <option value="retailer">Retailer</option>
                                     </select>
                                 </Field>
-                                <Field name="sourceProvince" label="Their province (optional)" errors={fieldErrors}>
+                                <Field name="sourceProvince" label="Their Province (Optional)" errors={fieldErrors}>
                                     <select
                                         id="ledger-sourceProvince"
                                         value={saleForm.sourceProvince}
@@ -553,7 +553,7 @@ export default function VendorReportingPanel({
                                 className={INPUT}
                             />
                         </Field>
-                        <Field name="unitPriceUsd" label="Unit price per kg (USD)" errors={fieldErrors}>
+                        <Field name="unitPriceUsd" label="Unit Price per kg (USD)" errors={fieldErrors}>
                             <input
                                 id="ledger-unitPriceUsd"
                                 type="number"
@@ -576,7 +576,7 @@ export default function VendorReportingPanel({
                                 className={INPUT}
                             />
                         </Field>
-                        <Field name="invoiceNumber" label="Invoice number" errors={fieldErrors}>
+                        <Field name="invoiceNumber" label="Invoice Number" errors={fieldErrors}>
                             <input
                                 id="ledger-invoiceNumber"
                                 value={saleForm.invoiceNumber}
@@ -586,7 +586,7 @@ export default function VendorReportingPanel({
                             />
                         </Field>
                         <div className="md:col-span-2">
-                            <Field name="notes" label="Notes (optional)" errors={fieldErrors}>
+                            <Field name="notes" label="Notes (Optional)" errors={fieldErrors}>
                                 <textarea
                                     id="ledger-notes"
                                     value={saleForm.notes}
@@ -637,7 +637,7 @@ export default function VendorReportingPanel({
                             className="inline-flex items-center gap-2 rounded-xl bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                         >
                             {isSale ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
-                            {saving ? 'Saving…' : isSale ? 'Save sale' : 'Save purchase'}
+                            {saving ? 'Saving…' : isSale ? 'Save Sale' : 'Save Purchase'}
                         </button>
                     </div>
 
@@ -821,7 +821,7 @@ export default function VendorReportingPanel({
                                                 aria-label={`Mark invoice ${entry.invoiceNumber} as filed`}
                                                 className="mt-2 block text-xs font-semibold text-blue-700 underline disabled:opacity-50"
                                             >
-                                                {filingId === entry.id ? 'Saving…' : 'Mark as filed'}
+                                                {filingId === entry.id ? 'Saving…' : 'Mark as Filed'}
                                             </button>
                                         )}
                                     </td>

@@ -70,7 +70,7 @@ export default function MembershipsAdminPage() {
     if (!(await confirm({
       title: `Renew ${name}'s membership?`,
       description: `The membership becomes active and runs until ${renewedUntil}.`,
-      confirmLabel: 'Renew membership',
+      confirmLabel: 'Renew Membership',
     }))) return;
     setBusyId(id);
     try {
@@ -88,7 +88,7 @@ export default function MembershipsAdminPage() {
     if (!(await confirm({
       title: `Renew ${targets.length} expiring membership${targets.length === 1 ? '' : 's'}?`,
       description: `${targets.map((m) => nameOf(m.technicianId)).join(', ')}. Each will run until ${renewedUntil}.`,
-      confirmLabel: 'Renew all',
+      confirmLabel: 'Renew All',
     }))) return;
     setBusyId('bulk');
     let renewed = 0;
@@ -109,7 +109,7 @@ export default function MembershipsAdminPage() {
     if (!(await confirm({
       title: `Suspend ${name}'s membership?`,
       description: `${name} will no longer hold an active HEVACRAZ membership until you renew it.`,
-      confirmLabel: 'Suspend membership',
+      confirmLabel: 'Suspend Membership',
       variant: 'danger',
     }))) return;
     setBusyId(id);
@@ -185,12 +185,12 @@ export default function MembershipsAdminPage() {
               disabled={busyId !== null}
               className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
             >
-              Renew {expiringSoon.length} expiring within {EXPIRY_WARNING_DAYS} days
+              Renew {expiringSoon.length} Expiring Within {EXPIRY_WARNING_DAYS} Days
             </button>
           )}
           {(provinceFilter || statusFilter || searchTerm || expiryFilter) && (
             <button onClick={resetFilters} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
-              Clear filters
+              Clear Filters
             </button>
           )}
         </div>
@@ -224,7 +224,7 @@ export default function MembershipsAdminPage() {
                     <tr key={m.id} className="hover:bg-gray-50">
                       <td className="px-5 py-3">
                         <Link href={`/technician-registry/${m.technicianId}`} className="font-medium text-blue-700 hover:underline">
-                          {technician?.name ?? 'Unknown technician'}
+                          {technician?.name ?? 'Unknown Technician'}
                         </Link>
                       </td>
                       <td className="px-5 py-3 font-mono text-xs text-gray-600">{m.membershipNumber}</td>

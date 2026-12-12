@@ -60,7 +60,7 @@ export function RegistryLoginsPanel() {
 
   return (
     <section aria-label="Technician logins" className="border border-amber-200 bg-amber-50 p-4">
-      <h2 className="text-sm font-bold text-amber-950">Technicians who cannot sign in yet</h2>
+      <h2 className="text-sm font-bold text-amber-950">Technicians Who Cannot Sign In Yet</h2>
       <p className="mt-1 text-sm leading-6 text-amber-900">
         {data.waiting.toLocaleString()} registry technician{data.waiting === 1 ? ' needs' : 's need'} an activation link: no login, and not emailed in the last 7 days or the last email failed. {data.failedToResend.toLocaleString()} of them had an email fail, and the first button resends only to those. Links last 14 days, and technicians can also request one themselves from the login page.
       </p>

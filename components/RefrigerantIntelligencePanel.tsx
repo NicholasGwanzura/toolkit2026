@@ -165,7 +165,7 @@ export function RefrigerantIntelligencePanel({
                             <p className="mt-2 text-sm text-gray-600">{profile.whatGasReference}</p>
                             <p className="mt-3 text-sm text-gray-700">{summary.guidance}</p>
                             <Link href={`/refrigerants/${profile.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#b45309] underline underline-offset-2">
-                                Open the full record
+                                Open the Full Record
                             </Link>
                         </div>
                     </article>
@@ -179,7 +179,7 @@ export function RefrigerantIntelligencePanel({
                             {checklist.map((item) => <li key={item}>{item}</li>)}
                         </ul>
                         <div className="mt-4 rounded-md border border-white/10 bg-white/5">
-                            <Drilldown label="Using this safety guidance" className="text-gray-100 [&>summary]:text-gray-100 [&>summary:hover]:bg-white/10 [&>div]:text-gray-300">
+                            <Drilldown label="Using This Safety Guidance" className="text-gray-100 [&>summary]:text-gray-100 [&>summary:hover]:bg-white/10 [&>div]:text-gray-300">
                                 <p>Use this checklist as a pre-job prompt, not as a substitute for the equipment manufacturer’s instructions, the site risk assessment, or the refrigerant safety data sheet.</p>
                                 <p className="mt-2">Confirm the refrigerant identity and safety class against the cylinder label and authoritative current documentation before work. Site conditions and charge size can change the required controls.</p>
                             </Drilldown>

@@ -160,7 +160,7 @@ export default function StudentDirectoryPage() {
                                 <ApplicationDocuments entityType="student_application" entityId={student.id} />
                                 {(student.status === 'submitted' || student.status === 'under-review') && (
                                     <Link href={`/admin/applications?lane=students&q=${encodeURIComponent(student.email)}`} className="inline-flex rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50">
-                                        Review application
+                                        Review Application
                                     </Link>
                                 )}
                                 {student.reviewNote && (

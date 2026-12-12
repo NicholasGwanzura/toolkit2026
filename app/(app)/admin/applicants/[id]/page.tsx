@@ -118,7 +118,7 @@ export default function ApplicantDrilldownPage() {
     return (
       <div className="space-y-4">
         <Link href="/admin/applicants" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
-          <ArrowLeft className="h-4 w-4" /> Back to applicants
+          <ArrowLeft className="h-4 w-4" /> Back to Applicants
         </Link>
         <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">Applicant not found.</div>
       </div>
@@ -167,7 +167,7 @@ export default function ApplicantDrilldownPage() {
       <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-4 border-b border-gray-200 bg-gray-50/95 px-2 py-3 backdrop-blur sm:flex-row sm:items-start sm:justify-between">
         <div>
           <button onClick={() => router.push('/admin/applicants')} className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
-            <ArrowLeft className="h-4 w-4" /> Back to applicants
+            <ArrowLeft className="h-4 w-4" /> Back to Applicants
           </button>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold text-gray-900">{app.name}</h1>
@@ -214,15 +214,15 @@ export default function ApplicantDrilldownPage() {
 
       <Section id="overview">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Full name" value={app.name} />
-            <Field label="RAC Sub-sector" value={app.specialization} />
+            <Field label="Full Name" value={app.name} />
+            <Field label="RAC Sub-Sector" value={app.specialization} />
             {SHOW_TECHNICIAN_SKILLS && <Field label="Technician Skills" value={technicianSkillsLabel(app.technicianSkills)} />}
-            <Field label="Registration number" value={app.registrationNumber} />
-            <Field label="Employment status" value={app.employmentStatus} />
-            <Field label="Years of experience" value={app.yearsExperience} />
-            <Field label="Certifications attached" value={app.certifications.length} />
-            <Field label="Reviewed by" value={app.reviewedBy} />
-            <Field label="Reviewed at" value={formatDate(app.reviewedAt)} />
+            <Field label="Registration Number" value={app.registrationNumber} />
+            <Field label="Employment Status" value={app.employmentStatus} />
+            <Field label="Years of Experience" value={app.yearsExperience} />
+            <Field label="Certifications Attached" value={app.certifications.length} />
+            <Field label="Reviewed By" value={app.reviewedBy} />
+            <Field label="Reviewed At" value={formatDate(app.reviewedAt)} />
             {app.reviewNote && (
               <div className="sm:col-span-2 lg:col-span-3">
                 <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Internal review note</p>
@@ -238,12 +238,12 @@ export default function ApplicantDrilldownPage() {
 
       <Section id="personal">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Full name" value={app.name} />
+            <Field label="Full Name" value={app.name} />
             <Field label="National ID" value={app.nationalId} />
             <Field label="Gender" value={app.surveyData?.gender} />
-            <Field label="Age group" value={app.surveyData?.ageGroup} />
-            <Field label="Education level" value={app.surveyData?.educationLevel} />
-            <Field label="Preferred language" value={app.surveyData?.preferredLanguage} />
+            <Field label="Age Group" value={app.surveyData?.ageGroup} />
+            <Field label="Education Level" value={app.surveyData?.educationLevel} />
+            <Field label="Preferred Language" value={app.surveyData?.preferredLanguage} />
           </div>
       </Section>
 
@@ -311,14 +311,14 @@ export default function ApplicantDrilldownPage() {
       <Section id="membership">
         {membership ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Membership number" value={membership.membershipNumber} />
+              <Field label="Membership Number" value={membership.membershipNumber} />
               <Field label="Type" value={membership.membershipType} />
               <Field label="Status" value={membership.status} />
               <Field label="Province" value={membership.province} />
-              <Field label="Start date" value={membership.startDate} />
-              <Field label="Expiry date" value={membership.expiryDate} />
-              <Field label="Approved by" value={membership.approvedBy} />
-              <Field label="Approved at" value={formatDate(membership.approvedAt)} />
+              <Field label="Start Date" value={membership.startDate} />
+              <Field label="Expiry Date" value={membership.expiryDate} />
+              <Field label="Approved By" value={membership.approvedBy} />
+              <Field label="Approved At" value={formatDate(membership.approvedAt)} />
             </div>
           ) : (
             <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-8 text-center">
@@ -346,7 +346,7 @@ export default function ApplicantDrilldownPage() {
       </Section>
       <ConfirmModal
         open={showApprove}
-        title="Approve application"
+        title="Approve Application"
         description={approvalConsequence('technicians', app.name)}
         confirmLabel={acting ? 'Approving…' : 'Approve'}
         variant="default"

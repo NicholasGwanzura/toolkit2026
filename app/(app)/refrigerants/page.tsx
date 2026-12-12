@@ -144,7 +144,7 @@ export default function RefrigerantCataloguePage() {
             className="rounded-lg inline-flex items-center gap-2 border border-gray-200 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-            Load more ({refrigerants.length} of {total})
+            Load More ({refrigerants.length} of {total})
           </button>
         </div>
       )}

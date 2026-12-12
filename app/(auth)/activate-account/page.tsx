@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Button } from '@/components/marketing/Button';
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, Hash, Mail } from 'lucide-react';
 
@@ -36,8 +37,8 @@ export default function ActivateAccountPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-white p-4">
-      <section className="w-full max-w-md rounded-lg border border-[#E7E5E4] p-6 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Activate your account</h1>
+      <section className="w-full max-w-md rounded-lg border border-[#E7E5E4] p-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Activate Your Account</h1>
         <p className="mt-2 text-sm leading-6 text-[#78716C]">
           Already on the HEVACRAZ technician registry but never signed in? Enter your registration number and the email address on your registry record. We will send a link to that address so you can choose a password.
         </p>
@@ -58,15 +59,15 @@ export default function ActivateAccountPage() {
           </div>
           {message && <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p>}
           {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-          <button type="submit" disabled={submitting} className="w-full rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-60">
-            {submitting ? 'Sending…' : 'Send activation link'}
-          </button>
+          <Button type="submit" disabled={submitting} fullWidth>
+            {submitting ? 'Sending…' : 'Send Activation Link'}
+          </Button>
         </form>
         <p className="mt-5 text-xs leading-5 text-[#78716C]">
           Nothing arrived, or your email has changed? Contact HEVACRAZ and quote your registration number so an administrator can update your record.
         </p>
         <Link href="/login" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#78716C] hover:text-[#1C1917]">
-          <ArrowLeft className="h-4 w-4" /> Back to sign in
+          <ArrowLeft className="h-4 w-4" /> Back to Sign In
         </Link>
       </section>
     </main>

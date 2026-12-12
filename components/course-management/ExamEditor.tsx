@@ -91,7 +91,7 @@ export function ExamEditor({ questions, readOnly, onChange, modules = [] }: Exam
 
             {question.type === 'choice' && (
               <fieldset className="mt-3 space-y-2">
-                <legend className="text-xs font-semibold text-gray-600">Options. Select the circle beside the correct one.</legend>
+                <legend className="text-xs font-semibold text-gray-600">Options. Select the Circle Beside the Correct One.</legend>
                 {(question.options ?? []).map((option, oIndex) => (
                   <div key={oIndex} className="flex items-center gap-2">
                     <input
@@ -111,7 +111,7 @@ export function ExamEditor({ questions, readOnly, onChange, modules = [] }: Exam
                   </div>
                 ))}
                 {!readOnly && (question.options?.length ?? 0) < MAX_OPTIONS && (
-                  <button type="button" onClick={() => addOption(qIndex)} className="text-sm font-semibold text-[#B45309] underline">Add an option</button>
+                  <button type="button" onClick={() => addOption(qIndex)} className="text-sm font-semibold text-[#B45309] underline">Add an Option</button>
                 )}
               </fieldset>
             )}
@@ -124,8 +124,8 @@ export function ExamEditor({ questions, readOnly, onChange, modules = [] }: Exam
 
       {!readOnly && (
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" leadingIcon={Plus} onClick={addChoice} disabled={questions.length >= MAX_QUESTIONS}>Add multiple choice</Button>
-          <Button variant="secondary" leadingIcon={Plus} onClick={addWritten} disabled={questions.length >= MAX_QUESTIONS}>Add written question</Button>
+          <Button variant="secondary" leadingIcon={Plus} onClick={addChoice} disabled={questions.length >= MAX_QUESTIONS}>Add Multiple Choice</Button>
+          <Button variant="secondary" leadingIcon={Plus} onClick={addWritten} disabled={questions.length >= MAX_QUESTIONS}>Add Written Question</Button>
         </div>
       )}
     </div>

@@ -81,7 +81,7 @@ export function Topbar({ onMenuClick, title }: { onMenuClick: () => void; title?
                                         className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#78716C] hover:bg-[#F5F5F4] hover:text-[#1C1917] transition-colors"
                                     >
                                         <LogOut className="h-4 w-4" />
-                                        Sign out
+                                        Sign Out
                                     </button>
                                 </div>
                             </>

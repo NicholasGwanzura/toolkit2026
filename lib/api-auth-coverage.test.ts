@@ -34,7 +34,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
 
 const AUTH_MARKERS = [
   'requireRole', 'readSessionFromRequest', 'requireApprovedSupplier', 'requireSession',
-  'CRON_SECRET', 'verifySvixSignature', 'verifyWebhookSignature', 'RESEND_WEBHOOK_SECRET',
+  'authoriseViewer', 'CRON_SECRET', 'verifySvixSignature', 'verifyWebhookSignature', 'RESEND_WEBHOOK_SECRET',
 ];
 
 function routeFiles(dir: string): string[] {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import { Button, ButtonLink } from '@/components/marketing/Button';
 import { useSearchParams } from 'next/navigation';
 import { CheckCircle, Loader2, MailWarning } from 'lucide-react';
 import { APPLICANT_ROLES, isApplicantRole } from '@/lib/application-roles';
@@ -57,11 +57,11 @@ export function VerifyEmailClient() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#FAFAF9] px-4 py-24">
-      <div className="w-full max-w-lg border border-[#E5E0DB] bg-white p-8 text-center shadow-sm">
+      <div className="w-full max-w-lg border border-[#E5E0DB] bg-white p-8 text-center">
         {view.kind === 'checking' && (
           <>
             <Loader2 className="mx-auto h-8 w-8 animate-spin text-gray-400" />
-            <h1 className="mt-4 text-xl font-bold text-[#1C1917]">Confirming your email…</h1>
+            <h1 className="mt-4 text-xl font-bold text-[#1C1917]">Confirming Your Email…</h1>
           </>
         )}
 
@@ -69,7 +69,7 @@ export function VerifyEmailClient() {
           <>
             <CheckCircle className="mx-auto h-10 w-10 text-[#5A7D5A]" />
             <h1 className="mt-4 text-xl font-bold text-[#1C1917]">
-              {view.already ? 'Your email is already confirmed' : 'Email confirmed'}
+              {view.already ? 'Your Email Is Already Confirmed' : 'Email Confirmed'}
             </h1>
             <p className="mt-3 text-sm leading-6 text-gray-600">
               {view.already
@@ -77,9 +77,9 @@ export function VerifyEmailClient() {
                 : `Thank you. Your application is now in the review queue${info ? `. Review usually takes ${info.reviewTime}` : ''}. We will email you the decision, and we have sent you a message confirming we received it.`}
             </p>
             <ApplicationDocumentsPanel token={token} />
-            <Link href="/" className="mt-6 inline-flex items-center justify-center bg-[#1C1917] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2C2420]">
-              Return home
-            </Link>
+            <ButtonLink href="/" className="mt-6">
+              Return Home
+            </ButtonLink>
           </>
         )}
 
@@ -87,7 +87,7 @@ export function VerifyEmailClient() {
           <>
             <MailWarning className="mx-auto h-10 w-10 text-[#B45309]" />
             <h1 className="mt-4 text-xl font-bold text-[#1C1917]">
-              {view.expired ? 'This link has expired' : 'We could not use this link'}
+              {view.expired ? 'This Link Has Expired' : 'We Could Not Use This Link'}
             </h1>
             <p className="mt-3 text-sm leading-6 text-gray-600">
               {view.expired ? 'Confirmation links work for 48 hours.' : 'It may be incomplete, or a newer link may have replaced it.'} Enter the email you applied with and we will send a fresh link.
@@ -109,13 +109,9 @@ export function VerifyEmailClient() {
                   placeholder="you@example.com"
                   className="w-full rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#1C1917]/20"
                 />
-                <button
-                  type="submit"
-                  disabled={resend === 'sending'}
-                  className="w-full bg-[#B45309] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
-                >
-                  {resend === 'sending' ? 'Sending…' : 'Send me a new link'}
-                </button>
+                <Button type="submit" disabled={resend === 'sending'} fullWidth>
+                  {resend === 'sending' ? 'Sending…' : 'Send Me a New Link'}
+                </Button>
                 {resend === 'failed' && <p role="alert" className="text-sm text-rose-700">Could not send it. Please try again shortly.</p>}
               </form>
             )}

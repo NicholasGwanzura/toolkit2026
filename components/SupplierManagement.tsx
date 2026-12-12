@@ -162,15 +162,15 @@ export default function SupplierManagement() {
     const adminStats: StatCard[] = [
         { label: 'Applications', value: applications.length, icon: Building2, tone: 'blue', detail: 'All supplier records' },
         {
-            label: 'Pending review',
+            label: 'Pending Review',
             value: applications.filter(application => application.status === 'submitted' || application.status === 'under-review').length,
             icon: Clock3,
             tone: 'amber',
             detail: 'Waiting on compliance review',
         },
-        { label: 'Approved suppliers', value: approvedSupplierList.length, icon: BadgeCheck, tone: 'emerald', detail: 'Approved supplier registry' },
+        { label: 'Approved Suppliers', value: approvedSupplierList.length, icon: BadgeCheck, tone: 'emerald', detail: 'Approved supplier registry' },
         {
-            label: 'Quota alerts',
+            label: 'Quota Alerts',
             value: approvedSupplierList.filter(supplier => supplier.quotaStatus === 'near-limit' || supplier.quotaStatus === 'exceeded').length,
             icon: ShieldAlert,
             tone: 'rose',
@@ -181,9 +181,9 @@ export default function SupplierManagement() {
     // A supplier sees their own company only: no counts of other suppliers, queues or network-wide alerts.
     const mine = myApplications[0];
     const vendorStats: StatCard[] = [
-        { label: 'Account status', value: mine ? STATUS_LABELS[mine.status] : 'Not linked', icon: BadgeCheck, tone: mine?.status === 'approved' ? 'emerald' : 'amber', detail: mine ? `Submitted ${formatDate(mine.submittedAt)}` : 'No supplier record on your login yet' },
+        { label: 'Account Status', value: mine ? STATUS_LABELS[mine.status] : 'Not linked', icon: BadgeCheck, tone: mine?.status === 'approved' ? 'emerald' : 'amber', detail: mine ? `Submitted ${formatDate(mine.submittedAt)}` : 'No supplier record on your login yet' },
         {
-            label: 'Annual import quota',
+            label: 'Annual Import Quota',
             value: myApproved?.importQuotaKg == null ? 'Not set' : `${myApproved.usagePercent ?? 0}%`,
             icon: ShieldAlert,
             tone: myApproved?.quotaStatus === 'exceeded' ? 'rose' : myApproved?.quotaStatus === 'near-limit' ? 'amber' : 'blue',
@@ -191,8 +191,8 @@ export default function SupplierManagement() {
                 ? 'An administrator sets this'
                 : `${(myApproved.totalSalesKg ?? 0).toLocaleString(undefined, { maximumFractionDigits: 1 })} of ${myApproved.importQuotaKg.toLocaleString()} kg sold this year`,
         },
-        { label: 'Refrigerants supplied', value: mine?.refrigerantsSupplied.length ?? 0, icon: Truck, tone: 'blue', detail: mine?.refrigerantsSupplied.join(', ') || 'None listed' },
-        { label: 'Registration number', value: mine?.registrationNumber || 'None', icon: Building2, tone: 'blue', detail: 'Quote this when you contact HEVACRAZ' },
+        { label: 'Refrigerants Supplied', value: mine?.refrigerantsSupplied.length ?? 0, icon: Truck, tone: 'blue', detail: mine?.refrigerantsSupplied.join(', ') || 'None listed' },
+        { label: 'Registration Number', value: mine?.registrationNumber || 'None', icon: Building2, tone: 'blue', detail: 'Quote this when you contact HEVACRAZ' },
     ];
     const stats = isVendor ? vendorStats : adminStats;
 
@@ -200,9 +200,9 @@ export default function SupplierManagement() {
 
     const confirmApproval = async (application: { id: string; companyName: string }) => {
         const ok = await confirm({
-            title: 'Approve this supplier?',
+            title: 'Approve This Supplier?',
             description: `${application.companyName} will be listed as an approved supplier and their vendor account will be updated.`,
-            confirmLabel: 'Approve supplier',
+            confirmLabel: 'Approve Supplier',
         });
         if (ok) await updateStatus(application.id, 'approved');
     };
@@ -250,7 +250,7 @@ export default function SupplierManagement() {
                             Supplier management
                         </div>
                         <div className="space-y-2">
-                            <h2 className="text-2xl font-bold text-gray-900">Review supplier applications and approved partners</h2>
+                            <h2 className="text-2xl font-bold text-gray-900">Review Supplier Applications and Approved Partners</h2>
                             <p className="max-w-2xl text-sm leading-6 text-gray-600">
                                 Keep supplier onboarding, approval status, quotas and approved refrigerant partners in one place.
                             </p>
@@ -262,14 +262,14 @@ export default function SupplierManagement() {
                             href="/admin/suppliers/add"
                             className="inline-flex items-center gap-2 bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
                         >
-                            Invite supplier
+                            Invite Supplier
                             <ArrowRight className="h-4 w-4" />
                         </Link>
                         <Link
                             href="/nou-dashboard"
                             className="rounded-lg inline-flex items-center gap-2 border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
                         >
-                            View NOU dashboard
+                            View NOU Dashboard
                         </Link>
                     </div>
                 </div>
@@ -312,7 +312,7 @@ export default function SupplierManagement() {
                     <div className="flex items-start justify-between gap-4">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Your account</p>
-                            <h3 className="mt-2 text-lg font-semibold text-gray-900">Supplier status linked to {session?.email ?? 'your profile'}</h3>
+                            <h3 className="mt-2 text-lg font-semibold text-gray-900">Supplier Status Linked to {session?.email ?? 'your profile'}</h3>
                             <p className="mt-1 text-sm text-gray-600">
                                 These are the details on file for your company.
                             </p>
@@ -338,7 +338,7 @@ export default function SupplierManagement() {
                                             href="/supplier-onboarding"
                                             className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800"
                                         >
-                                            Complete registration
+                                            Complete Registration
                                             <ArrowRight className="h-4 w-4" />
                                         </Link>
                                         <Link href="/contact" className="text-sm font-semibold text-gray-700 underline">Contact HEVACRAZ</Link>
@@ -366,7 +366,7 @@ export default function SupplierManagement() {
 
                                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                                     <InfoCard label="Province" value={myApplications[0].province} />
-                                    <InfoCard label="Supplier type" value={myApplications[0].supplierType.replace('-', ' ').replace(/^./, c => c.toUpperCase())} />
+                                    <InfoCard label="Supplier Type" value={myApplications[0].supplierType.replace('-', ' ').replace(/^./, c => c.toUpperCase())} />
                                     <InfoCard label="Refrigerants" value={myApplications[0].refrigerantsSupplied.join(', ')} wide />
                                     <InfoCard label="Contact" value={myApplications[0].contactName} />
                                 </div>
@@ -376,9 +376,9 @@ export default function SupplierManagement() {
                                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Quick links</p>
                                 <ul className="mt-4 space-y-2 text-sm">
                                     {[
-                                        { href: '/supplier-compliance', label: "File this month's compliance certificate", icon: ShieldCheck },
-                                        { href: '/suppliers/reorder', label: 'Reorder refrigerant', icon: Truck },
-                                        { href: '/suppliers/verify-buyer', label: 'Verify a buyer before a sale', icon: CheckCircle2 },
+                                        { href: '/supplier-compliance', label: "File This Month's Compliance Certificate", icon: ShieldCheck },
+                                        { href: '/suppliers/reorder', label: 'Reorder Refrigerant', icon: Truck },
+                                        { href: '/suppliers/verify-buyer', label: 'Verify a Buyer Before a Sale', icon: CheckCircle2 },
                                     ].map(link => (
                                         <li key={link.href}>
                                             <Link href={link.href} className="flex items-center gap-3 border border-gray-200 px-3 py-2.5 font-medium text-gray-800 transition hover:bg-gray-50">
@@ -401,7 +401,7 @@ export default function SupplierManagement() {
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                             <div>
                                 <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Review queue</p>
-                                <h3 className="mt-2 text-lg font-semibold text-gray-900">All supplier applications</h3>
+                                <h3 className="mt-2 text-lg font-semibold text-gray-900">All Supplier Applications</h3>
                                 <p className="mt-1 text-sm text-gray-600">
                                     Review incoming applications, approve trusted partners, or send submissions back to review.
                                 </p>
@@ -481,7 +481,7 @@ export default function SupplierManagement() {
                                                 className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 <Clock3 className="h-4 w-4" />
-                                                {actingStatus === 'under-review' ? 'Updating…' : 'Under review'}
+                                                {actingStatus === 'under-review' ? 'Updating…' : 'Under Review'}
                                             </button>
                                             <button
                                                 type="button"
@@ -567,7 +567,7 @@ export default function SupplierManagement() {
 
                                 <details className="mt-4 rounded-lg border border-blue-100 bg-white">
                                     <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-gray-900">
-                                        Drill down: questionnaire and compliance answers
+                                        Drill Down: Questionnaire and Compliance Answers
                                     </summary>
                                     <div className="border-t border-blue-100 p-4">
                                         {selectedApplication.surveyData && Object.entries(selectedApplication.surveyData).some(([, value]) => value !== undefined && value !== null && value !== '') ? (
@@ -654,7 +654,7 @@ export default function SupplierManagement() {
                             <div className="flex items-start justify-between gap-4">
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Approved suppliers</p>
-                                    <h3 className="mt-2 text-lg font-semibold text-gray-900">Registry and approved applications</h3>
+                                    <h3 className="mt-2 text-lg font-semibold text-gray-900">Registry and Approved Applications</h3>
                                 </div>
                                 <Users className="h-5 w-5 text-gray-300" />
                             </div>
@@ -691,7 +691,7 @@ export default function SupplierManagement() {
                     <div className="flex items-start gap-4">
                         <ShieldCheck className="mt-0.5 h-5 w-5 text-blue-600" />
                         <div className="space-y-2">
-                            <h3 className="text-lg font-semibold text-gray-900">Read-only supplier registry</h3>
+                            <h3 className="text-lg font-semibold text-gray-900">Read-Only Supplier Registry</h3>
                             <p className="max-w-3xl text-sm leading-6 text-gray-600">
                                 This role can view approved supplier references but cannot change application status.
                                 Use the supplier registration flow if you need to submit a new company profile.
@@ -716,9 +716,9 @@ function QuotaMeter({ supplier }: { supplier: ApprovedSupplier }) {
     }
     const percent = supplier.usagePercent ?? 0;
     const tone =
-        supplier.quotaStatus === 'exceeded' ? { bar: 'bg-rose-500', text: 'text-rose-700', label: 'Quota exceeded' }
-        : supplier.quotaStatus === 'near-limit' ? { bar: 'bg-amber-500', text: 'text-amber-700', label: 'Near limit' }
-        : { bar: 'bg-emerald-500', text: 'text-emerald-700', label: 'Within quota' };
+        supplier.quotaStatus === 'exceeded' ? { bar: 'bg-rose-500', text: 'text-rose-700', label: 'Quota Exceeded' }
+        : supplier.quotaStatus === 'near-limit' ? { bar: 'bg-amber-500', text: 'text-amber-700', label: 'Near Limit' }
+        : { bar: 'bg-emerald-500', text: 'text-emerald-700', label: 'Within Quota' };
     return (
         <div className="mt-3">
             <div className="flex items-baseline justify-between gap-2 text-xs">
