@@ -2,7 +2,7 @@
 
 import { MapPin } from 'lucide-react';
 import {
-  CLIMATE_LEVELS, CLIMATE_SOURCE_NOTE, PROVINCES, findTown, matchesSite, siteConditions, townsInProvince,
+  CLIMATE_LEVELS, CLIMATE_SOURCE_NOTE, PROVINCES, DESIGN_ESTIMATE_OFFSET_C, findTown, highIsDesign, sizingHighC, matchesSite, siteConditions, townsInProvince,
   type ClimateLevel, type SiteConditions as Conditions,
 } from '@/lib/zimbabwe-climate';
 import type { SiteSelection } from '@/lib/sizing-session';
@@ -69,13 +69,21 @@ export function SiteConditionsPicker({ site, current, onPick }: Props) {
         options={(['low', 'mid', 'high'] as ClimateLevel[]).map((level) => ({
           value: level,
           label: CLIMATE_LEVELS[level].label,
-          sub: town ? `${level === 'low' ? town.lowC : level === 'mid' ? town.midC : town.highC}°C` : undefined,
+          sub: town ? `${level === 'low' ? town.lowC : level === 'mid' ? town.midC : sizingHighC(town)}°C` : undefined,
         }))}
       />
       <HelpNote>
         High is the default because the plant must cope with the hottest hours of the year. Low is for checking condenser head-pressure control and winter operation.
         Choosing a town sets outdoor temperature, humidity and site pressure; you can still edit any of them. {CLIMATE_SOURCE_NOTE}
       </HelpNote>
+      {town && (
+        <p className="text-xs text-[#78716C]">
+          Station: {town.station}.{' '}
+          {highIsDesign(town)
+            ? 'High is the ASHRAE 0.4% cooling design temperature.'
+            : `High is an estimated design temperature: the hottest month's mean daily maximum (${town.highC}°C, WMO normals) plus ${DESIGN_ESTIMATE_OFFSET_C}°C, the average gap at the two ASHRAE stations. ASHRAE has no station here.`}
+        </p>
+      )}
     </div>
   );
 }

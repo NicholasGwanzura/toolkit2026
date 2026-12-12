@@ -46,7 +46,7 @@ export function buildActionQueue(counts: ActionCounts): ActionItem[] {
     { key: 'certificatesToIssue', count: counts.certificatesToIssue, label: plural(counts.certificatesToIssue, 'approved certificate to issue', 'approved certificates to issue'), href: '/certifications' },
     { key: 'courseApprovals', count: counts.courseApprovals, label: plural(counts.courseApprovals, 'course awaiting approval', 'courses awaiting approval'), href: '/learn/approvals' },
     { key: 'reorderReviews', count: counts.reorderReviews, label: plural(counts.reorderReviews, 'refrigerant reorder to review', 'refrigerant reorders to review'), href: '/suppliers/approvals' },
-    { key: 'supplierCompliance', count: counts.supplierCompliance, label: plural(counts.supplierCompliance, 'supplier compliance certificate to review', 'supplier compliance certificates to review'), href: '/nou-dashboard#supplier-compliance' },
+    { key: 'supplierCompliance', count: counts.supplierCompliance, label: plural(counts.supplierCompliance, 'supplier compliance certificate to review', 'supplier compliance certificates to review'), href: '/admin/supplier-compliance' },
     { key: 'openAccidents', count: counts.openAccidents, label: plural(counts.openAccidents, 'accident report still open', 'accident reports still open'), href: '/admin/accidents' },
     { key: 'rewardRequests', count: counts.rewardRequests, label: plural(counts.rewardRequests, 'reward request to fulfil', 'reward requests to fulfil'), href: '/rewards' },
   ];

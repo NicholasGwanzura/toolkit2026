@@ -35,6 +35,7 @@ export const ROUTE_ROLE_RULES: readonly RouteRoleRule[] = [
   { prefix: '/admin/reporting', roles: ['org_admin'] },
   { prefix: '/admin/refrigerants', roles: ['org_admin'] },
   { prefix: '/admin/contractors', roles: ['org_admin'] },
+  { prefix: '/admin/supplier-compliance', roles: ['org_admin'] },
   { prefix: '/admin', roles: ['org_admin'] },
   { prefix: '/nou-dashboard', roles: ['org_admin', 'nou_officer'] },
   { prefix: '/suppliers/approvals', roles: ['org_admin', 'nou_officer'] },

@@ -1,6 +1,9 @@
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
+import { notifyUserByEmail } from '@/lib/server/notifications';
+import { notificationTemplates } from '@/lib/notification-templates';
+import { CERTIFICATE_TYPE_LABELS, cleanRejectionReason } from '@/lib/supplier-compliance-review';
 import { db } from '@/db/client';
 import { supplierComplianceApplications } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
@@ -41,13 +44,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: `This application was already ${row.status}.` }, { status: 409 });
   }
 
-  const body = await req.json().catch(() => ({})) as { notes?: string };
+  const body = await req.json().catch(() => ({})) as { notes?: unknown };
+  const reason = cleanRejectionReason(body.notes);
+  if (!reason) return NextResponse.json({ error: 'A rejection reason is required.' }, { status: 400 });
 
   const [updated] = await db
     .update(supplierComplianceApplications)
-    .set({ status: 'rejected', notes: body.notes ?? row.notes })
-    .where(eq(supplierComplianceApplications.id, id))
+    .set({ status: 'rejected', notes: reason })
+    .where(and(eq(supplierComplianceApplications.id, id), inArray(supplierComplianceApplications.status, ['submitted', 'under-review'])))
     .returning();
+  if (!updated) return NextResponse.json({ error: 'This application was already decided.' }, { status: 409 });
 
   await recordAuditEventSafe({
     entityType: 'supplier_compliance',
@@ -57,7 +63,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'rejected',
     performedBy: session.name,
     performedByRole: session.role,
-    notes: body.notes ?? undefined,
+    notes: reason,
   });
+  await notifyUserByEmail(updated.supplierEmail, notificationTemplates.supplierComplianceDecision(false, CERTIFICATE_TYPE_LABELS[updated.certificateType], updated.monthCoverage, reason));
   return NextResponse.json(toSupplierComplianceApplication(updated));
 }

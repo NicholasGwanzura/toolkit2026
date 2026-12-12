@@ -38,6 +38,11 @@ describe('isProtectedPath', () => {
 });
 
 describe('routeRuleFor', () => {
+  it('limits supplier compliance review to administrators and the vendor page to vendors', () => {
+    expect(routeRuleFor('/admin/supplier-compliance')?.roles).toEqual(['org_admin']);
+    expect(routeRuleFor('/supplier-compliance')?.roles).toEqual(['vendor']);
+  });
+
   it('uses the most specific rule regardless of declaration order', () => {
     expect(routeRuleFor('/suppliers/reorder')?.roles).toEqual(['vendor']);
     expect(routeRuleFor('/suppliers/approvals')?.roles).toEqual(['org_admin', 'nou_officer']);

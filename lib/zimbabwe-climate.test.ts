@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PROVINCES, ZIMBABWE_TOWNS, findTown, matchesSite, pressureFromAltitudeKpa, siteConditions, siteLabel, townsInProvince,
+  PROVINCES, ZIMBABWE_TOWNS, findTown, highIsDesign, sizingHighC, DESIGN_ESTIMATE_OFFSET_C, matchesSite, pressureFromAltitudeKpa, siteConditions, siteLabel, townsInProvince,
 } from './zimbabwe-climate';
 
 describe('standard atmosphere pressure', () => {
@@ -35,6 +35,21 @@ describe('Zimbabwe towns', () => {
       expect(town.summerRH).toBeGreaterThanOrEqual(20);
       expect(town.summerRH).toBeLessThanOrEqual(90);
       expect(town.altitudeM).toBeGreaterThan(300);
+    }
+  });
+  it('names a station and a source for every town', () => {
+    for (const town of ZIMBABWE_TOWNS) {
+      expect(town.station).toMatch(/WMO \d{5}/);
+      expect(town.sources.length).toBeGreaterThanOrEqual(3);
+      for (const source of town.sources) expect(source).toMatch(/https?:\/\//);
+    }
+  });
+  it('has an ASHRAE design high only for Harare and Masvingo', () => {
+    expect(ZIMBABWE_TOWNS.filter(highIsDesign).map((town) => town.town)).toEqual(['Harare', 'Masvingo']);
+  });
+  it('keeps altitude in range', () => {
+    for (const town of ZIMBABWE_TOWNS) {
+      expect(town.altitudeM).toBeGreaterThan(300);
       expect(town.altitudeM).toBeLessThan(2000);
     }
   });
@@ -42,15 +57,25 @@ describe('Zimbabwe towns', () => {
     const high = (name: string) => ZIMBABWE_TOWNS.find((town) => town.town === name)!.highC;
     expect(high('Kariba')).toBeGreaterThan(high('Harare'));
     expect(high('Beitbridge')).toBeGreaterThan(high('Bulawayo'));
-    expect(high('Chiredzi')).toBeGreaterThan(high('Masvingo'));
+    expect(high('Kariba')).toBeGreaterThan(high('Masvingo'));
+  });
+});
+
+describe('estimated design high', () => {
+  it('uses ASHRAE where available and mean max + offset elsewhere', () => {
+    expect(sizingHighC(findTown('Harare:Harare')!)).toBe(31);
+    expect(sizingHighC(findTown('Masvingo:Masvingo')!)).toBe(34);
+    const kariba = ZIMBABWE_TOWNS.find((town) => town.town === 'Kariba')!;
+    expect(sizingHighC(kariba)).toBe(kariba.highC + DESIGN_ESTIMATE_OFFSET_C);
+    expect(siteConditions(kariba, 'high').ambientTemp).toBe(39);
   });
 });
 
 describe('site conditions', () => {
   const harare = findTown('Harare:Harare')!;
   it('sets temperature by level, with humidity and pressure from the town', () => {
-    expect(siteConditions(harare, 'high')).toEqual({ ambientTemp: 33, ambientRH: 45, sitePressureKpa: 84.7 });
-    expect(siteConditions(harare, 'low').ambientTemp).toBe(7);
+    expect(siteConditions(harare, 'high')).toEqual({ ambientTemp: 31, ambientRH: 56, sitePressureKpa: 84.7 });
+    expect(siteConditions(harare, 'low').ambientTemp).toBe(6);
     expect(siteConditions(harare, 'mid').ambientTemp).toBe(18);
   });
   it('detects a hand-edited value as custom', () => {
@@ -61,7 +86,7 @@ describe('site conditions', () => {
   });
   it('labels the site, or Custom once a value is edited', () => {
     const set = siteConditions(harare, 'high');
-    expect(siteLabel('Harare:Harare', 'high', set)).toEqual({ text: 'Harare, Harare · High (33°C)', custom: false });
+    expect(siteLabel('Harare:Harare', 'high', set)).toEqual({ text: 'Harare, Harare · High (31°C)', custom: false });
     expect(siteLabel('Harare:Harare', 'high', { ...set, ambientRH: 80 }).custom).toBe(true);
     expect(siteLabel(null, 'high', set)).toEqual({ text: 'Custom', custom: true });
   });

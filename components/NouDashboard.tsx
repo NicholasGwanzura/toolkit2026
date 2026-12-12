@@ -24,7 +24,7 @@ import {
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { Drilldown } from '@/components/ui/Drilldown';
-import { FOCUS_RING, StatTile } from '@/components/dashboard/DashboardCard';
+import { FOCUS_RING, StatTile, TextLink } from '@/components/dashboard/DashboardCard';
 import { FirstChargePanel } from '@/components/dashboard/FirstChargePanel';
 import { useCourses, useReorders, useVerifications, useSupplierApplications, useSupplierLedger, useSupplierComplianceApplications, useTechnicians, useGasLogs, useRecoveryTotals, useAdminDashboardSummary, setSupplierImportQuota } from '@/lib/api';
 import { quotaUsage, salesForSupplier, type QuotaStatus } from '@/lib/supplier-quota';
@@ -1194,6 +1194,7 @@ export default function NouDashboard() {
               <h2 className="text-base font-semibold text-[#1C1917]">Supplier Compliance Certificates</h2>
               <p className="text-sm text-[#57534E]">Vendor certificate requests currently in the compliance pipeline</p>
             </div>
+            {isAdmin && <TextLink href="/admin/supplier-compliance" className="ml-auto">Review</TextLink>}
           </div>
 
           <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">

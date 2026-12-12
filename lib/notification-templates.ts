@@ -27,6 +27,12 @@ export const notificationTemplates = {
       : { kind: 'coc_rejected', title: 'COC not approved', body: `Your Certificate of Conformity request${where} was not approved. Open it to see what to fix.`, link: '/jobs' };
   },
 
+  supplierComplianceDecision(approved: boolean, certificateLabel: string, month: string, reason?: string): NotificationContent {
+    return approved
+      ? { kind: 'supplier_compliance_approved', title: 'Compliance certificate approved', body: `Your ${certificateLabel} request for ${month} was approved.`, link: '/supplier-compliance' }
+      : { kind: 'supplier_compliance_rejected', title: 'Compliance certificate not approved', body: `Your ${certificateLabel} request for ${month} was not approved.${reason ? ` Reason: ${reason}` : ''} You can submit it again.`, link: '/supplier-compliance' };
+  },
+
   certificateRequest(status: 'admin-approved' | 'rejected' | 'issued', courseTitle: string, technicianName: string): NotificationContent {
     if (status === 'issued') {
       return { kind: 'certificate_issued', title: 'Certificate issued', body: `${technicianName}'s certificate for ${courseTitle} has been issued.`, link: '/certifications' };

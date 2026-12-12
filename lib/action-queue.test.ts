@@ -35,6 +35,10 @@ describe('buildActionQueue', () => {
     expect(items.map((item) => item.label)).toEqual(['certificate requests to approve', 'approved certificate to issue']);
   });
 
+  it('sends supplier compliance reviews to the review page', () => {
+    expect(buildActionQueue({ ...zero, supplierCompliance: 2 })[0].href).toBe('/admin/supplier-compliance');
+  });
+
   it('sends reorder reviews to the screen where both stages are listed', () => {
     expect(buildActionQueue({ ...zero, reorderReviews: 3 })[0].href).toBe('/suppliers/approvals');
   });

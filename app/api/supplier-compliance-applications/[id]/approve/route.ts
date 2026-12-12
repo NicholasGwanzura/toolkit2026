@@ -1,6 +1,9 @@
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
+import { notifyUserByEmail } from '@/lib/server/notifications';
+import { notificationTemplates } from '@/lib/notification-templates';
+import { CERTIFICATE_TYPE_LABELS, cleanRejectionReason } from '@/lib/supplier-compliance-review';
 import { db } from '@/db/client';
 import { supplierComplianceApplications } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
@@ -44,8 +47,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [updated] = await db
     .update(supplierComplianceApplications)
     .set({ status: 'approved' })
-    .where(eq(supplierComplianceApplications.id, id))
+    .where(and(eq(supplierComplianceApplications.id, id), inArray(supplierComplianceApplications.status, ['submitted', 'under-review'])))
     .returning();
+  if (!updated) return NextResponse.json({ error: 'This application was already decided.' }, { status: 409 });
 
   await recordAuditEventSafe({
     entityType: 'supplier_compliance',
@@ -56,5 +60,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     performedBy: session.name,
     performedByRole: session.role,
   });
+  await notifyUserByEmail(updated.supplierEmail, notificationTemplates.supplierComplianceDecision(true, CERTIFICATE_TYPE_LABELS[updated.certificateType], updated.monthCoverage));
   return NextResponse.json(toSupplierComplianceApplication(updated));
 }

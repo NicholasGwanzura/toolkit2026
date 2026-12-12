@@ -98,6 +98,18 @@ async function main() {
     status: 'pending_hevacraz',
   });
 
+  // Two supplier compliance requests for the admin review spec.
+  await db.insert(schema.supplierComplianceApplications).values(
+    ['2026-10', '2026-11'].map((monthCoverage) => ({
+      supplierEmail: USERS.vendor.email,
+      supplierName: USERS.vendor.name,
+      certificateType: 'nou-reporting' as const,
+      monthCoverage,
+      contactPerson: 'Farai',
+      supportingSummary: 'Monthly NOU report attached to the ledger.',
+    })),
+  );
+
   // One issued certificate the revocation spec can check, revoke and re-check.
   const [holder] = await db.select().from(schema.technicians).limit(1);
   const issuedAt = new Date();
