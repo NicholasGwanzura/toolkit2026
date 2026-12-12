@@ -2,6 +2,10 @@
 
 import { useState } from 'react';
 import { Mail, MapPin, Phone, Send, CheckCircle } from 'lucide-react';
+import { FormField, FormProblems, useFieldErrors } from '@/components/marketing/FormField';
+import { emailError, required } from '@/lib/form-validation';
+
+const inputClass = 'w-full rounded-lg border border-[#D6D3D1] bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent';
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -9,8 +13,17 @@ export default function ContactPage() {
   const [error, setError] = useState('');
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
 
+  const fields = useFieldErrors({
+    'contact-name': required(form.name, 'Enter your name.'),
+    'contact-email': emailError(form.email),
+    'contact-subject': required(form.subject, 'Choose a topic.'),
+    'contact-message': required(form.message, 'Write your message.'),
+  });
+  const field = (id: string) => ({ id, required: true, error: fields.errorFor(id) });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!fields.check()) return;
     setError('');
     setIsSending(true);
 
@@ -43,7 +56,7 @@ export default function ContactPage() {
           style={{ background: 'radial-gradient(closest-side, #5A7D5A, transparent 70%)' }}
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Get in touch</p>
+          <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Get in touch</p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08]" style={{ color: '#1C1917' }}>
             Contact HEVACRAZ
           </h1>
@@ -61,7 +74,7 @@ export default function ContactPage() {
             <div className="lg:col-span-1 space-y-6">
               <div className="p-6 border" style={{ borderColor: '#E5E0DB' }}>
                 <div className="flex items-start gap-3">
-                  <div className="p-2" style={{ backgroundColor: 'rgba(217,119,6,0.1)', color: '#D97706' }}>
+                  <div className="p-2" style={{ backgroundColor: 'rgba(180,83,9,0.1)', color: '#B45309' }}>
                     <MapPin className="h-5 w-5" />
                   </div>
                   <div>
@@ -104,7 +117,7 @@ export default function ContactPage() {
                     <p className="text-sm text-gray-600">
                       <a href="tel:+263773034528" className="hover:underline">+263 773 034 528</a>
                     </p>
-                    <p className="text-xs text-gray-400 mt-1">Mon-Fri · 08:00-17:00 CAT</p>
+                    <p className="text-xs text-gray-500 mt-1">Mon-Fri · 08:00-17:00 CAT</p>
                   </div>
                 </div>
               </div>
@@ -153,54 +166,24 @@ export default function ContactPage() {
                         setForm({ name: '', email: '', subject: '', message: '' });
                       }}
                       className="mt-6 text-sm font-semibold"
-                      style={{ color: '#D97706' }}
+                      style={{ color: '#B45309' }}
                     >
                       Send another message →
                     </button>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
+                  <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-5">
                     <h2 className="text-2xl font-bold mb-6" style={{ color: '#1C1917' }}>Send us a message</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    {error && (
-                      <div className="border px-4 py-3 text-sm font-medium" style={{ borderColor: '#FCA5A5', backgroundColor: '#FEF2F2', color: '#991B1B' }}>
-                        {error === 'Email service unavailable'
-                          ? 'Email is not configured yet. Please use info@hevacraz.co.zw for now.'
-                          : error}
-                      </div>
-                    )}
-                    <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>Name</label>
-                        <input
-                          type="text"
-                          required
-                          value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          className="w-full px-4 py-3 border focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent"
-                          style={{ borderColor: '#E5E0DB' }}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>Email</label>
-                        <input
-                          type="email"
-                          required
-                          value={form.email}
-                          onChange={(e) => setForm({ ...form, email: e.target.value })}
-                          className="w-full px-4 py-3 border focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent"
-                          style={{ borderColor: '#E5E0DB' }}
-                        />
-                      </div>
+                      <FormField {...field('contact-name')} label="Name">
+                        <input type="text" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={inputClass} />
+                      </FormField>
+                      <FormField {...field('contact-email')} label="Email">
+                        <input type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className={inputClass} />
+                      </FormField>
                     </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>Subject</label>
-                      <select
-                        required
-                        value={form.subject}
-                        onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                        className="w-full px-4 py-3 border focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent bg-white"
-                        style={{ borderColor: '#E5E0DB' }}
-                      >
+                    <FormField {...field('contact-subject')} label="Subject">
+                      <select value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} className={inputClass}>
                         <option value="">Select a topic</option>
                         <option value="membership">Membership enquiry</option>
                         <option value="supplier">Supplier onboarding</option>
@@ -209,23 +192,19 @@ export default function ContactPage() {
                         <option value="enterprise">Enterprise sales</option>
                         <option value="other">Other</option>
                       </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>Message</label>
-                      <textarea
-                        required
-                        rows={6}
-                        value={form.message}
-                        onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="w-full px-4 py-3 border focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent"
-                        style={{ borderColor: '#E5E0DB' }}
-                      />
-                    </div>
+                    </FormField>
+                    <FormField {...field('contact-message')} label="Message">
+                      <textarea rows={6} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className={inputClass} />
+                    </FormField>
+                    <FormProblems
+                      count={fields.invalidCount}
+                      error={error === 'Email service unavailable' ? 'Email is not configured yet. Please use info@hevacraz.co.zw for now.' : error || null}
+                    />
                     <button
                       type="submit"
                       disabled={isSending}
                       className="inline-flex items-center gap-2 px-6 py-3 font-semibold text-white transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-                      style={{ backgroundColor: isSending ? '#A8A29E' : '#D97706' }}
+                      style={{ backgroundColor: isSending ? '#78716C' : '#B45309' }}
                     >
                       {isSending ? 'Sending...' : 'Send message'}
                       <Send className="h-4 w-4" />
@@ -238,30 +217,6 @@ export default function ContactPage() {
         </div>
       </section>
 
-      {/* Newsletter strip */}
-      <section className="py-16 text-white" style={{ backgroundColor: '#1C1917' }}>
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl sm:text-3xl font-bold">Stay in the loop</h2>
-          <p className="mt-3 text-gray-300">Monthly updates on certification changes, training dates, and NOU compliance news.</p>
-          <form
-            onSubmit={(e) => e.preventDefault()}
-            className="mt-6 flex flex-col sm:flex-row gap-3 max-w-lg mx-auto"
-          >
-            <input
-              type="email"
-              placeholder="you@example.com"
-              className="flex-1 px-4 py-3 text-gray-900 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="px-6 py-3 font-semibold text-white"
-              style={{ backgroundColor: '#D97706' }}
-            >
-              Subscribe
-            </button>
-          </form>
-        </div>
-      </section>
     </div>
   );
 }

@@ -120,7 +120,7 @@ export default function FieldToolkit() {
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <p className="text-sm font-semibold tracking-tight">Field Toolkit</p>
+            <h1 className="text-sm font-semibold tracking-tight">Field Toolkit</h1>
             <p className="text-xs text-[#A8A29E]">Refrigerant work, checklists and site records</p>
           </div>
         </div>
@@ -167,7 +167,7 @@ export default function FieldToolkit() {
                 <span className={`block truncate text-sm font-semibold ${selected ? 'text-[#1C1917]' : 'text-[#57534E]'}`}>
                   {tab.label}
                 </span>
-                <span className="block truncate text-[11px] text-[#A8A29E]">{tab.hint}</span>
+                <span className="block truncate text-xs text-[#57534E]">{tab.hint}</span>
               </span>
             </button>
           );

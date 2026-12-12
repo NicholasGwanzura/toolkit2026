@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import TrainerLearningHub from '@/components/TrainerLearningHub';
 import LMS from '@/components/LMS';
 import LearnerDashboard from '@/components/LearnerDashboard';
@@ -26,12 +27,17 @@ export default function LearnPage() {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">{managesTraining ? 'Training Operations' : 'RAC Technician Learning Hub'}</h1>
+                    <h1 className="text-2xl font-bold text-gray-900">{isTrainer ? 'Training sessions' : isAdmin ? 'Training Operations' : 'My learning'}</h1>
                     <p className="text-gray-500 mt-1">
                         {managesTraining
-                            ? 'Schedule trainings, publish course details, and manage upcoming sessions'
+                            ? 'Schedule in-person sessions with a date, venue and fee'
                             : 'Continue your RAC safety, compliance, and certification courses'}
                     </p>
+                    {isTrainer && (
+                        <p className="mt-1 text-sm text-gray-600">
+                            Online courses, with modules and exams, are in <Link href="/learn/manage" className="font-semibold text-blue-700 underline">My courses</Link>.
+                        </p>
+                    )}
                 </div>
             </div>
             {managesTraining && session ? (

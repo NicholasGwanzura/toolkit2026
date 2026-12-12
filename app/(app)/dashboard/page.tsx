@@ -62,12 +62,13 @@ import {            ClipboardCheck,
     Sparkles,
 } from 'lucide-react';
 import Link from 'next/link';
-import { CertificateRecord, JobTypeLabels, RefrigerantLog } from '@/types/index';
+import { JobTypeLabels, RefrigerantLog } from '@/types/index';
 import { BRAND as colors } from '@/constants/colors';
 import { rangeMsFor, type SimpleDateRange } from '@/lib/dateRange';
 import { Drilldown } from '@/components/ui/Drilldown';
 import DashboardEventsCalendar from '@/components/dashboard/DashboardEventsCalendar';
 import { DigitalToolkitLauncher } from '@/components/dashboard/DigitalToolkitLauncher';
+import { COC_STATUS_DISPLAY } from '@/lib/certificates';
 import { isFieldWorkerRole } from '@/lib/field-worker';
 import { gettingStartedChecklist } from '@/lib/membership-status';
 import { monthlyComplianceStatus } from '@/lib/dashboard-stats';
@@ -163,7 +164,7 @@ function ActionQueuePanel({ items, total, loading, failed }: { items?: AdminActi
 export default function DashboardPage() {
     const { user: session, isLoading } = useAuth();
     const router = useRouter();
-    const [dateRange, setDateRange] = useState('today');
+    const [dateRange, setDateRange] = useState('month');
     const [regionFilter, setRegionFilter] = useState('all');
     const [nowMs, setNowMs] = useState(0);
 
@@ -212,14 +213,11 @@ export default function DashboardPage() {
     const vendorLedger = ledgerQ.data ?? [];
     const managedCourses = coursesQ.data ?? [];
     const examSubmissions = submissionsQ.data ?? [];
-    const trainingSessions = sessionsQ.data ?? [];
+    const trainingSessions = (sessionsQ.data ?? []).filter((entry) => entry.trainerEmail === session?.email);
     const certRequests = certRequestsQ.data ?? [];
 
     // Derive refrigerant logs from Gas Logs API (DB-backed) rather than localStorage
     const refrigerantLogs = useMemo(() => (gasLogsQ.data ?? []) as RefrigerantLog[], [gasLogsQ.data]);
-
-    // Derive certificate records from CoC request data (DB-backed)
-    const certificateRecords = useMemo(() => (cocQ.data ?? []) as unknown as CertificateRecord[], [cocQ.data]);
 
     // Which data sources each role's cards depend on, so a failure shows as a failure and not a zero.
     const cardSources = isAdmin ? [summaryQ]
@@ -470,19 +468,11 @@ export default function DashboardPage() {
         .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
         .slice(0, 5);
 
-    const now = today.getTime();
-    const thirtyDays = 30 * 24 * 60 * 60 * 1000;
-    const expiringSoonCerts = certificateRecords.filter(cert => {
-        const expiry = new Date(cert.expiryDate).getTime();
-        return expiry > now && expiry - now <= thirtyDays;
-    });
-    const expiredCerts = certificateRecords.filter(cert => new Date(cert.expiryDate).getTime() <= now);
-    const validCerts = certificateRecords.filter(cert => {
-        const expiry = new Date(cert.expiryDate).getTime();
-        return expiry > now + thirtyDays;
-    });
-
-    const displayCerts = certificateRecords.slice(0, 5);
+    const recentCocRequests = [...cocRequests]
+        .sort((x, y) => new Date(y.submittedAt).getTime() - new Date(x.submittedAt).getTime())
+        .slice(0, 5);
+    const cocAwaiting = cocRequests.filter((coc) => coc.status === 'submitted').length;
+    const cocApproved = cocRequests.filter((coc) => coc.status === 'approved').length;
     const learnerCourses: LearnerCourse[] = managedCourses
         .filter((course) => course.status === 'approved')
         .map((course) => ({
@@ -493,6 +483,8 @@ export default function DashboardPage() {
             enrolled: (enrollmentsQ.data ?? []).some((entry) => entry.courseId === course.id),
             submissions: examSubmissions.filter((submission) => submission.courseId === course.id),
         }));
+    const enrolledIds = new Set((enrollmentsQ.data ?? []).map((entry) => entry.courseId));
+    const availableCourses = managedCourses.filter((course) => course.status === 'approved' && !enrolledIds.has(course.id));
     const checklist = gettingStartedChecklist({
         jobs: plannerJobs.length,
         gasLogs: refrigerantLogs.length,
@@ -531,22 +523,23 @@ export default function DashboardPage() {
                     <p className="text-sm text-[#78716C] mt-0.5">Welcome back, {session.name}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                    {/* Date Filter */}
-                    <div className="rounded-lg flex items-center border border-[#E7E5E4] bg-white divide-x divide-[#E7E5E4]">
-                        {(['today', 'week', 'month'] as const).map((range) => (
-                            <button
-                                key={range}
-                                onClick={() => setDateRange(range)}
-                                className={`px-3 py-2 text-sm font-medium transition-colors ${
-                                    dateRange === range
-                                        ? 'bg-[#1C1917] text-white'
-                                        : 'text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAFAF9]'
-                                }`}
-                            >
-                                {range === 'today' ? 'Today' : range === 'week' ? 'This Week' : 'This Month'}
-                            </button>
-                        ))}
-                    </div>
+                    {!isStudent && !isTrainerOrLecturer && (
+                        <div className="rounded-lg flex items-center border border-[#E7E5E4] bg-white divide-x divide-[#E7E5E4]">
+                            {(['today', 'week', 'month'] as const).map((range) => (
+                                <button
+                                    key={range}
+                                    onClick={() => setDateRange(range)}
+                                    className={`px-3 py-2 text-sm font-medium transition-colors ${
+                                        dateRange === range
+                                            ? 'bg-[#1C1917] text-white'
+                                            : 'text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAFAF9]'
+                                    }`}
+                                >
+                                    {range === 'today' ? 'Today' : range === 'week' ? 'This Week' : 'This Month'}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     {isAdmin && (
                         <select
                             value={regionFilter}
@@ -564,13 +557,21 @@ export default function DashboardPage() {
                 </div>
             </div>
 
+            {/* Anything the user must act on comes before figures and shortcuts. */}
+            {isTechnician && standingQ.data?.contractorOnboarding === 'invited' && <ContractorOnboardingBanner />}
+            {isVendor && !applicationsQ.isLoading && !complianceQ.isLoading && !reordersQ.isLoading && !ledgerQ.isLoading && <VendorAttentionPanel items={vendorAttentionItems} />}
+            {isVendor && !complianceQ.isLoading && !complianceQ.error && monthly.submitted && <MonthlyCompliancePrompt month={monthly.month} submitted />}
+
             {/* Technicians and contractors land on their tools first. */}
             {isTechnician && (
-                <>
-                    <h2 className="text-lg font-semibold text-[#1C1917]">Main Resources for Commercial Refrigeration</h2>
-                    <DigitalToolkitLauncher />
-                    <h2 className="pt-2 text-lg font-semibold text-[#1C1917]">Your activity</h2>
-                </>
+                <div className="flex flex-wrap gap-3">
+                    <Link href="/field-toolkit?tab=register" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B45309] px-5 text-sm font-semibold text-white hover:bg-[#92400E]">
+                        Log gas
+                    </Link>
+                    <Link href="/field-operations?tab=planner" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-5 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
+                        Open jobs
+                    </Link>
+                </div>
             )}
 
             {/* KPI Cards */}
@@ -605,7 +606,7 @@ export default function DashboardPage() {
                             <div className="mt-4">
                                 <p className="text-3xl font-bold text-[#1C1917]" aria-live="polite">{stat.value}</p>
                                 <p className="text-sm text-[#78716C] mt-1">{stat.label}</p>
-                                <p className="text-xs text-[#A8A29E] mt-2">{stat.note}</p>
+                                <p className="text-xs text-[#57534E] mt-2">{stat.note}</p>
                                 <Drilldown label="How this is counted" className="mt-2 border-t border-[#F1F0EE] pt-1">
                                     <p>{stat.definition}</p>
                                 </Drilldown>
@@ -614,8 +615,6 @@ export default function DashboardPage() {
                     );
                 })}
             </div>
-
-            <DashboardEventsCalendar />
 
             {/* Quick Actions - Role-based. Technicians have the toolkit at the top instead. */}
             {!isTechnician && <div className="rounded-lg bg-white border border-[#E7E5E4] p-6">
@@ -652,8 +651,6 @@ export default function DashboardPage() {
             {/* ── Vendor-only sections ── */}
             {isVendor && (
                 <>
-                    {!applicationsQ.isLoading && !complianceQ.isLoading && !reordersQ.isLoading && !ledgerQ.isLoading && <VendorAttentionPanel items={vendorAttentionItems} />}
-                    {!complianceQ.isLoading && !complianceQ.error && monthly.submitted && <MonthlyCompliancePrompt month={monthly.month} submitted />}
                     <VendorQuotaPanel quota={vendorQuota} />
                     <VendorReordersPanel reorders={reorders} />
                     <VendorCompliancePanel apps={complianceApps} />
@@ -672,8 +669,8 @@ export default function DashboardPage() {
                                 <h2 className="text-base font-semibold text-[#1C1917]">Grading Queue</h2>
                                 <p className="text-xs text-[#78716C] mt-0.5">Student exam submissions awaiting review</p>
                             </div>
-                            <Link href="/learn/manage" className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:text-[#b45309]">
-                                Manage <ChevronRight className="h-3 w-3" />
+                            <Link href="/learn/manage?tab=grading" className="inline-flex items-center gap-1 text-xs font-semibold text-[#b45309] hover:text-[#92400E]">
+                                Grade <ChevronRight className="h-3 w-3" />
                             </Link>
                         </div>
                         {examSubmissions.filter(s => s.status === 'pending').length === 0 ? (
@@ -684,13 +681,13 @@ export default function DashboardPage() {
                         ) : (
                             <div className="divide-y divide-[#E7E5E4]">
                                 {examSubmissions.filter(s => s.status === 'pending').slice(0, 5).map((sub) => (
-                                    <div key={sub.id} className="px-6 py-4 hover:bg-[#FAFAF9] transition-colors flex items-center justify-between gap-4">
+                                    <Link key={sub.id} href="/learn/manage?tab=grading" className="px-6 py-4 hover:bg-[#FAFAF9] transition-colors flex items-center justify-between gap-4">
                                         <div className="min-w-0">
                                             <p className="text-sm font-semibold text-[#1C1917] truncate">{sub.studentName}</p>
                                             <p className="text-xs text-[#78716C] mt-0.5">{sub.courseTitle}</p>
                                         </div>
-                                        <span className="text-xs text-[#A8A29E] shrink-0">{new Date(sub.submittedAt).toLocaleDateString('en-ZW')}</span>
-                                    </div>
+                                        <span className="text-xs text-[#57534E] shrink-0">{new Date(sub.submittedAt).toLocaleDateString('en-ZW')}</span>
+                                    </Link>
                                 ))}
                             </div>
                         )}
@@ -741,7 +738,7 @@ export default function DashboardPage() {
                                                     })()}
                                                 </div>
                                                 <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide shrink-0 ${statusColors[course.status] ?? 'bg-gray-50 text-gray-600 border-gray-200'}`}>
-                                                    {course.status.replace('_', ' ')}
+                                                    {course.status === 'pending_nou' ? 'Awaiting admin approval' : course.status}
                                                 </span>
                                             </div>
                                         );
@@ -754,8 +751,11 @@ export default function DashboardPage() {
                             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7E5E4]">
                                 <div>
                                     <h2 className="text-base font-semibold text-[#1C1917]">Training Sessions</h2>
-                                    <p className="text-xs text-[#78716C] mt-0.5">Upcoming and past sessions</p>
+                                    <p className="text-xs text-[#78716C] mt-0.5">Your upcoming and past sessions</p>
                                 </div>
+                                <Link href="/learn" className="inline-flex items-center gap-1 text-xs font-semibold text-[#b45309] hover:text-[#92400E]">
+                                    Manage <ChevronRight className="h-3 w-3" />
+                                </Link>
                             </div>
                             <div className="divide-y divide-[#E7E5E4]">
                                 {trainingSessions.length === 0 ? (
@@ -796,19 +796,19 @@ export default function DashboardPage() {
                         </Link>
                     </div>
                     <div className="divide-y divide-[#E7E5E4]">
-                        {managedCourses.length === 0 ? (
+                        {availableCourses.length === 0 ? (
                             <div className="px-6 py-10 text-center">
                                 <BookOpen className="h-8 w-8 text-[#D1C5C0] mx-auto mb-3" />
                                 <p className="text-sm text-[#78716C]">No courses available yet. Check back soon.</p>
                             </div>
                         ) : (
-                            managedCourses.slice(0, 5).map((course) => (
+                            availableCourses.slice(0, 5).map((course) => (
                                 <div key={course.id} className="px-6 py-4 hover:bg-[#FAFAF9] transition-colors flex items-center justify-between gap-4">
                                     <div className="min-w-0">
                                         <p className="text-sm font-semibold text-[#1C1917] truncate">{course.title}</p>
                                         <p className="text-xs text-[#78716C] mt-0.5 line-clamp-1">{course.description}</p>
                                     </div>
-                                    <Link href="/learn" className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] shrink-0">
+                                    <Link href={`/learn/${course.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#b45309] shrink-0">
                                         Open <ArrowRight className="h-3 w-3" />
                                     </Link>
                                 </div>
@@ -821,14 +821,13 @@ export default function DashboardPage() {
             {/* ── Technician-only sections ── */}
             {isTechnician && (
                 <>
-                    {standingQ.data?.contractorOnboarding === 'invited' && <ContractorOnboardingBanner />}
                     {nowMs > 0 && !jobsQ.isLoading && !cocQ.isLoading && !gasLogsQ.isLoading && (
                         <GettingStartedChecklist items={checklist} storageKey={`coolpro_checklist_${session.id}`} />
                     )}
                     {(session.role !== 'contractor' || standingQ.data?.technician || standingQ.data?.membership) && (
                         <StandingPanel standing={standingQ.data} now={statsNow} />
                     )}
-                    {/* Upcoming Schedule + Certifications */}
+                    {/* Upcoming Schedule + COC requests */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         {/* Upcoming Scheduled Jobs */}
                         <div className="rounded-lg overflow-hidden bg-white border border-[#E7E5E4]">
@@ -860,7 +859,7 @@ export default function DashboardPage() {
                                             'follow-up': 'bg-rose-50 text-rose-700 border-rose-200',
                                         };
                                         return (
-                                            <div key={job.id} className="px-6 py-4 hover:bg-[#FAFAF9] transition-colors group cursor-pointer">
+                                            <div key={job.id} className="px-6 py-4 hover:bg-[#FAFAF9] transition-colors">
                                                 <div className="flex items-center gap-4">
                                                     <div className={`p-2 shrink-0 ${
                                                         job.status === 'in-progress' ? 'bg-amber-50 text-amber-600' :
@@ -885,7 +884,7 @@ export default function DashboardPage() {
                                                         <span className="text-xs font-semibold text-[#44403C] hidden sm:block">{job.scheduledDate}</span>
                                                         <Link
                                                             href="/field-operations?tab=planner"
-                                                            className="rounded-lg inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#D97706] bg-[#D97706]/5 border border-[#D97706]/20 hover:bg-[#D97706]/10 transition-colors opacity-0 group-hover:opacity-100"
+                                                            className="rounded-lg inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#D97706] bg-[#D97706]/5 border border-[#D97706]/20 hover:bg-[#D97706]/10 transition-colors"
                                                                                 >
                                                             Open <ArrowRight className="h-3 w-3" />
                                                         </Link>
@@ -898,57 +897,46 @@ export default function DashboardPage() {
                             </div>
                         </div>
 
-                        {/* Certification Status */}
+                        {/* COC requests: a request is not a certificate until an administrator approves it. */}
                         <div className="rounded-lg overflow-hidden bg-white border border-[#E7E5E4]">
                             <div className="flex items-center justify-between px-6 py-4 border-b border-[#E7E5E4]">
                                 <div>
-                                    <h2 className="text-base font-semibold text-[#1C1917]">Certifications</h2>
-                                    <p className="text-xs text-[#78716C] mt-0.5">
-                                        {expiredCerts.length > 0
-                                            ? `${expiredCerts.length} expired · `
-                                            : ''}
-                                        {expiringSoonCerts.length > 0
-                                            ? `${expiringSoonCerts.length} expiring soon`
-                                            : `${validCerts.length} active`}
+                                    <h2 className="text-base font-semibold text-[#1C1917]">COC requests</h2>
+                                    <p className="text-xs text-[#57534E] mt-0.5">
+                                        {cocAwaiting} awaiting review · {cocApproved} approved
                                     </p>
                                 </div>
-                                <Link href="/certifications" className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:text-[#b45309]">
-                                    Manage <ChevronRight className="h-3 w-3" />
+                                <Link href="/jobs/request-coc" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#b45309] hover:text-[#92400E]">
+                                    Request COC <ChevronRight className="h-3 w-3" />
                                 </Link>
                             </div>
                             <div className="divide-y divide-[#E7E5E4]">
-                                {displayCerts.length === 0 ? (
+                                {recentCocRequests.length === 0 ? (
                                     <div className="px-6 py-8 text-center">
                                         <Award className="h-8 w-8 text-[#D1C5C0] mx-auto mb-2" />
-                                        <p className="text-sm text-[#78716C]">No certificates issued yet.</p>
-                                        <Link href="/certifications" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#D97706]">
-                                            Browse assessments <ArrowRight className="h-3 w-3" />
+                                        <p className="text-sm text-[#57534E]">No COC requests yet.</p>
+                                        <Link href="/field-toolkit?tab=installations" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#b45309]">
+                                            Record an installation <ArrowRight className="h-3 w-3" />
                                         </Link>
                                     </div>
                                 ) : (
-                                    displayCerts.map((cert) => {
-                                        const expiry = new Date(cert.expiryDate);
-                                        const daysLeft = Math.ceil((expiry.getTime() - now) / (1000 * 60 * 60 * 24));
-                                        const isExpired = daysLeft <= 0;
-                                        const isExpiringSoon = daysLeft > 0 && daysLeft <= 30;
-                                        return (
-                                            <div key={cert.id} className="flex items-center gap-4 px-6 py-4 hover:bg-[#FAFAF9]">
-                                                <div className={`p-2 ${isExpired ? 'bg-red-50 text-red-600' : isExpiringSoon ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600'}`}>
-                                                    {isExpired || isExpiringSoon ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-sm font-semibold text-[#1C1917] truncate">{cert.certificateType}</p>
-                                                    <p className="text-xs text-[#78716C]">{cert.issuingBody} · {cert.certificateNumber}</p>
-                                                </div>
-                                                <div className="text-right shrink-0">
-                                                    <span className={`inline-flex px-2 py-0.5 text-xs font-semibold ${isExpired ? 'bg-red-50 text-red-700' : isExpiringSoon ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>
-                                                        {isExpired ? 'Expired' : isExpiringSoon ? `${daysLeft}d left` : 'Valid'}
-                                                    </span>
-                                                    <p className="text-xs text-[#A8A29E] mt-1">Exp. {cert.expiryDate}</p>
-                                                </div>
+                                    recentCocRequests.map((coc) => (
+                                        <div key={coc.id} className="flex items-center gap-4 px-6 py-4">
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-semibold text-[#1C1917] truncate">{coc.clientName}</p>
+                                                <p className="text-xs text-[#57534E] truncate">
+                                                    {coc.equipmentType}
+                                                    {coc.status === 'approved' && ` · ${coc.certificateNumber}`}
+                                                </p>
                                             </div>
-                                        );
-                                    })
+                                            <div className="text-right shrink-0">
+                                                <span className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${COC_STATUS_DISPLAY[coc.status].style}`}>
+                                                    {COC_STATUS_DISPLAY[coc.status].label}
+                                                </span>
+                                                <p className="text-xs text-[#57534E] mt-1">Sent {new Date(coc.submittedAt).toLocaleDateString('en-ZW')}</p>
+                                            </div>
+                                        </div>
+                                    ))
                                 )}
                             </div>
                         </div>
@@ -961,7 +949,7 @@ export default function DashboardPage() {
                                 <h2 className="text-base font-semibold text-[#1C1917]">Refrigerant Activity</h2>
                                 <p className="text-xs text-[#78716C] mt-0.5">Recent charges, recoveries and leak repairs</p>
                             </div>
-                            <Link href="/field-toolkit" className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:text-[#b45309]">
+                            <Link href="/field-toolkit?tab=register" className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:text-[#b45309]">
                                 Field Toolkit <ChevronRight className="h-3 w-3" />
                             </Link>
                         </div>
@@ -969,7 +957,7 @@ export default function DashboardPage() {
                             <div className="px-6 py-8 text-center">
                                 <Droplets className="h-8 w-8 text-[#D1C5C0] mx-auto mb-2" />
                                 <p className="text-sm text-[#78716C]">No refrigerant logs recorded yet.</p>
-                                <Link href="/field-toolkit" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#D97706]">
+                                <Link href="/field-toolkit?tab=register" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#D97706]">
                                     Log refrigerant action <ArrowRight className="h-3 w-3" />
                                 </Link>
                             </div>
@@ -978,11 +966,11 @@ export default function DashboardPage() {
                                 <table className="w-full">
                                     <thead>
                                         <tr className="border-b border-[#E7E5E4] bg-[#FAFAF9]">
-                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#A8A29E]">Client</th>
-                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#A8A29E]">Refrigerant</th>
-                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#A8A29E]">Action</th>
-                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#A8A29E]">Amount</th>
-                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#A8A29E]">Date</th>
+                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#57534E]">Client</th>
+                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#57534E]">Refrigerant</th>
+                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#57534E]">Action</th>
+                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#57534E]">Amount</th>
+                                            <th className="text-left px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#57534E]">Date</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -1013,9 +1001,13 @@ export default function DashboardPage() {
                         )}
                     </div>
 
+                    <h2 className="pt-2 text-lg font-semibold text-[#1C1917]">Main Resources for Commercial Refrigeration</h2>
+                    <DigitalToolkitLauncher />
                 </>
             )}
 
+
+            <DashboardEventsCalendar />
         </div>
     );
 }

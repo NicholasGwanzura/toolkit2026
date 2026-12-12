@@ -204,70 +204,80 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
 
         <form onSubmit={handleSubmit} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">{editingId ? 'Edit training' : 'Add training'}</p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">{editingId ? 'Update this training course' : 'Create a new training course'}</h2>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">{editingId ? 'Edit session' : 'Add session'}</p>
+            <h2 className="mt-2 text-2xl font-bold text-gray-900">{editingId ? 'Update this session' : 'Schedule a session'}</h2>
             <p className="mt-2 text-sm leading-6 text-gray-600">
-              {editingId ? 'Change the details and save; the calendar updates immediately.' : 'Add the course details, date, venue, and fee.'}
+              {editingId ? 'Change the details and save; the calendar updates immediately.' : 'Add the details, dates, venue, and fee.'}
             </p>
           </div>
 
           <div className="grid gap-4">
-            <input
-              value={form.title}
-              onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-              placeholder="Course title"
-              className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-            />
-            <textarea
-              value={form.summary}
-              onChange={(event) => setForm((current) => ({ ...current, summary: event.target.value }))}
-              placeholder="Course details and learner outcomes"
-              rows={4}
-              className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            <Field label="Session title">
+              <input
+                value={form.title}
+                onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
+                className={INPUT}
+              />
+            </Field>
+            <Field label="Details and learner outcomes">
+              <textarea
+                value={form.summary}
+                onChange={(event) => setForm((current) => ({ ...current, summary: event.target.value }))}
+                rows={4}
+                className={INPUT}
+              />
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <input
-                value={form.venue}
-                onChange={(event) => setForm((current) => ({ ...current, venue: event.target.value }))}
-                placeholder="Venue"
-                className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                value={form.province}
-                onChange={(event) => setForm((current) => ({ ...current, province: event.target.value }))}
-                placeholder="Province"
-                className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="datetime-local"
-                value={form.startDate}
-                onChange={(event) => setForm((current) => ({ ...current, startDate: event.target.value }))}
-                className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="datetime-local"
-                value={form.endDate}
-                onChange={(event) => setForm((current) => ({ ...current, endDate: event.target.value }))}
-                className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="number"
-                min="0"
-                step="1"
-                value={form.feeUsd}
-                onChange={(event) => setForm((current) => ({ ...current, feeUsd: event.target.value }))}
-                placeholder="Fee USD"
-                className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                type="number"
-                min="1"
-                step="1"
-                value={form.seats}
-                onChange={(event) => setForm((current) => ({ ...current, seats: event.target.value }))}
-                placeholder="Seats"
-                className="border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
-              />
+              <Field label="Venue">
+                <input
+                  value={form.venue}
+                  onChange={(event) => setForm((current) => ({ ...current, venue: event.target.value }))}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label="Province">
+                <input
+                  value={form.province}
+                  onChange={(event) => setForm((current) => ({ ...current, province: event.target.value }))}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label="Starts">
+                <input
+                  type="datetime-local"
+                  value={form.startDate}
+                  onChange={(event) => setForm((current) => ({ ...current, startDate: event.target.value }))}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label="Ends">
+                <input
+                  type="datetime-local"
+                  value={form.endDate}
+                  onChange={(event) => setForm((current) => ({ ...current, endDate: event.target.value }))}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label="Fee (USD)">
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={form.feeUsd}
+                  onChange={(event) => setForm((current) => ({ ...current, feeUsd: event.target.value }))}
+                  className={INPUT}
+                />
+              </Field>
+              <Field label="Seats">
+                <input
+                  type="number"
+                  min="1"
+                  step="1"
+                  value={form.seats}
+                  onChange={(event) => setForm((current) => ({ ...current, seats: event.target.value }))}
+                  className={INPUT}
+                />
+              </Field>
             </div>
           </div>
 
@@ -278,7 +288,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
               className="inline-flex items-center gap-2 bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {editingId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Add Training Course'}
+              {submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Schedule session'}
             </button>
             {editingId && (
               <button
@@ -293,7 +303,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
           </div>
 
           {notice && (
-            <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+            <div role="status" className="mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
               {notice}
             </div>
           )}
@@ -301,6 +311,17 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
       </section>
       <ConfirmModal open={toCancel !== null} title={`Cancel "${toCancel?.title ?? ''}"?`} description="It will be removed from the training calendar." confirmLabel="Cancel session" cancelLabel="Keep session" onConfirm={() => { if (toCancel) void handleCancelTraining(toCancel); }} onCancel={() => setToCancel(null)} />
     </div>
+  );
+}
+
+const INPUT = 'w-full border border-gray-200 bg-white px-4 py-3 font-normal outline-none focus:ring-2 focus:ring-blue-500';
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1.5 text-sm font-semibold text-gray-700">
+      <span>{label}</span>
+      {children}
+    </label>
   );
 }
 

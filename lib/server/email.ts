@@ -377,7 +377,7 @@ function applicationReceivedEmailHtml(input: { name: string; role?: string }): s
     ${paragraph(`Thanks, ${escapeHtml(input.name)}. Your email is confirmed and your application to join as ${who} is now with the HEVACRAZ review team. We are checking ${focus}.`)}
     ${stepList([
       { title: 'Email confirmed', body: 'Done. Thank you.' },
-      { title: 'Review in progress', body: `A reviewer will look at your application, usually within ${time}.` },
+      { title: 'Review in progress', body: `A reviewer will look at your application. This usually takes ${time}.` },
       { title: 'You hear from us', body: 'We email you the decision. If approved, you can log in straight away.' },
     ])}
     ${smallPrint('You do not need to do anything else. Questions? Email info@hevacraz.co.zw.')}
@@ -406,7 +406,7 @@ function verificationEmailHtml(input: { name: string; role: string; verifyUrl: s
     ${stepList([
       { title: 'Application submitted', body: 'Done. An administrator has been told.' },
       { title: 'Confirm your email and add your documents', body: 'Click the button above. On the next page you can upload your ID or certificates.' },
-      { title: 'Review and decision', body: info ? `We check ${info.reviewFocus}, usually within ${info.reviewTime}, then email you.` : 'We review your application and email you the decision.' },
+      { title: 'Review and decision', body: info ? `We check ${info.reviewFocus}, then email you. This usually takes ${info.reviewTime}.` : 'We review your application and email you the decision.' },
     ])}
     ${smallPrint(`This link works for ${input.hours} hours. Your application is not reviewed until you confirm. If you didn't apply, you can ignore this email and nothing will happen.`)}
   `, 'We received your application. Confirm your email to start the review.');

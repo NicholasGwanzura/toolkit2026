@@ -1,24 +1,29 @@
 import Link from 'next/link';
 import { ShieldCheck, RefreshCw, BookOpen, ArrowRight, CheckCircle } from 'lucide-react';
+import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
+
+const APPLY = SELF_SIGNUP_OPEN.supplier
+  ? { href: '/supplier-register', label: 'Register as a supplier' }
+  : { href: '/contact', label: 'Request supplier onboarding' };
 
 const CARDS = [
   {
     icon: <ShieldCheck className="h-7 w-7" />,
     title: 'Verify Buyer Before Sale',
     description:
-      'Before dispensing any regulated refrigerant, look up the buyer by registration number, QR code, or full name. The tool returns live certification status, authorised refrigerant classes, and standing with the NOU in under three seconds.',
+      'Before dispensing any regulated refrigerant, look up the buyer by registration number, QR code, or full name. The tool returns live certification status, authorised refrigerant classes, and standing with the NOU.',
   },
   {
     icon: <RefreshCw className="h-7 w-7" />,
     title: 'Reorder with Full Audit Trail',
     description:
-      'Place refrigerant reorders through the HEVACRAZ platform. Each order goes through a two-step NOU approval flow and is logged immutably, giving you clean records for any inspection or EPR audit, with no extra paperwork on your end.',
+      'Place refrigerant reorders through the HEVACRAZ platform. Each order is approved first by HEVACRAZ, then by the NOU, and is logged immutably, giving you clean records for any inspection or EPR audit, with no extra paperwork on your end.',
   },
   {
     icon: <BookOpen className="h-7 w-7" />,
-    title: 'Public Supplier Directory Listing',
+    title: 'Supplier Directory Listing',
     description:
-      'Registered suppliers appear in the HEVACRAZ supplier directory, visible to every certified technician on the platform. Verified-supplier badges signal trust and compliance to buyers, driving qualified traffic to your business.',
+      'Registered suppliers appear in the HEVACRAZ supplier directory, visible to signed-in technicians on the platform.',
   },
 ];
 
@@ -29,11 +34,11 @@ const TRUST_ITEMS = [
   },
   {
     heading: 'Every reorder tracked',
-    body: 'NOU 2-step approval means your stock movements are audited and defensible from day one.',
+    body: 'HEVACRAZ and NOU approval of each reorder means your stock movements are audited from day one.',
   },
   {
     heading: 'Disputes reduced',
-    body: 'Timestamped, signed sale records mean fewer after-the-fact disagreements and zero grey-market liability.',
+    body: 'Timestamped, signed sale records mean fewer after-the-fact disagreements.',
   },
 ];
 
@@ -63,11 +68,11 @@ export default function ForSuppliersPage() {
           </p>
           <div className="mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4">
             <Link
-              href="/contact"
+              href={APPLY.href}
               className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold text-white text-sm transition-all duration-200 hover:brightness-110 shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              style={{ backgroundColor: '#D97706' }}
+              style={{ backgroundColor: '#B45309' }}
             >
-              Request supplier onboarding
+              {APPLY.label}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
             <Link
@@ -84,13 +89,13 @@ export default function ForSuppliersPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Capabilities
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.5rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
               What Suppliers Get
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {CARDS.map((card, i) => (
@@ -103,7 +108,7 @@ export default function ForSuppliersPage() {
                   className="inline-flex p-3.5 mb-6 transition-colors duration-300 group-hover:bg-[#D97706]/10 self-start"
                   style={{ backgroundColor: '#FAFAF9' }}
                 >
-                  <span className="transition-colors duration-300 group-hover:text-[#D97706]" style={{ color: '#5A7D5A' }}>
+                  <span className="transition-colors duration-300 group-hover:text-[#B45309]" style={{ color: '#5A7D5A' }}>
                     {card.icon}
                   </span>
                 </div>
@@ -152,11 +157,11 @@ export default function ForSuppliersPage() {
 
           <div className="mt-14 sm:mt-16 text-center">
             <Link
-              href="/contact"
+              href={APPLY.href}
               className="group inline-flex items-center gap-2 font-semibold py-4 px-10 text-white text-base sm:text-lg transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-              style={{ backgroundColor: '#D97706' }}
+              style={{ backgroundColor: '#B45309' }}
             >
-              Request supplier onboarding
+              {APPLY.label}
               <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-1" />
             </Link>
           </div>

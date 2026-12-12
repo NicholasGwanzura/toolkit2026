@@ -5,17 +5,13 @@ import { useEffect, useState } from 'react';
 import { Search, ShieldCheck, AlertCircle, Users2, UserPlus, KeyRound, X, UserX, UserCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useAdminUsers, updateAdminUser, requestAdminPasswordReset, bulkUpdateAdminUsers } from '@/lib/api';
-import type { AdminUserRecord } from '@/types/index';
+import type { AdminUserRecord, UserRole } from '@/types/index';
+import { useConfirm } from '@/components/admin/useConfirm';
+import { useToast } from '@/components/ui/Toast';
+import { formatDay as formatDate } from '@/lib/format-date';
+import { roleChangeWarning, roleOptions } from '@/lib/user-role-options';
 
 const PAGE_SIZE = 25;
-
-const ROLES = [
-  { value: 'technician', label: 'Technician' },
-  { value: 'trainer', label: 'Trainer' },
-  { value: 'lecturer', label: 'Lecturer' },
-  { value: 'student', label: 'Student' },
-  { value: 'nou_officer', label: 'NOU Officer' },
-];
 
 const STATUSES = [
   { value: 'active', label: 'Active' },
@@ -30,13 +26,6 @@ const STATUS_STYLES: Record<string, string> = {
   suspended: 'bg-rose-50 text-rose-700 border-rose-200',
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
 };
-
-function formatDate(value: string | null | undefined): string {
-  if (!value) return '—';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
 
 function UserRow({
   user,
@@ -57,12 +46,21 @@ function UserRow({
   const [savingReset, setSavingReset] = useState(false);
 
   const selectable = !isSelf && user.role !== 'org_admin';
+  const { confirm, dialog } = useConfirm();
+  const { success } = useToast();
 
-  const handleRoleChange = async (role: string) => {
+  const handleRoleChange = async (role: UserRole) => {
+    if (!(await confirm({
+      title: `Change ${user.name}'s role?`,
+      description: roleChangeWarning(user.name, user.role as UserRole, role),
+      confirmLabel: 'Change role',
+      variant: 'warning',
+    }))) return;
     setError(null);
     setSavingField('role');
     try {
       await updateAdminUser(user.id, { role });
+      success(`${user.name}'s role was changed.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update role');
     } finally {
@@ -71,10 +69,20 @@ function UserRow({
   };
 
   const handleStatusChange = async (status: string) => {
+    const label = STATUSES.find((s) => s.value === status)?.label ?? status;
+    if (!(await confirm({
+      title: `Set ${user.name} to ${label}?`,
+      description: status === 'active'
+        ? `${user.name} (${user.email}) will be able to sign in.`
+        : `${user.name} (${user.email}) will be signed out and their account marked ${label.toLowerCase()}.`,
+      confirmLabel: `Set to ${label}`,
+      variant: status === 'active' ? 'default' : 'danger',
+    }))) return;
     setError(null);
     setSavingField('status');
     try {
       await updateAdminUser(user.id, { status: status as AdminUserRecord['status'] });
+      success(`${user.name} is now ${label.toLowerCase()}.`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status');
     } finally {
@@ -125,7 +133,7 @@ function UserRow({
               )}
             </div>
             <p className="mt-0.5 truncate text-xs text-gray-500">{user.email}</p>
-            <p className="mt-0.5 text-[11px] text-gray-400">
+            <p className="mt-0.5 text-xs text-gray-600">
               {user.region} · Joined {formatDate(user.createdAt)} ·{' '}
               {user.lastLoginAt ? `Last sign-in ${formatDate(user.lastLoginAt)}` : 'No sign-in yet'}
             </p>
@@ -136,12 +144,12 @@ function UserRow({
             <select
               value={user.role}
               disabled={savingField === 'role'}
-              onChange={(e) => handleRoleChange(e.target.value)}
+              onChange={(e) => void handleRoleChange(e.target.value as UserRole)}
+              aria-label={`Role for ${user.name}`}
               className="rounded border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 outline-none focus:border-blue-300 disabled:opacity-50"
             >
-              {user.role === 'org_admin' && <option value="org_admin">Org Admin</option>}
-              {ROLES.map((r) => (
-                <option key={r.value} value={r.value}>
+              {roleOptions(user.role as UserRole).map((r) => (
+                <option key={r.value} value={r.value} disabled={r.disabled}>
                   {r.label}
                 </option>
               ))}
@@ -150,7 +158,8 @@ function UserRow({
             <select
               value={user.status}
               disabled={savingField === 'status'}
-              onChange={(e) => handleStatusChange(e.target.value)}
+              onChange={(e) => void handleStatusChange(e.target.value)}
+              aria-label={`Status for ${user.name}`}
               className={`border px-2 py-1.5 text-xs font-bold uppercase tracking-wide outline-none disabled:opacity-50 ${STATUS_STYLES[user.status] ?? 'border-gray-200 text-gray-600'}`}
             >
               {STATUSES.map((s) => (
@@ -189,6 +198,7 @@ function UserRow({
           </div>
         )}
         {resetNotice && !resetOpen && <p className="mt-2 text-[11px] text-emerald-700">{resetNotice}</p>}
+        {dialog}
       </div>
     </div>
   );
@@ -208,6 +218,7 @@ const ROLE_FILTERS = [
 
 export default function AdminUsersPage() {
   const { user: currentUser } = useAuth();
+  const { confirm, dialog } = useConfirm();
   const [searchInput, setSearchInput] = useState('');
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
@@ -268,6 +279,15 @@ export default function AdminUsersPage() {
   };
 
   const handleBulk = async (status: 'active' | 'suspended') => {
+    // Selection is cleared on page and filter changes, so every selected account is on screen.
+    const names = users.filter((u) => selected.has(u.id)).map((u) => u.name);
+    const accounts = `${selected.size} account${selected.size === 1 ? '' : 's'}`;
+    if (!(await confirm({
+      title: status === 'suspended' ? `Suspend ${accounts}?` : `Reactivate ${accounts}?`,
+      description: `${names.join(', ')}. ${status === 'suspended' ? 'They will be signed out and cannot sign in until reactivated.' : 'They will be able to sign in again.'}`,
+      confirmLabel: status === 'suspended' ? `Suspend ${accounts}` : `Reactivate ${accounts}`,
+      variant: status === 'suspended' ? 'danger' : 'default',
+    }))) return;
     setBulkBusy(status);
     setBulkError(null);
     setBulkNotice(null);
@@ -296,7 +316,7 @@ export default function AdminUsersPage() {
           <h1 className="text-2xl font-bold text-gray-900">System Users</h1>
           <p className="mt-1 text-gray-500">
             Every account on the platform, across every role. Filter by role, page through the list, or
-            suspend accounts in bulk. A role or status change takes effect immediately.
+            suspend accounts in bulk. You are asked to confirm before a role or status changes.
           </p>
         </div>
         <Link
@@ -462,6 +482,7 @@ export default function AdminUsersPage() {
         You can&apos;t change your own role away from org_admin or deactivate your own account here —
         that guard prevents accidental lockout. Bulk actions skip your own account and other administrators.
       </div>
+      {dialog}
     </div>
   );
 }

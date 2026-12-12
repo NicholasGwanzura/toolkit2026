@@ -2,19 +2,21 @@
 
 import { SHOW_TECHNICIAN_SKILLS, technicianSkillsLabel } from '@/lib/technician-skills';
 import { useState, useMemo } from 'react';
-import { Search, Filter, Plus, Edit2, Trash2, CheckCircle, XCircle, Clock, ChevronRight, UserPlus, Download, Eye, X } from 'lucide-react';
+import { Search, CheckCircle, XCircle, Clock, UserPlus, Download } from 'lucide-react';
+import Link from 'next/link';
+import { downloadCsv } from '@/lib/csv';
+import { useConfirm } from '@/components/admin/useConfirm';
+import { formatDay } from '@/lib/format-date';
 import { Technician } from '@/types/index';
 import { ZIMBABWE_PROVINCES, TECHNICIAN_SPECIALIZATIONS } from '@/constants/registry';
 import { useClientSession } from '@/lib/useClientSession';
 import { useTechnicianPage, fetchAllTechnicians, updateTechnician, deleteTechnician, useMemberships, createMembership } from '@/lib/api';
 import { useRouter } from 'next/navigation';
-import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useToast } from '@/components/ui/Toast';
 import { Pager } from '@/components/ui/Pager';
 
 const PAGE_SIZE = 25;
-
-const PENDING_CERTIFICATIONS: Array<{ id: string; tech: string; cert: string; date: string; score: string; details: string }> = [];
+const ROW_ACTION = 'whitespace-nowrap border bg-white px-2.5 py-1.5 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
 export default function ManageTechniciansPage() {
   const router = useRouter();
@@ -26,12 +28,8 @@ export default function ManageTechniciansPage() {
   const [selectedSpecialization, setSelectedSpecialization] = useState('');
   const [selectedStatus, setSelectedStatus] = useState('');
   const [selectedMembershipStatus, setSelectedMembershipStatus] = useState('');
-  const [activeTab, setActiveTab] = useState<'technicians' | 'certifications'>('technicians');
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null);
-  const [suspendTargetId, setSuspendTargetId] = useState<string | null>(null);
+  const { confirm, dialog } = useConfirm();
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [pendingCerts, setPendingCerts] = useState(PENDING_CERTIFICATIONS);
-  const [examModal, setExamModal] = useState<typeof PENDING_CERTIFICATIONS[number] | null>(null);
   const [mutationError, setMutationError] = useState<string | null>(null);
 
   const filters = useMemo(() => ({
@@ -98,15 +96,14 @@ export default function ManageTechniciansPage() {
     );
   };
 
-  const handleApprove = async (id: string, techName: string) => {
+  const run = async (id: string, action: () => Promise<unknown>, done: string) => {
     setMutationError(null);
     setBusyId(id);
     try {
-      await updateTechnician(id, { status: 'active' });
-      await createMembership({ technicianId: id });
-      success(`${techName} approved — membership created and confirmation sent.`);
+      await action();
+      success(done);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Approval failed';
+      const message = err instanceof Error ? err.message : 'The change could not be saved.';
       setMutationError(message);
       toastError(message);
     } finally {
@@ -114,64 +111,44 @@ export default function ManageTechniciansPage() {
     }
   };
 
-  const handleReactivate = async (id: string, techName: string) => {
-    setMutationError(null);
-    setBusyId(id);
-    try {
-      await updateTechnician(id, { status: 'active' });
-      success(`${techName} reactivated.`);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Status update failed';
-      setMutationError(message);
-      toastError(message);
-    } finally {
-      setBusyId(null);
-    }
+  const handleGrantMembership = async ({ id, name, status }: Technician) => {
+    if (!(await confirm({
+      title: `Grant ${name} a membership?`,
+      description: `This creates an active HEVACRAZ membership for ${name}, valid through 31 December ${new Date().getFullYear()}, and emails them if they have an address on file.${
+        status === 'active' ? '' : ` Their registry status will also change from ${status} to active.`}`,
+      confirmLabel: 'Grant membership',
+      variant: status === 'suspended' ? 'warning' : 'default',
+    }))) return;
+    await run(id, () => createMembership({ technicianId: id, activateTechnician: true }), `Membership granted to ${name}.`);
   };
 
-  const handleSuspend = (id: string) => {
-    setSuspendTargetId(id);
+  const handleReactivate = async ({ id, name }: Technician) => {
+    if (!(await confirm({
+      title: `Reactivate ${name}?`,
+      description: `${name} will verify as active on the public registry again.`,
+      confirmLabel: 'Reactivate',
+    }))) return;
+    await run(id, () => updateTechnician(id, { status: 'active' }), `${name} reactivated.`);
   };
 
-  const confirmSuspend = async () => {
-    if (!suspendTargetId) return;
-    const id = suspendTargetId;
-    const techName = filteredTechnicians.find((t) => t.id === id)?.name ?? 'Technician';
-    setSuspendTargetId(null);
-    setMutationError(null);
-    setBusyId(id);
-    try {
-      await updateTechnician(id, { status: 'suspended' });
-      success(`${techName} suspended.`);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Status update failed';
-      setMutationError(message);
-      toastError(message);
-    } finally {
-      setBusyId(null);
-    }
+  const handleSuspend = async ({ id, name, registrationNumber }: Technician) => {
+    if (!(await confirm({
+      title: `Suspend ${name}?`,
+      description: `${name} (${registrationNumber}) will be marked suspended and no longer verify as active on the public registry. You can reactivate them at any time.`,
+      confirmLabel: 'Suspend',
+      variant: 'danger',
+    }))) return;
+    await run(id, () => updateTechnician(id, { status: 'suspended' }), `${name} suspended.`);
   };
 
-  const handleDelete = (id: string) => {
-    setDeleteTargetId(id);
-  };
-
-  const confirmDelete = async () => {
-    if (!deleteTargetId) return;
-    const id = deleteTargetId;
-    setDeleteTargetId(null);
-    setMutationError(null);
-    setBusyId(id);
-    try {
-      await deleteTechnician(id);
-      success('Technician record deleted.');
-    } catch (err) {
-      const message = err instanceof Error ? err.message : 'Delete failed';
-      setMutationError(message);
-      toastError(message);
-    } finally {
-      setBusyId(null);
-    }
+  const handleDelete = async ({ id, name, registrationNumber }: Technician) => {
+    if (!(await confirm({
+      title: `Delete ${name}?`,
+      description: `This permanently removes ${name} (${registrationNumber}) from the registry. It cannot be undone.`,
+      confirmLabel: 'Delete',
+      variant: 'danger',
+    }))) return;
+    await run(id, () => deleteTechnician(id), `${name}'s record was deleted.`);
   };
 
   const exportCSV = async () => {
@@ -188,21 +165,8 @@ export default function ManageTechniciansPage() {
       t.province, t.district, t.status, t.employmentStatus,
       t.employer ?? '', t.contactNumber, t.email ?? '', t.expiryDate,
     ]);
-    const csv = [headers, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `technician-registry-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadCsv(`technician-registry-${new Date().toISOString().split('T')[0]}.csv`, [headers, ...rows]);
     success(`Exported ${all.length} technician records`);
-  };
-
-  const approveCert = (id: string, techName: string, certName: string) => {
-    setPendingCerts(prev => prev.filter(c => c.id !== id));
-    setExamModal(null);
-    success(`Certification approved and issued to ${techName} ${certName}`);
   };
 
   if (techniciansLoading) {
@@ -215,85 +179,17 @@ export default function ManageTechniciansPage() {
 
   return (
     <div className="space-y-6">
-      <ConfirmModal
-        open={deleteTargetId !== null}
-        title="Delete technician record"
-        description="This will permanently remove the technician from the registry. This action cannot be undone."
-        confirmLabel="Delete"
-        variant="danger"
-        onConfirm={confirmDelete}
-        onCancel={() => setDeleteTargetId(null)}
-      />
-
-      <ConfirmModal
-        open={suspendTargetId !== null}
-        title="Suspend technician"
-        description="This immediately marks the technician as suspended — they will no longer verify as active on the public registry. You can reactivate them at any time."
-        confirmLabel="Suspend"
-        variant="danger"
-        onConfirm={confirmSuspend}
-        onCancel={() => setSuspendTargetId(null)}
-      />
+      {dialog}
 
       {mutationError && (
         <div className="p-3 text-sm text-red-700 bg-red-50 border border-red-200">{mutationError}</div>
       )}
 
-      {/* Exam Detail Modal */}
-      {examModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="bg-white shadow-xl w-full max-w-md">
-            <div className="flex items-center justify-between p-6 border-b border-gray-100">
-              <div>
-                <h3 className="font-bold text-gray-900">Exam Submission</h3>
-                <p className="text-sm text-gray-500 mt-0.5">{examModal.tech}</p>
-              </div>
-              <button onClick={() => setExamModal(null)} className="p-1 hover:bg-gray-100 transition-colors">
-                <X className="h-5 w-5 text-gray-500" />
-              </button>
-            </div>
-            <div className="p-6 space-y-4">
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Certification</p>
-                <p className="font-semibold text-gray-900">{examModal.cert}</p>
-              </div>
-              <div className="flex gap-6">
-                <div>
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Submitted</p>
-                  <p className="font-semibold text-gray-900">{examModal.date}</p>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Score</p>
-                  <p className="font-bold text-green-600 text-lg">{examModal.score}</p>
-                </div>
-              </div>
-              <div>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Examiner Notes</p>
-                <p className="text-sm text-gray-700 leading-relaxed">{examModal.details}</p>
-              </div>
-            </div>
-            <div className="flex gap-3 p-6 border-t border-gray-100">
-              <button
-                onClick={() => setExamModal(null)}
-                className="flex-1 px-4 py-2 text-sm font-bold border border-gray-200 hover:bg-gray-50 transition-colors"
-              >
-                Close
-              </button>
-              <button
-                onClick={() => approveCert(examModal.id, examModal.tech, examModal.cert)}
-                className="flex-1 px-4 py-2 text-sm font-bold bg-gray-900 text-white hover:bg-blue-600 transition-colors"
-              >
-                Approve & Issue
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Program Administration</h1>
-          <p className="text-gray-500 mt-1">Verify credentials, approve certifications, and manage the national registry</p>
+          <p className="text-gray-500 mt-1">Grant memberships, suspend or remove records, and export the national registry. Certificate requests are handled under Certifications.</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -313,31 +209,10 @@ export default function ManageTechniciansPage() {
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-gray-200 bg-white -2xl overflow-hidden">
-        <button
-          onClick={() => setActiveTab('technicians')}
-          className={`px-8 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'technicians'
-              ? 'border-[#5A7D5A] text-[#5A7D5A] bg-[#5A7D5A]/5'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-            }`}
-        >
-          National RAC Technician Verification and Competency Registry
-        </button>
-        <button
-          onClick={() => setActiveTab('certifications')}
-          className={`px-8 py-4 text-sm font-bold transition-all border-b-2 ${activeTab === 'certifications'
-              ? 'border-[#5A7D5A] text-[#5A7D5A] bg-[#5A7D5A]/5'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-            }`}
-        >
-          Certification Approvals
-          <span className="ml-2 px-2 py-0.5 rounded-full bg-[#5A7D5A]/10 text-[#5A7D5A] text-[10px]">3 New</span>
-        </button>
-      </div>
+      <p className="text-sm">
+        <Link href="/certifications" className="font-semibold text-blue-700 hover:underline">Go to certificate requests</Link>
+      </p>
 
-      {activeTab === 'technicians' ? (
-        <>
           {/* Province summary */}
           {provinceStats.length > 0 && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -414,94 +289,59 @@ export default function ManageTechniciansPage() {
 
           {/* Technician List */}
           <div className="bg-white border border-gray-200 shadow-sm overflow-hidden">
-            <div className="divide-y divide-gray-200">
-              {filteredTechnicians.map((technician) => (
-                <div key={technician.id} className="p-6 hover:bg-gray-50 transition-colors">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-bold text-gray-900">{technician.name}</h3>
-                        {getStatusBadge(technician.status)}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-semibold text-gray-500 uppercase tracking-tight">
-                        <div className="flex items-center gap-1">
-                          <span className="text-gray-400">REG:</span>
-                          <span className="text-gray-900">{technician.registrationNumber}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-gray-400">FIELD:</span>
-                          <span className="text-gray-900">{technician.specialization}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-gray-400">EXP:</span>
-                          <span className="text-gray-900">{technician.expiryDate}</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <span className="text-gray-400">MEMBERSHIP:</span>
-                          {membershipByTechnicianId.get(technician.id) ? (
-                            <span className={
-                              membershipByTechnicianId.get(technician.id)?.status === 'active'
-                                ? 'text-emerald-700'
-                                : 'text-gray-500'
-                            }>
-                              {membershipByTechnicianId.get(technician.id)?.status} ({membershipByTechnicianId.get(technician.id)?.membershipNumber})
-                            </span>
-                          ) : (
-                            <span className="text-gray-400 normal-case">None</span>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">
+                    {['Technician', 'Sub-sector', 'Status', 'Membership', 'Expires', 'Actions'].map((h) => (
+                      <th key={h} scope="col" className="px-4 py-3">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {filteredTechnicians.map((technician) => {
+                    const membership = membershipByTechnicianId.get(technician.id);
+                    const busy = busyId === technician.id;
+                    return (
+                      <tr key={technician.id} className="hover:bg-gray-50">
+                        <td className="px-4 py-2.5">
+                          <Link href={`/technician-registry/${technician.id}`} className="font-semibold text-blue-700 hover:underline">{technician.name}</Link>
+                          <span className="block text-xs text-gray-600">{technician.registrationNumber} · {technician.province}</span>
+                        </td>
+                        <td className="px-4 py-2.5 text-gray-700">{technician.specialization}</td>
+                        <td className="px-4 py-2.5"><span className="inline-flex">{getStatusBadge(technician.status)}</span></td>
+                        <td className="px-4 py-2.5 text-gray-700">
+                          {membership ? <><span className="capitalize">{membership.status}</span><span className="block text-xs text-gray-600">{membership.membershipNumber}</span></> : 'None'}
+                        </td>
+                        <td className="px-4 py-2.5 whitespace-nowrap text-gray-700">{formatDay(technician.expiryDate)}</td>
+                        <td className="px-4 py-2.5">
+                          {canReview && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              {membership?.status !== 'active' && (
+                                <button type="button" onClick={() => void handleGrantMembership(technician)} disabled={busy} className={`${ROW_ACTION} border-green-300 text-green-800 hover:bg-green-50`}>
+                                  Grant membership
+                                </button>
+                              )}
+                              {technician.status === 'active' ? (
+                                <button type="button" onClick={() => void handleSuspend(technician)} disabled={busy} className={`${ROW_ACTION} border-amber-300 text-amber-900 hover:bg-amber-50`}>
+                                  Suspend
+                                </button>
+                              ) : technician.status !== 'pending' && (
+                                <button type="button" onClick={() => void handleReactivate(technician)} disabled={busy} className={`${ROW_ACTION} border-gray-300 text-gray-800 hover:bg-gray-50`}>
+                                  Reactivate
+                                </button>
+                              )}
+                              <button type="button" onClick={() => void handleDelete(technician)} disabled={busy} className={`${ROW_ACTION} border-red-200 text-red-700 hover:bg-red-50`}>
+                                Delete
+                              </button>
+                            </div>
                           )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => router.push(`/technician-registry/${technician.id}`)}
-                        className="p-2 text-blue-600 hover:bg-blue-50 transition-colors"
-                        title="Edit Profile"
-                      >
-                        <Edit2 className="h-5 w-5" />
-                      </button>
-
-                      {canReview && membershipByTechnicianId.get(technician.id)?.status !== 'active' && (
-                        <button
-                          onClick={() => handleApprove(technician.id, technician.name)}
-                          disabled={busyId === technician.id}
-                          className="px-4 py-2 bg-green-600 text-white hover:bg-green-700 transition-all font-bold text-sm shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Approve and create a HEVACRAZ membership"
-                        >
-                          {busyId === technician.id ? 'Approving…' : 'Approve'}
-                        </button>
-                      )}
-
-                      {canReview && technician.status !== 'pending' && (
-                        <button
-                          onClick={() => technician.status === 'active' ? handleSuspend(technician.id) : handleReactivate(technician.id, technician.name)}
-                          disabled={busyId === technician.id}
-                          className={`p-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${technician.status === 'active'
-                              ? 'text-red-500 hover:bg-red-50'
-                              : 'text-green-500 hover:bg-green-50'
-                            }`}
-                          title={technician.status === 'active' ? 'Suspend' : 'Reactivate'}
-                        >
-                          {technician.status === 'active' ? <XCircle className="h-5 w-5" /> : <CheckCircle className="h-5 w-5" />}
-                        </button>
-                      )}
-
-                      {canReview && (
-                        <button
-                          onClick={() => handleDelete(technician.id)}
-                          disabled={busyId === technician.id}
-                          className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                          title="Delete"
-                        >
-                          <Trash2 className="h-5 w-5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
             {filteredTechnicians.length === 0 && (
               <div className="p-12 text-center">
@@ -514,65 +354,6 @@ export default function ManageTechniciansPage() {
               <Pager page={techniciansPage.page} pageSize={techniciansPage.pageSize} total={techniciansPage.total} onPage={setPage} />
             )}
           </div>
-        </>
-      ) : (
-        <div className="space-y-6">
-          <div className="bg-white border border-gray-200 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-              <h2 className="font-bold text-gray-900 uppercase text-xs tracking-widest">Pending Certification Reviews</h2>
-              <div className="text-xs font-bold text-blue-600">3 assessments awaiting verifier</div>
-            </div>
-            <div className="divide-y divide-gray-100">
-              {pendingCerts.length === 0 ? (
-                <div className="p-12 text-center">
-                  <CheckCircle className="mx-auto h-10 w-10 text-green-400 mb-3" />
-                  <p className="font-semibold text-gray-700">All certifications reviewed</p>
-                  <p className="text-sm text-gray-400 mt-1">No pending exam submissions</p>
-                </div>
-              ) : pendingCerts.map((item) => (
-                <div key={item.id} className="p-6 hover:bg-gray-50 transition-colors flex items-center justify-between">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-gray-900">{item.tech}</h3>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-bold">EXAM SUBMISSION</span>
-                    </div>
-                    <p className="text-sm font-medium text-gray-500">{item.cert}</p>
-                    <div className="flex items-center gap-4 text-[10px] font-bold text-gray-400 uppercase tracking-tighter">
-                      <span>Submitted: {item.date}</span>
-                      <span className="text-green-600">Score: {item.score}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => setExamModal(item)}
-                      className="px-4 py-2 text-sm font-bold border border-gray-200 hover:bg-white transition-colors flex items-center gap-1.5"
-                    >
-                      <Eye className="h-4 w-4" />
-                      View Exam
-                    </button>
-                    <button
-                      onClick={() => approveCert(item.id, item.tech, item.cert)}
-                      className="px-4 py-2 text-sm font-bold bg-gray-900 text-white hover:bg-blue-600 transition-colors"
-                    >
-                      Approve & Issue
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-amber-50 border border-amber-200 p-6 flex items-start gap-4">
-            <div className="bg-amber-100 p-2 ">
-              <Clock className="h-6 w-6 text-amber-600" />
-            </div>
-            <div>
-              <h4 className="font-bold text-amber-900">Compliance Deadline Approaching</h4>
-              <p className="text-sm text-amber-700 mt-1">There are 12 technicians whose GWP certifications expire in the next 30 days. Auto-notifications have been queued for dispatch.</p>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

@@ -29,7 +29,10 @@ export function periodStart(period: CompliancePeriod, now: number): number | nul
 
 export interface ComplianceKpis {
   approvedKg: number;
+  /** Covers only the gases with a known GWP; the rest are listed in `unknownGwp`. */
   gwpImpactTonnes: number;
+  /** Approved gas the catalogue has no GWP for, so it is missing from the impact figure. */
+  unknownGwp: Array<{ gas: string; kg: number }>;
   naturalSharePct: number;
   /** Reorders waiting for review right now, whatever the period. */
   pendingReviewCount: number;
@@ -53,15 +56,19 @@ export function summarizeReorderTotals(
   let approvedKg = 0;
   let gwpImpact = 0;
   let naturalKg = 0;
+  const unknown = new Map<string, number>();
   for (const group of groups) {
     if (group.status !== 'approved' || !Number.isFinite(group.quantityKg)) continue;
     approvedKg += group.quantityKg;
-    gwpImpact += (group.quantityKg * (input.gwpOf(group.gasType) ?? 0)) / 1000;
+    const gwp = input.gwpOf(group.gasType);
+    if (gwp === undefined) unknown.set(group.gasType, (unknown.get(group.gasType) ?? 0) + group.quantityKg);
+    else gwpImpact += (group.quantityKg * gwp) / 1000;
     if (input.naturalGases.has(group.gasType)) naturalKg += group.quantityKg;
   }
   return {
     approvedKg: Math.round(approvedKg),
     gwpImpactTonnes: Math.round(gwpImpact),
+    unknownGwp: [...unknown].map(([gas, kg]) => ({ gas, kg: Math.round(kg * 10) / 10 })).sort((a, b) => b.kg - a.kg),
     naturalSharePct: approvedKg > 0 ? Math.round((naturalKg / approvedKg) * 100) : 0,
     pendingReviewCount: input.pendingReviewCount,
   };

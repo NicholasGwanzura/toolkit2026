@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 const SIZE_CLASSES: Record<ModalSize, string> = {
   sm: 'max-w-md',
@@ -39,21 +42,53 @@ export function Modal({
   bodyClassName,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Callers pass a new inline onClose on every render. Keeping it in a ref means the
+  // effect below only runs when the dialog opens or closes, so typing keeps focus.
+  const onCloseRef = useRef(onClose);
+  const titleId = useId();
+  const descriptionId = useId();
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      const panel = panelRef.current;
+      if (event.key !== 'Tab' || !panel) return;
+      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || active === panel || !panel.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !panel.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener('keydown', onKeyDown);
-    panelRef.current?.focus();
+    // Leave focus alone if a field inside already took it (autoFocus).
+    if (!panelRef.current?.contains(document.activeElement)) panelRef.current?.focus();
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -62,8 +97,8 @@ export function Modal({
       className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="modal-title"
-      aria-describedby={description ? 'modal-description' : undefined}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
     >
       <div className="absolute inset-0 bg-[#1C1917]/50 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
@@ -82,8 +117,8 @@ export function Modal({
             </span>
           )}
           <div className="min-w-0 flex-1">
-            <h2 id="modal-title" className="text-lg font-bold tracking-tight text-[#1C1917]">{title}</h2>
-            {description && <p id="modal-description" className="mt-1 text-sm leading-6 text-[#78716C]">{description}</p>}
+            <h2 id={titleId} className="text-lg font-bold tracking-tight text-[#1C1917]">{title}</h2>
+            {description && <p id={descriptionId} className="mt-1 text-sm leading-6 text-[#78716C]">{description}</p>}
           </div>
           <button
             type="button"

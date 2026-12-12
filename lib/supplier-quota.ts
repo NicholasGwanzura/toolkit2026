@@ -32,6 +32,15 @@ export function quotaUsage(input: {
   return { salesKg, quotaKg, usagePercent, status };
 }
 
+/**
+ * A supplier's own sales. Ledger rows are tied to the supplier by email: sales a vendor logs carry
+ * no `supplierId`, so matching on it reports nothing sold.
+ */
+export function salesForSupplier<T extends { supplierEmail: string; direction: string }>(ledger: T[], email: string): T[] {
+  const key = email.trim().toLowerCase();
+  return ledger.filter((entry) => entry.direction === 'sale' && entry.supplierEmail.trim().toLowerCase() === key);
+}
+
 /** A quota an administrator enters: a positive number of kg, or null to clear it. */
 export function parseQuota(value: unknown): { ok: true; value: number | null } | { ok: false; error: string } {
   if (value === null || value === '') return { ok: true, value: null };

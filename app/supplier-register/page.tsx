@@ -6,7 +6,7 @@ import { SignupClosedNotice } from '@/components/marketing/SignupClosedNotice';
 
 export default function SupplierRegisterPage() {
   if (!SELF_SIGNUP_OPEN.supplier) {
-    return <SignupClosedNotice title="Supplier access is invitation-only" accent="#D97706" />;
+    return <SignupClosedNotice title="Supplier access is invitation-only" accent="#B45309" />;
   }
 
   return (
@@ -23,14 +23,14 @@ export default function SupplierRegisterPage() {
           <div className="flex items-start gap-4">
             <div
               className="shrink-0 p-2.5 mt-1 rounded-lg"
-              style={{ backgroundColor: 'rgba(217,119,6,0.10)', color: '#D97706' }}
+              style={{ backgroundColor: 'rgba(180,83,9,0.10)', color: '#B45309' }}
             >
               <Factory className="h-6 w-6" />
             </div>
             <div>
               <p
                 className="text-[11px] font-semibold tracking-[0.22em] uppercase mb-2"
-                style={{ color: '#D97706' }}
+                style={{ color: '#B45309' }}
               >
                 Supplier Registration
               </p>
@@ -43,7 +43,8 @@ export default function SupplierRegisterPage() {
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
                 Submit company details and refrigerant categories. Approved suppliers gain access to
-                the verified-buyer flow, two-step NOU reorders, and the public supplier directory.
+                the verified-buyer flow, reorders approved by HEVACRAZ and then the NOU, and a
+                supplier directory listing.
               </p>
             </div>
           </div>

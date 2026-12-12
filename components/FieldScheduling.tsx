@@ -5,15 +5,18 @@ import { Archive, BellRing, ChevronRight, Pencil, Plus, Search, TimerReset, X } 
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useRouter } from 'next/navigation';
 import { AddEquipmentDialog } from '@/components/AddEquipmentDialog';
+import { Dialog } from '@/components/course-management/Dialog';
+import { findCommonRefrigerant } from '@/lib/common-refrigerants';
 import { useAuth } from '@/lib/auth';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import {
     type EquipmentRecord,
     type EquipmentStatus,
     type PredictiveAlert,
+    JobTypeLabels,
+    type JobType,
 } from '@/types/index';
 import { DEFAULT_PLANNER_SAFETY_CHECKLIST } from '@/constants/job-planner';
-import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
 import { archiveEquipmentRecord, useEquipmentRecords, usePlannerJobs, createPlannerJob } from '@/lib/api';
 
 type ViewScope = 'own' | 'fleet';
@@ -29,9 +32,15 @@ function statusStyles(status: EquipmentStatus) {
     }
 }
 
-async function seedPlannerJob(record: EquipmentRecord) {
+interface ServiceBooking {
+    scheduledDate: string;
+    location: string;
+    jobType: JobType;
+}
+
+async function seedPlannerJob(record: EquipmentRecord, booking: ServiceBooking) {
     // Never guess a refrigerant: a wrong safety class would put the wrong checklist on the job.
-    const refrigerantClass = REFRIGERANT_REFERENCE[record.refrigerantType]?.ashraeSafetyClass ?? record.ashraeSafetyClass;
+    const refrigerantClass = findCommonRefrigerant(record.refrigerantType)?.safetyClass ?? record.ashraeSafetyClass;
     if (!refrigerantClass) {
         throw new Error(`${record.equipmentId} has no refrigerant safety class. Add one before scheduling.`);
     }
@@ -39,13 +48,13 @@ async function seedPlannerJob(record: EquipmentRecord) {
         clientId: record.id,
         clientName: record.clientName,
         equipmentId: record.equipmentId,
-        location: record.province,
+        location: booking.location,
         province: record.province,
-        jobType: 'COLD_ROOM',
+        jobType: booking.jobType,
         refrigerantClass,
         ...(record.refrigerantId ? { refrigerantId: record.refrigerantId, refrigerantType: record.refrigerantType } : {}),
         status: 'scheduled',
-        scheduledDate: record.nextServiceDue,
+        scheduledDate: booking.scheduledDate,
         preJobChecklistComplete: false,
         checklistItems: DEFAULT_PLANNER_SAFETY_CHECKLIST.map(item => ({ ...item, completed: false })),
         notes: `Scheduled from ${record.equipmentId} predictive maintenance alert.`,
@@ -66,6 +75,8 @@ export default function FieldScheduling() {
     const [message, setMessage] = useState('');
     const [schedulingId, setSchedulingId] = useState<string | null>(null);
     const [adding, setAdding] = useState(false);
+    const [booking, setBooking] = useState<(ServiceBooking & { record: EquipmentRecord }) | null>(null);
+    const [bookingError, setBookingError] = useState('');
     const [editing, setEditing] = useState<EquipmentRecord | null>(null);
     const [archiving, setArchiving] = useState<EquipmentRecord | null>(null);
     const isAdmin = session?.role === 'org_admin';
@@ -132,13 +143,23 @@ export default function FieldScheduling() {
             return;
         }
 
+        setBookingError('');
+        setBooking({ record, scheduledDate: record.nextServiceDue, location: record.province, jobType: 'COLD_ROOM' });
+    };
+
+    const confirmBooking = async (event: React.FormEvent) => {
+        event.preventDefault();
+        if (!booking || schedulingId) return;
+        const { record, ...details } = booking;
         setSchedulingId(record.id);
+        setBookingError('');
         try {
-            await seedPlannerJob(record);
+            await seedPlannerJob(record, details);
+            setBooking(null);
             setMessage(`Scheduled a planner job from ${record.equipmentId}.`);
             router.push('/field-operations?tab=planner');
         } catch (err) {
-            setMessage(err instanceof Error ? err.message : 'Failed to schedule the planner job.');
+            setBookingError(err instanceof Error ? err.message : 'Failed to schedule the planner job.');
         } finally {
             setSchedulingId(null);
         }
@@ -168,6 +189,31 @@ export default function FieldScheduling() {
         <div className="space-y-6">
             {adding && <AddEquipmentDialog onClose={() => setAdding(false)} onSaved={(id) => { setAdding(false); setMessage(`${id} added to the register.`); }} />}
             {editing && <AddEquipmentDialog key={editing.id} record={editing} onClose={() => setEditing(null)} onSaved={(id) => { setEditing(null); setSelectedRecord(null); setMessage(`${id} updated.`); }} />}
+            <Dialog isOpen={booking !== null} onOpenChange={(open) => { if (!open && !schedulingId) setBooking(null); }} title={`Schedule service for ${booking?.record.equipmentId ?? ''}`} description={booking?.record.clientName}>
+                {booking && (
+                    <form onSubmit={(event) => void confirmBooking(event)} className="space-y-4">
+                        <label className="block text-sm font-semibold text-gray-700">
+                            Date
+                            <input type="date" required value={booking.scheduledDate} onChange={event => setBooking({ ...booking, scheduledDate: event.target.value })} className="mt-1 min-h-11 w-full rounded-lg border border-gray-200 px-3 text-sm font-normal" />
+                        </label>
+                        <label className="block text-sm font-semibold text-gray-700">
+                            Site address
+                            <input required value={booking.location} onChange={event => setBooking({ ...booking, location: event.target.value })} className="mt-1 min-h-11 w-full rounded-lg border border-gray-200 px-3 text-sm font-normal" />
+                        </label>
+                        <label className="block text-sm font-semibold text-gray-700">
+                            Job type
+                            <select value={booking.jobType} onChange={event => setBooking({ ...booking, jobType: event.target.value as JobType })} className="mt-1 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm font-normal">
+                                {(Object.keys(JobTypeLabels) as JobType[]).map(type => <option key={type} value={type}>{JobTypeLabels[type]}</option>)}
+                            </select>
+                        </label>
+                        {bookingError && <p role="alert" className="text-sm font-medium text-rose-700">{bookingError}</p>}
+                        <div className="flex justify-end gap-2">
+                            <button type="button" onClick={() => setBooking(null)} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800">Cancel</button>
+                            <button type="submit" disabled={schedulingId !== null} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{schedulingId ? 'Scheduling…' : 'Create job'}</button>
+                        </div>
+                    </form>
+                )}
+            </Dialog>
             <ConfirmModal
                 open={archiving !== null}
                 variant="warning"
@@ -184,24 +230,25 @@ export default function FieldScheduling() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {records.length > 0 && <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {stats.filter(stat => stat.label !== 'Total Equipment').map(stat => (
                     <div key={stat.label} className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
                         <p className="text-sm font-semibold text-gray-500">{stat.label}</p>
                         <p className="mt-3 text-3xl font-bold text-gray-900">{stat.value}</p>
                     </div>
                 ))}
-            </div>
+            </div>}
 
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                 <div className="space-y-6 xl:col-span-8">
+                    {records.length > 0 && (
                     <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
                             <div className="md:col-span-2">
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-500">Search</label>
+                                <label htmlFor="eq-search" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-600">Search</label>
                                 <div className="relative">
                                     <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-                                    <input
+                                    <input id="eq-search"
                                         type="text"
                                         placeholder="Search client, ID, or province..."
                                         value={searchTerm}
@@ -211,8 +258,8 @@ export default function FieldScheduling() {
                                 </div>
                             </div>
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-500">Status</label>
-                                <select
+                                <label htmlFor="eq-status" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-600">Status</label>
+                                <select id="eq-status"
                                     value={statusFilter}
                                     onChange={event => setStatusFilter(event.target.value as EquipmentStatus | '')}
                                     className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-300 focus:bg-white"
@@ -240,8 +287,8 @@ export default function FieldScheduling() {
 
                         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-500">Province</label>
-                                <select
+                                <label htmlFor="eq-province" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-600">Province</label>
+                                <select id="eq-province"
                                     value={provinceFilter}
                                     onChange={event => setProvinceFilter(event.target.value)}
                                     className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-300 focus:bg-white"
@@ -255,8 +302,8 @@ export default function FieldScheduling() {
                                 </select>
                             </div>
                             <div>
-                                <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-500">Refrigerant</label>
-                                <select
+                                <label htmlFor="eq-gas" className="mb-2 block text-xs font-semibold uppercase tracking-wide text-gray-600">Refrigerant</label>
+                                <select id="eq-gas"
                                     value={refrigerantFilter}
                                     onChange={event => setRefrigerantFilter(event.target.value)}
                                     className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 outline-none transition focus:border-blue-300 focus:bg-white"
@@ -271,6 +318,7 @@ export default function FieldScheduling() {
                             </div>
                         </div>
                     </div>
+                    )}
 
                     <div className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
@@ -287,30 +335,30 @@ export default function FieldScheduling() {
                             <table className="min-w-full divide-y divide-gray-200">
                                 <thead className="bg-gray-50">
                                     <tr>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Equipment ID</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Client</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Refrigerant</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Last Service</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Next Due</th>
-                                        <th className="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
-                                        <th className="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
+                                        <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Equipment ID</th>
+                                        <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Client</th>
+                                        <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Refrigerant</th>
+                                        <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Last Service</th>
+                                        <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Next Due</th>
+                                        <th className="px-3 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Status</th>
+                                        <th className="sticky right-0 bg-gray-50 px-3 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-100 bg-white">
                                     {filteredRecords.map(record => (
                                         <tr key={record.id} className="hover:bg-gray-50/80">
-                                            <td className="px-5 py-4 text-sm font-semibold text-gray-900">{record.equipmentId}</td>
-                                            <td className="px-5 py-4 text-sm text-gray-700">{record.clientName}</td>
-                                            <td className="px-5 py-4 text-sm text-gray-700">{record.refrigerantType}</td>
-                                            <td className="px-5 py-4 text-sm text-gray-700">{record.lastServiceDate}</td>
-                                            <td className="px-5 py-4 text-sm text-gray-700">{record.nextServiceDue}</td>
-                                            <td className="px-5 py-4">
+                                            <td className="px-3 py-4 text-sm font-semibold text-gray-900">{record.equipmentId}</td>
+                                            <td className="px-3 py-4 text-sm text-gray-700">{record.clientName}</td>
+                                            <td className="px-3 py-4 text-sm text-gray-700">{record.refrigerantType}</td>
+                                            <td className="px-3 py-4 text-sm text-gray-700">{record.lastServiceDate}</td>
+                                            <td className="px-3 py-4 text-sm text-gray-700">{record.nextServiceDue}</td>
+                                            <td className="px-3 py-4">
                                                 <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide ${statusStyles(record.status)}`}>
                                                     {record.status}
                                                 </span>
                                             </td>
-                                            <td className="px-5 py-4">
-                                                <div className="flex justify-end gap-2">
+                                            <td className="sticky right-0 bg-white px-3 py-4">
+                                                <div className="flex min-w-[9rem] flex-wrap justify-end gap-2">
                                                     <button
                                                         type="button"
                                                         onClick={() => handleScheduleService(record)}
@@ -325,7 +373,7 @@ export default function FieldScheduling() {
                                                         onClick={() => handleViewHistory(record)}
                                                         className="inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
                                                     >
-                                                        View History
+                                                        History
                                                         <ChevronRight className="h-3.5 w-3.5" />
                                                     </button>
                                                     <button type="button" onClick={() => setEditing(record)} aria-label={`Edit ${record.equipmentId}`} title="Edit" className="inline-flex items-center rounded-lg border border-gray-200 bg-white p-2 text-gray-700 transition hover:bg-gray-50">

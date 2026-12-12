@@ -1,4 +1,5 @@
 import type { ComponentType, SVGProps } from 'react';
+import { USER_ROLE_NAMES } from '@/lib/user-role-options';
 import {
     AlertTriangle,
     Award,
@@ -74,15 +75,16 @@ export const NAV_SECTIONS: NavSection[] = [
         // Always open: the same tools, in the same order, as the toolkit page.
         items: [
             { name: 'Commercial Refrigeration Digital Technical Toolkit', href: '/dashboard', icon: LayoutDashboard, roles: ['technician', 'contractor'] },
-            { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
+            { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['trainer', 'lecturer', 'vendor', 'student'] },
             { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['technician', 'contractor'] },
             { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['technician', 'contractor'] },
             { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
             { name: 'Commercial Refrigeration Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['technician', 'contractor'] },
-            { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
+            { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['technician', 'contractor', 'student'] },
+            { name: 'Training Sessions', href: '/learn', icon: BookOpen, roles: ['trainer', 'lecturer'] },
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student'] },
             { name: 'Safety Center', href: '/safety-center', icon: LifeBuoy, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
-            { name: 'Emergency Mode', href: '/emergency-mode', icon: Siren, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
+            { name: 'Emergency Guide', href: '/emergency-mode', icon: Siren, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
             { name: 'WhatGas + Risk Engine', href: '/whatgas', icon: FlaskConical, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
             { name: 'Resources', href: '/resources', icon: Library, roles: ['technician', 'contractor', 'trainer', 'lecturer'] },
         ],
@@ -128,16 +130,61 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
+        // Every queue that can have something waiting, in one place at the top.
         label: 'Reviews',
         items: [
-            { name: 'NOU Dashboard', href: '/nou-dashboard', icon: Landmark, roles: ['org_admin'], badge: 'reorderReviews' },
-            { name: 'Course Approvals', href: '/learn/approvals', icon: ClipboardCheck, roles: ['org_admin'], badge: 'courseApprovals' },
+            { name: 'Applications', href: '/admin/applications', icon: Inbox, roles: ['org_admin'], badge: 'applications' },
+            { name: 'Reorder Approvals', href: '/suppliers/approvals', icon: Stamp, roles: ['org_admin'], badge: 'reorderReviews' },
             { name: 'COC Requests', href: '/admin/coc-requests', icon: FileText, roles: ['org_admin'], badge: 'cocRequests' },
+            { name: 'Certificate Requests', href: '/certifications', icon: Award, roles: ['org_admin'], badge: 'certificateRequests' },
+            { name: 'Course Approvals', href: '/learn/approvals', icon: ClipboardCheck, roles: ['org_admin'], badge: 'courseApprovals' },
+            { name: 'Supplier Compliance', href: '/supplier-compliance', icon: FileCheck, roles: ['org_admin'], badge: 'supplierCompliance' },
             { name: 'Accidents', href: '/admin/accidents', icon: AlertTriangle, roles: ['org_admin'], badge: 'openAccidents' },
+            { name: 'Reward Requests', href: '/rewards', icon: Gift, roles: ['org_admin'], badge: 'rewardRequests' },
+            { name: 'Email Log', href: '/admin/email-log', icon: Mail, roles: ['org_admin'], badge: 'emailProblems' },
         ],
     },
     {
-        label: 'Operations & Tools',
+        label: 'People',
+        items: [
+            { name: 'System Users', href: '/admin/users', icon: UserCog, roles: ['org_admin'] },
+            { name: 'Technician Applicants', href: '/admin/applicants', icon: ClipboardList, roles: ['org_admin'] },
+            { name: 'Invites', href: '/admin/invites', icon: Send, roles: ['org_admin'] },
+            { name: 'Contractors', href: '/admin/contractors', icon: HardHat, roles: ['org_admin'] },
+            { name: 'Student Directory', href: '/admin/students', icon: GraduationCap, roles: ['org_admin'] },
+        ],
+    },
+    {
+        label: 'Registry',
+        items: [
+            { name: 'Technician Registry', href: '/technician-registry', icon: Users, roles: ['org_admin'] },
+            { name: 'Registry Administration', href: '/technician-registry/manage', icon: UserCheck, roles: ['org_admin'] },
+            { name: 'Memberships', href: '/admin/memberships', icon: Contact, roles: ['org_admin'] },
+            { name: 'Public Verification Portal', href: '/certificate-verification', icon: BadgeCheck, roles: ['org_admin'] },
+        ],
+    },
+    {
+        label: 'Suppliers',
+        items: [
+            { name: 'Supplier Management', href: '/suppliers', icon: Factory, roles: ['org_admin'] },
+            { name: 'Invite Supplier', href: '/admin/suppliers/add', icon: UserPlus, roles: ['org_admin'] },
+            { name: 'New Gas Reorder', href: '/suppliers/reorder', icon: PackagePlus, roles: ['org_admin'] },
+            { name: 'Verify Buyer', href: '/suppliers/verify-buyer', icon: UserCheck, roles: ['org_admin'] },
+        ],
+    },
+    {
+        label: 'Reporting & System',
+        items: [
+            { name: 'Reporting', href: '/admin/reporting', icon: BarChart3, roles: ['org_admin'] },
+            { name: 'NOU Dashboard', href: '/nou-dashboard', icon: Landmark, roles: ['org_admin'] },
+            { name: 'Refrigerant Analytics', href: '/admin/refrigerant-analytics', icon: LineChart, roles: ['org_admin'] },
+            { name: 'Catalogue Sync', href: '/admin/refrigerants', icon: RefreshCcw, roles: ['org_admin'] },
+            { name: 'Audit Trail', href: '/admin/audit-trail', icon: History, roles: ['org_admin'] },
+        ],
+    },
+    {
+        // Field technicians' own tools, last because administrators rarely need them.
+        label: 'Field Tools',
         items: [
             { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['org_admin'] },
             { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['org_admin'] },
@@ -148,48 +195,6 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['org_admin'] },
             { name: 'Safety Center', href: '/safety-center', icon: LifeBuoy, roles: ['org_admin'] },
             { name: 'WhatGas + Risk Engine', href: '/whatgas', icon: FlaskConical, roles: ['org_admin'] },
-        ],
-    },
-    {
-        label: 'Suppliers',
-        items: [
-            { name: 'Supplier Management', href: '/suppliers', icon: Factory, roles: ['org_admin'] },
-            { name: 'Invite Supplier', href: '/admin/suppliers/add', icon: UserPlus, roles: ['org_admin'] },
-            { name: 'Supplier Compliance', href: '/supplier-compliance', icon: FileCheck, roles: ['org_admin'], badge: 'supplierCompliance' },
-            { name: 'Gas Reorders', href: '/suppliers/reorder', icon: PackagePlus, roles: ['org_admin'] },
-            { name: 'Verify Buyer', href: '/suppliers/verify-buyer', icon: UserCheck, roles: ['org_admin'] },
-            { name: 'Supplier Approvals', href: '/suppliers/approvals', icon: Stamp, roles: ['org_admin'] },
-        ],
-    },
-    {
-        label: 'People',
-        items: [
-            { name: 'System Users', href: '/admin/users', icon: UserCog, roles: ['org_admin'] },
-            { name: 'Applications', href: '/admin/applications', icon: Inbox, roles: ['org_admin'], badge: 'applications' },
-            { name: 'Applicants', href: '/admin/applicants', icon: ClipboardList, roles: ['org_admin'] },
-            { name: 'Invites', href: '/admin/invites', icon: Send, roles: ['org_admin'] },
-            { name: 'Contractors', href: '/admin/contractors', icon: HardHat, roles: ['org_admin'] },
-            { name: 'Student Directory', href: '/admin/students', icon: GraduationCap, roles: ['org_admin'] },
-        ],
-    },
-    {
-        label: 'Registry',
-        items: [
-            { name: 'Technician Registry', href: '/technician-registry', icon: Users, roles: ['org_admin'] },
-            { name: 'Certifications', href: '/certifications', icon: Award, roles: ['org_admin'], badge: 'certificateRequests' },
-            { name: 'Public Verification Portal', href: '/certificate-verification', icon: BadgeCheck, roles: ['org_admin'] },
-            { name: 'Memberships', href: '/admin/memberships', icon: Contact, roles: ['org_admin'] },
-            { name: 'Rewards', href: '/rewards', icon: Gift, roles: ['org_admin'], badge: 'rewardRequests' },
-        ],
-    },
-    {
-        label: 'Reporting & System',
-        items: [
-            { name: 'Reporting', href: '/admin/reporting', icon: BarChart3, roles: ['org_admin'] },
-            { name: 'Refrigerant Analytics', href: '/admin/refrigerant-analytics', icon: LineChart, roles: ['org_admin'] },
-            { name: 'Refrigerant Sync', href: '/admin/refrigerants', icon: RefreshCcw, roles: ['org_admin'] },
-            { name: 'Email Log', href: '/admin/email-log', icon: Mail, roles: ['org_admin'], badge: 'emailProblems' },
-            { name: 'Audit Trail', href: '/admin/audit-trail', icon: History, roles: ['org_admin'] },
         ],
     },
 ];
@@ -209,5 +214,9 @@ export function activeHref(items: NavItem[], pathname: string): string | null {
     return best;
 }
 
-/** Emergency Mode is for people working on site or teaching it: not suppliers, and not admin oversight. */
-export const showsEmergencyMode = (role: string) => role !== 'org_admin' && role !== 'vendor';
+/** Emergency Mode is for people working on site or teaching it: not suppliers, and not oversight roles. */
+export const showsEmergencyMode = (role: string) => !['org_admin', 'vendor', 'nou_officer'].includes(role);
+
+/** The role as people read it. Suppliers are called suppliers everywhere in the menus. */
+export const roleName = (role: string) =>
+    role === 'vendor' ? 'Supplier' : USER_ROLE_NAMES[role as keyof typeof USER_ROLE_NAMES] ?? role.replaceAll('_', ' ');

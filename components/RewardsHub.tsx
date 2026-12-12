@@ -134,6 +134,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
   const [search, setSearch] = useState('');
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<RewardRedemption | null>(null);
+  const [fulfilTarget, setFulfilTarget] = useState<RewardRedemption | null>(null);
   const [lookupUserId, setLookupUserId] = useState<string | null>(null);
 
   const counts = useMemo(() => ({
@@ -153,6 +154,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
   const review = async (redemption: RewardRedemption, action: 'approve' | 'reject', notes?: string) => {
     setReviewingId(redemption.id);
     setRejectTarget(null);
+    setFulfilTarget(null);
     try {
       await reviewRewardRedemption(redemption.id, action, notes);
       success(action === 'approve' ? `Fulfilled. ${redemption.userName} has been notified.` : `Rejected. ${redemption.userName} has been notified with your reason.`);
@@ -224,7 +226,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
                   </div>
                   {redemption.status === 'requested' && (
                     <div className="flex shrink-0 gap-2">
-                      <button onClick={() => review(redemption, 'approve')} disabled={reviewingId === redemption.id}
+                      <button onClick={() => setFulfilTarget(redemption)} disabled={reviewingId === redemption.id}
                         className="bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50">Fulfil</button>
                       <button onClick={() => setRejectTarget(redemption)} disabled={reviewingId === redemption.id}
                         className="border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 disabled:opacity-50">Reject</button>
@@ -239,12 +241,22 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
 
       <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
         <h3 className="text-lg font-semibold text-gray-900">Reward catalogue</h3>
-        <p className="text-sm text-gray-500">What people can currently redeem. Changing it needs a code change today.</p>
+        <p className="text-sm text-gray-500">What people can currently redeem.</p>
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           <CatalogueList title="Technician and contractor" items={TECHNICIAN_REWARDS.map(r => ({ id: r.id, title: r.title, sub: r.vendor, points: r.points }))} />
           <CatalogueList title="Supplier" items={VENDOR_REWARDS.map(r => ({ id: r.id, title: r.title, sub: r.detail, points: r.points }))} />
         </div>
       </section>
+
+      {fulfilTarget && (
+        <ConfirmModal
+          title={`Fulfil ${fulfilTarget.rewardTitle}?`}
+          body={`This spends ${fulfilTarget.pointsCost} of ${fulfilTarget.userName}'s points and tells them the reward is fulfilled.`}
+          confirmLabel="Fulfil reward"
+          onConfirm={() => review(fulfilTarget, 'approve')}
+          onCancel={() => setFulfilTarget(null)}
+        />
+      )}
 
       {rejectTarget && (
         <ReasonModal

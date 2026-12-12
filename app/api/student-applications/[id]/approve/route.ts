@@ -5,6 +5,7 @@ import { studentApplications } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { provisionUserFromApplication, ProvisionConflictError } from '@/lib/server/provision-user';
 import { afterApplicationApproved, reviewBlockedReason } from '@/lib/server/application-flow';
+import { studentRegion } from '@/lib/student-region';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   let session;
@@ -31,7 +32,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       email: row.email,
       passwordHash: row.passwordHash,
       role: 'student',
-      region: row.polytech,
+      region: studentRegion(row.surveyData),
     });
   } catch (err) {
     if (err instanceof ProvisionConflictError) {

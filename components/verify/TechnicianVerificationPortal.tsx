@@ -1,118 +1,101 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
-  ArrowLeft,
   Award,
   Calendar,
   CheckCircle,
-  Clock,
   ExternalLink,
   Info,
-  Mail,
   MapPin,
-  Phone,
   Search,
-  Shield,
   ShieldCheck,
   User,
+  XCircle,
 } from 'lucide-react';
 import { CertificateQRCode } from '@/components/CertificateQRCode';
 import { SITE_URL } from '@/lib/site-url';
+import { certificateVerdict, matchTechnicians, technicianVerdict, type VerdictTone } from '@/lib/verification-status';
 import type { CertificateRecord, Technician } from '@/types/index';
 
 type SearchMode = 'registration' | 'name' | 'certificate';
 
-type VerificationResult = {
-  technician: Technician | null;
-  certificate: CertificateRecord | null;
-  matchSource: SearchMode;
+type CertificateLookup = CertificateRecord & { holder?: { status: string; expiryDate: string } | null };
+
+type SearchOutcome =
+  | { kind: 'technicians'; matches: Technician[]; selected: Technician | null }
+  | { kind: 'certificate'; certificate: CertificateLookup }
+  | { kind: 'none' }
+  | { kind: 'error'; message: string };
+
+/** The public API returns at most this many name matches. */
+const MAX_RESULTS = 20;
+
+const VERDICT_STYLES: Record<VerdictTone, { badge: string; panel: string; Icon: typeof CheckCircle }> = {
+  verified: { badge: 'bg-[#3F6B3F] text-white', panel: 'border-emerald-200 bg-emerald-50 text-emerald-900', Icon: CheckCircle },
+  warning: { badge: 'bg-[#92400E] text-white', panel: 'border-amber-200 bg-amber-50 text-amber-900', Icon: AlertCircle },
+  invalid: { badge: 'bg-[#B91C1C] text-white', panel: 'border-red-200 bg-red-50 text-red-900', Icon: XCircle },
 };
 
 function formatDate(value?: string) {
-  if (!value) return 'Not available';
+  if (!value || Number.isNaN(new Date(value).getTime())) return 'Not available';
   return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 function getInitialPortalState() {
   if (typeof window === 'undefined') {
-    return {
-      searchMode: 'registration' as SearchMode,
-      searchQuery: '',
-      verificationToken: '',
-      notFound: false,
-    };
+    return { searchMode: 'registration' as SearchMode, searchQuery: '', verificationToken: '' };
   }
 
   const params = new URLSearchParams(window.location.search);
   const mode = params.get('mode');
-  const query = params.get('q') ?? '';
   const searchMode: SearchMode =
     mode === 'name' || mode === 'certificate' || mode === 'registration' ? mode : 'registration';
 
   return {
     searchMode,
-    searchQuery: query,
+    searchQuery: params.get('q') ?? '',
     verificationToken: params.get('token') ?? '',
-    notFound: false,
   };
 }
 
-function findVerificationResult(
-  query: string,
-  mode: SearchMode,
-  technicians: Technician[],
-  certificateRecords: CertificateRecord[],
-  token?: string | null
-): VerificationResult | null {
-  const normalizedQuery = query.trim().toUpperCase();
-  const normalizedToken = token?.trim().toLowerCase();
+async function readError(response: Response) {
+  const body = await response.json().catch(() => ({})) as { error?: string };
+  return body.error ?? 'Verification is unavailable right now. Try again shortly.';
+}
 
-  if (!normalizedQuery) {
-    return null;
+async function runLookup(query: string, mode: SearchMode, token: string): Promise<SearchOutcome> {
+  try {
+    if (mode === 'certificate') {
+      const params = new URLSearchParams({ q: query.trim(), token: token.trim() });
+      const response = await fetch(`/api/public/certificates?${params}`);
+      if (!response.ok) return { kind: 'error', message: await readError(response) };
+      const [certificate] = await response.json() as CertificateLookup[];
+      return certificate ? { kind: 'certificate', certificate } : { kind: 'none' };
+    }
+    const response = await fetch(`/api/public/technicians?q=${encodeURIComponent(query.trim())}`);
+    if (!response.ok) return { kind: 'error', message: await readError(response) };
+    const matches = matchTechnicians(query, mode, await response.json() as Technician[]);
+    if (matches.length === 0) return { kind: 'none' };
+    return { kind: 'technicians', matches, selected: matches.length === 1 ? matches[0] : null };
+  } catch {
+    return { kind: 'error', message: 'Verification is unavailable right now. Check your connection and try again.' };
   }
+}
 
-  if (mode === 'certificate') {
-    const certificate = certificateRecords.find((item) => {
-      const matchesQuery =
-        item.certificateNumber.toUpperCase() === normalizedQuery ||
-        item.certificateNumber.toUpperCase().includes(normalizedQuery) ||
-        item.verificationToken.toUpperCase() === normalizedQuery;
-
-      const matchesToken = !normalizedToken || item.verificationToken.toLowerCase() === normalizedToken;
-      return matchesQuery && matchesToken;
-    });
-
-    if (!certificate) return null;
-
-    return {
-      technician: technicians.find((item) => item.id === certificate.technicianId) ?? null,
-      certificate,
-      matchSource: mode,
-    };
-  }
-
-  const technician =
-    mode === 'registration'
-      ? technicians.find((item) => item.registrationNumber.toUpperCase() === normalizedQuery) ?? null
-      : technicians.find((item) => item.name.toUpperCase().includes(normalizedQuery)) ?? null;
-
-  if (!technician) {
-    return null;
-  }
-
-  return {
-    technician,
-    certificate:
-      certificateRecords.find((item) => item.technicianId === technician.id && item.status === 'valid') ?? null,
-    matchSource: mode,
-  };
+function VerdictBadge({ tone, label }: { tone: VerdictTone; label: string }) {
+  const { badge, Icon } = VERDICT_STYLES[tone];
+  return (
+    <span className={`inline-flex w-fit items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold ${badge}`}>
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {label}
+    </span>
+  );
 }
 
 interface TechnicianVerificationPortalProps {
-  /** "public" keeps the standalone HEVACRAZ header; "embedded" renders inside the app shell. */
+  /** "public" is the standalone page inside the site layout; "embedded" renders inside the app shell. */
   variant?: 'public' | 'embedded';
   heading?: string;
   description?: string;
@@ -123,201 +106,86 @@ export default function TechnicianVerificationPortal({
   heading = 'Public Verification Portal',
   description = 'Check that a technician is registered, by registration number or name. A HEVACRAZ / CertifyZim training certificate can also be checked by its number or QR share link.',
 }: TechnicianVerificationPortalProps) {
-  const router = useRouter();
   const [initialState] = useState(getInitialPortalState);
   const [searchQuery, setSearchQuery] = useState(initialState.searchQuery);
   const [searchMode, setSearchMode] = useState<SearchMode>(initialState.searchMode);
-  const [searchResult, setSearchResult] = useState<VerificationResult | null>(null);
-  const [notFound, setNotFound] = useState(initialState.notFound);
-  const [isSearching, setIsSearching] = useState(false);
   const [verificationToken, setVerificationToken] = useState(initialState.verificationToken);
-  const [showActivity, setShowActivity] = useState(false);
+  const [outcome, setOutcome] = useState<SearchOutcome | null>(null);
+  const [searchedFor, setSearchedFor] = useState('');
+  const [isSearching, setIsSearching] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ query?: string; token?: string }>({});
 
   const isPublic = variant === 'public';
 
   // Certificate records are fetched only for an exact number + secret token. Never
   // download the full issued-certificate registry into a public browser.
-
-  // Public technician listings never include contact details (to prevent bulk PII
-  // scraping) — once a specific technician is matched, fetch their single record by id
-  // to fill in email/phone for display.
-  const applySearchResult = (match: VerificationResult | null) => {
-    setSearchResult(match);
-    setNotFound(!match);
-  };
-
-  const searchTechnicians = useCallback(async (query: string): Promise<Technician[]> => {
-    if (!query.trim()) return [];
-    try {
-      const response = await fetch(`/api/public/technicians?q=${encodeURIComponent(query.trim())}`);
-      return response.ok ? await response.json() as Technician[] : [];
-    } catch {
-      return [];
-    }
+  const search = useCallback(async (query: string, mode: SearchMode, token: string) => {
+    setIsSearching(true);
+    setOutcome(null);
+    const next = await runLookup(query, mode, token);
+    setSearchedFor(query.trim());
+    setOutcome(next);
+    setIsSearching(false);
   }, []);
 
-  const lookupCertificate = useCallback(async (query: string, token: string): Promise<VerificationResult | null> => {
-    if (!query.trim() || !token.trim()) return null;
-    try {
-      const params = new URLSearchParams({ q: query.trim(), token: token.trim() });
-      const response = await fetch(`/api/public/certificates?${params}`);
-      if (!response.ok) return null;
-      const records = await response.json() as CertificateRecord[];
-      const certificate = records[0];
-      if (!certificate) return null;
-      return {
-        technician: null,
-        certificate,
-        matchSource: 'certificate',
-      };
-    } catch {
-      return null;
-    }
-  }, []);
-
-  // Initial public lookups fetch only the exact query, never the complete registry.
-  const [initialQueryRun, setInitialQueryRun] = useState(false);
   useEffect(() => {
-    if (!initialQueryRun && initialState.searchQuery) {
-      const token = initialState.verificationToken;
-      if (initialState.searchMode === 'certificate') {
-        void lookupCertificate(initialState.searchQuery, token).then((match) => {
-          applySearchResult(match);
-          setInitialQueryRun(true);
-        });
-      } else {
-        void searchTechnicians(initialState.searchQuery).then((matches) => {
-          applySearchResult(findVerificationResult(initialState.searchQuery, initialState.searchMode, matches, []));
-          setInitialQueryRun(true);
-        });
-      }
-    }
-  }, [initialQueryRun, initialState, lookupCertificate, searchTechnicians]);
-
-  const recentActivity = useMemo(
-    () =>
-      searchResult?.certificate ? [{
-        id: searchResult.certificate.id,
-        name: searchResult.certificate.technicianName,
-        certificateNumber: searchResult.certificate.certificateNumber,
-        time: formatDate(searchResult.certificate.issueDate),
-        verified: searchResult.certificate.status === 'valid',
-      }] : [],
-    [searchResult]
-  );
+    const { searchQuery: query, searchMode: mode, verificationToken: token } = initialState;
+    if (query && (mode !== 'certificate' || token)) void search(query, mode, token);
+  }, [initialState, search]);
 
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!searchQuery.trim()) return;
-
-    setIsSearching(true);
-    setNotFound(false);
-
-    if (searchMode === 'certificate') {
-      void lookupCertificate(searchQuery, verificationToken).then((match) => {
-        applySearchResult(match);
-        setIsSearching(false);
-      });
-    } else {
-      void searchTechnicians(searchQuery).then((matches) => {
-        applySearchResult(findVerificationResult(searchQuery, searchMode, matches, []));
-        setIsSearching(false);
-      });
+    const errors: { query?: string; token?: string } = {};
+    if (!searchQuery.trim()) {
+      errors.query = searchMode === 'name' ? 'Enter a technician name.' : searchMode === 'registration' ? 'Enter a registration number.' : 'Enter the certificate number.';
     }
+    if (searchMode === 'certificate' && !verificationToken.trim()) {
+      errors.token = 'Enter the verification token from the certificate link or QR code.';
+    }
+    setFieldErrors(errors);
+    if (errors.query || errors.token) {
+      document.getElementById(errors.query ? 'verify-query' : 'verify-token')?.focus();
+      return;
+    }
+    void search(searchQuery, searchMode, verificationToken);
   };
 
-  const suggestedQueries = {
-    registration: [],
-    name: [],
-    certificate: [],
-  };
+  const queryLabel =
+    searchMode === 'registration' ? 'Registration number' : searchMode === 'name' ? 'Technician name' : 'Certificate number';
 
-  const technician = searchResult?.technician ?? null;
-  const certificate = searchResult?.certificate ?? null;
+  const technician = outcome?.kind === 'technicians' ? outcome.selected : null;
+  const certificate = outcome?.kind === 'certificate' ? outcome.certificate : null;
+  const verdict = certificate
+    ? certificateVerdict(certificate, certificate.holder)
+    : technician
+      ? technicianVerdict(technician)
+      : null;
+  const certificateLink = certificate
+    ? `${typeof window === 'undefined' ? SITE_URL : window.location.origin}/verify-technician?mode=certificate&q=${encodeURIComponent(certificate.certificateNumber)}&token=${certificate.verificationToken}`
+    : '';
 
   return (
-    <div className={isPublic ? 'min-h-screen bg-white' : undefined}>
-      {isPublic && (
-        <header className="border-b border-[#E7E5E4] bg-white">
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-            <div className="flex cursor-pointer items-center" onClick={() => router.push('/')}>
-              <img
-                src="/logos/hevacraz-logo.jpeg"
-                alt="HEVACRAZ"
-                className="h-11 w-11 rounded-full object-cover"
-              />
-              <div className="ml-3">
-                <span className="text-xl font-bold text-slate-900">HEVACRAZ</span>
-                <p className="text-xs text-slate-500">Public Verification Portal</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setShowActivity((current) => !current)}
-                className="flex items-center gap-2 text-[#78716C] transition-colors hover:text-[#1C1917]"
-              >
-                <Clock className="h-4 w-4" />
-                <span className="text-sm font-medium">Recent Activity</span>
-              </button>
-              <button
-                onClick={() => router.push('/')}
-                className="flex items-center text-[#78716C] transition-colors hover:text-[#1C1917]"
-              >
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                <span className="text-sm font-medium">Back</span>
-              </button>
-            </div>
-          </div>
-        </header>
-      )}
-
-      {isPublic && showActivity && (
-        <div className="fixed right-0 top-0 z-50 h-full w-80 overflow-y-auto bg-white border-l border-[#E7E5E4] shadow-sm">
-          <div className="p-6">
-            <div className="mb-6 flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">Recent Verifications</h3>
-              <button onClick={() => setShowActivity(false)} className="text-slate-400 transition hover:text-slate-600">
-                <AlertCircle className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="space-y-4">
-              {recentActivity.map((activity) => (
-                <div key={activity.id} className="flex items-start gap-3 bg-slate-50 p-3">
-                  <div className="rounded-full bg-green-100 p-2">
-                    <CheckCircle className="h-4 w-4 text-green-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-slate-900">{activity.name}</p>
-                    <p className="text-xs text-slate-500">{activity.certificateNumber}</p>
-                    <p className="mt-1 text-xs text-slate-400">{activity.time}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      <main className={isPublic ? 'mx-auto max-w-5xl px-3 py-8 sm:px-4 md:px-6 md:py-14' : 'mx-auto max-w-5xl'}>
+    <div className={isPublic ? 'bg-white pt-20' : undefined}>
+      <div className={isPublic ? 'mx-auto max-w-5xl px-3 py-8 sm:px-4 md:px-6 md:py-14' : 'mx-auto max-w-5xl'}>
         <div className={isPublic ? 'mb-10 text-center' : 'mb-8'}>
-          <div className={`mb-6 flex h-16 w-16 items-center justify-center bg-[#B45309] ${isPublic ? 'mx-auto' : ''}`}>
-            <ShieldCheck className="h-8 w-8 text-white" />
+          <div className={`mb-6 flex h-16 w-16 items-center justify-center rounded-xl bg-[#B45309] ${isPublic ? 'mx-auto' : ''}`}>
+            <ShieldCheck className="h-8 w-8 text-white" aria-hidden="true" />
           </div>
-          <h1 className={`mb-4 font-bold text-slate-900 ${isPublic ? 'text-4xl' : 'text-2xl'}`}>{heading}</h1>
-          <p className={`text-slate-600 ${isPublic ? 'mx-auto max-w-3xl text-lg' : 'max-w-3xl text-sm'}`}>
+          <h1 className={`mb-4 font-bold text-[#1C1917] ${isPublic ? 'text-4xl' : 'text-2xl'}`}>{heading}</h1>
+          <p className={`text-[#57534E] ${isPublic ? 'mx-auto max-w-3xl text-lg' : 'max-w-3xl text-sm'}`}>
             {description}
           </p>
         </div>
 
-        <div className="rounded-xl mb-8 border border-[#E7E5E4] bg-white p-8 shadow-sm">
+        <div className="rounded-xl mb-8 border border-[#E7E5E4] bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-4 flex items-center gap-2">
-            <User className="h-5 w-5 text-blue-600" />
-            <span className="font-semibold text-slate-900">VERIFY A TECHNICIAN</span>
+            <User className="h-5 w-5 text-[#B45309]" aria-hidden="true" />
+            <h2 className="font-semibold uppercase text-[#1C1917]">Verify a technician</h2>
           </div>
 
-          <form onSubmit={handleSearch}>
+          <form onSubmit={handleSearch} noValidate>
             <div className="flex flex-col gap-4">
-              <div className="flex flex-wrap border-2 border-slate-200">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-[#E7E5E4] p-1" role="group" aria-label="Search by">
                 {([
                   { value: 'registration', label: 'By Registration' },
                   { value: 'name', label: 'By Name' },
@@ -326,11 +194,14 @@ export default function TechnicianVerificationPortal({
                   <button
                     key={option.value}
                     type="button"
-                    onClick={() => setSearchMode(option.value)}
-                    className={`px-4 py-3 text-sm font-medium transition-colors ${
-                      searchMode === option.value
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-white text-slate-600 hover:bg-slate-50'
+                    aria-pressed={searchMode === option.value}
+                    onClick={() => {
+                      setSearchMode(option.value);
+                      setOutcome(null);
+                      setFieldErrors({});
+                    }}
+                    className={`min-h-11 rounded-lg px-4 text-sm font-semibold transition-colors ${
+                      searchMode === option.value ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]'
                     }`}
                   >
                     {option.label}
@@ -338,37 +209,49 @@ export default function TechnicianVerificationPortal({
                 ))}
               </div>
 
-              <div className="flex flex-col gap-4 md:flex-row">
-                <div className="relative flex-1">
-                  <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder={
-                      searchMode === 'registration'
-                        ? 'Enter registration number (e.g. ZIM/TECH/2023/001)'
-                        : searchMode === 'name'
-                          ? 'Enter technician name'
-                          : 'Enter certificate number or verification token'
-                    }
-                    className="w-full border-2 border-slate-200 px-6 py-4 pl-12 text-lg transition-colors focus:border-blue-500 focus:outline-none"
-                  />
+              <div className="flex flex-col gap-4 md:flex-row md:items-start">
+                <div className="flex-1">
+                  <label htmlFor="verify-query" className="mb-2 block text-sm font-medium text-[#1C1917]">{queryLabel}</label>
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
+                    <input
+                      id="verify-query"
+                      type="text"
+                      value={searchQuery}
+                      onChange={(event) => setSearchQuery(event.target.value)}
+                      aria-invalid={fieldErrors.query ? true : undefined}
+                      aria-describedby={fieldErrors.query ? 'verify-query-error' : undefined}
+                      placeholder={
+                        searchMode === 'registration'
+                          ? 'Enter registration number (e.g. ZIM/TECH/2023/001)'
+                          : searchMode === 'name'
+                            ? 'Enter technician name'
+                            : 'Enter certificate number'
+                      }
+                      className="w-full rounded-lg border border-[#D6D3D1] py-3 pl-12 pr-4 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+                    />
+                  </div>
+                  {fieldErrors.query && <p id="verify-query-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.query}</p>}
                 </div>
                 {searchMode === 'certificate' && (
-                  <input
-                    type="text"
-                    value={verificationToken}
-                    onChange={(event) => setVerificationToken(event.target.value)}
-                    placeholder="Verification token"
-                    aria-label="Certificate verification token"
-                    className="w-full border-2 border-slate-200 px-5 py-4 font-mono focus:border-blue-500 focus:outline-none md:max-w-xs"
-                  />
+                  <div className="md:w-72">
+                    <label htmlFor="verify-token" className="mb-2 block text-sm font-medium text-[#1C1917]">Verification token</label>
+                    <input
+                      id="verify-token"
+                      type="text"
+                      value={verificationToken}
+                      onChange={(event) => setVerificationToken(event.target.value)}
+                      aria-invalid={fieldErrors.token ? true : undefined}
+                      aria-describedby={fieldErrors.token ? 'verify-token-error' : undefined}
+                      className="w-full rounded-lg border border-[#D6D3D1] px-4 py-3 font-mono focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+                    />
+                    {fieldErrors.token && <p id="verify-token-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.token}</p>}
+                  </div>
                 )}
                 <button
                   type="submit"
                   disabled={isSearching}
-                  className="bg-gradient-to-r from-orange-500 to-orange-600 px-8 py-4 font-semibold text-white shadow-lg shadow-orange-200 transition-all hover:from-orange-600 hover:to-orange-700 disabled:opacity-50"
+                  className="rounded-lg bg-[#B45309] px-8 py-3 font-semibold text-white transition-colors hover:bg-[#92400E] disabled:opacity-50 md:mt-7"
                 >
                   {isSearching ? 'Searching...' : 'Search'}
                 </button>
@@ -376,204 +259,163 @@ export default function TechnicianVerificationPortal({
             </div>
           </form>
 
-          <div className="mt-6 border-t border-slate-100 pt-6">
-            <p className="mb-3 text-sm text-slate-500">
-              {searchMode === 'certificate'
-                ? 'Certificate lookups require the exact certificate number and its verification token.'
-                : 'Search the live registry by an exact registration number or the beginning of a technician name.'}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {suggestedQueries[searchMode].map((entry) => (
-                <button
-                  key={entry}
-                  onClick={() => setSearchQuery(entry)}
-                  className="bg-slate-100 px-3 py-1.5 font-mono text-sm text-slate-700 transition-colors hover:bg-slate-200"
-                >
-                  {entry}
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="mt-6 border-t border-[#E7E5E4] pt-6 text-sm text-[#57534E]">
+            {searchMode === 'certificate'
+              ? 'Certificate lookups need the exact certificate number and its verification token. Both are in the certificate\u2019s share link and QR code.'
+              : 'Search the live registry by an exact registration number or the beginning of a technician name.'}
+          </p>
         </div>
 
-        {notFound && (
-          <div className="border border-red-200 bg-red-50 p-8 text-center">
-            <AlertCircle className="mx-auto mb-4 h-16 w-16 text-red-500" />
-            <h3 className="mb-2 text-2xl font-bold text-red-800">No Match Found</h3>
-            <p className="text-slate-600">
-              We couldn&apos;t find a technician or certificate matching <strong>{searchQuery}</strong>. Check the code and try
-              again.
-            </p>
-          </div>
-        )}
+        <div aria-live="polite">
+          {outcome?.kind === 'error' && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center text-red-800">{outcome.message}</div>
+          )}
 
-        {searchResult && (
-          <div className="border border-[#E7E5E4] bg-white shadow-sm">
-            <div className="bg-[#1C1917] px-8 py-6">
-              <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                <div className="flex items-center">
-                  <div className="rounded-full bg-white/20 p-3">
-                    <ShieldCheck className="h-8 w-8 text-white" />
-                  </div>
-                  <div className="ml-4">
-                    <h3 className="text-2xl font-bold text-white">
-                      {technician?.name ?? certificate?.technicianName ?? 'Verified Record'}
-                    </h3>
-                    <p className="font-mono text-blue-100">
-                      {certificate?.certificateNumber ?? technician?.registrationNumber ?? 'Matched record'}
+          {outcome?.kind === 'none' && (
+            <div className="rounded-xl border border-red-200 bg-red-50 p-8 text-center">
+              <AlertCircle className="mx-auto mb-4 h-16 w-16 text-red-500" aria-hidden="true" />
+              <h3 className="mb-2 text-2xl font-bold text-red-800">No Match Found</h3>
+              <p className="text-[#44403C]">
+                We couldn&apos;t find a technician or certificate matching <strong>{searchedFor}</strong>. Check it and try
+                again.
+              </p>
+            </div>
+          )}
+
+          {outcome?.kind === 'technicians' && outcome.matches.length > 1 && (
+            <div className="mb-6 rounded-xl border border-[#E7E5E4] bg-white p-5">
+              <h3 className="font-semibold text-[#1C1917]">{outcome.matches.length} technicians match. Choose the right one.</h3>
+              {outcome.matches.length >= MAX_RESULTS && (
+                <p className="mt-1 text-sm text-[#57534E]">Only the first {MAX_RESULTS} are shown. Type more of the name, or search by registration number.</p>
+              )}
+              <ul className="mt-3 divide-y divide-[#E7E5E4]">
+                {outcome.matches.map((match) => {
+                  const standing = technicianVerdict(match);
+                  return (
+                    <li key={match.id}>
+                      <button
+                        type="button"
+                        aria-pressed={outcome.selected?.id === match.id}
+                        onClick={() => setOutcome({ ...outcome, selected: match })}
+                        className={`flex w-full flex-col gap-2 px-3 py-3 text-left hover:bg-[#FAFAF9] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
+                      >
+                        <span>
+                          <span className="block font-semibold text-[#1C1917]">{match.name}</span>
+                          <span className="block text-sm text-[#57534E]">{match.registrationNumber} · {match.province || match.region}</span>
+                        </span>
+                        <VerdictBadge tone={standing.tone} label={standing.label} />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          {verdict && (
+            <div className="overflow-hidden rounded-xl border border-[#E7E5E4] bg-white shadow-sm">
+              <div className="bg-[#1C1917] px-5 py-6 sm:px-8">
+                <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                  <div>
+                    <h3 className="text-2xl font-bold text-white">{technician?.name ?? certificate?.technicianName}</h3>
+                    <p className="font-mono text-stone-300">
+                      {certificate?.certificateNumber ?? technician?.registrationNumber}
                     </p>
                   </div>
-                </div>
-                <div className="flex items-center bg-[#5A7D5A] px-3 py-1.5">
-                  <CheckCircle className="mr-2 h-4 w-4 text-white" />
-                  <span className="text-sm font-semibold text-white">Verified</span>
+                  <VerdictBadge tone={verdict.tone} label={verdict.label} />
                 </div>
               </div>
-            </div>
 
-            <div className="grid gap-6 p-8 lg:grid-cols-[1.15fr_0.85fr]">
-              <div className="space-y-6">
-                {technician && (
+              <p className={`border-b px-5 py-4 text-sm font-semibold sm:px-8 ${VERDICT_STYLES[verdict.tone].panel}`}>
+                {verdict.summary}
+              </p>
+
+              {technician && (
+                <div className="space-y-4 p-5 sm:p-8">
+                  <h4 className="border-b pb-2 text-lg font-semibold text-[#1C1917]">Technician Details</h4>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <div className="flex items-center gap-3">
+                      <MapPin className="h-5 w-5 text-[#78716C]" aria-hidden="true" />
+                      <span className="text-[#44403C]">{technician.region}, Zimbabwe</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Award className="h-5 w-5 text-[#78716C]" aria-hidden="true" />
+                      <span className="text-[#44403C]">{technician.specialization}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Calendar className="h-5 w-5 text-[#78716C]" aria-hidden="true" />
+                      <span className="text-[#44403C]">Registration expiry: {formatDate(technician.expiryDate)}</span>
+                    </div>
+                  </div>
+                  <p className="text-sm text-[#57534E]">
+                    This checks the registry only. To check a training certificate, search &ldquo;By Certificate&rdquo; with its number and token.
+                  </p>
+                </div>
+              )}
+
+              {certificate && (
+                <div className="grid gap-6 p-5 sm:p-8 lg:grid-cols-[1.15fr_0.85fr]">
                   <div className="space-y-4">
-                    <h4 className="border-b pb-2 text-lg font-semibold text-slate-900">Technician Details</h4>
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <div className="flex items-center gap-3">
-                        <MapPin className="h-5 w-5 text-slate-400" />
-                        <span className="text-slate-600">{technician.region}, Zimbabwe</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Award className="h-5 w-5 text-slate-400" />
-                        <span className="text-slate-600">{technician.specialization}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Phone className="h-5 w-5 text-slate-400" />
-                        <span className="text-slate-600">{technician.contactNumber}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Mail className="h-5 w-5 text-slate-400" />
-                        <span className="text-slate-600">{technician.email ?? 'No email published'}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Calendar className="h-5 w-5 text-slate-400" />
-                        <span className="text-slate-600">Registry valid until {formatDate(technician.expiryDate)}</span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <Shield className="h-5 w-5 text-green-600" />
-                        <span className="text-slate-600">Registry status: {technician.status}</span>
-                      </div>
-                    </div>
+                    <h4 className="border-b pb-2 text-lg font-semibold text-[#1C1917]">Certificate Details</h4>
+                    <dl className="grid gap-3 md:grid-cols-2">
+                      {[
+                        ['Certificate', certificate.certificateType],
+                        ['Issuing body', certificate.issuingBody],
+                        ['Issued', formatDate(certificate.issueDate)],
+                        ['Expiry', formatDate(certificate.expiryDate)],
+                      ].map(([label, value]) => (
+                        <div key={label} className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-4">
+                          <dt className="text-xs font-semibold uppercase tracking-[0.2em] text-[#57534E]">{label}</dt>
+                          <dd className="mt-2 font-semibold text-[#1C1917]">{value}</dd>
+                        </div>
+                      ))}
+                    </dl>
                   </div>
-                )}
 
-                {certificate && (
                   <div className="space-y-4">
-                    <h4 className="border-b pb-2 text-lg font-semibold text-slate-900">Certificate Details</h4>
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <div className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Certificate</p>
-                        <p className="mt-2 font-semibold text-slate-900">{certificate.certificateType}</p>
-                      </div>
-                      <div className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Issuing Body</p>
-                        <p className="mt-2 font-semibold text-slate-900">{certificate.issuingBody}</p>
-                      </div>
-                      <div className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Issued</p>
-                        <p className="mt-2 font-semibold text-slate-900">{formatDate(certificate.issueDate)}</p>
-                      </div>
-                      <div className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">Expiry</p>
-                        <p className="mt-2 font-semibold text-slate-900">{formatDate(certificate.expiryDate)}</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
-                        Status: {certificate.status}
-                      </span>
-                      <span className="bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
-                        Match source: {searchResult.matchSource}
-                      </span>
+                    <CertificateQRCode value={certificateLink} title="Shareable Verification QR" />
+                    <div className="rounded-lg border border-[#E7E5E4] bg-[#FAFAF9] p-5">
+                      <p className="text-sm font-semibold text-[#1C1917]">Verification token</p>
+                      <p className="mt-2 break-all font-mono text-sm text-[#57534E]">{certificate.verificationToken}</p>
+                      <a
+                        href={certificateLink}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#B45309] transition hover:text-[#92400E]"
+                      >
+                        Open shareable link
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                      </a>
                     </div>
                   </div>
-                )}
-              </div>
-
-              <div className="space-y-4">
-                {certificate ? (
-                  <>
-                    <CertificateQRCode
-                      value={
-                        certificate.verificationUrl ||
-                        `${typeof window === 'undefined' ? SITE_URL : window.location.origin}/verify-technician?mode=certificate&q=${encodeURIComponent(certificate.certificateNumber)}&token=${certificate.verificationToken}`
-                      }
-                      title="Shareable Verification QR"
-                    />
-                    <div className="border border-[#E7E5E4] bg-[#FAFAF9] p-5">
-                      <p className="text-sm font-semibold text-slate-900">Verification token</p>
-                      <p className="mt-2 break-all font-mono text-sm text-slate-600">{certificate.verificationToken}</p>
-                      {certificate.verificationUrl && (
-                        <a
-                          href={certificate.verificationUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#D97706] transition hover:text-[#b45309]"
-                        >
-                          Open shareable link
-                          <ExternalLink className="h-4 w-4" />
-                        </a>
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <div className="border border-amber-200 bg-amber-50 p-5">
-                    <p className="text-sm font-semibold text-amber-900">Registry match only</p>
-                    <p className="mt-2 text-sm leading-6 text-amber-800">
-                      This technician is present in the National RAC Technician Verification and Competency Registry, but no
-                      issued certificate record is stored locally yet.
-                    </p>
-                  </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
-        <div className="mt-12 bg-gradient-to-r from-slate-800 to-slate-900 p-8 text-white">
+        <div className="mt-12 rounded-xl bg-[#1C1917] p-6 text-white sm:p-8">
           <div className="mb-6 flex items-center gap-3">
-            <Info className="h-6 w-6 text-orange-400" />
+            <Info className="h-6 w-6 text-[#f5b66b]" aria-hidden="true" />
             <h2 className="text-2xl font-bold">Why Verification Matters</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="space-y-2">
-              <div className="w-fit bg-white/10 p-3">
-                <ShieldCheck className="h-6 w-6 text-blue-400" />
+            {[
+              { Icon: ShieldCheck, title: 'Consumer Protection', body: 'Check that your technician is listed in the national registry and carries the right credentials for the job.' },
+              { Icon: Award, title: 'Certificate Integrity', body: 'QR-backed verification helps confirm issued certificates and expiry dates before site work.' },
+              { Icon: CheckCircle, title: 'Compliance Confidence', body: 'Verified technicians and valid certificates reduce installation risk and strengthen audit-readiness for clients.' },
+            ].map(({ Icon, title, body }) => (
+              <div key={title} className="space-y-2">
+                <div className="w-fit rounded-lg bg-white/10 p-3">
+                  <Icon className="h-6 w-6 text-[#f5b66b]" aria-hidden="true" />
+                </div>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="text-sm text-stone-300">{body}</p>
               </div>
-              <h3 className="font-semibold">Consumer Protection</h3>
-              <p className="text-sm text-slate-300">
-                Check that your technician is listed in the national registry and carries the right credentials for the job.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <div className="w-fit bg-white/10 p-3">
-                <Award className="h-6 w-6 text-blue-400" />
-              </div>
-              <h3 className="font-semibold">Certificate Integrity</h3>
-              <p className="text-sm text-slate-300">
-                QR-backed verification helps confirm issued certificates, assessment history, and expiry dates before site work.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <div className="w-fit bg-white/10 p-3">
-                <CheckCircle className="h-6 w-6 text-blue-400" />
-              </div>
-              <h3 className="font-semibold">Compliance Confidence</h3>
-              <p className="text-sm text-slate-300">
-                Verified technicians and valid certificates reduce installation risk and strengthen audit-readiness for clients.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

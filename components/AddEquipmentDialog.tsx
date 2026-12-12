@@ -6,6 +6,7 @@ import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/Refriger
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { createEquipmentRecord, updateEquipmentRecord } from '@/lib/api';
 import { SAFETY_CLASSES } from '@/lib/equipment-record';
+import { findCommonRefrigerant, safetyClassFor } from '@/lib/common-refrigerants';
 import type { EquipmentRecord, Refrigerant } from '@/types/index';
 
 const field = 'mt-1 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/20';
@@ -27,6 +28,13 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
   const [refrigerant, setRefrigerant] = useState<Refrigerant | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  // The class comes from the gas and is locked. It is only chosen by hand when the gas has none on record.
+  const gasClass = refrigerant ? safetyClassFor(refrigerant) : findCommonRefrigerant(record?.refrigerantType)?.safetyClass;
+  const safetyClass = gasClass ?? form.ashraeSafetyClass;
+  const chooseRefrigerant = (next: Refrigerant | null) => {
+    setRefrigerant(next);
+    setForm((current) => ({ ...current, ashraeSafetyClass: safetyClassFor(next) ?? '' }));
+  };
   const set = (key: keyof typeof form) => (event: { target: { value: string } }) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
   const submit = async (event: FormEvent) => {
@@ -37,6 +45,7 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
       // Editing keeps the current gas unless a new one was chosen.
       const body = {
         ...form,
+        ashraeSafetyClass: safetyClass,
         refrigerantId: refrigerant ? refrigerant.id : record?.refrigerantId,
         refrigerantType: refrigerant ? refrigerantLabel(refrigerant) : record?.refrigerantType ?? '',
       };
@@ -61,16 +70,17 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
               {ZIMBABWE_PROVINCES.map((province) => <option key={province.id} value={province.name}>{province.name}</option>)}
             </select>
           </label>
+          <div className="sm:col-span-2">
+            <p className={`${labelClass} mb-1`}>Refrigerant (required)</p>
+            <RefrigerantAutocomplete value={refrigerant} onSelect={chooseRefrigerant} placeholder={record ? `Current: ${record.refrigerantType}. Search to change` : 'Search gas, e.g. R290, R-32'} />
+          </div>
           <label className={labelClass}>Refrigerant safety class (required)
-            <select required value={form.ashraeSafetyClass} onChange={set('ashraeSafetyClass')} className={field}>
+            <select required value={safetyClass} onChange={set('ashraeSafetyClass')} disabled={Boolean(gasClass)} className={`${field} disabled:bg-gray-100`}>
               <option value="">Choose a class</option>
               {SAFETY_CLASSES.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
+            {gasClass && <span className="mt-1 block text-xs font-normal text-gray-600">Set by the refrigerant.</span>}
           </label>
-          <div className="sm:col-span-2">
-            <p className={`${labelClass} mb-1`}>Refrigerant (required)</p>
-            <RefrigerantAutocomplete value={refrigerant} onSelect={setRefrigerant} placeholder={record ? `Current: ${record.refrigerantType}. Search to change` : 'Search gas, e.g. R290, R-32'} />
-          </div>
           <label className={labelClass}>Last service (required)<input required type="date" value={form.lastServiceDate} onChange={set('lastServiceDate')} className={field} /></label>
           <label className={labelClass}>Next service due (required)<input required type="date" value={form.nextServiceDue} onChange={set('nextServiceDue')} className={field} /></label>
           <label className={labelClass}>Manufacturer<input value={form.manufacturer} onChange={set('manufacturer')} className={field} /></label>

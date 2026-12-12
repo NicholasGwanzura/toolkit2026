@@ -5,17 +5,7 @@ import Link from 'next/link';
 import { Search, FlaskConical, Loader2 } from 'lucide-react';
 import { useRefrigerantsInfinite } from '@/lib/api';
 import { refrigerantLabel } from '@/components/RefrigerantAutocomplete';
-
-const SAFETY_BADGE_STYLES: Record<string, string> = {
-  A1: 'bg-slate-100 text-slate-600',
-  A2: 'bg-orange-100 text-orange-700',
-  A2L: 'bg-orange-100 text-orange-700',
-  A3: 'bg-red-100 text-red-700',
-  B1: 'bg-amber-100 text-amber-700',
-  B2: 'bg-red-100 text-red-700',
-  B2L: 'bg-red-100 text-red-700',
-  B3: 'bg-red-200 text-red-800',
-};
+import { asSafetyClass, SAFETY_BADGE_STYLES } from '@/lib/common-refrigerants';
 
 type FilterKey = 'isHFC' | 'isHCFC' | 'isCFC' | 'highGwp' | 'isODP' | 'kigali' | 'montreal';
 
@@ -61,6 +51,9 @@ export default function RefrigerantCataloguePage() {
         <p className="mt-1 text-gray-500">
           Synced from UNEP OzonAction WhatGas — the single source of truth for refrigerant reference data.
         </p>
+        <Link href="/whatgas" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#b45309] underline underline-offset-2">
+          Need safety controls for a gas on site? Use WhatGas
+        </Link>
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
@@ -118,7 +111,7 @@ export default function RefrigerantCataloguePage() {
                 <p className="text-xs text-gray-500 truncate">{r.odsName}</p>
               </div>
               {r.ashraeSafetyGroup && (
-                <span className={`shrink-0 px-2 py-0.5 text-[11px] font-bold ${SAFETY_BADGE_STYLES[r.ashraeSafetyGroup] ?? 'bg-gray-100 text-gray-500'}`}>
+                <span className={`shrink-0 px-2 py-0.5 text-[11px] font-bold ${SAFETY_BADGE_STYLES[asSafetyClass(r.ashraeSafetyGroup) as keyof typeof SAFETY_BADGE_STYLES] ?? 'bg-gray-100 text-gray-700'}`}>
                   {r.ashraeSafetyGroup}
                 </span>
               )}

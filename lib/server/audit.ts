@@ -16,6 +16,7 @@ export type AuditEntityType =
   | 'supplier_reorder'
   | 'trade_permit'
   | 'supplier_compliance'
+  | 'supplier_ledger'
   | 'accident'
   | 'course_enrollment';
 

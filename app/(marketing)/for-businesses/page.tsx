@@ -24,8 +24,8 @@ const CARDS = [
     title: 'NOU Compliance Alignment',
     description:
       'Ensure your refrigerant procurement and disposal practices align with the National Ozone Unit requirements. Audit trails, signed declarations, and NOU-linked reporting built in.',
-    cta: 'Learn More',
-    href: '/faq',
+    cta: 'Ask about compliance',
+    href: '/contact',
   },
 ];
 
@@ -57,7 +57,7 @@ export default function ForBusinessesPage() {
             <Link
               href="/verify-technician"
               className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold text-white text-sm transition-all duration-200 hover:brightness-110 shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
-              style={{ backgroundColor: '#D97706' }}
+              style={{ backgroundColor: '#B45309' }}
             >
               Verify a Technician Now
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -76,13 +76,13 @@ export default function ForBusinessesPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Capabilities
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.5rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
               What Businesses Get
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {CARDS.map((card, i) => (
@@ -95,7 +95,7 @@ export default function ForBusinessesPage() {
                   className="inline-flex p-3.5 mb-6 transition-colors duration-300 group-hover:bg-[#D97706]/10 self-start"
                   style={{ backgroundColor: '#FAFAF9' }}
                 >
-                  <span className="transition-colors duration-300 group-hover:text-[#D97706]" style={{ color: '#5A7D5A' }}>
+                  <span className="transition-colors duration-300 group-hover:text-[#B45309]" style={{ color: '#5A7D5A' }}>
                     {card.icon}
                   </span>
                 </div>
@@ -108,7 +108,7 @@ export default function ForBusinessesPage() {
                 <Link
                   href={card.href}
                   className="group/cta inline-flex items-center gap-1.5 text-sm font-semibold transition-colors self-start"
-                  style={{ color: '#D97706' }}
+                  style={{ color: '#B45309' }}
                 >
                   {card.cta}
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/cta:translate-x-1" />
@@ -127,7 +127,7 @@ export default function ForBusinessesPage() {
           </h2>
           <p className="text-gray-600 text-base sm:text-lg mb-8 leading-relaxed max-w-2xl mx-auto">
             Enterprise accounts include bulk certification management, a dedicated account contact,
-            custom reporting exports, and API access to embed verification into your own systems.
+            and custom reporting exports.
           </p>
           <Link
             href="/contact"
@@ -140,7 +140,12 @@ export default function ForBusinessesPage() {
         </div>
       </section>
 
-      <FinalCTA />
+      <FinalCTA
+        title="Hiring an HVAC-R technician?"
+        body="Check their registration before you award the work."
+        ctaLabel="Verify a Technician"
+        href="/verify-technician"
+      />
     </div>
   );
 }

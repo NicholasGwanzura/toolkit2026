@@ -1,12 +1,15 @@
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { SizingInputs, JobType, JobTypeLabels, JobTypeDefaults, JobTypeDescriptions, ProcessingMode, ProcessingModeLabels, ProcessingModeDescriptions } from '../types';
+import React, { useState, useMemo, useEffect, useRef, useId } from 'react';
+import { SizingInputs, JobType, JobTypeLabels, JobTypeDescriptions, ProcessingMode, ProcessingModeLabels, ProcessingModeDescriptions } from '../types';
 import { ChevronRight, ChevronLeft, Calculator, Thermometer, Shield, Sparkles, Download, Snowflake, ExternalLink, Gauge, ArrowUpDown, Droplets, Save, History, Info, Refrigerator, Cuboid, Warehouse, ThermometerSnowflake, Trash2, type LucideIcon } from 'lucide-react';
 import { useAuth } from '../lib/auth';
 import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
 import { calculateCoolingLoads } from '@/lib/sizing-calculations';
 import EquipmentSelectionPanel from './EquipmentSelectionPanel';
 import { Modal } from './ui/Modal';
+import { NumberInput } from './ui/NumberInput';
+import { PT_REFRIGERANTS, gaugeCurve, pressureRangeGauge, saturationTempC, type PtRefrigerant } from '@/lib/pt-data';
+import { applyJobType, applyProcessingMode } from '@/lib/sizing-presets';
 import {
   clearSizingDraft,
   deleteSizingSession,
@@ -61,7 +64,7 @@ const JOB_TYPE_ICONS: Record<JobType, LucideIcon> = {
 };
 
 type CalculatorTab = 'wizard' | 'superheat' | 'pt-chart' | 'leak-rate' | 'converter';
-type RefrigerantCode = 'R-290' | 'R-32' | 'R-744' | 'R-22';
+type RefrigerantCode = PtRefrigerant;
 type ConverterType = 'temperature' | 'pressure' | 'mass' | 'airflow' | 'energy';
 
 const CALCULATOR_TABS: { id: CalculatorTab; label: string; icon: LucideIcon }[] = [
@@ -73,43 +76,11 @@ const CALCULATOR_TABS: { id: CalculatorTab; label: string; icon: LucideIcon }[] 
 ];
 const CALCULATOR_LABELS = Object.fromEntries(CALCULATOR_TABS.map((t) => [t.id, t.label])) as Record<CalculatorTab, string>;
 
-const PT_CURVES: Record<RefrigerantCode, { temp: number; pressure: number }[]> = {
-  'R-290': [
-    { temp: -20, pressure: 1.8 },
-    { temp: -10, pressure: 2.4 },
-    { temp: 0, pressure: 3.2 },
-    { temp: 10, pressure: 4.3 },
-    { temp: 20, pressure: 5.8 },
-    { temp: 30, pressure: 7.7 },
-    { temp: 40, pressure: 10.1 },
-  ],
-  'R-32': [
-    { temp: -20, pressure: 4.8 },
-    { temp: -10, pressure: 6.2 },
-    { temp: 0, pressure: 7.9 },
-    { temp: 10, pressure: 10.0 },
-    { temp: 20, pressure: 12.5 },
-    { temp: 30, pressure: 15.5 },
-    { temp: 40, pressure: 19.2 },
-  ],
-  'R-744': [
-    { temp: -20, pressure: 17.0 },
-    { temp: -10, pressure: 22.0 },
-    { temp: 0, pressure: 27.5 },
-    { temp: 10, pressure: 34.5 },
-    { temp: 20, pressure: 42.5 },
-    { temp: 30, pressure: 52.0 },
-    { temp: 40, pressure: 64.0 },
-  ],
-  'R-22': [
-    { temp: -20, pressure: 2.4 },
-    { temp: -10, pressure: 3.3 },
-    { temp: 0, pressure: 4.6 },
-    { temp: 10, pressure: 6.1 },
-    { temp: 20, pressure: 8.1 },
-    { temp: 30, pressure: 10.6 },
-    { temp: 40, pressure: 13.6 },
-  ],
+const PT_COLORS: Record<RefrigerantCode, string> = {
+  'R-290': '#22c55e',
+  'R-32': '#38bdf8',
+  'R-744': '#f59e0b',
+  'R-22': '#cbd5e1',
 };
 
 const CONVERTER_OPTIONS: Record<ConverterType, { units: string[] }> = {
@@ -118,23 +89,6 @@ const CONVERTER_OPTIONS: Record<ConverterType, { units: string[] }> = {
   mass: { units: ['kg', 'lb'] },
   airflow: { units: ['m3/h', 'CFM'] },
   energy: { units: ['kW', 'BTU/h'] },
-};
-
-const interpolateTempFromPressure = (curve: { temp: number; pressure: number }[], pressure: number) => {
-  const sorted = [...curve].sort((a, b) => a.pressure - b.pressure);
-  if (pressure <= sorted[0].pressure) return sorted[0].temp;
-  if (pressure >= sorted[sorted.length - 1].pressure) return sorted[sorted.length - 1].temp;
-
-  for (let i = 0; i < sorted.length - 1; i += 1) {
-    const current = sorted[i];
-    const next = sorted[i + 1];
-    if (pressure >= current.pressure && pressure <= next.pressure) {
-      const ratio = (pressure - current.pressure) / (next.pressure - current.pressure);
-      return current.temp + ratio * (next.temp - current.temp);
-    }
-  }
-
-  return sorted[0].temp;
 };
 
 const convertValue = (value: number, type: ConverterType, from: string, to: string) => {
@@ -168,11 +122,27 @@ const convertValue = (value: number, type: ConverterType, from: string, to: stri
   return to === 'kW' ? kw : kw * 3412.142;
 };
 
+const INPUT_LABELS = {
+  roomWidth: 'Room width',
+  roomLength: 'Room length',
+  roomHeight: 'Room height',
+  wallUValue: 'Wall U-value (check the panel thickness)',
+  ceilingUValue: 'Ceiling U-value (check the panel thickness)',
+  floorUValue: 'Floor U-value (check the insulation thickness)',
+  sitePressureKpa: 'Site pressure',
+  productCp: 'Cp above freezing',
+  productCpFrozen: 'Cp below freezing',
+  productMass: 'Batch mass',
+  infiltrationAirflowM3h: 'Infiltration airflow',
+  internalLoadKw: 'Internal load',
+  defrostHeaterPowerKw: 'Defrost heater power',
+} as const;
+
 const DEFAULT_SIZING_INPUTS: SizingInputs = {
   step: 1,
   facilityType: 'SUPERMARKET',
   jobType: 'COLD_ROOM',
-  processingMode: 'FREEZING',
+  processingMode: 'HOLDING',
   roomWidth: 6,
   roomLength: 8,
   roomHeight: 3.5,
@@ -189,7 +159,7 @@ const DEFAULT_SIZING_INPUTS: SizingInputs = {
   ambientRH: 50,
   sitePressureKpa: 86,
   productTemp: 20,
-  productTargetTempC: -18,
+  productTargetTempC: 2,
   productMass: 5000,
   productCp: 3.2,
   productCpFrozen: 1.8,
@@ -237,13 +207,15 @@ const SizingTool: React.FC = () => {
 
   const [aiAdvice, setAiAdvice] = useState<string>('');
   const [isLoadingAi, setIsLoadingAi] = useState(false);
+  const issuesRef = useRef<HTMLDivElement>(null);
+  const [pdfError, setPdfError] = useState('');
   const [activeCalculator, setActiveCalculator] = useState<CalculatorTab>('wizard');
   const [selectedRefrigerant, setSelectedRefrigerant] = useState<RefrigerantCode>('R-290');
   const [superheatInputs, setSuperheatInputs] = useState({
-    suctionPressure: 3.2,
-    suctionTemp: 8,
-    liquidTemp: 28,
-    liquidPressure: 7.7
+    suctionPressure: 2.4,
+    suctionTemp: -2,
+    liquidTemp: 35,
+    liquidPressure: 12.7
   });
   const [leakInputs, setLeakInputs] = useState({
     leakRate: 12,
@@ -574,10 +546,10 @@ const SizingTool: React.FC = () => {
       ? ['Every numeric input must be finite.'] : []),
     ...(['roomWidth', 'roomLength', 'roomHeight', 'wallUValue', 'ceilingUValue', 'floorUValue', 'sitePressureKpa', 'productCp', 'productCpFrozen'] as const)
       .filter((key) => inputs[key] <= 0)
-      .map((key) => `${key} must be greater than zero.`),
+      .map((key) => `${INPUT_LABELS[key]} must be greater than zero.`),
     ...(['productMass', 'infiltrationAirflowM3h', 'internalLoadKw', 'defrostHeaterPowerKw'] as const)
       .filter((key) => !Number.isFinite(inputs[key]) || inputs[key] < 0)
-      .map((key) => `${key} must be zero or greater.`),
+      .map((key) => `${INPUT_LABELS[key]} must be zero or greater.`),
     ...(inputs.productTargetTempC > inputs.productTemp ? ['Final product temperature cannot be warmer than its entering temperature for a cooling load.'] : []),
     ...(inputs.productWaterFraction < 0 || inputs.productWaterFraction > 1 ? ['Product water fraction must be between 0 and 1.'] : []),
     ...([['Ambient relative humidity', inputs.ambientRH], ['Room relative humidity', inputs.holdRH]] as const)
@@ -730,7 +702,7 @@ const SizingTool: React.FC = () => {
           )}
         </>
       ) : (
-        <p className="mt-1 text-sm text-rose-800">Correct the highlighted inputs to see an estimate.</p>
+        <p className="mt-1 text-sm text-rose-800">Fix the problems listed above the form to see an estimate.</p>
       )}
     </div>
   );
@@ -772,31 +744,25 @@ const SizingTool: React.FC = () => {
     { num: 3, label: 'Summary' }
   ];
 
-  const saturationTempLow = useMemo(
-    () => interpolateTempFromPressure(PT_CURVES[selectedRefrigerant], superheatInputs.suctionPressure),
-    [selectedRefrigerant, superheatInputs.suctionPressure]
-  );
+  // null means the pressure is outside the table, so no figure is shown rather than a clamped one.
+  const saturationTempLow = saturationTempC(selectedRefrigerant, superheatInputs.suctionPressure);
+  const saturationTempHigh = saturationTempC(selectedRefrigerant, superheatInputs.liquidPressure);
+  const pressureRange = pressureRangeGauge(selectedRefrigerant);
+  const outOfRange = `Outside the ${selectedRefrigerant} table (${pressureRange.min.toFixed(1)} to ${pressureRange.max.toFixed(1)} bar g)`;
 
-  const saturationTempHigh = useMemo(
-    () => interpolateTempFromPressure(PT_CURVES[selectedRefrigerant], superheatInputs.liquidPressure),
-    [selectedRefrigerant, superheatInputs.liquidPressure]
-  );
-
-  const superheatValue = Number((superheatInputs.suctionTemp - saturationTempLow).toFixed(1));
-  const subcoolingValue = Number((saturationTempHigh - superheatInputs.liquidTemp).toFixed(1));
+  const superheatValue = saturationTempLow === null ? null : Number((superheatInputs.suctionTemp - saturationTempLow).toFixed(1));
+  const subcoolingValue = saturationTempHigh === null ? null : Number((saturationTempHigh - superheatInputs.liquidTemp).toFixed(1));
 
   const superheatStatus =
-    superheatValue < 5 ? 'Low' : superheatValue > 12 ? 'High' : 'Optimal';
+    superheatValue === null ? 'Check suction pressure' : superheatValue < 5 ? 'Low' : superheatValue > 12 ? 'High' : 'Optimal';
   const subcoolingStatus =
-    subcoolingValue < 3 ? 'Low' : subcoolingValue > 10 ? 'High' : 'Optimal';
+    subcoolingValue === null ? 'Check liquid pressure' : subcoolingValue < 3 ? 'Low' : subcoolingValue > 10 ? 'High' : 'Optimal';
 
   const leakEquivalent = useMemo(() => {
     const refrigerant = REFRIGERANT_REFERENCE[leakInputs.refrigerantCode];
     const co2eq = (leakInputs.leakRate * refrigerant.gwp) / 1000;
-    const carJourneys = Math.round(co2eq * 245);
     return {
       co2eq: Number(co2eq.toFixed(2)),
-      carJourneys,
       refrigerant
     };
   }, [leakInputs]);
@@ -910,7 +876,7 @@ const SizingTool: React.FC = () => {
       {activeCalculator === 'wizard' ? (
         <>
       {sizingInputIssues.length > 0 && (
-        <div role="alert" className="border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
+        <div ref={issuesRef} tabIndex={-1} role="alert" className="border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900">
           <p className="font-semibold">Correct the sizing inputs before using this estimate.</p>
           <ul className="mt-2 list-inside list-disc">{sizingInputIssues.map((issue) => <li key={issue}>{issue}</li>)}</ul>
         </div>
@@ -965,18 +931,7 @@ const SizingTool: React.FC = () => {
                       return (
                         <button 
                           key={type}
-                          onClick={() => {
-                            const defaults = JobTypeDefaults[type];
-                            setInputs({
-                              ...inputs, 
-                              jobType: type,
-                              productTargetTempC: inputs.processingMode === 'HOLDING' ? defaults.targetTemp : inputs.productTargetTempC,
-                              ...(inputs.processingMode === 'HOLDING' ? { holdTargetTemp: defaults.targetTemp } : {}),
-                              ...(inputs.processingMode === 'BLASTING' ? { blastAirTemp: defaults.targetTemp } : {}),
-                              ...(inputs.processingMode === 'FREEZING' && defaults.targetTemp <= 0 ? { freezeStorageTemp: defaults.targetTemp } : {}),
-                              loadingTimeHours: defaults.defaultLoadingTime
-                            });
-                          }}
+                          onClick={() => setInputs(applyJobType(inputs, type))}
                           className={`p-4 border-2 text-sm font-semibold transition-all ${
                             selected 
                               ? 'border-blue-600 bg-blue-50 text-blue-700' 
@@ -1006,24 +961,12 @@ const SizingTool: React.FC = () => {
                 <div className="space-y-3 pt-4 border-t border-gray-100">
                   <label className="text-sm font-semibold text-gray-700">
                     Processing Mode
-                    <span className="ml-2 text-xs font-normal text-gray-400">Freezer / Holding · Blast Freezing · Holding / Storage</span>
                   </label>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                     {(Object.keys(ProcessingModeLabels) as ProcessingMode[]).map((mode) => (
                       <button
                         key={mode}
-                        onClick={() => {
-                          setInputs({
-                            ...inputs,
-                            processingMode: mode,
-                            // Keep room setpoint and product end temperature aligned to the selected process.
-                            holdTargetTemp: mode === 'HOLDING' ? 2 : inputs.holdTargetTemp,
-                            blastAirTemp: mode === 'BLASTING' ? -35 : inputs.blastAirTemp,
-                            freezeStorageTemp: mode === 'FREEZING' ? -18 : inputs.freezeStorageTemp,
-                            productTargetTempC: mode === 'HOLDING' ? 2 : -18,
-                            loadingTimeHours: mode === 'BLASTING' ? 4 : mode === 'FREEZING' ? 12 : mode === 'HOLDING' ? 24 : inputs.loadingTimeHours,
-                          });
-                        }}
+                        onClick={() => setInputs(applyProcessingMode(inputs, mode))}
                         className={`p-4 border-2 text-sm font-semibold transition-all ${
                           inputs.processingMode === mode
                             ? mode === 'BLASTING'
@@ -1051,7 +994,7 @@ const SizingTool: React.FC = () => {
                   <div className="p-5 border-2 border-blue-200 bg-blue-50/50 space-y-4">
                     <div className="flex items-center gap-2">
                       <span className="text-lg">❄️</span>
-                      <h4 className="text-sm font-bold text-blue-900">Blast Freezer / Holding Parameters</h4>
+                      <h4 className="text-sm font-bold text-blue-900">Blast Freezing Parameters</h4>
                     </div>
                     <HelpNote>Blast-air temperature and cycle duration feed this load estimate. Air velocity is recorded for process context only; this tool does not calculate product core freezing time.</HelpNote>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1083,13 +1026,13 @@ const SizingTool: React.FC = () => {
                           Air Velocity
                           <span className="block font-normal normal-case text-blue-600">(3.0 - 6.0 m/s)</span>
                         </label>
-                        <input
-                          type="number"
-                          min="1"
-                          max="10"
+                        <NumberInput
+                          aria-label="Blast air velocity (m/s)"
+                          min={1}
+                          max={10}
                           step="0.5"
                           value={inputs.blastAirVelocity}
-                          onChange={(e) => setInputs({ ...inputs, blastAirVelocity: Number(e.target.value) })}
+                          onChange={(v) => setInputs({ ...inputs, blastAirVelocity: v })}
                           className="w-full border border-blue-200 bg-white px-3 py-2 text-sm font-semibold text-blue-900 outline-none focus:ring-2 focus:ring-blue-500"
                         />
                       </div>
@@ -1168,13 +1111,11 @@ const SizingTool: React.FC = () => {
                           Target Air Temperature
                           <span className="block font-normal normal-case text-emerald-600">(1°C to 3.3°C)</span>
                         </label>
-                        <input
-                          type="number"
-                          min="0"
-                          max="8"
+                        <NumberInput
+                          aria-label="Target air temperature (°C)"
                           step="0.1"
                           value={inputs.holdTargetTemp}
-                          onChange={(e) => setInputs({ ...inputs, holdTargetTemp: Number(e.target.value) })}
+                          onChange={(v) => setInputs({ ...inputs, holdTargetTemp: v })}
                           className="w-full border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                         <div className="text-xs text-amber-700 bg-amber-50 px-2 py-1">
@@ -1229,25 +1170,25 @@ const SizingTool: React.FC = () => {
                         <div className="grid grid-cols-2 gap-2">
                           <div>
                             <span className="text-xs text-emerald-600 block">Cycles per day</span>
-                            <input
-                              type="number"
-                              min="1"
-                              max="12"
+                            <NumberInput
+                          aria-label="Defrost cycles per day"
+                              min={0}
+                              max={12}
                               step="1"
                               value={inputs.holdDefrostCyclesPerDay}
-                              onChange={(e) => setInputs({ ...inputs, holdDefrostCyclesPerDay: Number(e.target.value) })}
+                              onChange={(v) => setInputs({ ...inputs, holdDefrostCyclesPerDay: v })}
                               className="w-full border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 outline-none focus:ring-2 focus:ring-emerald-500"
                             />
                           </div>
                           <div>
                             <span className="text-xs text-emerald-600 block">Duration (min)</span>
-                            <input
-                              type="number"
-                              min="5"
-                              max="45"
+                            <NumberInput
+                          aria-label="Defrost duration (minutes)"
+                              min={0}
+                              max={45}
                               step="5"
                               value={inputs.holdDefrostDurationMin}
-                              onChange={(e) => setInputs({ ...inputs, holdDefrostDurationMin: Number(e.target.value) })}
+                              onChange={(v) => setInputs({ ...inputs, holdDefrostDurationMin: v })}
                               className="w-full border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 outline-none focus:ring-2 focus:ring-emerald-500"
                             />
                           </div>
@@ -1258,13 +1199,13 @@ const SizingTool: React.FC = () => {
                           Air Velocity
                           <span className="block font-normal normal-case text-emerald-600">(0.1 - 0.3 m/s)</span>
                         </label>
-                        <input
-                          type="number"
-                          min="0.05"
-                          max="1.0"
+                        <NumberInput
+                          aria-label="Holding air velocity (m/s)"
+                          min={0.05}
+                          max={1.0}
                           step="0.05"
                           value={inputs.holdAirVelocity}
-                          onChange={(e) => setInputs({ ...inputs, holdAirVelocity: Number(e.target.value) })}
+                          onChange={(v) => setInputs({ ...inputs, holdAirVelocity: v })}
                           className="w-full border border-emerald-200 bg-white px-3 py-2 text-sm font-semibold text-emerald-900 outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                         <div className="text-xs text-emerald-600">High airflow dries out uncovered products</div>
@@ -1399,13 +1340,13 @@ const SizingTool: React.FC = () => {
                           Air Velocity
                           <span className="block font-normal normal-case text-cyan-600">(1.5 - 6.0 m/s)</span>
                         </label>
-                        <input
-                          type="number"
-                          min="0.5"
-                          max="10"
+                        <NumberInput
+                          aria-label="Freezer air velocity (m/s)"
+                          min={0.5}
+                          max={10}
                           step="0.5"
                           value={inputs.freezeAirVelocity}
-                          onChange={(e) => setInputs({ ...inputs, freezeAirVelocity: Number(e.target.value) })}
+                          onChange={(v) => setInputs({ ...inputs, freezeAirVelocity: v })}
                           className="w-full border border-cyan-200 bg-white px-3 py-2 text-sm font-semibold text-cyan-900 outline-none focus:ring-2 focus:ring-cyan-500"
                         />
                       </div>
@@ -1603,11 +1544,22 @@ const SizingTool: React.FC = () => {
                   </div>
                 )}
                 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPdfError('');
+                    handleDownload().catch(() => setPdfError('The PDF could not be produced on this device. Try again.'));
+                  }}
+                  disabled={!sizingInputsValid}
+                  className="inline-flex min-h-11 items-center gap-2 border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  Download Technical Sheet
+                </button>
+                {pdfError && <p role="alert" className="text-sm text-rose-700">{pdfError}</p>}
+
                 <div className="p-4 bg-emerald-50 border border-emerald-100">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                    <p className="text-sm font-semibold text-emerald-900">Engineering handoff</p>
-                    <button type="button" onClick={openSaveSession} disabled={!storeId} className="inline-flex items-center gap-1.5 border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"><Save className="h-3.5 w-3.5" /> {sessions.length > 0 ? 'Save updated case' : 'Save sizing case'}</button>
-                  </div>
+                  <p className="mb-3 text-sm font-semibold text-emerald-900">Engineering handoff</p>
                   <EquipmentSelectionPanel loadKw={results.total} roomTempC={roomTempC} ambientTempC={inputs.ambientTemp} settings={equipmentSettings} onChange={setEquipmentSettings} sel={equipment} />
                 </div>
                 
@@ -1638,7 +1590,14 @@ const SizingTool: React.FC = () => {
               </button>
               {step < 3 ? (
                 <button
-                  onClick={() => setStep(s => Math.min(3, s+1))}
+                  onClick={() => {
+                    if (!sizingInputsValid) {
+                      issuesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                      issuesRef.current?.focus();
+                      return;
+                    }
+                    setStep(s => Math.min(3, s+1));
+                  }}
                   className="flex items-center gap-2 bg-gray-900 text-white px-6 py-3 font-semibold hover:bg-gray-800 transition-colors"
                 >
                   Continue
@@ -1678,14 +1637,6 @@ const SizingTool: React.FC = () => {
                   line.trim() && <p key={i}>{line}</p>
                 ))}
               </div>
-              <button
-                onClick={handleDownload}
-                disabled={!sizingInputsValid}
-                className="flex items-center justify-center gap-2 w-full mt-6 py-2.5 bg-white/10 hover:bg-white/20 text-sm font-medium transition-colors"
-              >
-                <Download className="h-4 w-4" />
-                Download Technical Sheet
-              </button>
             </div>
           ) : (
             <div className="bg-white p-6 border-2 border-dashed border-gray-300 flex flex-col items-center justify-center text-center min-h-[200px]">
@@ -1702,12 +1653,12 @@ const SizingTool: React.FC = () => {
       </div>
 
       {/* Technical Sources Section */}
-      <div className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 p-6 border border-amber-100">
-        <div className="flex items-center gap-2 mb-4">
-          <Shield className="h-5 w-5 text-amber-600" />
-          <h3 className="text-lg font-bold text-gray-900">Calculation References</h3>
-        </div>
-        <p className="mb-4 text-xs leading-5 text-gray-600">{SIZING_REFERENCE_NOTE}</p>
+      <details className="mt-8 bg-gradient-to-r from-amber-50 to-orange-50 p-6 border border-amber-100">
+        <summary className="flex cursor-pointer items-center gap-2">
+          <Shield className="h-5 w-5 text-amber-600" aria-hidden="true" />
+          <span className="text-lg font-bold text-gray-900">Calculation References</span>
+        </summary>
+        <p className="my-4 text-xs leading-5 text-gray-600">{SIZING_REFERENCE_NOTE}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {SIZING_SOURCES.map((source, index) => (
             <div key={index} className="flex items-start gap-3 bg-white/60 p-3 ">
@@ -1732,7 +1683,7 @@ const SizingTool: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
+      </details>
         </>
       ) : activeCalculator === 'superheat' ? (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.35fr_0.95fr]">
@@ -1740,41 +1691,41 @@ const SizingTool: React.FC = () => {
             <div>
               <h3 className="text-xl font-bold text-gray-900">Superheat & Subcooling Calculator</h3>
               <p className="mt-1 text-sm text-gray-500">
-                Use suction and liquid pressures against the selected refrigerant curve to estimate field conditions.
+                Enter gauge pressures as read on the manifold. Saturation data: NIST, assuming sea-level atmosphere (1.013 bar). At altitude a gauge reads higher for the same absolute pressure, about 0.15 bar higher at Harare, so subtract that before entering.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-700">Reference Refrigerant</label>
-                <select
+                <select aria-label="Reference Refrigerant"
                   value={selectedRefrigerant}
                   onChange={(e) => setSelectedRefrigerant(e.target.value as RefrigerantCode)}
                   className="w-full border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white"
                 >
-                  {Object.keys(PT_CURVES).map((code) => (
+                  {PT_REFRIGERANTS.map((code) => (
                     <option key={code} value={code}>
                       {code}
                     </option>
                   ))}
                 </select>
               </div>
-              <InputGroup label="Suction Pressure (bar)" value={superheatInputs.suctionPressure} onChange={(v: number) => setSuperheatInputs({ ...superheatInputs, suctionPressure: v })} />
+              <InputGroup label="Suction Pressure (bar gauge)" value={superheatInputs.suctionPressure} onChange={(v: number) => setSuperheatInputs({ ...superheatInputs, suctionPressure: v })} />
               <InputGroup label="Suction Temp (°C)" value={superheatInputs.suctionTemp} onChange={(v: number) => setSuperheatInputs({ ...superheatInputs, suctionTemp: v })} />
-              <InputGroup label="Liquid Pressure (bar)" value={superheatInputs.liquidPressure} onChange={(v: number) => setSuperheatInputs({ ...superheatInputs, liquidPressure: v })} />
+              <InputGroup label="Liquid Pressure (bar gauge)" value={superheatInputs.liquidPressure} onChange={(v: number) => setSuperheatInputs({ ...superheatInputs, liquidPressure: v })} />
               <InputGroup label="Liquid Temp (°C)" value={superheatInputs.liquidTemp} onChange={(v: number) => setSuperheatInputs({ ...superheatInputs, liquidTemp: v })} />
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
                 <p className="text-sm font-semibold text-gray-500">Evaporator Saturation Temp</p>
-                <p className="mt-3 text-3xl font-bold text-gray-900">{saturationTempLow.toFixed(1)}°C</p>
-                <p className="mt-2 text-xs text-gray-500">Interpolated from suction pressure</p>
+                <p className="mt-3 text-3xl font-bold text-gray-900">{saturationTempLow === null ? '—' : `${saturationTempLow.toFixed(1)}°C`}</p>
+                <p className={`mt-2 text-xs ${saturationTempLow === null ? 'font-semibold text-rose-700' : 'text-gray-500'}`}>{saturationTempLow === null ? outOfRange : 'From suction pressure'}</p>
               </div>
               <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
                 <p className="text-sm font-semibold text-gray-500">Condensing Saturation Temp</p>
-                <p className="mt-3 text-3xl font-bold text-gray-900">{saturationTempHigh.toFixed(1)}°C</p>
-                <p className="mt-2 text-xs text-gray-500">Interpolated from liquid pressure</p>
+                <p className="mt-3 text-3xl font-bold text-gray-900">{saturationTempHigh === null ? '—' : `${saturationTempHigh.toFixed(1)}°C`}</p>
+                <p className={`mt-2 text-xs ${saturationTempHigh === null ? 'font-semibold text-rose-700' : 'text-gray-500'}`}>{saturationTempHigh === null ? outOfRange : 'From liquid pressure'}</p>
               </div>
             </div>
           </div>
@@ -1782,12 +1733,12 @@ const SizingTool: React.FC = () => {
           <div className="space-y-4">
             <div className="border border-gray-200 bg-gray-900 p-6 text-white shadow-lg">
               <p className="text-sm font-semibold text-gray-300">Superheat</p>
-              <p className="mt-3 text-4xl font-bold text-blue-400">{superheatValue.toFixed(1)}°C</p>
+              <p className="mt-3 text-4xl font-bold text-blue-400">{superheatValue === null ? '—' : `${superheatValue.toFixed(1)}°C`}</p>
               <p className="mt-2 text-sm text-gray-300">Status: {superheatStatus}</p>
             </div>
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
               <p className="text-sm font-semibold text-gray-500">Subcooling</p>
-              <p className="mt-3 text-4xl font-bold text-gray-900">{subcoolingValue.toFixed(1)}°C</p>
+              <p className="mt-3 text-4xl font-bold text-gray-900">{subcoolingValue === null ? '—' : `${subcoolingValue.toFixed(1)}°C`}</p>
               <p className="mt-2 text-sm text-gray-500">Status: {subcoolingStatus}</p>
             </div>
             <div className="border border-amber-100 bg-amber-50 p-5">
@@ -1806,17 +1757,17 @@ const SizingTool: React.FC = () => {
             <div>
               <h3 className="text-xl font-bold text-gray-900">Pressure-Temperature Chart</h3>
               <p className="mt-1 text-sm text-gray-500">
-                Review simplified reference curves and compare them to safe operating thresholds.
+                Saturation pressure in bar gauge (sea level), from NIST data. R-744 stops at 30°C, just below its critical point.
               </p>
             </div>
             <div className="w-full sm:w-60">
               <label className="mb-2 block text-sm font-semibold text-gray-700">Highlight Refrigerant</label>
-              <select
+              <select aria-label="Highlight Refrigerant"
                 value={selectedRefrigerant}
                 onChange={(e) => setSelectedRefrigerant(e.target.value as RefrigerantCode)}
                 className="w-full border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white"
               >
-                {Object.keys(PT_CURVES).map((code) => (
+                {PT_REFRIGERANTS.map((code) => (
                   <option key={code} value={code}>
                     {code}
                   </option>
@@ -1826,61 +1777,55 @@ const SizingTool: React.FC = () => {
           </div>
 
           <div className="border border-gray-200 bg-slate-950 p-4">
-            <svg viewBox="0 0 700 320" className="h-[320px] w-full">
+            <svg viewBox="0 0 700 320" className="h-[320px] w-full" role="img" aria-label="Saturation pressure against temperature. The values for the selected refrigerant are in the table below.">
               <rect x="0" y="0" width="700" height="320" fill="#020617" rx="20" />
-              {Array.from({ length: 6 }).map((_, index) => (
-                <line
-                  key={`h-${index}`}
-                  x1="70"
-                  y1={40 + index * 40}
-                  x2="660"
-                  y2={40 + index * 40}
-                  stroke="rgba(255,255,255,0.08)"
-                />
-              ))}
-              {Array.from({ length: 7 }).map((_, index) => (
-                <line
-                  key={`v-${index}`}
-                  x1={90 + index * 80}
-                  y1="30"
-                  x2={90 + index * 80}
-                  y2="280"
-                  stroke="rgba(255,255,255,0.08)"
-                />
-              ))}
-              {Object.entries(PT_CURVES).map(([code, curve]) => {
-                const points = curve
-                  .map((point) => {
-                    const x = 90 + ((point.temp + 20) / 60) * 480;
-                    const y = 260 - (point.pressure / 64) * 220;
-                    return `${x},${y}`;
-                  })
-                  .join(' ');
-
-                const color =
-                  code === 'R-290' ? '#22c55e' :
-                  code === 'R-32' ? '#38bdf8' :
-                  code === 'R-744' ? '#f59e0b' :
-                  '#cbd5e1';
-
+              {[0, 10, 20, 30, 40, 50, 60, 70].map((bar) => {
+                const y = 270 - (bar / 70) * 240;
                 return (
-                  <g key={code}>
-                    <polyline
-                      fill="none"
-                      stroke={color}
-                      strokeWidth={code === selectedRefrigerant ? 4 : 2}
-                      opacity={code === selectedRefrigerant ? 1 : 0.5}
-                      points={points}
-                    />
-                    <text x="600" y={60 + Object.keys(PT_CURVES).indexOf(code as RefrigerantCode) * 22} fill={color} fontSize="12" fontWeight="700">
-                      {code}
-                    </text>
+                  <g key={`h-${bar}`}>
+                    <line x1="70" y1={y} x2="570" y2={y} stroke="rgba(255,255,255,0.12)" />
+                    <text x="62" y={y + 4} textAnchor="end" fill="#cbd5e1" fontSize="11">{bar}</text>
                   </g>
                 );
               })}
-              <text x="320" y="305" fill="#cbd5e1" fontSize="12">Temperature (°C)</text>
-              <text x="14" y="160" fill="#cbd5e1" fontSize="12" transform="rotate(-90 14 160)">Pressure (bar)</text>
+              {[-40, -20, 0, 20, 40, 60].map((temp) => {
+                const x = 70 + ((temp + 50) / 110) * 500;
+                return (
+                  <g key={`v-${temp}`}>
+                    <line x1={x} y1="30" x2={x} y2="270" stroke="rgba(255,255,255,0.12)" />
+                    <text x={x} y="286" textAnchor="middle" fill="#cbd5e1" fontSize="11">{temp}</text>
+                  </g>
+                );
+              })}
+              {PT_REFRIGERANTS.map((code, index) => (
+                <g key={code}>
+                  <polyline
+                    fill="none"
+                    stroke={PT_COLORS[code]}
+                    strokeWidth={code === selectedRefrigerant ? 4 : 2}
+                    opacity={code === selectedRefrigerant ? 1 : 0.5}
+                    points={gaugeCurve(code).map((point) => `${70 + ((point.temp + 50) / 110) * 500},${270 - (point.pressure / 70) * 240}`).join(' ')}
+                  />
+                  <text x="600" y={60 + index * 22} fill={PT_COLORS[code]} fontSize="12" fontWeight="700">{code}</text>
+                </g>
+              ))}
+              <text x="270" y="308" fill="#cbd5e1" fontSize="12">Temperature (°C)</text>
+              <text x="24" y="190" fill="#cbd5e1" fontSize="12" transform="rotate(-90 24 190)">Pressure (bar gauge)</text>
             </svg>
+          </div>
+
+          <div className="max-h-72 overflow-y-auto border border-gray-200">
+            <table className="w-full text-sm">
+              <caption className="sr-only">{selectedRefrigerant} saturation pressure</caption>
+              <thead className="sticky top-0 bg-gray-100 text-left text-gray-700">
+                <tr><th scope="col" className="px-4 py-2">Temperature (°C)</th><th scope="col" className="px-4 py-2">Pressure (bar gauge)</th></tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {gaugeCurve(selectedRefrigerant).map((point) => (
+                  <tr key={point.temp}><td className="px-4 py-1.5 tabular-nums">{point.temp}</td><td className="px-4 py-1.5 tabular-nums">{point.pressure.toFixed(2)}</td></tr>
+                ))}
+              </tbody>
+            </table>
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -1894,7 +1839,7 @@ const SizingTool: React.FC = () => {
             </div>
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
               <p className="text-sm font-semibold text-amber-900">Reference range</p>
-              <p className="mt-2 text-sm text-amber-800">Illustrative chart only; not an operating limit or service setpoint.</p>
+              <p className="mt-2 text-sm text-amber-800">Saturation values only; not an operating limit or service setpoint.</p>
             </div>
           </div>
         </div>
@@ -1911,7 +1856,7 @@ const SizingTool: React.FC = () => {
               <InputGroup label="Leak Rate (kg/year)" value={leakInputs.leakRate} onChange={(v: number) => setLeakInputs({ ...leakInputs, leakRate: v })} />
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-700">Refrigerant</label>
-                <select
+                <select aria-label="Refrigerant"
                   value={leakInputs.refrigerantCode}
                   onChange={(e) => setLeakInputs({ ...leakInputs, refrigerantCode: e.target.value as RefrigerantCode })}
                   className="w-full border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white"
@@ -1940,11 +1885,6 @@ const SizingTool: React.FC = () => {
               <p className="mt-3 text-4xl font-bold text-emerald-400">{leakEquivalent.co2eq} tCO2-eq</p>
               <p className="mt-2 text-sm text-gray-300">Based on {leakEquivalent.refrigerant.gwp} GWP for {leakInputs.refrigerantCode}</p>
             </div>
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-              <p className="text-sm font-semibold text-gray-500">Equivalent Car Journeys</p>
-              <p className="mt-3 text-4xl font-bold text-gray-900">{leakEquivalent.carJourneys}</p>
-              <p className="mt-2 text-sm text-gray-500">Approximate one-way urban journeys for context.</p>
-            </div>
           </div>
         </div>
       ) : (
@@ -1959,7 +1899,7 @@ const SizingTool: React.FC = () => {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-700">Category</label>
-                <select
+                <select aria-label="Category"
                   value={converterType}
                   onChange={(e) => changeConverterType(e.target.value as ConverterType)}
                   className="w-full border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white"
@@ -1974,7 +1914,7 @@ const SizingTool: React.FC = () => {
               <InputGroup label="Value" value={converterValue} onChange={(v: number) => setConverterValue(v)} />
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-700">From</label>
-                <select
+                <select aria-label="From"
                   value={converterFrom}
                   onChange={(e) => setConverterFrom(e.target.value)}
                   className="w-full border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white"
@@ -1986,7 +1926,7 @@ const SizingTool: React.FC = () => {
               </div>
               <div className="space-y-2">
                 <label className="text-sm font-semibold text-gray-700">To</label>
-                <select
+                <select aria-label="To"
                   value={converterTo}
                   onChange={(e) => setConverterTo(e.target.value)}
                   className="w-full border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none transition focus:border-blue-300 focus:bg-white"
@@ -2090,41 +2030,41 @@ const SizingTool: React.FC = () => {
   );
 };
 
-const InputGroup = ({ label, value, onChange, min }: { label: string; value: number; onChange: (v: number) => void; min?: number }) => (
-  <div className="space-y-2">
-    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</label>
-    <input
-      type="number"
-      value={value}
-      min={min}
-      onChange={e => {
-        const parsed = Number(e.target.value);
-        const next = Number.isFinite(parsed) ? parsed : 0;
-        onChange(min !== undefined ? Math.max(min, next) : next);
-      }}
-      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-    />
-  </div>
-);
+const InputGroup = ({ label, value, onChange, min }: { label: string; value: number; onChange: (v: number) => void; min?: number }) => {
+  const id = useId();
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{label}</label>
+      <NumberInput
+        id={id}
+        value={value}
+        min={min}
+        step="any"
+        onChange={onChange}
+        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+      />
+    </div>
+  );
+};
 
-const ThicknessInput = ({ label, value, onChange, min, uValue }: { label: string; value: number; onChange: (v: number) => void; min: number; uValue: number }) => (
-  <div className="space-y-2">
-    <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide">{label}</label>
-    <input
-      type="number"
-      list="panel-thicknesses"
-      value={value}
-      min={min}
-      step={5}
-      onChange={e => {
-        const parsed = Number(e.target.value);
-        onChange(Math.max(min, Number.isFinite(parsed) ? parsed : 0));
-      }}
-      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
-    />
-    <p className="text-xs text-gray-500">U ≈ {uValue.toFixed(3)} W/m²·K</p>
-  </div>
-);
+const ThicknessInput = ({ label, value, onChange, min, uValue }: { label: string; value: number; onChange: (v: number) => void; min: number; uValue: number }) => {
+  const id = useId();
+  return (
+    <div className="space-y-2">
+      <label htmlFor={id} className="text-xs font-semibold text-gray-600 uppercase tracking-wide">{label}</label>
+      <NumberInput
+        id={id}
+        list="panel-thicknesses"
+        value={value}
+        min={min}
+        step={5}
+        onChange={onChange}
+        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 font-medium focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition-all"
+      />
+      <p className="text-xs text-gray-500">U ≈ {uValue.toFixed(3)} W/m²·K</p>
+    </div>
+  );
+};
 
 const HelpNote = ({ children }: { children: React.ReactNode }) => (
   <p className="flex items-start gap-2 rounded-md border border-sky-100 bg-sky-50 px-3 py-2 text-xs leading-5 text-sky-900">

@@ -3,9 +3,12 @@
 // Offline-first queue for refrigerant logs. A log is saved on the device first, then synced one at
 // a time. A log the server refuses (bad data) is marked failed with the reason instead of retrying
 // forever; a log that only failed because the network is down stays queued.
+//
+// There is one queue per person, shared by every component that shows it, so the app shell can send
+// waiting logs on load while the gas register shows the same list.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ApiError, createGasLogs } from '@/lib/api';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { ApiError, createGasLogs, searchRefrigerantsOnce } from '@/lib/api';
 import { STORAGE_KEYS } from '@/lib/platformStore';
 import type { RefrigerantLog } from '@/types/index';
 
@@ -23,71 +26,105 @@ export function isRetryable(err: unknown): boolean {
   return false;
 }
 
-export function useGasLogQueue(userId: string | undefined) {
-  const storageKey = userId ? `${STORAGE_KEYS.fieldToolkitPendingSync}:${userId}` : null;
-  const [queue, setQueue] = useState<RefrigerantLog[]>([]);
-  const [failed, setFailed] = useState<Record<string, string>>({});
-  const [isOnline, setIsOnline] = useState(true);
-  const [syncing, setSyncing] = useState(false);
-  const hydratedKey = useRef<string | null>(null);
-  const syncingRef = useRef(false);
+interface QueueState {
+  queue: RefrigerantLog[];
+  failed: Record<string, string>;
+  syncing: boolean;
+}
 
-  // Load the saved queue for this user.
-  useEffect(() => {
-    hydratedKey.current = null;
-    setIsOnline(navigator.onLine);
-    if (!storageKey) {
-      setQueue([]);
-      setFailed({});
-      return;
-    }
-    try {
-      const stored = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}') as StoredQueue;
-      const ids = new Set(stored.ids ?? (stored.logs ?? []).map(log => log.id));
-      setQueue((stored.logs ?? []).filter(log => ids.has(log.id)));
-      setFailed(stored.failed ?? {});
-    } catch {
-      setQueue([]);
-      setFailed({});
-    }
-    hydratedKey.current = storageKey;
-  }, [storageKey]);
+const EMPTY: QueueState = { queue: [], failed: {}, syncing: false };
 
-  // Save it whenever it changes.
-  useEffect(() => {
-    if (!storageKey || hydratedKey.current !== storageKey) return;
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify({ ids: queue.map(log => log.id), logs: queue, failed }));
-    } catch (err) {
-      console.error('Could not save the offline log queue:', err);
-    }
-  }, [storageKey, queue, failed]);
+interface Store {
+  state: QueueState;
+  listeners: Set<() => void>;
+}
 
-  const syncAll = useCallback(async (logs: RefrigerantLog[], alreadyFailed: Record<string, string>) => {
-    if (syncingRef.current) return;
-    const todo = logs.filter(log => !alreadyFailed[log.id]);
-    if (todo.length === 0) return;
-    syncingRef.current = true;
-    setSyncing(true);
-    try {
-      for (const log of todo) {
-        try {
-          await createGasLogs([log]);
-          setQueue(prev => prev.filter(item => item.id !== log.id));
-        } catch (err) {
-          if (isRetryable(err)) break; // offline, signed out or server trouble: keep everything queued and stop
-          setFailed(prev => ({ ...prev, [log.id]: err instanceof Error ? err.message : 'The server refused this log.' }));
-        }
+const stores = new Map<string, Store>();
+
+function readStored(key: string): QueueState {
+  try {
+    const stored = JSON.parse(window.localStorage.getItem(key) ?? '{}') as StoredQueue;
+    const ids = new Set(stored.ids ?? (stored.logs ?? []).map(log => log.id));
+    return { queue: (stored.logs ?? []).filter(log => ids.has(log.id)), failed: stored.failed ?? {}, syncing: false };
+  } catch {
+    return EMPTY;
+  }
+}
+
+function getStore(key: string): Store {
+  let store = stores.get(key);
+  if (!store) {
+    store = { state: readStored(key), listeners: new Set() };
+    stores.set(key, store);
+  }
+  return store;
+}
+
+function update(key: string, change: (state: QueueState) => QueueState) {
+  const store = getStore(key);
+  store.state = change(store.state);
+  try {
+    const { queue, failed } = store.state;
+    window.localStorage.setItem(key, JSON.stringify({ ids: queue.map(log => log.id), logs: queue, failed }));
+  } catch (err) {
+    console.error('Could not save the offline log queue:', err);
+  }
+  store.listeners.forEach(listener => listener());
+}
+
+/** A gas chosen from the built-in offline list has no registry id yet. Find it before sending, so GWP and ODP are recorded. */
+async function withRegistryId(log: RefrigerantLog): Promise<RefrigerantLog> {
+  if (log.refrigerantId) return log;
+  const found = await searchRefrigerantsOnce({ q: log.refrigerantType, pageSize: 20 });
+  const match = found.data.find(item => item.ashraeCode?.toUpperCase() === log.refrigerantType.toUpperCase());
+  return match ? { ...log, refrigerantId: match.id } : log;
+}
+
+async function syncAll(key: string) {
+  const store = getStore(key);
+  if (store.state.syncing || !navigator.onLine) return;
+  const todo = store.state.queue.filter(log => !store.state.failed[log.id]);
+  if (todo.length === 0) return;
+  update(key, state => ({ ...state, syncing: true }));
+  let stopped = false;
+  try {
+    for (const log of todo) {
+      // Removed while an earlier one was sending.
+      if (!getStore(key).state.queue.some(item => item.id === log.id)) continue;
+      try {
+        await createGasLogs([await withRegistryId(log)]);
+        update(key, state => ({ ...state, queue: state.queue.filter(item => item.id !== log.id) }));
+      } catch (err) {
+        if (isRetryable(err)) { stopped = true; break; } // offline, signed out or server trouble: keep everything queued and stop
+        update(key, state => ({ ...state, failed: { ...state.failed, [log.id]: err instanceof Error ? err.message : 'The server refused this log.' } }));
       }
-    } finally {
-      syncingRef.current = false;
-      setSyncing(false);
     }
-  }, []);
+  } finally {
+    update(key, state => ({ ...state, syncing: false }));
+  }
+  // Anything saved while this run was sending.
+  const sent = new Set(todo.map(log => log.id));
+  const { queue, failed } = getStore(key).state;
+  if (!stopped && queue.some(log => !sent.has(log.id) && !failed[log.id])) void syncAll(key);
+}
 
-  // Sync when the connection comes back.
+export function useGasLogQueue(userId: string | undefined) {
+  const key = userId ? `${STORAGE_KEYS.fieldToolkitPendingSync}:${userId}` : null;
+  const [isOnline, setIsOnline] = useState(true);
+
+  const subscribe = useCallback((listener: () => void) => {
+    if (!key) return () => {};
+    const store = getStore(key);
+    store.listeners.add(listener);
+    return () => { store.listeners.delete(listener); };
+  }, [key]);
+  const { queue, failed, syncing } = useSyncExternalStore(subscribe, () => (key ? getStore(key).state : EMPTY), () => EMPTY);
+
+  // Send anything waiting from an earlier visit, and again whenever the connection comes back.
   useEffect(() => {
-    const online = () => { setIsOnline(true); void syncAll(queue, failed); };
+    setIsOnline(navigator.onLine);
+    if (key) void syncAll(key);
+    const online = () => { setIsOnline(true); if (key) void syncAll(key); };
     const offline = () => setIsOnline(false);
     window.addEventListener('online', online);
     window.addEventListener('offline', offline);
@@ -95,32 +132,35 @@ export function useGasLogQueue(userId: string | undefined) {
       window.removeEventListener('online', online);
       window.removeEventListener('offline', offline);
     };
-  }, [queue, failed, syncAll]);
+  }, [key]);
 
   const submit = useCallback((log: RefrigerantLog) => {
-    const next = [log, ...queue];
-    setQueue(next);
-    if (navigator.onLine) void syncAll(next, failed);
-  }, [queue, failed, syncAll]);
+    if (!key) return;
+    update(key, state => ({ ...state, queue: [log, ...state.queue] }));
+    void syncAll(key);
+  }, [key]);
 
-  const retry = useCallback(() => { void syncAll(queue, failed); }, [queue, failed, syncAll]);
+  const retry = useCallback(() => { if (key) void syncAll(key); }, [key]);
 
   /** Give a failed log another go, for example after the person has been told what was wrong. */
   const retryFailed = useCallback((id: string) => {
-    const nextFailed = { ...failed };
-    delete nextFailed[id];
-    setFailed(nextFailed);
-    void syncAll(queue, nextFailed);
-  }, [queue, failed, syncAll]);
+    if (!key) return;
+    update(key, state => {
+      const next = { ...state.failed };
+      delete next[id];
+      return { ...state, failed: next };
+    });
+    void syncAll(key);
+  }, [key]);
 
   const discard = useCallback((id: string) => {
-    setQueue(prev => prev.filter(log => log.id !== id));
-    setFailed(prev => {
-      const next = { ...prev };
+    if (!key) return;
+    update(key, state => {
+      const next = { ...state.failed };
       delete next[id];
-      return next;
+      return { ...state, queue: state.queue.filter(log => log.id !== id), failed: next };
     });
-  }, []);
+  }, [key]);
 
   return { queue, failed, isOnline, syncing, submit, retry, retryFailed, discard };
 }

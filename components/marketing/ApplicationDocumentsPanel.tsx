@@ -125,7 +125,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
               {documents.map((doc) => (
                 <li key={doc.id} className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2">
                   <span className="flex min-w-0 items-center gap-2 text-sm text-[#1C1917]">
-                    <FileText className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+                    <FileText className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
                     <span className="truncate">{doc.fileName}</span>
                     <span className="shrink-0 text-xs text-gray-500">{formatSize(doc.sizeBytes)}</span>
                   </span>
@@ -133,7 +133,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
                     type="button"
                     onClick={() => handleRemove(doc.id)}
                     disabled={busy}
-                    className="shrink-0 text-gray-400 transition hover:text-rose-600 disabled:opacity-50"
+                    className="shrink-0 text-gray-500 transition hover:text-rose-600 disabled:opacity-50"
                     aria-label={`Remove ${doc.fileName}`}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
 
           <label
             className={`mt-4 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center text-sm transition ${
-              full || busy ? 'cursor-not-allowed border-gray-200 bg-gray-50 text-gray-400' : 'border-[#D6D3D1] text-gray-600 hover:border-[#D97706] hover:bg-amber-50'
+              full || busy ? 'cursor-not-allowed border-gray-200 bg-gray-50 text-gray-500' : 'border-[#D6D3D1] text-gray-600 hover:border-[#D97706] hover:bg-amber-50'
             }`}
           >
             {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <UploadCloud className="h-5 w-5" />}

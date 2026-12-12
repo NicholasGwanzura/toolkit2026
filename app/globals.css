@@ -118,3 +118,10 @@ section[id] {
     scroll-behavior: auto !important;
   }
 }
+
+/* Fields that failed validation */
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: #DC2626 !important;
+}

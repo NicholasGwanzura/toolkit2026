@@ -35,6 +35,10 @@ describe('buildActionQueue', () => {
     expect(items.map((item) => item.label)).toEqual(['certificate requests to approve', 'approved certificate to issue']);
   });
 
+  it('sends reorder reviews to the screen where both stages are listed', () => {
+    expect(buildActionQueue({ ...zero, reorderReviews: 3 })[0].href).toBe('/suppliers/approvals');
+  });
+
   it('points delivery problems at the email log', () => {
     const [item] = buildActionQueue({ ...zero, emailProblems: 4 });
     expect(item).toMatchObject({ count: 4, href: '/admin/email-log', label: 'email delivery problems to review' });

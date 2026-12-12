@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, ArrowRight } from 'lucide-react';
+import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 
 const PRIMARY_LINKS = [
   { name: 'About', href: '/about' },
@@ -20,6 +21,8 @@ export function SiteNav() {
   const [navHeight, setNavHeight] = useState(72);
   const pathname = usePathname();
   const navRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -46,15 +49,30 @@ export function SiteNav() {
     }
   }, [mobileMenuOpen]);
 
+  // While the menu is open, focus moves into it and Tab cycles between it and the close button.
   useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const toggle = menuButtonRef.current;
+    const items = () => [toggle, ...Array.from(drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? [])].filter(
+      (el): el is HTMLElement => el !== null,
+    );
+    items()[1]?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
+        toggle?.focus();
+        return;
       }
+      if (e.key !== 'Tab') return;
+      const list = items();
+      const index = list.indexOf(document.activeElement as HTMLElement);
+      const next = index === -1 ? 0 : (index + (e.shiftKey ? -1 : 1) + list.length) % list.length;
+      e.preventDefault();
+      list[next]?.focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [mobileMenuOpen]);
 
   const navClass = scrolled
     ? 'fixed w-full z-50 transition-all duration-300 backdrop-blur-md bg-white/90 shadow-[0_1px_0_0_rgba(0,0,0,0.04),0_4px_20px_-6px_rgba(0,0,0,0.08)] py-3'
@@ -83,6 +101,7 @@ export function SiteNav() {
                   alt="HEVACRAZ"
                   className="h-9 w-9 rounded-full object-cover transition-transform duration-300 group-hover:-rotate-6"
                 />
+                <span className="text-lg font-bold tracking-tight text-[#1C1917]">HEVACRAZ</span>
               </div>
             </Link>
 
@@ -134,7 +153,7 @@ export function SiteNav() {
               <Link
                 href="/join"
                 className="group inline-flex items-center gap-1.5 font-semibold py-2.5 px-5 text-sm text-white transition-all duration-200 shadow-sm hover:shadow-md hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-                style={{ backgroundColor: '#D97706' }}
+                style={{ backgroundColor: '#B45309' }}
               >
                 Join Now
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
@@ -146,6 +165,7 @@ export function SiteNav() {
             {/* Mobile hamburger */}
             <div className="lg:hidden">
               <button
+                ref={menuButtonRef}
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 className="p-3 transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
                 style={{ color: '#1C1917' }}
@@ -168,9 +188,11 @@ export function SiteNav() {
             aria-hidden="true"
           />
           <div
+            ref={drawerRef}
             className="lg:hidden fixed left-0 right-0 z-50 bg-white border-t overflow-y-auto animate-[slideDown_220ms_ease-out]"
             style={{ top: navHeight, maxHeight: `calc(100vh - ${navHeight}px)` }}
             role="dialog"
+            aria-modal="true"
             aria-label="Mobile navigation"
           >
             <div className="max-w-7xl mx-auto px-4 py-2">
@@ -184,11 +206,11 @@ export function SiteNav() {
                         aria-current={active ? 'page' : undefined}
                         onClick={() => setMobileMenuOpen(false)}
                         className={`flex items-center justify-between py-4 font-medium text-base transition-colors ${
-                          active ? 'text-[#D97706]' : 'text-[#1C1917]'
+                          active ? 'text-[#B45309]' : 'text-[#1C1917]'
                         }`}
                       >
                         <span>{link.name}</span>
-                        <ArrowRight className={`h-4 w-4 ${active ? 'text-[#D97706]' : 'text-gray-300'}`} />
+                        <ArrowRight className={`h-4 w-4 ${active ? 'text-[#B45309]' : 'text-gray-300'}`} />
                       </Link>
                     </li>
                   );
@@ -220,18 +242,18 @@ export function SiteNav() {
                   href="/join"
                   onClick={() => setMobileMenuOpen(false)}
                   className="inline-flex items-center justify-center gap-2 w-full font-semibold py-4 px-5 text-base text-white transition-all shadow-sm hover:brightness-110"
-                  style={{ backgroundColor: '#D97706' }}
+                  style={{ backgroundColor: '#B45309' }}
                 >
                   Join HEVACRAZ
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
-                  href="/contact"
+                  href={SELF_SIGNUP_OPEN.supplier ? '/supplier-register' : '/contact'}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center font-medium py-3 px-5 text-sm border transition-colors hover:bg-[#FAFAF9] text-gray-600"
+                  className="w-full rounded-lg text-center font-medium py-3 px-5 text-sm border transition-colors hover:bg-[#FAFAF9] text-gray-600"
                   style={{ borderColor: '#E5E0DB' }}
                 >
-                  Supplier onboarding
+                  {SELF_SIGNUP_OPEN.supplier ? 'Register as a supplier' : 'Supplier onboarding'}
                 </Link>
               </div>
             </div>

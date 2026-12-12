@@ -3,15 +3,15 @@ import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { gasUsageLogs } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
-import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
-import { emissionsAvoidedTonnes, totalKg, type RecoveryRow } from '@/lib/recovery-emissions';
+import { loadGwpLookup } from '@/lib/server/gwp-catalogue';
+import { emissionsAvoidedTonnes, totalKg, unknownGwpGases, withCatalogueGwp, type RecoveryRow } from '@/lib/recovery-emissions';
 
 const firstCharges = and(eq(gasUsageLogs.firstCharge, true), eq(gasUsageLogs.actionType, 'Charge'));
 
 /** First-time charges of new systems across the country: the refrigerant newly put into service. */
 export async function GET(req: Request) {
   try {
-    await requireRole(req, ['org_admin']);
+    await requireRole(req, ['org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }
@@ -48,12 +48,17 @@ export async function GET(req: Request) {
       .limit(10),
   ]);
 
-  const rows: RecoveryRow[] = byGas.map((row) => ({ refrigerant: row.refrigerant, kg: Number(row.kg), gwp: row.gwp === null ? null : Number(row.gwp) }));
+  const lookup = await loadGwpLookup();
+  const rows: RecoveryRow[] = withCatalogueGwp(
+    byGas.map((row) => ({ refrigerant: row.refrigerant, kg: Number(row.kg), gwp: row.gwp === null ? null : Number(row.gwp) })),
+    lookup,
+  );
   return NextResponse.json({
     count: byGas.reduce((sum, row) => sum + row.count, 0),
     kg: totalKg(rows),
     // The climate weight of the gas now in these systems: what a leak or poor end-of-life would release.
-    co2eTonnes: emissionsAvoidedTonnes(rows, (name) => REFRIGERANT_REFERENCE[name]?.gwp),
+    co2eTonnes: emissionsAvoidedTonnes(rows, lookup),
+    unknownGwp: unknownGwpGases(rows, lookup),
     last30Days: { count: last30?.count ?? 0, kg: Number(last30?.kg ?? 0) },
     byRefrigerant: byGas.map((row) => ({ refrigerant: row.refrigerant, kg: Number(row.kg), count: row.count })).sort((a, b) => b.kg - a.kg),
     recent: recent.map((row) => ({ ...row, amount: Number(row.amount), timestamp: row.timestamp.toISOString() })),

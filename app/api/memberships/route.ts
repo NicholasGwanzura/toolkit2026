@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { escapeLike } from '@/lib/server/sql-like';
-import { and, desc, eq, ilike, or } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { memberships, technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
@@ -44,7 +44,13 @@ export async function GET(req: Request) {
   const conditions = [];
   if (province) conditions.push(eq(memberships.province, province));
   if (status) conditions.push(eq(memberships.status, status as Membership['status']));
-  if (q) conditions.push(or(ilike(memberships.membershipNumber, `%${escapeLike(q)}%`)));
+  if (q) {
+    const pattern = `%${escapeLike(q)}%`;
+    conditions.push(or(
+      ilike(memberships.membershipNumber, pattern),
+      inArray(memberships.technicianId, db.select({ id: technicians.id }).from(technicians).where(ilike(technicians.name, pattern))),
+    ));
+  }
 
   const rows = await db
     .select()
@@ -72,6 +78,8 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => ({})) as {
     technicianId?: string;
     membershipType?: string;
+    /** Also mark the technician active, in the same transaction as the new membership. */
+    activateTechnician?: boolean;
   };
 
   if (!body.technicianId) {
@@ -98,20 +106,27 @@ export async function POST(req: Request) {
   const today = new Date();
   const expiryDate = `${today.getFullYear()}-12-31`;
 
-  const [created] = await db
-    .insert(memberships)
-    .values({
-      technicianId: technician.id,
-      membershipNumber,
-      membershipType: body.membershipType ?? 'standard',
-      province: technician.province,
-      status: 'active',
-      startDate: today.toISOString().split('T')[0],
-      expiryDate,
-      approvedBy: session.name,
-      approvedAt: today,
-    })
-    .returning();
+  // Both or neither: a technician must not end up active without the membership, or the reverse.
+  const created = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .insert(memberships)
+      .values({
+        technicianId: technician.id,
+        membershipNumber,
+        membershipType: body.membershipType ?? 'standard',
+        province: technician.province,
+        status: 'active',
+        startDate: today.toISOString().split('T')[0],
+        expiryDate,
+        approvedBy: session.name,
+        approvedAt: today,
+      })
+      .returning();
+    if (body.activateTechnician && technician.status !== 'active') {
+      await tx.update(technicians).set({ status: 'active' }).where(eq(technicians.id, technician.id));
+    }
+    return row;
+  });
 
   recordAuditEvent({
     entityType: 'membership',
@@ -120,7 +135,9 @@ export async function POST(req: Request) {
     newStatus: 'active',
     performedBy: session.name,
     performedByRole: session.role,
-    notes: 'Manually created from Memberships admin page',
+    notes: body.activateTechnician && technician.status !== 'active'
+      ? `Granted by an administrator; technician status changed from ${technician.status} to active`
+      : 'Manually created by an administrator',
   }).catch(logAndIgnore('membership created audit'));
 
   if (!technician.email) {

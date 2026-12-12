@@ -2,9 +2,9 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { routeRuleFor } from '@/lib/route-access';
-import { ADMIN_NAV_SECTIONS, NAV_SECTIONS, activeHref, sectionsForRole, showsEmergencyMode } from './sidebar-nav';
+import { ADMIN_NAV_SECTIONS, NAV_SECTIONS, activeHref, roleName, sectionsForRole, showsEmergencyMode } from './sidebar-nav';
 
-const ROLES = ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'org_admin'];
+const ROLES = ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'org_admin', 'nou_officer'];
 const allItems = [...NAV_SECTIONS, ...ADMIN_NAV_SECTIONS].flatMap((section) => section.items);
 
 describe('sidebar links', () => {
@@ -54,9 +54,17 @@ describe('activeHref', () => {
 });
 
 describe('showsEmergencyMode', () => {
-  it('is hidden from suppliers and administrators', () => {
+  it('is hidden from suppliers, administrators and NOU officers', () => {
+    expect(showsEmergencyMode('nou_officer')).toBe(false);
     expect(showsEmergencyMode('vendor')).toBe(false);
     expect(showsEmergencyMode('org_admin')).toBe(false);
     expect(showsEmergencyMode('technician')).toBe(true);
+  });
+});
+
+describe('roleName', () => {
+  it('never shows the stored value', () => {
+    expect(roleName('nou_officer')).toBe('NOU Officer');
+    expect(roleName('vendor')).toBe('Supplier');
   });
 });

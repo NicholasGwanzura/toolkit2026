@@ -94,7 +94,7 @@ function drawItemsTable(doc: jsPDF, autoTable: AutoTable, y: number, snapshot: I
     theme: 'grid',
     head: [['Status', 'Category', 'Checklist item', 'Source']],
     body: snapshot.items.map(item => [
-      item.checked ? 'Ticked' : 'Not ticked',
+      item.notApplicable ? 'Not applicable' : item.checked ? 'Done' : 'Not ticked',
       item.category,
       item.text,
       item.source || 'HEVACRAZ checklist',

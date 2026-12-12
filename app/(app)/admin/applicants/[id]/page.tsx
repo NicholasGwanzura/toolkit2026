@@ -12,7 +12,7 @@ import {
   Phone,
   MapPin,
   Award,
-  FileWarning,
+  MailWarning,
   User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
@@ -21,30 +21,34 @@ import { RegistryMatchPrompt, registryMatchFrom, type RegistryMatch } from '@/co
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useToast } from '@/components/ui/Toast';
 import { AuditTrail } from '@/components/admin/AuditTrail';
+import { ApplicationDocuments } from '@/components/admin/ApplicationDocuments';
+import { RejectApplicationDialog } from '@/components/admin/RejectApplicationDialog';
+import { approvalConsequence } from '@/lib/approval-text';
+import type { RejectionNotes } from '@/lib/api';
 import type { ApplicationStatus } from '@/types/index';
 
-const TABS = [
-  'overview',
-  'personal',
-  'contact',
-  'survey',
-  'skills',
-  'documents',
-  'membership',
-  'audit',
+// One scrolling review page; the headings double as jump links.
+const SECTIONS = [
+  ['overview', 'Overview'],
+  ['documents', 'Uploaded Documents'],
+  ['personal', 'Personal Information'],
+  ['contact', 'Contact & Location'],
+  ['skills', 'Skills & RAC Sub-sectors'],
+  ['survey', 'Survey Questions & Answers'],
+  ['membership', 'Membership Information'],
+  ['audit', 'Audit Trail'],
 ] as const;
-type Tab = typeof TABS[number];
 
-const TAB_LABELS: Record<Tab, string> = {
-  overview: 'Overview',
-  personal: 'Personal Information',
-  contact: 'Contact & Location',
-  survey: 'Survey Questions & Answers',
-  skills: 'Skills & RAC Sub-sectors',
-  documents: 'Uploaded Documents',
-  membership: 'Membership Information',
-  audit: 'Audit Trail',
-};
+function Section({ id, children }: { id: (typeof SECTIONS)[number][0]; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-40 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 id={`${id}-heading`} className="mb-4 text-base font-semibold text-gray-900">
+        {SECTIONS.find(([key]) => key === id)?.[1]}
+      </h2>
+      {children}
+    </section>
+  );
+}
 
 const STATUS_BADGE: Record<ApplicationStatus, string> = {
   submitted: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -61,7 +65,7 @@ function formatDate(iso?: string) {
 function Field({ label, value }: { label: string; value?: string | number | null }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
       <p className="mt-1 text-sm text-gray-900">{value || value === 0 ? String(value) : '—'}</p>
     </div>
   );
@@ -79,14 +83,10 @@ export default function ApplicantDrilldownPage() {
   const { data: applications } = useTechnicianApplications();
   const { data: memberships } = useMemberships();
 
-  const [activeTab, setActiveTab] = useState<Tab>('overview');
   const [acting, setActing] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
   const [registryMatch, setRegistryMatch] = useState<RegistryMatch | null>(null);
   const [showReject, setShowReject] = useState(false);
-  const [rejectReason, setRejectReason] = useState('');
-  const [rejectInternalNotes, setRejectInternalNotes] = useState('');
-  const [rejectApplicantMessage, setRejectApplicantMessage] = useState('');
 
   const app = useMemo(() => applications?.find((a) => a.id === params.id), [applications, params.id]);
   const membership = useMemo(
@@ -147,19 +147,12 @@ export default function ApplicantDrilldownPage() {
     }
   };
 
-  const handleReject = async () => {
+  const handleReject = async (notes: RejectionNotes) => {
     setActing(true);
     try {
-      await rejectTechnicianApplication(app.id, {
-        reason: rejectReason,
-        internalNotes: rejectInternalNotes || undefined,
-        applicantMessage: rejectApplicantMessage || undefined,
-      });
-      success('Application rejected.');
+      await rejectTechnicianApplication(app.id, notes);
+      success(`${app.name}'s application was rejected.`);
       setShowReject(false);
-      setRejectReason('');
-      setRejectInternalNotes('');
-      setRejectApplicantMessage('');
     } catch (err) {
       toastError(err instanceof Error ? err.message : 'Failed to reject application.');
     } finally {
@@ -171,7 +164,7 @@ export default function ApplicantDrilldownPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-4 border-b border-gray-200 bg-gray-50/95 px-2 py-3 backdrop-blur sm:flex-row sm:items-start sm:justify-between">
         <div>
           <button onClick={() => router.push('/admin/applicants')} className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
             <ArrowLeft className="h-4 w-4" /> Back to applicants
@@ -181,15 +174,21 @@ export default function ApplicantDrilldownPage() {
             <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${STATUS_BADGE[app.status]}`}>
               {app.status.replace('-', ' ')}
             </span>
+            {app.emailUnconfirmed && (
+              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+                <MailWarning className="h-3 w-3" aria-hidden="true" /> Email not confirmed
+              </span>
+            )}
           </div>
           <p className="mt-1 text-sm text-gray-500">{app.specialization} · {app.province} · Submitted {formatDate(app.submittedAt)}</p>
         </div>
 
         {canReview && (
+          <div className="flex flex-col items-end gap-2">
           <div className="flex gap-2">
             <button
               onClick={() => setShowApprove(true)}
-              disabled={acting}
+              disabled={acting || app.emailUnconfirmed}
               className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
             >
               <CheckCircle2 className="h-4 w-4" /> Approve Application
@@ -202,26 +201,18 @@ export default function ApplicantDrilldownPage() {
               <XCircle className="h-4 w-4" /> Reject Application
             </button>
           </div>
+          {app.emailUnconfirmed && <p className="text-xs text-amber-800">Approval opens once the applicant confirms their email.</p>}
+          </div>
         )}
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-1 border-b border-gray-200">
-        {TABS.map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`-mb-px border-b-2 px-3 py-2.5 text-sm font-semibold transition-colors ${
-              activeTab === tab ? 'border-gray-900 text-gray-900' : 'border-transparent text-gray-500 hover:text-gray-900'
-            }`}
-          >
-            {TAB_LABELS[tab]}
-          </button>
+      <nav aria-label="Application sections" className="flex flex-wrap gap-x-4 gap-y-1">
+        {SECTIONS.map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="text-sm font-semibold text-blue-700 hover:underline">{label}</a>
         ))}
-      </div>
+      </nav>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-        {activeTab === 'overview' && (
+      <Section id="overview">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Full name" value={app.name} />
             <Field label="RAC Sub-sector" value={app.specialization} />
@@ -234,14 +225,18 @@ export default function ApplicantDrilldownPage() {
             <Field label="Reviewed at" value={formatDate(app.reviewedAt)} />
             {app.reviewNote && (
               <div className="sm:col-span-2 lg:col-span-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Internal review note</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Internal review note</p>
                 <div className="mt-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{app.reviewNote}</div>
               </div>
             )}
           </div>
-        )}
+      </Section>
 
-        {activeTab === 'personal' && (
+      <Section id="documents">
+        <ApplicationDocuments entityType="technician_application" entityId={app.id} defaultOpen />
+      </Section>
+
+      <Section id="personal">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Full name" value={app.name} />
             <Field label="National ID" value={app.nationalId} />
@@ -250,9 +245,9 @@ export default function ApplicantDrilldownPage() {
             <Field label="Education level" value={app.surveyData?.educationLevel} />
             <Field label="Preferred language" value={app.surveyData?.preferredLanguage} />
           </div>
-        )}
+      </Section>
 
-        {activeTab === 'contact' && (
+      <Section id="contact">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             <div className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 text-gray-400" /><Field label="Email" value={app.email} /></div>
             <div className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 text-gray-400" /><Field label="Phone" value={app.contactNumber} /></div>
@@ -261,28 +256,16 @@ export default function ApplicantDrilldownPage() {
             <Field label="Region" value={app.region} />
             <Field label="Employer" value={app.employer} />
           </div>
-        )}
+      </Section>
 
-        {activeTab === 'survey' && (
-          surveyEntries.length === 0 ? (
-            <p className="text-sm text-gray-500">This applicant did not answer the optional sector survey.</p>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {surveyEntries.map(([key, value]) => (
-                <Field key={key} label={surveyLabel(key)} value={String(value)} />
-              ))}
-            </div>
-          )
-        )}
-
-        {activeTab === 'skills' && (
+      <Section id="skills">
           <div className="space-y-6">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">RAC Sub-sector</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">RAC Sub-sector</p>
               <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">{app.specialization}</span>
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Refrigerants handled</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Refrigerants handled</p>
               {app.refrigerantsHandled.length === 0 ? (
                 <p className="text-sm text-gray-500">None specified.</p>
               ) : (
@@ -294,7 +277,7 @@ export default function ApplicantDrilldownPage() {
               )}
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">Certifications ({app.certifications.length})</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Certifications ({app.certifications.length})</p>
               {app.certifications.length === 0 ? (
                 <p className="text-sm text-gray-500">None attached.</p>
               ) : (
@@ -304,26 +287,29 @@ export default function ApplicantDrilldownPage() {
                       <Award className="h-4 w-4 text-amber-600" />
                       <span className="font-semibold text-gray-900">{c.name}</span>
                       <span className="text-gray-500">· {c.issuingBody}</span>
-                      {c.certificateNumber && <span className="text-gray-400">· #{c.certificateNumber}</span>}
+                      {c.certificateNumber && <span className="text-gray-500">· #{c.certificateNumber}</span>}
                     </div>
                   ))}
                 </div>
               )}
             </div>
           </div>
-        )}
+      </Section>
 
-        {activeTab === 'documents' && (
-          <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-8 text-center">
-            <FileWarning className="mx-auto mb-2 h-6 w-6 text-gray-300" />
-            <p className="text-sm text-gray-500">
-              No documents attached. File upload is not yet supported in the application form.
-            </p>
-          </div>
-        )}
+      <Section id="survey">
+        {surveyEntries.length === 0 ? (
+            <p className="text-sm text-gray-500">This applicant did not answer the optional sector survey.</p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {surveyEntries.map(([key, value]) => (
+                <Field key={key} label={surveyLabel(key)} value={String(value)} />
+              ))}
+            </div>
+          )}
+      </Section>
 
-        {activeTab === 'membership' && (
-          membership ? (
+      <Section id="membership">
+        {membership ? (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <Field label="Membership number" value={membership.membershipNumber} />
               <Field label="Type" value={membership.membershipType} />
@@ -341,29 +327,27 @@ export default function ApplicantDrilldownPage() {
                 {app.status === 'approved' ? 'No membership record found for this application.' : 'A membership is created automatically when this application is approved.'}
               </p>
             </div>
-          )
-        )}
+          )}
+      </Section>
 
-        {activeTab === 'audit' && (
+      <Section id="audit">
           <div className="space-y-6">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Application history</p>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Application history</p>
               <AuditTrail entityType="technician_application" entityId={app.id} />
             </div>
             {membership && (
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Membership history</p>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Membership history</p>
                 <AuditTrail entityType="membership" entityId={membership.id} />
               </div>
             )}
           </div>
-        )}
-      </div>
-
+      </Section>
       <ConfirmModal
         open={showApprove}
         title="Approve application"
-        description={`Approve ${app.name}'s application? This creates their technician registry record and an active HEVACRAZ membership (valid through 31 December ${new Date().getFullYear()}).`}
+        description={approvalConsequence('technicians', app.name)}
         confirmLabel={acting ? 'Approving…' : 'Approve'}
         variant="default"
         onConfirm={() => handleApprove(false)}
@@ -375,61 +359,7 @@ export default function ApplicantDrilldownPage() {
       )}
 
       {showReject && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
-            <h3 className="text-base font-semibold text-gray-900">Reject: {app.name}</h3>
-            <div className="mt-4 space-y-4">
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">Rejection reason (internal)</label>
-                <textarea
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  rows={2}
-                  placeholder="Why is this application being rejected?"
-                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">Internal admin notes (optional)</label>
-                <textarea
-                  value={rejectInternalNotes}
-                  onChange={(e) => setRejectInternalNotes(e.target.value)}
-                  rows={2}
-                  placeholder="Notes for other admins — never sent to the applicant"
-                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">Message to applicant (optional)</label>
-                <textarea
-                  value={rejectApplicantMessage}
-                  onChange={(e) => setRejectApplicantMessage(e.target.value)}
-                  rows={2}
-                  placeholder="Only this text is ever included in the rejection email"
-                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => setShowReject(false)}
-                disabled={acting}
-                className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleReject}
-                disabled={!rejectReason.trim() || acting}
-                className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
-              >
-                {acting ? 'Rejecting…' : 'Confirm rejection'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <RejectApplicationDialog name={app.name} busy={acting} onConfirm={handleReject} onCancel={() => setShowReject(false)} />
       )}
     </div>
   );

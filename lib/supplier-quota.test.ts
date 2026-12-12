@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseQuota, quotaUsage } from './supplier-quota';
+import { parseQuota, quotaUsage, salesForSupplier } from './supplier-quota';
 
 const NOW = Date.parse('2026-10-10T10:00:00Z');
 const sale = (quantityKg: number, transactionDate: string) => ({ quantityKg, transactionDate });
@@ -46,5 +46,21 @@ describe('parseQuota', () => {
     for (const bad of [0, -1, 'abc', Number.NaN, 10_000_001, {}, undefined]) {
       expect(parseQuota(bad).ok).toBe(false);
     }
+  });
+});
+
+describe('salesForSupplier', () => {
+  const row = (supplierEmail: string, direction: string, quantityKg: number, supplierId?: string) =>
+    ({ supplierEmail, direction, quantityKg, supplierId, transactionDate: '2026-03-01T00:00:00Z' });
+
+  it('counts sales a vendor logged, which carry an email but no supplier id', () => {
+    const ledger = [
+      row('Sales@CoolGas.co.zw', 'sale', 30),
+      row('sales@coolgas.co.zw', 'sale', 25),
+      row('sales@coolgas.co.zw', 'purchase', 100),
+      row('other@gas.co.zw', 'sale', 9),
+    ];
+    const sales = salesForSupplier(ledger, 'sales@coolgas.co.zw');
+    expect(quotaUsage({ sales, quotaKg: 100, now: NOW }).salesKg).toBe(55);
   });
 });

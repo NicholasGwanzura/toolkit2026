@@ -4,7 +4,7 @@
 // IndexedDB, which has room for photos, separately for each signed-in person. Each item carries its
 // own reference, so a send retried after a dropped connection is stored only once on the server.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { isRetryable } from '@/lib/gas-log-queue';
 
 export interface QueuedItem<T> {
@@ -50,73 +50,116 @@ async function writeQueue<T>(key: string, value: StoredQueue<T>): Promise<void> 
   });
 }
 
+interface QueueState<T> {
+  items: QueuedItem<T>[];
+  failed: Record<string, string>;
+  syncing: boolean;
+  storageProblem: string;
+}
+
+const EMPTY_STATE: QueueState<never> = { items: [], failed: {}, syncing: false, storageProblem: '' };
+
+// One queue per kind and person, shared by every component that shows it, so the app shell can send
+// waiting records while a toolkit tab shows the same list.
+interface Store<T> {
+  state: QueueState<T>;
+  listeners: Set<() => void>;
+  loaded: Promise<void> | null;
+}
+
+const stores = new Map<string, Store<unknown>>();
+
+function getStore<T>(key: string): Store<T> {
+  let store = stores.get(key);
+  if (!store) {
+    store = { state: EMPTY_STATE, listeners: new Set(), loaded: null };
+    stores.set(key, store);
+  }
+  return store as Store<T>;
+}
+
+function setState<T>(key: string, change: (state: QueueState<T>) => QueueState<T>, persist = true) {
+  const store = getStore<T>(key);
+  store.state = change(store.state);
+  store.listeners.forEach((listener) => listener());
+  if (!persist || store.state.storageProblem) return;
+  const { items, failed } = store.state;
+  // Wait for the saved copy to be read first, so it is never overwritten with a shorter list.
+  void (store.loaded ?? Promise.resolve())
+    .then(() => writeQueue(key, { items: getStore<T>(key).state.items, failed: getStore<T>(key).state.failed ?? failed }))
+    .catch(() => setState<T>(key, (state) => ({ ...state, storageProblem: items.length ? 'Could not save on this device. Free some storage space and try again.' : state.storageProblem }), false));
+}
+
+function load<T>(key: string): Promise<void> {
+  const store = getStore<T>(key);
+  store.loaded ??= readQueue<T>(key)
+    .then((stored) => {
+      setState<T>(key, (state) => ({
+        ...state,
+        items: [...stored.items, ...state.items.filter((item) => !stored.items.some((saved) => saved.ref === item.ref))],
+        failed: { ...stored.failed, ...state.failed },
+      }), false);
+    })
+    .catch(() => {
+      setState<T>(key, (state) => ({ ...state, storageProblem: 'This browser cannot keep records on the device, so they need a connection to save.' }), false);
+    });
+  return store.loaded;
+}
+
+async function syncAll<T>(key: string, send: (item: QueuedItem<T>) => Promise<unknown>) {
+  await load<T>(key);
+  const { state } = getStore<T>(key);
+  if (state.syncing || !navigator.onLine) return;
+  const todo = state.items.filter((item) => !state.failed[item.ref]);
+  if (todo.length === 0) return;
+  setState<T>(key, (current) => ({ ...current, syncing: true }), false);
+  let stopped = false;
+  try {
+    for (const item of todo) {
+      if (!getStore<T>(key).state.items.some((entry) => entry.ref === item.ref)) continue;
+      try {
+        await send(item);
+        setState<T>(key, (current) => ({ ...current, items: current.items.filter((entry) => entry.ref !== item.ref) }));
+      } catch (err) {
+        if (isRetryable(err)) { stopped = true; break; } // offline, signed out or server trouble: keep it and try later
+        setState<T>(key, (current) => ({ ...current, failed: { ...current.failed, [item.ref]: err instanceof Error ? err.message : 'The server refused this record.' } }));
+      }
+    }
+  } finally {
+    setState<T>(key, (current) => ({ ...current, syncing: false }), false);
+  }
+  const sent = new Set(todo.map((item) => item.ref));
+  const after = getStore<T>(key).state;
+  if (!stopped && after.items.some((item) => !sent.has(item.ref) && !after.failed[item.ref])) void syncAll(key, send);
+}
+
 export function useOfflineQueue<T>(kind: string, userId: string | undefined, send: (item: QueuedItem<T>) => Promise<unknown>) {
   const key = userId ? `${kind}:${userId}` : null;
-  const [items, setItems] = useState<QueuedItem<T>[]>([]);
-  const [failed, setFailed] = useState<Record<string, string>>({});
   const [isOnline, setIsOnline] = useState(true);
-  const [syncing, setSyncing] = useState(false);
-  const [storageProblem, setStorageProblem] = useState('');
-  const hydratedKey = useRef<string | null>(null);
-  const syncingRef = useRef(false);
   const sendRef = useRef(send);
   useEffect(() => { sendRef.current = send; }, [send]);
 
-  const syncAll = useCallback(async (list: QueuedItem<T>[], alreadyFailed: Record<string, string>) => {
-    if (syncingRef.current || !navigator.onLine) return;
-    const todo = list.filter((item) => !alreadyFailed[item.ref]);
-    if (todo.length === 0) return;
-    syncingRef.current = true;
-    setSyncing(true);
-    try {
-      for (const item of todo) {
-        try {
-          await sendRef.current(item);
-          setItems((prev) => prev.filter((entry) => entry.ref !== item.ref));
-        } catch (err) {
-          if (isRetryable(err)) break; // offline, signed out or server trouble: keep it and try later
-          setFailed((prev) => ({ ...prev, [item.ref]: err instanceof Error ? err.message : 'The server refused this record.' }));
-        }
-      }
-    } finally {
-      syncingRef.current = false;
-      setSyncing(false);
-    }
-  }, []);
+  const subscribe = useCallback((listener: () => void) => {
+    if (!key) return () => {};
+    const store = getStore<T>(key);
+    store.listeners.add(listener);
+    return () => { store.listeners.delete(listener); };
+  }, [key]);
+  const { items, failed, syncing, storageProblem } = useSyncExternalStore(
+    subscribe,
+    () => (key ? getStore<T>(key).state : (EMPTY_STATE as QueueState<T>)),
+    () => EMPTY_STATE as QueueState<T>,
+  );
 
-  // Load what was saved on this device, then send anything waiting.
+  const run = useCallback(() => {
+    if (key) void syncAll<T>(key, (item) => sendRef.current(item));
+  }, [key]);
+
+  // Load what was saved on this device, send anything waiting, and send again when the connection returns.
   useEffect(() => {
-    hydratedKey.current = null;
     setIsOnline(navigator.onLine);
-    setItems([]);
-    setFailed({});
-    if (!key) return;
-    let cancelled = false;
-    readQueue<T>(key)
-      .then((stored) => {
-        if (cancelled) return;
-        setItems(stored.items);
-        setFailed(stored.failed);
-        hydratedKey.current = key;
-        void syncAll(stored.items, stored.failed);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        hydratedKey.current = key;
-        setStorageProblem('This browser cannot keep records on the device, so they need a connection to save.');
-      });
-    return () => { cancelled = true; };
-  }, [key, syncAll]);
-
-  // Keep the device copy up to date.
-  useEffect(() => {
-    if (!key || hydratedKey.current !== key || storageProblem) return;
-    writeQueue(key, { items, failed }).catch(() => setStorageProblem('Could not save on this device. Free some storage space and try again.'));
-  }, [key, items, failed, storageProblem]);
-
-  // Send when the connection comes back.
-  useEffect(() => {
-    const online = () => { setIsOnline(true); void syncAll(items, failed); };
+    run();
+    const online = () => { setIsOnline(true); run(); };
     const offline = () => setIsOnline(false);
     window.addEventListener('online', online);
     window.addEventListener('offline', offline);
@@ -124,33 +167,36 @@ export function useOfflineQueue<T>(kind: string, userId: string | undefined, sen
       window.removeEventListener('online', online);
       window.removeEventListener('offline', offline);
     };
-  }, [items, failed, syncAll]);
+  }, [run]);
 
   const submit = useCallback((payload: T) => {
     const item: QueuedItem<T> = { ref: crypto.randomUUID(), payload, savedAt: new Date().toISOString() };
-    const next = [...items, item];
-    setItems(next);
-    void syncAll(next, failed);
+    if (key) {
+      void load<T>(key);
+      setState<T>(key, (state) => ({ ...state, items: [...state.items, item] }));
+      run();
+    }
     return item.ref;
-  }, [items, failed, syncAll]);
-
-  const retry = useCallback(() => { void syncAll(items, failed); }, [items, failed, syncAll]);
+  }, [key, run]);
 
   const retryFailed = useCallback((ref: string) => {
-    const nextFailed = { ...failed };
-    delete nextFailed[ref];
-    setFailed(nextFailed);
-    void syncAll(items, nextFailed);
-  }, [items, failed, syncAll]);
+    if (!key) return;
+    setState<T>(key, (state) => {
+      const next = { ...state.failed };
+      delete next[ref];
+      return { ...state, failed: next };
+    });
+    run();
+  }, [key, run]);
 
   const discard = useCallback((ref: string) => {
-    setItems((prev) => prev.filter((item) => item.ref !== ref));
-    setFailed((prev) => {
-      const next = { ...prev };
+    if (!key) return;
+    setState<T>(key, (state) => {
+      const next = { ...state.failed };
       delete next[ref];
-      return next;
+      return { ...state, items: state.items.filter((item) => item.ref !== ref), failed: next };
     });
-  }, []);
+  }, [key]);
 
-  return { items, failed, isOnline, syncing, storageProblem, submit, retry, retryFailed, discard };
+  return { items, failed, isOnline, syncing, storageProblem, submit, retry: run, retryFailed, discard };
 }

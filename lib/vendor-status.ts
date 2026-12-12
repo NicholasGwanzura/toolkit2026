@@ -41,7 +41,9 @@ export function vendorAttention(input: {
   const items: AttentionItem[] = [];
   const { application, quota } = input;
 
-  if (application.state === 'rejected') {
+  if (application.state === 'none') {
+    items.push({ id: 'application-missing', tone: 'warn', message: 'Your supplier registration is not complete. Reorders, buyer checks and the ledger open once it is submitted and approved.', href: '/supplier-onboarding', action: 'Complete registration' });
+  } else if (application.state === 'rejected') {
     items.push({ id: 'application-rejected', tone: 'danger', message: `Your supplier application was not approved${application.note ? `: ${application.note}` : '.'}`, href: '/suppliers', action: 'View application' });
   } else if (application.state === 'pending') {
     items.push({ id: 'application-pending', tone: 'warn', message: 'Your supplier application is waiting for review. Reorders and the ledger open once it is approved.', href: '/suppliers', action: 'View application' });

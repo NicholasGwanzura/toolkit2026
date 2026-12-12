@@ -20,7 +20,7 @@ type Filter = 'all' | CourseStatus;
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'all', label: 'All' },
   { id: 'draft', label: 'Drafts' },
-  { id: 'pending_nou', label: 'Awaiting approval' },
+  { id: 'pending_nou', label: 'Awaiting admin approval' },
   { id: 'approved', label: 'Approved' },
   { id: 'rejected', label: 'Needs changes' },
 ];

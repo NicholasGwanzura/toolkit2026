@@ -20,9 +20,9 @@ function AfterPassing() {
       <ol className="mt-1 list-decimal space-y-0.5 pl-5">
         <li>Your trainer requests your certificate.</li>
         <li>HEVACRAZ reviews the request and issues it.</li>
-        <li>It appears in Certification, and you are notified.</li>
+        <li>It appears in Certifications, and you are notified.</li>
       </ol>
-      <Link href="/certifications" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-emerald-800 underline"><Award className="h-4 w-4" aria-hidden="true" /> Go to Certification</Link>
+      <Link href="/certifications" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-emerald-800 underline"><Award className="h-4 w-4" aria-hidden="true" /> Go to Certifications</Link>
     </div>
   );
 }
@@ -156,7 +156,7 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
   };
 
   return (
-    <Dialog isOpen onOpenChange={(isOpen) => { if (!isOpen) requestClose(); }} size="lg" title={exam?.courseTitle ? `${exam.courseTitle}: exam` : 'Exam'} description={exam ? `Pass mark ${exam.passMark}%. You have ${exam.attemptsLeft} attempt${exam.attemptsLeft === 1 ? '' : 's'} left.` : undefined}>
+    <Dialog isOpen onOpenChange={(isOpen) => { if (!isOpen) requestClose(); }} size="lg" title={exam?.courseTitle ? `${exam.courseTitle}: exam` : 'Exam'} description={exam && !result ? `Pass mark ${exam.passMark}%. You have ${exam.attemptsLeft} attempt${exam.attemptsLeft === 1 ? '' : 's'} left.` : undefined}>
       {result ? (
         <div className="space-y-4 py-2 text-center">
           {result.status === 'graded' ? (
@@ -235,7 +235,7 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
           )}
           {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
           <div className="flex flex-col gap-3 border-t border-gray-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-gray-500">Your answers are kept on this device until you submit. Submitting uses one attempt if you do not pass.</p>
+            <p className="text-xs text-gray-500">Your answers are kept on this device until you submit. A failed submission uses one of your attempts.</p>
             <div className="flex shrink-0 justify-end gap-2">
               <Button type="button" variant="secondary" onClick={requestClose} disabled={busy} className="min-h-11">Close</Button>
               <Button type="submit" disabled={busy} className={`min-h-11 ${primary}`}>{busy ? 'Submitting…' : 'Submit answers'}</Button>

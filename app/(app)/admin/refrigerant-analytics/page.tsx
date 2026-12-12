@@ -1,13 +1,19 @@
 'use client';
 
 import {
-  BarChart, Bar, PieChart, Pie, Cell, LineChart, Line,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
+  BarChart, Bar, LineChart, Line,
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
+import Link from 'next/link';
 import { BarChart3, TrendingUp } from 'lucide-react';
 import { useRefrigerantAnalytics } from '@/lib/api';
 
-const PIE_COLORS = ['#D97706', '#2563eb', '#7c3aed', '#dc2626', '#059669', '#0891b2', '#db2777'];
+/** "2026-07" -> "Jul 2026" */
+const monthLabel = (month: string) =>
+  new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+const yUnit = (value: string) => ({ value, angle: -90, position: 'insideLeft' as const, fontSize: 11, style: { textAnchor: 'middle' as const } });
+const xUnit = (value: string) => ({ value, position: 'insideBottom' as const, offset: -2, fontSize: 11 });
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -38,6 +44,7 @@ export default function RefrigerantAnalyticsPage() {
     return <div className="p-8 text-sm text-gray-500">Loading analytics…</div>;
   }
   const hasKg = (rows: { totalKg: number }[]) => rows.some((r) => r.totalKg > 0);
+  const classes = data.classificationBreakdown.filter((r) => r.totalKg > 0);
 
   return (
     <div className="space-y-6">
@@ -54,9 +61,9 @@ export default function RefrigerantAnalyticsPage() {
             <BarChart data={data.mostUsed}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="refrigerant" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} label={yUnit('kg')} />
               <Tooltip />
-              <Bar dataKey="totalKg" fill="#D97706" />
+              <Bar dataKey="totalKg" name="kg" fill="#D97706" />
             </BarChart>
           </ResponsiveContainer>}
         </ChartCard>
@@ -66,46 +73,43 @@ export default function RefrigerantAnalyticsPage() {
             <BarChart data={data.mostInstalled}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="refrigerant" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} allowDecimals={false} label={yUnit('Jobs')} />
               <Tooltip />
-              <Bar dataKey="count" fill="#2563eb" />
+              <Bar dataKey="count" name="Jobs" fill="#2563eb" />
             </BarChart>
           </ResponsiveContainer>}
         </ChartCard>
 
         <ChartCard title="Most Recovered Refrigerants (kg)">
           {!hasKg(data.mostRecovered) ? <Empty>No recovery has been logged yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
-            <PieChart>
-              <Pie
-                data={data.mostRecovered}
-                dataKey="totalKg"
-                nameKey="refrigerant"
-                cx="50%"
-                cy="50%"
-                outerRadius={100}
-                label={(entry) => entry.name}
-              >
-                {data.mostRecovered.map((entry, index) => (
-                  <Cell key={entry.refrigerant} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                ))}
-              </Pie>
+            <BarChart data={data.mostRecovered} layout="vertical" margin={{ left: 8, bottom: 12 }}>
+              <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+              <XAxis type="number" tick={{ fontSize: 11 }} label={xUnit('kg recovered')} />
+              <YAxis type="category" dataKey="refrigerant" tick={{ fontSize: 11 }} width={90} />
               <Tooltip />
-              <Legend />
-            </PieChart>
+              <Bar dataKey="totalKg" name="kg" fill="#059669" />
+            </BarChart>
           </ResponsiveContainer>}
         </ChartCard>
 
         <ChartCard title="Regulatory Classification (kg, categories overlap)">
           <p className="-mt-2 mb-2 text-xs text-gray-500">A gas can be in several categories, so these bars add up to more than the total logged.</p>
-          {!hasKg(data.classificationBreakdown) ? <Empty>No gas has been logged yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
-            <BarChart data={data.classificationBreakdown} layout="vertical" margin={{ left: 40 }}>
+          {classes.length === 0 ? <Empty>No gas has been logged yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={classes} layout="vertical" margin={{ left: 40, bottom: 12 }}>
               <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-              <XAxis type="number" tick={{ fontSize: 11 }} />
+              <XAxis type="number" tick={{ fontSize: 11 }} label={xUnit('kg')} />
               <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={140} />
               <Tooltip />
-              <Bar dataKey="totalKg" fill="#7c3aed" />
+              <Bar dataKey="totalKg" name="kg" fill="#7c3aed" />
             </BarChart>
           </ResponsiveContainer>}
+          {(data.unlinked?.length ?? 0) > 0 && (
+            <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <p className="font-semibold">Gas logged under names the catalogue does not recognise:</p>
+              <p className="mt-1">{data.unlinked.map((u) => `${u.refrigerant} (${u.totalKg} kg, ${u.count} log${u.count === 1 ? '' : 's'})`).join(', ')}</p>
+              <Link href="/refrigerants" className="mt-1 inline-block font-semibold underline">Check the refrigerant catalogue</Link>
+            </div>
+          )}
         </ChartCard>
 
         <div className="lg:col-span-2">
@@ -116,10 +120,10 @@ export default function RefrigerantAnalyticsPage() {
             {!hasKg(data.monthlyTrend) ? <Empty>No gas has been logged in the last 6 months.</Empty> : <ResponsiveContainer width="100%" height={280}>
               <LineChart data={data.monthlyTrend}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="totalKg" stroke="#D97706" strokeWidth={2} dot={{ r: 3 }} />
+                <XAxis dataKey="month" tick={{ fontSize: 11 }} tickFormatter={monthLabel} />
+                <YAxis tick={{ fontSize: 11 }} label={yUnit('kg')} />
+                <Tooltip labelFormatter={(label) => monthLabel(String(label))} />
+                <Line type="linear" dataKey="totalKg" name="kg" stroke="#D97706" strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>}
           </ChartCard>

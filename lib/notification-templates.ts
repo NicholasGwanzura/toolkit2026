@@ -23,8 +23,8 @@ export const notificationTemplates = {
   cocDecision(approved: boolean, location?: string): NotificationContent {
     const where = location ? ` for ${location}` : '';
     return approved
-      ? { kind: 'coc_approved', title: 'COC approved', body: `Your Certificate of Compliance request${where} was approved. You can download the certificate now.`, link: '/certifications' }
-      : { kind: 'coc_rejected', title: 'COC not approved', body: `Your Certificate of Compliance request${where} was not approved. Open it to see what to fix.`, link: '/jobs' };
+      ? { kind: 'coc_approved', title: 'COC approved', body: `Your Certificate of Conformity request${where} was approved. You can download the certificate now.`, link: '/certifications' }
+      : { kind: 'coc_rejected', title: 'COC not approved', body: `Your Certificate of Conformity request${where} was not approved. Open it to see what to fix.`, link: '/jobs' };
   },
 
   certificateRequest(status: 'admin-approved' | 'rejected' | 'issued', courseTitle: string, technicianName: string): NotificationContent {

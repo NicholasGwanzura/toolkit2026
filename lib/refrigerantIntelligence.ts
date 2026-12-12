@@ -46,7 +46,7 @@ function toProfile(record: Refrigerant): WhatGasRefrigerantProfile {
         ashraeSafetyClass,
         riskColor: classification.color,
         riskLevel: classification.riskLevel,
-        typicalUse: record.realApplications?.[0] ?? 'See the WhatGas record for application detail.',
+        typicalUse: record.realApplications?.[0] ?? 'No typical application on record.',
         odp: Number(record.odp) || 0,
         gwp: Number(record.gwp) || 0,
         emergencyNotes: buildEmergencyNotes(record, classification.color),
@@ -69,6 +69,13 @@ function buildEmergencyNotes(record: Refrigerant, color: SafetyAlertColor): stri
         return [`Toxicity note: ${record.toxicity}`, 'Confirm ventilation before opening the system.'];
     }
     return ['Follow standard leak-response procedure.', 'Confirm ventilation before opening the system.'];
+}
+
+/** The same emergency notes and field checks the lookup shows, for a known safety class. */
+export function handlingPrecautions(safetyClass: string): string[] {
+    const record = {} as Refrigerant;
+    const { color } = classifySafetyAlert(safetyClass);
+    return [...buildFieldChecklist(record, color), ...buildEmergencyNotes(record, color)];
 }
 
 function buildFieldChecklist(record: Refrigerant, color: SafetyAlertColor): string[] {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { INSTALLATION_CHECKLIST, REGASSING_CHECKLIST, checklistFor, checklistItemId } from './checklists';
+import { checklistSchema } from '@/lib/server/installation-checklist';
 import { ApiError } from '@/lib/api';
 import { isRetryable } from '@/lib/gas-log-queue';
 
@@ -9,6 +10,15 @@ describe('checklists', () => {
       expect(list.length).toBeGreaterThan(0);
       for (const category of list) expect(category.items.length).toBeGreaterThan(0);
     }
+  });
+  it.each(['installation', 'regassing'] as const)('produce a %s snapshot the server accepts, with not-applicable kept', (type) => {
+    const items = checklistFor(type).flatMap((category, c) => category.items.map((entry, i) => ({
+      id: checklistItemId(type, c, i), category: category.category, text: entry.text, checked: true,
+      notApplicable: category.allowsNotApplicable ? true : undefined, source: entry.source,
+    })));
+    const parsed = checklistSchema.parse({ checklistType: type, completedItems: items.length, totalItems: items.length, completedAt: new Date().toISOString(), reference: 'Client', items });
+    expect(parsed?.items.some((item) => item.notApplicable)).toBe(true);
+    expect(parsed?.reference).toBe('Client');
   });
   it('give every line a unique id', () => {
     const ids = (['installation', 'regassing'] as const).flatMap(type =>

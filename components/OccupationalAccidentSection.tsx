@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useMemo, useState } from 'react';
 import {
     Activity,
@@ -19,7 +21,10 @@ import {
 } from 'lucide-react';
 import { OccupationalAccident, RootCauseCategories, SeverityCategories } from '../types';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
-import { createOccupationalAccident, submitAccidentInvestigation, useOccupationalAccidents } from '@/lib/api';
+import { submitAccidentInvestigation, useOccupationalAccidents } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { MIN_INCIDENT_DESCRIPTION, useIncidentQueue } from '@/lib/incident-queue';
+import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import { useToast } from '@/components/ui/Toast';
 
 type InvestigationStatus = 'Open' | 'Under Investigation' | 'Closed';
@@ -103,7 +108,8 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
     const { success, error: toastError } = useToast();
     const { data: accidents = [] } = useOccupationalAccidents();
     const [showForm, setShowForm] = useState(false);
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const { user } = useAuth();
+    const queue = useIncidentQueue(user?.id);
     const [isInvestigating, setIsInvestigating] = useState(false);
     const [selectedAccident, setSelectedAccident] = useState<OccupationalAccident | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
@@ -170,42 +176,36 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
 
     const newestOpen = filteredAccidents.filter(item => accidentStatus(item) !== 'Closed').slice(0, 8);
 
-    async function handleSubmit(e: React.FormEvent) {
+    function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
-        if (formData.description.trim().length < 20) {
-            toastError('Add at least 20 characters describing what happened.');
+        if (formData.description.trim().length < MIN_INCIDENT_DESCRIPTION) {
+            toastError(`Add at least ${MIN_INCIDENT_DESCRIPTION} characters describing what happened.`);
             return;
         }
 
-        setIsSubmitting(true);
-        try {
-            await createOccupationalAccident({
-                date: formData.date,
-                jobSite: formData.jobSite.trim(),
-                clientName: formData.clientName.trim(),
-                severity: formData.severity,
-                description: formData.description.trim(),
-                refrigerantInvolved: formData.refrigerantInvolved.trim() || undefined,
-                nearMissFlag: formData.nearMissFlag,
-                nouNotified: formData.nouNotified,
-            });
-            success('Incident report submitted.');
-            setShowForm(false);
-            setFormData({
-                date: new Date().toISOString().split('T')[0],
-                jobSite: '',
-                clientName: '',
-                severity: 'Medium',
-                description: '',
-                refrigerantInvolved: '',
-                nearMissFlag: false,
-                nouNotified: false,
-            });
-        } catch (err) {
-            toastError(err instanceof Error ? err.message : 'Failed to submit incident report.');
-        } finally {
-            setIsSubmitting(false);
-        }
+        // Saved on this device first. It sends now if online, otherwise when the connection returns.
+        queue.submit({
+            date: formData.date,
+            jobSite: formData.jobSite.trim(),
+            clientName: formData.clientName.trim(),
+            severity: formData.severity,
+            description: formData.description.trim(),
+            refrigerantInvolved: formData.refrigerantInvolved.trim() || undefined,
+            nearMissFlag: formData.nearMissFlag,
+            nouNotified: formData.nouNotified,
+        });
+        success(navigator.onLine ? 'Incident report saved. Sending it now.' : 'Incident report saved on this device. It will send when you are back online.');
+        setShowForm(false);
+        setFormData({
+            date: new Date().toISOString().split('T')[0],
+            jobSite: '',
+            clientName: '',
+            severity: 'Medium',
+            description: '',
+            refrigerantInvolved: '',
+            nearMissFlag: false,
+            nouNotified: false,
+        });
     }
 
     async function handleInvestigationSubmit(e: React.FormEvent) {
@@ -321,13 +321,15 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                 </div>
             </div>
 
-            <div className="grid gap-3 border-b border-stone-200 bg-stone-50 p-4 sm:grid-cols-2 xl:grid-cols-5">
-                <SummaryTile label="Incidents" value={summary.total} icon={Activity} tone="stone" />
-                <SummaryTile label="Critical / High" value={summary.urgent} icon={AlertOctagon} tone="red" />
-                <SummaryTile label="Open Cases" value={summary.open} icon={ClipboardCheck} tone="amber" />
-                <SummaryTile label="Near Misses" value={summary.nearMisses} icon={ShieldCheck} tone="blue" />
-                <SummaryTile label="NOU Notified" value={summary.nouNotified} icon={CheckCircle2} tone="emerald" />
-            </div>
+            {isAdmin && (
+                <div className="grid gap-3 border-b border-stone-200 bg-stone-50 p-4 sm:grid-cols-2 xl:grid-cols-5">
+                    <SummaryTile label="Incidents" value={summary.total} icon={Activity} tone="stone" />
+                    <SummaryTile label="Critical / High" value={summary.urgent} icon={AlertOctagon} tone="red" />
+                    <SummaryTile label="Open Cases" value={summary.open} icon={ClipboardCheck} tone="amber" />
+                    <SummaryTile label="Near Misses" value={summary.nearMisses} icon={ShieldCheck} tone="blue" />
+                    <SummaryTile label="NOU Notified" value={summary.nouNotified} icon={CheckCircle2} tone="emerald" />
+                </div>
+            )}
 
             {isAdmin && (
                 <div className="border-b border-stone-200 bg-white p-4">
@@ -374,9 +376,23 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                 <IncidentForm
                     formData={formData}
                     setFormData={setFormData}
-                    isSubmitting={isSubmitting}
                     onSubmit={handleSubmit}
                 />
+            )}
+
+            {!isAdmin && (queue.items.length > 0 || queue.storageProblem) && (
+                <div className="border-b border-stone-200 p-4">
+                    <WaitingToSync
+                        label="Incident reports"
+                        items={queue.items.map(item => ({ ref: item.ref, title: item.payload.jobSite, detail: `${item.payload.severity}, ${item.payload.clientName}`, savedAt: item.savedAt, problem: queue.failed[item.ref] }))}
+                        isOnline={queue.isOnline}
+                        syncing={queue.syncing}
+                        storageProblem={queue.storageProblem}
+                        onRetry={queue.retry}
+                        onRetryItem={queue.retryFailed}
+                        onDiscard={queue.discard}
+                    />
+                </div>
             )}
 
             <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -521,7 +537,6 @@ function FilterSelect({
 function IncidentForm({
     formData,
     setFormData,
-    isSubmitting,
     onSubmit,
 }: {
     formData: {
@@ -544,9 +559,9 @@ function IncidentForm({
         nearMissFlag: boolean;
         nouNotified: boolean;
     }>>;
-    isSubmitting: boolean;
     onSubmit: (event: React.FormEvent) => void;
 }) {
+    const length = formData.description.trim().length;
     return (
         <form onSubmit={onSubmit} className="border-b border-red-100 bg-red-50/60 p-4">
             <div className="mb-4 flex items-start gap-3 rounded-lg border border-red-200 bg-white p-4">
@@ -569,7 +584,7 @@ function IncidentForm({
                         className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
                     />
                 </Field>
-                <Field label="Severity">
+                <Field label="Severity" hint={SeverityCategories[formData.severity]?.description}>
                     <select
                         value={formData.severity}
                         onChange={event => setFormData(current => ({ ...current, severity: event.target.value as OccupationalAccident['severity'] }))}
@@ -601,9 +616,10 @@ function IncidentForm({
             </div>
 
             <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_260px]">
-                <Field label="Description">
+                <Field label="Description" hint={length >= MIN_INCIDENT_DESCRIPTION ? `${length} characters` : `At least ${MIN_INCIDENT_DESCRIPTION} characters (${length} so far)`}>
                     <textarea
                         required
+                        minLength={MIN_INCIDENT_DESCRIPTION}
                         rows={5}
                         value={formData.description}
                         onChange={event => setFormData(current => ({ ...current, description: event.target.value }))}
@@ -643,21 +659,21 @@ function IncidentForm({
 
             <button
                 type="submit"
-                disabled={isSubmitting}
                 className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
             >
                 <FileWarning className="h-4 w-4" />
-                {isSubmitting ? 'Submitting...' : 'Submit Incident Report'}
+                Submit Incident Report
             </button>
         </form>
     );
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
     return (
         <label className="block space-y-1">
             <span className="text-xs font-semibold uppercase tracking-wide text-stone-600">{label}</span>
             {children}
+            {hint && <span className="block text-xs leading-5 text-stone-600">{hint}</span>}
         </label>
     );
 }

@@ -6,7 +6,10 @@ import { technicianVerifications, technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { requireApprovedSupplier } from '@/lib/server/supplier-access';
 import { toPublicTechnician } from '@/lib/server/public-technician';
+import { verificationOutcome } from '@/lib/buyer-verification';
 import type { TechnicianVerification, VerificationMethod, VerificationResult } from '@/lib/platformStore';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function toVerification(row: typeof technicianVerifications.$inferSelect): TechnicianVerification {
   return {
@@ -49,50 +52,35 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  const body = await req.json() as { method: VerificationMethod; query: string };
-
-  let techRow: typeof technicians.$inferSelect | undefined;
-
-  if (body.method === 'reg_number') {
-    const [found] = await db
-      .select()
-      .from(technicians)
-      .where(eq(technicians.registrationNumber, body.query))
-      .limit(1);
-    techRow = found;
-  } else if (body.method === 'qr') {
-    const [found] = await db
-      .select()
-      .from(technicians)
-      .where(eq(technicians.qrToken, body.query))
-      .limit(1);
-    techRow = found;
-  } else {
-    const [found] = await db
-      .select()
-      .from(technicians)
-      .where(ilike(technicians.name, `%${escapeLike(body.query)}%`))
-      .limit(1);
-    techRow = found;
+  const body = await req.json().catch(() => null) as { method?: VerificationMethod; query?: unknown; technicianId?: unknown } | null;
+  const method = body?.method;
+  const query = typeof body?.query === 'string' ? body.query.trim() : '';
+  const technicianId = typeof body?.technicianId === 'string' ? body.technicianId : '';
+  if (!method || !['reg_number', 'qr', 'name'].includes(method) || !query) {
+    return NextResponse.json({ error: 'method and query are required' }, { status: 400 });
+  }
+  // A name can match several people, so a name check must say which record was picked.
+  if (method === 'name' && !UUID.test(technicianId)) {
+    return NextResponse.json({ error: 'Search by name, then select the technician from the results.' }, { status: 400 });
   }
 
-  let result: VerificationResult;
-  if (!techRow) {
-    result = 'not_found';
-  } else if (techRow.status === 'suspended') {
-    result = 'revoked';
-  } else {
-    const expiry = new Date(techRow.expiryDate);
-    result = expiry < new Date() ? 'expired' : 'valid';
-  }
+  const match = method === 'reg_number'
+    // Case-insensitive exact match: no wildcards, and any in the input are escaped.
+    ? ilike(technicians.registrationNumber, escapeLike(query))
+    : method === 'qr'
+      ? eq(technicians.qrToken, query)
+      : eq(technicians.id, technicianId);
+  const [techRow] = await db.select().from(technicians).where(match).limit(1);
+
+  const result = verificationOutcome(techRow);
 
   const [inserted] = await db
     .insert(technicianVerifications)
     .values({
       vendorId: session.id,
       vendorName: session.name,
-      method: body.method,
-      query: body.query,
+      method,
+      query,
       technicianId: techRow?.id ?? null,
       result,
       createdAt: new Date(),

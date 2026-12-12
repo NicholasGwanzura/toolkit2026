@@ -67,7 +67,7 @@ export function gettingStartedChecklist(input: {
   const items: ChecklistItem[] = [
     { key: 'job', label: 'Plan your first job', done: input.jobs > 0, href: '/field-operations?tab=planner' },
     { key: 'log', label: 'Log refrigerant use on a job', done: input.gasLogs > 0, href: '/field-toolkit' },
-    { key: 'coc', label: 'Request a Certificate of Compliance', done: input.cocRequests > 0, href: '/jobs/request-coc' },
+    { key: 'coc', label: 'Request a Certificate of Conformity', done: input.cocRequests > 0, href: '/jobs/request-coc' },
   ];
   if (!input.isContractor) {
     items.push({ key: 'membership', label: 'Check your membership and registration dates', done: input.hasMembership, href: '/dashboard' });

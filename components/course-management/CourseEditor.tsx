@@ -202,9 +202,14 @@ export function CourseEditor({ courseId }: { courseId: string }) {
           <div className="flex flex-wrap items-center gap-3">
             {editable && <SaveIndicator state={saveState} />}
             {editable && <Button variant="secondary" leadingIcon={Trash2} onClick={() => setConfirmDelete(true)}>Delete</Button>}
-            {editable && <Button leadingIcon={Send} disabled={!readiness.ready || submitting} onClick={() => setConfirmSubmit(true)} title={readiness.ready ? undefined : 'Finish the Review checklist first'}>{submitting ? 'Submitting…' : 'Submit for approval'}</Button>}
+            {editable && <Button leadingIcon={Send} disabled={!readiness.ready || submitting} onClick={() => setConfirmSubmit(true)} aria-describedby={readiness.ready ? undefined : 'submit-blocked-reason'}>{submitting ? 'Submitting…' : 'Submit for approval'}</Button>}
           </div>
         </div>
+        {editable && !readiness.ready && (
+          <p id="submit-blocked-reason" className="mt-2 text-sm text-gray-600 lg:text-right">
+            To submit, finish the checklist on the <button type="button" onClick={() => setSection('review')} className="font-semibold text-[#B45309] underline">Review tab</button>.
+          </p>
+        )}
       </div>
 
       {course.status === 'rejected' && (

@@ -66,7 +66,7 @@ export function technicianCards(input: {
       label: 'Pending COCs',
       value: String(pending),
       note: `${approved.length} approved so far`,
-      definition: 'Certificate of Compliance requests you have submitted that are still waiting for an administrator. Not affected by the period.',
+      definition: 'Certificate of Conformity requests you have submitted that are still waiting for an administrator. Not affected by the period.',
     },
     {
       label: 'Refrigerant Recovered',
@@ -84,7 +84,7 @@ export function technicianCards(input: {
       label: 'COCs on Record',
       value: String(approved.length),
       note: expiringSoon > 0 ? `${expiringSoon} expiring within 30 days` : 'None expiring within 30 days',
-      definition: 'Approved Certificates of Compliance you hold, and how many expire within 30 days. Not affected by the period.',
+      definition: 'Approved Certificates of Conformity you hold, and how many expire within 30 days. Not affected by the period.',
     },
   ];
 }

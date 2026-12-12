@@ -12,6 +12,7 @@ import {
     type ManagedCourse,
 } from '@/lib/platformStore';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { useConfirm } from '@/components/admin/useConfirm';
 import { RichText } from '@/components/learn/RichText';
 import { CheckCircle2, Download, FileText } from 'lucide-react';
 
@@ -54,7 +55,15 @@ function ReviewPanel({
         }
     }
 
+    const { confirm, dialog: confirmDialog } = useConfirm();
+
     async function handleApprove() {
+        const ok = await confirm({
+            title: 'Approve this course?',
+            description: `"${course.title}" by ${course.lecturerName} will be published to learners straight away.`,
+            confirmLabel: 'Approve and publish',
+        });
+        if (!ok) return;
         setSaving(true);
         try {
             const updated = await approveCourse(course.id);
@@ -81,6 +90,7 @@ function ReviewPanel({
 
     return (
         <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+            {confirmDialog}
             <div className="flex items-center justify-between gap-4 border-b border-gray-200 px-6 py-4">
                 <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Course Review</p>
@@ -388,13 +398,18 @@ export default function LearnApprovalsPage() {
                     </p>
                 </div>
                 <table className="w-full text-sm">
-                    <thead className="sr-only">
-                        <tr><th>Course title</th><th>Lecturer</th><th>Approved</th><th>Actions</th></tr>
+                    <thead>
+                        <tr className="border-b border-gray-200 bg-gray-50">
+                            <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Course Title</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Lecturer</th>
+                            <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">Last updated</th>
+                            <th className="px-4 py-3"><span className="sr-only">Actions</span></th>
+                        </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                         {approvedCourses.length === 0 && (
                             <tr>
-                                <td className="px-4 py-8 text-center text-sm text-gray-400">No approved courses yet.</td>
+                                <td colSpan={4} className="px-4 py-8 text-center text-sm text-gray-400">No approved courses yet.</td>
                             </tr>
                         )}
                         {approvedCourses.map(course => (

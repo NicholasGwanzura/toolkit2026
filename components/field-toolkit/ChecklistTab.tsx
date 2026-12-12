@@ -22,11 +22,15 @@ const FILTER_OPTIONS: Array<{ value: StatusFilter; label: string }> = [
   { value: 'completed', label: 'Completed only' },
 ];
 
+const sectionId = (category: string) => `checklist-section-${category.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+
 export default function ChecklistTab({ saved, onSave, onGoToInstallations }: ChecklistTabProps) {
   const { user } = useAuth();
   const draftKey = user?.id ? `coolpro_checklist_draft:${user.id}` : null;
   const [type, setType] = useState<ChecklistType>('installation');
   const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [notApplicable, setNotApplicable] = useState<Set<string>>(new Set());
+  const [reference, setReference] = useState('');
   const [notice, setNotice] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [restoredFor, setRestoredFor] = useState<string | null>(null);
   const [filter, setFilter] = useState<StatusFilter>('all');
@@ -38,11 +42,13 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
   useEffect(() => {
     if (!draftKey || restoredFor === draftKey) return;
     try {
-      const stored = JSON.parse(window.localStorage.getItem(draftKey) ?? 'null') as { version?: string; type?: ChecklistType; checked?: string[] } | null;
+      const stored = JSON.parse(window.localStorage.getItem(draftKey) ?? 'null') as { version?: string; type?: ChecklistType; checked?: string[]; notApplicable?: string[]; reference?: string } | null;
       // A draft made against older wording is dropped, because its item ids may no longer mean the same lines.
       if (stored && stored.version === CHECKLIST_VERSION && (stored.type === 'installation' || stored.type === 'regassing')) {
         setType(stored.type);
         setChecked(new Set(stored.checked ?? []));
+        setNotApplicable(new Set(stored.notApplicable ?? []));
+        setReference(stored.reference ?? '');
       }
     } catch { /* unreadable draft: start fresh */ }
     setRestoredFor(draftKey);
@@ -51,9 +57,9 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
   useEffect(() => {
     if (!draftKey || restoredFor !== draftKey) return;
     try {
-      window.localStorage.setItem(draftKey, JSON.stringify({ version: CHECKLIST_VERSION, type, checked: [...checked] }));
+      window.localStorage.setItem(draftKey, JSON.stringify({ version: CHECKLIST_VERSION, type, checked: [...checked], notApplicable: [...notApplicable], reference }));
     } catch { /* storage full or blocked: ticks are kept in memory only */ }
-  }, [draftKey, restoredFor, type, checked]);
+  }, [draftKey, restoredFor, type, checked, notApplicable, reference]);
 
   const categories = checklistFor(type);
   const rows = useMemo(
@@ -64,7 +70,8 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
     [categories, type],
   );
   const totalItems = useMemo(() => categories.reduce((sum, category) => sum + category.items.length, 0), [categories]);
-  const doneItems = checked.size;
+  // "Done" and "not applicable" both answer a line, and the saved record says which.
+  const doneItems = checked.size + notApplicable.size;
   const percent = totalItems === 0 ? 0 : Math.round((doneItems / totalItems) * 100);
   const complete = totalItems > 0 && doneItems === totalItems;
 
@@ -72,15 +79,15 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
     .map(row => ({
       ...row,
       items: row.items.filter(({ id }) => {
-        const isChecked = checked.has(id);
+        const isChecked = checked.has(id) || notApplicable.has(id);
         return filter === 'all' || (filter === 'completed' ? isChecked : !isChecked);
       }),
     }))
-    .filter(row => row.items.length > 0), [rows, checked, filter]);
+    .filter(row => row.items.length > 0), [rows, checked, notApplicable, filter]);
 
   const switchType = (next: ChecklistType) => {
     if (next === type) return;
-    if (checked.size > 0) {
+    if (doneItems > 0) {
       setPendingSwitch(next);
       return;
     }
@@ -93,6 +100,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
     if (pendingSwitch) {
       setType(pendingSwitch);
       setChecked(new Set());
+      setNotApplicable(new Set());
       setFilter('all');
       setNotice(null);
     }
@@ -101,11 +109,31 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
 
   const confirmReset = () => {
     setChecked(new Set());
+    setNotApplicable(new Set());
     setNotice(null);
     setResetOpen(false);
   };
 
+  const toggleNotApplicable = (id: string) => {
+    setChecked(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+    setNotApplicable(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+    setNotice(null);
+  };
+
   const toggle = (id: string) => {
+    setNotApplicable(prev => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
     setChecked(prev => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id); else next.add(id);
@@ -118,14 +146,15 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
     const items = categories.flatMap((category, categoryIndex) =>
       category.items.map((entry, itemIndex) => {
         const id = checklistItemId(type, categoryIndex, itemIndex);
-        return { id, category: category.category, text: entry.text, checked: checked.has(id), source: entry.source };
+        const skipped = notApplicable.has(id);
+        return { id, category: category.category, text: entry.text, checked: checked.has(id) || skipped, ...(skipped ? { notApplicable: true } : {}), source: entry.source };
       }),
     );
-    onSave({ checklistType: type, version: CHECKLIST_VERSION, completedItems: doneItems, totalItems, completedAt: new Date().toISOString(), items });
+    onSave({ checklistType: type, reference: reference.trim() || undefined, version: CHECKLIST_VERSION, completedItems: doneItems, totalItems, completedAt: new Date().toISOString(), items });
     setNotice({
       kind: 'ok',
       text: doneItems === totalItems
-        ? 'Checklist saved and complete. Download the branded PDF for the site file, and it will attach to the next installation you save.'
+        ? 'Checklist saved and complete. Download the branded PDF for the site file, and attach it to the matching installation.'
         : `Checklist saved with ${doneItems} of ${totalItems} items ticked. A COC request needs every item ticked.`,
     });
   };
@@ -205,6 +234,20 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
         </div>
       </div>
 
+      <div className="space-y-3 rounded-2xl border border-[#E7E5E4] bg-white p-4">
+        <label className="block text-sm font-semibold text-[#1C1917]">
+          Client or job this checklist is for
+          <input value={reference} maxLength={200} onChange={event => setReference(event.target.value)} placeholder="e.g. Meikles Hotel cold room" className="mt-1 min-h-11 w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm font-normal outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20" />
+        </label>
+        <nav aria-label="Checklist sections" className="flex flex-wrap gap-2">
+          {visibleRows.map(row => (
+            <button key={row.category.category} type="button" onClick={() => document.getElementById(sectionId(row.category.category))?.scrollIntoView({ behavior: 'smooth' })} className="min-h-9 rounded-full border border-[#E7E5E4] px-3 text-xs font-semibold text-[#57534E] hover:border-[#D97706]">
+              {row.category.category} {row.items.filter(({ id }) => checked.has(id) || notApplicable.has(id)).length}/{row.items.length}
+            </button>
+          ))}
+        </nav>
+      </div>
+
       <div className="space-y-4">
         {visibleRows.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#E7E5E4] bg-[#FAFAF9] px-6 py-12 text-center">
@@ -221,10 +264,10 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
             )}
           </div>
         ) : visibleRows.map(row => {
-          const done = row.items.filter(({ id }) => checked.has(id)).length;
+          const done = row.items.filter(({ id }) => checked.has(id) || notApplicable.has(id)).length;
           const categoryComplete = done === row.items.length;
           return (
-            <section key={row.category.category} aria-label={row.category.category} className="overflow-hidden rounded-2xl border border-[#E7E5E4] bg-white">
+            <section key={row.category.category} id={sectionId(row.category.category)} aria-label={row.category.category} className="scroll-mt-4 overflow-hidden rounded-2xl border border-[#E7E5E4] bg-white">
               <h4 className="flex items-center justify-between gap-3 bg-[#FAFAF9] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[#57534E]">
                 <span className="min-w-0">{row.category.category}</span>
                 <span className={`shrink-0 ${categoryComplete ? 'text-[#5A7D5A]' : 'text-[#78716C]'}`}>
@@ -235,10 +278,11 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               </h4>
               <ul className="divide-y divide-[#F5F5F4]">
                 {row.items.map(({ entry, id }) => {
+                  const isSkipped = notApplicable.has(id);
                   const isChecked = checked.has(id);
                   return (
-                    <li key={id}>
-                      <label className={`flex min-h-14 cursor-pointer items-start gap-3 px-4 py-3 transition ${isChecked ? 'bg-[#F0F5EF]' : 'hover:bg-[#FAFAF9]'}`}>
+                    <li key={id} className={row.category.allowsNotApplicable ? 'sm:flex sm:items-center' : undefined}>
+                      <label className={`flex min-h-14 flex-1 cursor-pointer items-start gap-3 px-4 py-3 transition ${isChecked ? 'bg-[#F0F5EF]' : 'hover:bg-[#FAFAF9]'}`}>
                         <input
                           type="checkbox"
                           checked={isChecked}
@@ -264,6 +308,17 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
                         </span>
                         {isChecked && <Check className="mt-1 h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />}
                       </label>
+                      {row.category.allowsNotApplicable && (
+                        <button
+                          type="button"
+                          aria-pressed={isSkipped}
+                          aria-label={`Not applicable: ${entry.text}`}
+                          onClick={() => toggleNotApplicable(id)}
+                          className={`mx-4 mb-3 min-h-11 shrink-0 rounded-lg border px-3 text-xs font-semibold sm:mb-0 ${isSkipped ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E7E5E4] bg-white text-[#57534E]'}`}
+                        >
+                          {isSkipped ? 'Marked N/A' : 'N/A'}
+                        </button>
+                      )}
                     </li>
                   );
                 })}

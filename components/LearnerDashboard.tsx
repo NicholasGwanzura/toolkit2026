@@ -2,9 +2,10 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Award, BookOpen, CheckCircle2, ClipboardCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useCourses, useExamSubmissions, type ExamSubmission } from '@/lib/platformStore';
-import { useCourseProgress } from '@/lib/api';
+import { useCertificateRequests, useCourseProgress } from '@/lib/api';
+import { certificateProgress } from '@/lib/certificate-progress';
 import { courseToContinue } from '@/lib/course-journey';
 import type { UserSession } from '@/lib/session-types';
 import DashboardEventsCalendar from '@/components/dashboard/DashboardEventsCalendar';
@@ -24,18 +25,17 @@ function statusClasses(submission: ExamSubmission) {
 }
 
 export default function LearnerDashboard({ session, children }: { session: UserSession; children?: ReactNode }) {
-  const { data: courses, error: coursesError, isLoading: coursesLoading } = useCourses();
-  const { data: submissions, error: submissionsError, isLoading: submissionsLoading } = useExamSubmissions();
+  const { data: courses, error: coursesError } = useCourses();
+  const { data: submissions, error: submissionsError } = useExamSubmissions();
   const { data: progress } = useCourseProgress();
+  const { data: certificateRequests } = useCertificateRequests();
 
   const approvedCourses = (courses ?? []).filter(course => course.status === 'approved');
   const learnerSubmissions = submissions ?? [];
-  const passedAssessments = learnerSubmissions.filter(submission => submission.status === 'graded' && submission.passed).length;
   const recentSubmissions = [...learnerSubmissions]
     .sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime())
     .slice(0, 3);
   const next = courseToContinue(approvedCourses, progress ?? []);
-  const loading = coursesLoading || submissionsLoading;
 
   return (
     <section className="space-y-5" aria-labelledby="learner-overview-title">
@@ -54,18 +54,6 @@ export default function LearnerDashboard({ session, children }: { session: UserS
           )}
         </div>
       </div>
-
-      {loading ? (
-        <div className="grid gap-3 sm:grid-cols-3" aria-label="Loading learner summary">
-          {[0, 1, 2].map(item => <div key={item} className="h-24 animate-pulse rounded-xl border border-gray-200 bg-gray-50" />)}
-        </div>
-      ) : (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <SummaryCard icon={<BookOpen className="h-5 w-5" aria-hidden="true" />} label="Available courses" value={approvedCourses.length} tone="blue" />
-          <SummaryCard icon={<ClipboardCheck className="h-5 w-5" aria-hidden="true" />} label="Exams submitted" value={learnerSubmissions.length} tone="amber" />
-          <SummaryCard icon={<Award className="h-5 w-5" aria-hidden="true" />} label="Exams passed" value={passedAssessments} tone="green" />
-        </div>
-      )}
 
       {(coursesError || submissionsError) && (
         <p role="alert" className="text-sm text-red-600">Some learner summary data could not be loaded. Your course list is still available below.</p>
@@ -91,6 +79,9 @@ export default function LearnerDashboard({ session, children }: { session: UserS
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-gray-900">{submission.courseTitle}</p>
                     <p className="mt-1 text-xs text-gray-500">Submitted {formatDate(submission.submittedAt)}{submission.score !== undefined ? `, ${submission.score}%` : ''}</p>
+                    {submission.status === 'graded' && submission.passed && certificateRequests && (
+                      <p className="mt-1 text-xs font-medium text-gray-700">{certificateProgress(submission, certificateRequests)}</p>
+                    )}
                   </div>
                   <span className={`inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold ${statusClasses(submission)}`}>
                     {statusLabel(submission)}
@@ -115,22 +106,5 @@ export default function LearnerDashboard({ session, children }: { session: UserS
 
       <DashboardEventsCalendar />
     </section>
-  );
-}
-
-function SummaryCard({ icon, label, value, tone }: { icon: ReactNode; label: string; value: number; tone: 'blue' | 'amber' | 'green' }) {
-  const colors = {
-    blue: 'bg-blue-50 text-blue-700',
-    amber: 'bg-amber-50 text-amber-700',
-    green: 'bg-emerald-50 text-emerald-700',
-  };
-  return (
-    <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${colors[tone]}`}>{icon}</div>
-      <div>
-        <p className="text-2xl font-bold text-gray-950">{value}</p>
-        <p className="text-xs font-medium text-gray-500">{label}</p>
-      </div>
-    </div>
   );
 }

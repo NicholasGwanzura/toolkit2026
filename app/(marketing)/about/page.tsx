@@ -21,6 +21,7 @@ import {
   ExternalLink,
   CheckCircle,
 } from 'lucide-react';
+import { PlatformOverview } from '@/components/marketing/PlatformOverview';
 import { FinalCTA } from '@/components/marketing/FinalCTA';
 
 const HERO_TAGS = [
@@ -74,7 +75,7 @@ const PLATFORM_CAPABILITIES = [
   {
     icon: <Wrench className="h-6 w-6" />,
     title: 'Field Intelligence and Safety Tools',
-    body: 'RAG AI grounded in ASHRAE and UNEP guidance for every technician in the field, with offline access for remote sites.',
+    body: 'AI guidance grounded in ASHRAE and UNEP guidance for every technician in the field, with offline access for remote sites.',
     eyebrow: 'In the field',
   },
   {
@@ -259,13 +260,13 @@ export default function AboutPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Our Purpose
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
               Why this platform exists
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
@@ -279,7 +280,7 @@ export default function AboutPage() {
                   className="inline-flex p-3.5 mb-6 transition-colors duration-300 group-hover:bg-[#D97706]/10"
                   style={{ backgroundColor: '#FAFAF9' }}
                 >
-                  <span className="transition-colors duration-300 group-hover:text-[#D97706]" style={{ color: '#5A7D5A' }}>
+                  <span className="transition-colors duration-300 group-hover:text-[#B45309]" style={{ color: '#5A7D5A' }}>
                     {item.icon}
                   </span>
                 </div>
@@ -297,7 +298,7 @@ export default function AboutPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-14 sm:mb-16 max-w-2xl">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Institutional Structure
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
@@ -317,7 +318,7 @@ export default function AboutPage() {
               <div className="flex items-start gap-4 mb-6">
                 <div
                   className="shrink-0 inline-flex p-3"
-                  style={{ backgroundColor: 'rgba(217,119,6,0.1)', color: '#D97706' }}
+                  style={{ backgroundColor: 'rgba(180,83,9,0.1)', color: '#B45309' }}
                 >
                   <Landmark className="h-6 w-6" />
                 </div>
@@ -449,7 +450,7 @@ export default function AboutPage() {
               className="shrink-0 inline-flex items-center gap-3 text-[11px] font-semibold text-white/50 uppercase tracking-[0.24em]"
               aria-hidden
             >
-              <span className="w-12 h-px" style={{ backgroundColor: '#D97706' }} />
+              <span className="w-12 h-px" style={{ backgroundColor: '#B45309' }} />
               <span>01 &rarr; 05</span>
             </div>
           </div>
@@ -483,7 +484,7 @@ export default function AboutPage() {
                   <span
                     aria-hidden
                     className="absolute top-0 left-0 h-px w-0 transition-all duration-500 group-hover:w-full"
-                    style={{ backgroundColor: '#D97706' }}
+                    style={{ backgroundColor: '#B45309' }}
                   />
 
                   <div className="relative">
@@ -509,25 +510,22 @@ export default function AboutPage() {
             })}
           </div>
 
-          <p className="mt-10 sm:mt-12 text-center text-sm text-white/50 max-w-2xl mx-auto leading-relaxed">
-            Delivered through four modules: Commercial Refrigeration Sizing Tool,
-            Refrigerant Charge and Recovery Tracking Register, RAC Technician Learning Hub, and the
-            National RAC Technician Verification and Competency Registry.
-          </p>
         </div>
       </section>
+
+      <PlatformOverview />
 
       {/* Section 5 — Legal and Regulatory Framework */}
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 sm:mb-14">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Legal and Regulatory Framework
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
               The instruments behind the platform
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
           <ul className="space-y-3 sm:space-y-4">
@@ -550,7 +548,7 @@ export default function AboutPage() {
                       <span className="flex items-center gap-4 min-w-0">
                         <span
                           className="shrink-0 inline-flex p-2"
-                          style={{ backgroundColor: 'rgba(217,119,6,0.1)', color: '#D97706' }}
+                          style={{ backgroundColor: 'rgba(180,83,9,0.1)', color: '#B45309' }}
                         >
                           {item.icon}
                         </span>
@@ -563,9 +561,9 @@ export default function AboutPage() {
                       </span>
                       <span
                         className={`shrink-0 flex items-center justify-center w-8 h-8 transition-all duration-300 ${
-                          open ? 'text-white rotate-90' : 'bg-[#FAFAF9] text-[#D97706]'
+                          open ? 'text-white rotate-90' : 'bg-[#FAFAF9] text-[#B45309]'
                         }`}
-                        style={open ? { backgroundColor: '#D97706' } : undefined}
+                        style={open ? { backgroundColor: '#B45309' } : undefined}
                       >
                         <ArrowRight className="h-4 w-4" />
                       </span>
@@ -594,7 +592,7 @@ export default function AboutPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold hover:underline"
-              style={{ color: '#D97706' }}
+              style={{ color: '#B45309' }}
             >
               Montreal Protocol
               <ExternalLink className="h-3 w-3" />
@@ -605,7 +603,7 @@ export default function AboutPage() {
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-semibold hover:underline"
-              style={{ color: '#D97706' }}
+              style={{ color: '#B45309' }}
             >
               UNEP OzonAction
               <ExternalLink className="h-3 w-3" />
@@ -618,13 +616,13 @@ export default function AboutPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12 sm:mb-14">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Partners and Acknowledgements
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
               Backed by the institutions that matter
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -641,7 +639,7 @@ export default function AboutPage() {
                   {p.logo ? (
                     <Image src={p.logo} alt={p.name} width={24} height={24} className="h-6 w-6 rounded-full object-cover" />
                   ) : (
-                    <span className="transition-colors group-hover:text-[#D97706]">{p.icon}</span>
+                    <span className="transition-colors group-hover:text-[#B45309]">{p.icon}</span>
                   )}
                 </div>
                 <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-gray-500">
@@ -665,7 +663,7 @@ export default function AboutPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-12 sm:mb-14 max-w-2xl">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Contact
             </p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
@@ -687,7 +685,7 @@ export default function AboutPage() {
                   className="inline-flex p-2.5 mb-5 self-start transition-colors group-hover:bg-[#D97706]/10"
                   style={{ backgroundColor: '#FAFAF9', color: '#5A7D5A' }}
                 >
-                  <Mail className="h-5 w-5 transition-colors group-hover:text-[#D97706]" />
+                  <Mail className="h-5 w-5 transition-colors group-hover:text-[#B45309]" />
                 </div>
                 <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-gray-500">
                   {c.label}
@@ -704,7 +702,7 @@ export default function AboutPage() {
                 <a
                   href={`mailto:${c.email}`}
                   className="mt-auto pt-5 inline-flex items-center gap-1.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-                  style={{ color: '#D97706' }}
+                  style={{ color: '#B45309' }}
                 >
                   {c.email}
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -717,7 +715,7 @@ export default function AboutPage() {
             <Link
               href="/verify-technician"
               className="group inline-flex items-center justify-center gap-2 font-semibold py-4 px-8 text-base text-white shadow-sm hover:shadow-xl hover:brightness-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-              style={{ backgroundColor: '#D97706' }}
+              style={{ backgroundColor: '#B45309' }}
             >
               Verify a Technician
               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />

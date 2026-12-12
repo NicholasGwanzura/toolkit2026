@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle, ArrowRight } from 'lucide-react';
 import { FinalCTA } from '@/components/marketing/FinalCTA';
+import { APPLICANT_ROLES } from '@/lib/application-roles';
 
 const PRICING_TIERS = [
   {
@@ -36,7 +37,7 @@ const PRICING_TIERS = [
     ],
     cta: 'Get Started',
     highlighted: true,
-    badge: 'Best Value',
+    badge: null,
   },
 ];
 
@@ -47,7 +48,7 @@ const PRICING_FAQS = [
   },
   {
     question: 'Do I need formal qualifications to join?',
-    answer: 'Not for the Free and Student tiers. The Professional tier requires either a recognised trade qualification OR demonstrated experience verified through our assessment process. Apprentices and self-taught technicians can start with the Student or Free tier and progress to Professional as they build CPD credits.',
+    answer: 'Not for the Student tier. The Professional tier requires either a recognised trade qualification OR demonstrated experience verified through our assessment process. Apprentices and self-taught technicians can start with the Student tier (if enrolled) and progress to Professional as they build CPD credits.',
   },
   {
     question: 'What happens if my certification expires?',
@@ -55,7 +56,7 @@ const PRICING_FAQS = [
   },
   {
     question: 'How long does certification approval take?',
-    answer: 'Straightforward applications with complete documentation are typically reviewed within 5-7 working days. Applications requiring additional evidence or on-site assessment can take up to 21 working days. You can track the live status of your application from your dashboard.',
+    answer: `Review of a technician application usually takes ${APPLICANT_ROLES.technician.reviewTime}, and of a student application ${APPLICANT_ROLES.student.reviewTime}, after you confirm your email. We email you the decision.`,
   },
   {
     question: 'Is my personal data secure?',
@@ -76,7 +77,7 @@ export default function MembershipPage() {
           style={{ background: 'radial-gradient(closest-side, #D97706, transparent 70%)' }}
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Membership</p>
+          <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Membership</p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08]" style={{ color: '#1C1917' }}>
             Choose Your Path
           </h1>
@@ -108,7 +109,7 @@ export default function MembershipPage() {
                     className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[11px] font-bold px-3 py-1 uppercase tracking-[0.18em] whitespace-nowrap"
                     style={{
                       backgroundColor: tier.highlighted
-                        ? '#D97706'
+                        ? '#B45309'
                         : tier.name === 'Student'
                         ? '#5A7D5A'
                         : '#1C1917',
@@ -157,7 +158,7 @@ export default function MembershipPage() {
                 <Link
                   href={tier.name === 'Student' ? '/join/student' : '/join'}
                   className="mt-8 inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 font-semibold transition-all duration-200 text-white text-center hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
-                  style={{ backgroundColor: tier.highlighted ? '#D97706' : '#1C1917' }}
+                  style={{ backgroundColor: tier.highlighted ? '#B45309' : '#1C1917' }}
                 >
                   {tier.cta}
                 </Link>
@@ -174,11 +175,11 @@ export default function MembershipPage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">FAQs</p>
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">FAQs</p>
             <h2 className="text-3xl sm:text-4xl md:text-[2.5rem] font-bold tracking-tight" style={{ color: '#1C1917' }}>
               Membership Questions
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
           <ul className="space-y-3 sm:space-y-4">
             {PRICING_FAQS.map((faq, index) => {
@@ -201,7 +202,7 @@ export default function MembershipPage() {
                       </span>
                       <span
                         className={`shrink-0 flex items-center justify-center w-8 h-8 rounded-full transition-all duration-300 ${
-                          open ? 'bg-[#D97706] text-white rotate-90' : 'bg-[#FAFAF9] text-[#D4A574]'
+                          open ? 'bg-[#B45309] text-white rotate-90' : 'bg-[#FAFAF9] text-[#D4A574]'
                         }`}
                       >
                         <ArrowRight className="h-4 w-4" />

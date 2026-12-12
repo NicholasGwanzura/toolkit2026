@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
     ArrowLeft,
@@ -40,67 +41,39 @@ function RequestCoCForm() {
         const snapshot = i.checklistSnapshot;
         return !i.cocRequested && !!snapshot && snapshot.totalItems > 0 && snapshot.completedItems === snapshot.totalItems;
     });
+    const recordInstallationHref = `/field-toolkit?${new URLSearchParams({
+        tab: 'installations',
+        new: 'installation',
+        ...(job ? { instClient: job.clientName, instSite: job.location, instType: job.jobType } : {}),
+    })}`;
     const [submitting, setSubmitting] = useState(false);
     const [submitted, setSubmitted] = useState(false);
     const [error, setError] = useState('');
-    const [formData, setFormData] = useState({
-        clientName: '',
-        location: '',
-        equipmentType: '',
-        serialNumber: '',
-        installationDate: '',
-        details: '',
-        complianceCheck: false
-    });
-
-    useEffect(() => {
-        if (job) {
-            setFormData(prev => ({
-                ...prev,
-                clientName: job.clientName,
-                location: job.location,
-                equipmentType: JobTypeLabels[job.jobType] ?? job.jobType,
-                serialNumber: '',
-                installationDate: job.scheduledDate
-            }));
-        }
-    }, [job]);
-
-    const handleSelectInstallation = (id: string) => {
-        setInstallationId(id);
-        const installation = eligibleInstallations.find(i => i.id === id);
-        if (!installation) return;
-        setFormData(prev => ({
-            ...prev,
-            clientName: installation.clientName,
-            location: installation.location ?? '',
-            equipmentType: JobTypeLabels[installation.jobType] ?? installation.jobType,
-            installationDate: installation.installationDate.slice(0, 10),
-            details: installation.jobDetails,
-        }));
-    };
+    // Client, site, equipment, date and details come from the saved installation: the server reads
+    // them from there, so they are shown here and not typed again.
+    const selected = eligibleInstallations.find(i => i.id === installationId) ?? null;
+    const [serialNumber, setSerialNumber] = useState('');
+    const [complianceCheck, setComplianceCheck] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!selected) return;
         setError('');
         setSubmitting(true);
 
         try {
             await createCocRequest({
                 plannerJobId: job?.id,
-                installationId,
-                clientName: formData.clientName.trim(),
-                location: formData.location.trim(),
-                equipmentType: formData.equipmentType.trim(),
-                serialNumber: formData.serialNumber.trim() || undefined,
-                installationDate: formData.installationDate,
-                details: formData.details.trim() || undefined,
-                complianceCheck: formData.complianceCheck,
+                installationId: selected.id,
+                clientName: selected.clientName,
+                location: selected.location ?? '',
+                equipmentType: JobTypeLabels[selected.jobType] ?? selected.jobType,
+                serialNumber: serialNumber.trim() || undefined,
+                installationDate: selected.installationDate.slice(0, 10),
+                details: selected.jobDetails || undefined,
+                complianceCheck,
             });
             setSubmitted(true);
-            setTimeout(() => {
-                router.push('/field-operations?tab=logs');
-            }, 3000);
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Failed to submit request.');
         } finally {
@@ -119,9 +92,10 @@ function RequestCoCForm() {
                     Your Certificate of Conformity request has been sent to the National Admin for review.
                     You will be notified once it is issued.
                 </p>
-                <p className="text-sm text-blue-600 mt-6 font-medium animate-pulse">
-                    Redirecting to jobs board...
-                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                    <Link href="/field-operations?tab=logs" className="rounded-lg bg-[#B45309] px-4 py-3 text-sm font-semibold text-white hover:bg-[#92400E]">Back to jobs</Link>
+                    <button type="button" onClick={() => { setSubmitted(false); setInstallationId(''); }} className="rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-800 hover:bg-gray-50">View my requests</button>
+                </div>
             </div>
         );
     }
@@ -130,10 +104,12 @@ function RequestCoCForm() {
         <div className="max-w-3xl mx-auto space-y-6">
             <div className="flex items-center gap-4">
                 <button
+                    type="button"
                     onClick={() => router.back()}
-                    className="p-2 hover:bg-white transition-colors"
+                    aria-label="Go back"
+                    className="rounded-lg p-3 hover:bg-gray-100 transition-colors"
                 >
-                    <ArrowLeft className="h-5 w-5 text-gray-600" />
+                    <ArrowLeft className="h-5 w-5 text-gray-700" aria-hidden="true" />
                 </button>
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Request Certificate of Conformity</h1>
@@ -152,45 +128,22 @@ function RequestCoCForm() {
                         {job ? (
                             <>
                                 <div>
-                                    <p className="text-sm text-slate-400">Client / Project</p>
+                                    <p className="text-sm text-slate-300">Client / Project</p>
                                     <h2 className="text-xl font-bold">{job.clientName}</h2>
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <p className="text-xs text-slate-400">Location</p>
+                                        <p className="text-xs text-slate-300">Location</p>
                                         <p className="text-sm font-medium">{job.location}</p>
                                     </div>
                                     <div>
-                                        <p className="text-xs text-slate-400">Job ID</p>
-                                        <p className="text-sm font-medium font-mono text-blue-300">{jobId}</p>
+                                        <p className="text-xs text-slate-300">Job date</p>
+                                        <p className="text-sm font-medium">{formatDate(job.scheduledDate)}</p>
                                     </div>
                                 </div>
                             </>
                         ) : (
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                                <div className="space-y-1.5">
-                                    <label className="text-xs text-slate-400">Client / Project</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        className="w-full bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-slate-500"
-                                        value={formData.clientName}
-                                        onChange={e => setFormData({ ...formData, clientName: e.target.value })}
-                                        placeholder="Client or site name"
-                                    />
-                                </div>
-                                <div className="space-y-1.5">
-                                    <label className="text-xs text-slate-400">Location</label>
-                                    <input
-                                        required
-                                        type="text"
-                                        className="w-full bg-white/10 px-3 py-2 text-sm text-white outline-none placeholder:text-slate-500"
-                                        value={formData.location}
-                                        onChange={e => setFormData({ ...formData, location: e.target.value })}
-                                        placeholder="Street address"
-                                    />
-                                </div>
-                            </div>
+                            <p className="text-sm text-slate-200">Choose a saved installation below. Its client, site and checklist go with the request.</p>
                         )}
                     </div>
                     <div className="absolute top-0 right-0 p-8 opacity-10">
@@ -207,7 +160,7 @@ function RequestCoCForm() {
                             required
                             className="w-full px-4 py-2.5 border border-gray-200 bg-white focus:ring-2 focus:ring-blue-500 outline-none"
                             value={installationId}
-                            onChange={e => handleSelectInstallation(e.target.value)}
+                            onChange={e => setInstallationId(e.target.value)}
                         >
                             <option value="">Select an installation with a completed checklist…</option>
                             {eligibleInstallations.map(i => (
@@ -215,53 +168,50 @@ function RequestCoCForm() {
                             ))}
                         </select>
                         {installations && eligibleInstallations.length === 0 && (
-                            <p className="text-xs text-gray-500">
-                                No installation is ready. Save an installation with a complete checklist in the Field Toolkit first.
-                            </p>
+                            <div className="space-y-2">
+                                <p className="text-sm text-gray-700">
+                                    No installation is ready. A COC needs a saved installation with a complete checklist.
+                                </p>
+                            </div>
+                        )}
+                        {installations && (
+                            <div className="flex flex-wrap gap-2">
+                                <Link href={recordInstallationHref} className="inline-flex min-h-11 items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 hover:bg-gray-50">
+                                    Record installation{job ? ' for this job' : ''}
+                                </Link>
+                                <Link href="/field-toolkit?tab=checklist" className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-[#b45309] underline underline-offset-2">
+                                    Fill in a checklist
+                                </Link>
+                            </div>
                         )}
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700">Equipment Type</label>
-                            <input
-                                required
-                                type="text"
-                                className="w-full px-4 py-2.5 border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none"
-                                value={formData.equipmentType}
-                                onChange={e => setFormData({ ...formData, equipmentType: e.target.value })}
-                                placeholder="e.g. R-744 Transcritical"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700">Serial Number</label>
-                            <input
-                                required
-                                type="text"
-                                className="w-full px-4 py-2.5 border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none"
-                                value={formData.serialNumber}
-                                onChange={e => setFormData({ ...formData, serialNumber: e.target.value })}
-                                placeholder="Unit Serial Number"
-                            />
-                        </div>
-                        <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-700">Completion Date</label>
-                            <input
-                                required
-                                type="date"
-                                className="w-full px-4 py-2.5 border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none"
-                                value={formData.installationDate}
-                                onChange={e => setFormData({ ...formData, installationDate: e.target.value })}
-                            />
-                        </div>
-                    </div>
+                    {selected && (
+                        <dl className="grid grid-cols-1 gap-4 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm sm:grid-cols-2">
+                            {[
+                                ['Client / Project', selected.clientName],
+                                ['Location', selected.location ?? 'Not recorded'],
+                                ['Equipment type', JobTypeLabels[selected.jobType] ?? selected.jobType],
+                                ['Completion date', formatDate(selected.installationDate)],
+                                ['Installation details', selected.jobDetails || 'Not recorded'],
+                            ].map(([label, value]) => (
+                                <div key={label}>
+                                    <dt className="text-xs font-semibold uppercase tracking-wide text-gray-600">{label}</dt>
+                                    <dd className="mt-1 text-gray-900">{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
 
                     <div className="space-y-2">
-                        <label className="text-sm font-bold text-gray-700">Installation Details & Safety Measures</label>
-                        <textarea
-                            className="rounded-lg w-full px-4 py-3 border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none min-h-[120px]"
-                            value={formData.details}
-                            onChange={e => setFormData({ ...formData, details: e.target.value })}
-                            placeholder="Describe the installation, pressure tests performed, and leak checks conducted..."
+                        <label htmlFor="coc-serial" className="text-sm font-bold text-gray-700">Serial Number (optional)</label>
+                        <input
+                            id="coc-serial"
+                            type="text"
+                            maxLength={100}
+                            className="w-full px-4 py-2.5 border border-gray-200 focus:ring-2 focus:ring-blue-500 outline-none"
+                            value={serialNumber}
+                            onChange={e => setSerialNumber(e.target.value)}
+                            placeholder="Unit Serial Number"
                         />
                     </div>
 
@@ -272,8 +222,8 @@ function RequestCoCForm() {
                                 required
                                 id="compliance"
                                 className="h-4 w-4 text-blue-600 border-amber-300 rounded focus:ring-amber-500"
-                                checked={formData.complianceCheck}
-                                onChange={e => setFormData({ ...formData, complianceCheck: e.target.checked })}
+                                checked={complianceCheck}
+                                onChange={e => setComplianceCheck(e.target.checked)}
                             />
                         </div>
                         <label htmlFor="compliance" className="text-sm text-amber-900 font-medium">

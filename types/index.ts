@@ -41,15 +41,15 @@ export interface NavItem {
 export type ProcessingMode = 'FREEZING' | 'BLASTING' | 'HOLDING';
 
 export const ProcessingModeLabels: Record<ProcessingMode, string> = {
-  FREEZING: 'Freezer / Holding',
+  FREEZING: 'Freezing',
   BLASTING: 'Blast Freezing',
-  HOLDING: 'Holding / Storage',
+  HOLDING: 'Storage / Holding',
 };
 
 export const ProcessingModeDescriptions: Record<ProcessingMode, string> = {
   FREEZING: 'Standard product freezing in a freezer',
   BLASTING: 'High-velocity forced-air freezing for rapid thermal extraction',
-  HOLDING: 'Maintaining already-frozen product at storage temperature',
+  HOLDING: 'Keeping chilled or frozen product at its storage temperature',
 };
 
 // Job Types for Sizing Tool
@@ -657,6 +657,9 @@ export interface AuditLogEntry {
   performedByRole?: string;
   notes?: string;
   createdAt: string;
+  /** Name of the record and where to open it, when it still exists (paged list only). */
+  recordLabel?: string;
+  recordHref?: string;
 }
 
 export type EmailLogStatus = 'sent' | 'failed' | 'delivered' | 'bounced' | 'complained' | 'delayed';
@@ -739,6 +742,8 @@ export interface Province {
 export interface RefrigerantLog {
   id: string;
   technicianId: string;
+  /** Registry record behind technicianId (a user id). Filled in on read for oversight roles only. */
+  registryTechnicianId?: string;
   technicianName: string;
   clientName: string;
   location: string;
@@ -769,11 +774,15 @@ export interface InstallationChecklistSnapshot {
   completedItems: number;
   totalItems: number;
   completedAt: string;
+  /** The client or job the checklist was filled in for. */
+  reference?: string;
   items: Array<{
     id: string;
     text: string;
     category: string;
+    /** Done, or marked not applicable (see notApplicable). */
     checked: boolean;
+    notApplicable?: boolean;
     source?: string | null;
   }>;
 }
@@ -1204,6 +1213,8 @@ export interface RefrigerantAnalytics {
   mostRecovered: RefrigerantUsageEntry[];
   classificationBreakdown: ClassificationBreakdown[];
   monthlyTrend: { month: string; totalKg: number }[];
+  /** Gas logged under names that match no catalogue refrigerant. */
+  unlinked: RefrigerantUsageEntry[];
 }
 
 // ---------------------------------------------------------------------------

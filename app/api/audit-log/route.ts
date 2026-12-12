@@ -4,7 +4,11 @@ import { escapeLike } from '@/lib/email-log-query';
 import { db } from '@/db/client';
 import { applicationAuditLog } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
+import { loadAuditLabels } from '@/lib/server/audit-labels';
+import { toCsv } from '@/lib/csv';
 import type { AuditLogEntry } from '@/types/index';
+
+const EXPORT_LIMIT = 5000;
 
 function toAuditLogEntry(row: typeof applicationAuditLog.$inferSelect): AuditLogEntry {
   return {
@@ -63,6 +67,31 @@ export async function GET(req: Request) {
     return NextResponse.json(history.map(toAuditLogEntry));
   }
 
+  const withLabels = async (list: Array<typeof applicationAuditLog.$inferSelect>) => {
+    const labels = await loadAuditLabels(list);
+    return list.map((row) => {
+      const record = labels.get(row.entityId);
+      return { ...toAuditLogEntry(row), recordLabel: record?.label, recordHref: record?.href };
+    });
+  };
+
+  // Download of everything matching the filters, newest first.
+  if (params.get('format') === 'csv') {
+    const all = await withLabels(
+      await db.select().from(applicationAuditLog).where(where).orderBy(desc(applicationAuditLog.createdAt)).limit(EXPORT_LIMIT),
+    );
+    const csv = toCsv([
+      ['When (UTC)', 'Record type', 'Record', 'Record ID', 'Action', 'From', 'To', 'By', 'Role', 'Note'],
+      ...all.map((e) => [e.createdAt, e.entityType, e.recordLabel, e.entityId, e.action, e.previousStatus, e.newStatus, e.performedBy, e.performedByRole, e.notes]),
+    ]);
+    return new Response(csv, {
+      headers: {
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="audit-trail-${new Date().toISOString().slice(0, 10)}.csv"`,
+      },
+    });
+  }
+
   const [rows, [{ total }], typeRows] = await Promise.all([
     db.select().from(applicationAuditLog).where(where).orderBy(desc(applicationAuditLog.createdAt)).limit(pageSize).offset((page - 1) * pageSize),
     db.select({ total: count() }).from(applicationAuditLog).where(where),
@@ -70,7 +99,7 @@ export async function GET(req: Request) {
   ]);
 
   return NextResponse.json({
-    items: rows.map(toAuditLogEntry),
+    items: await withLabels(rows),
     total: Number(total),
     page,
     pageSize,

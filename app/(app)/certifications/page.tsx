@@ -17,7 +17,8 @@ import { CertificateQRCode } from '@/components/CertificateQRCode';
 import { CertificationDocumentsPanel } from '@/components/CertificationDocumentsPanel';
 import { useAuth } from '@/lib/auth';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
-import { useTechnicians, useCertificateRequests, createCertificateRequest, reviewCertificateRequest, useExamSubmissions, useCourses } from '@/lib/api';
+import { certificateExpiry, passedAwaitingCertificate } from '@/lib/certificates';
+import { useTechnicians, useMyStanding, useCertificateRequests, createCertificateRequest, reviewCertificateRequest, useExamSubmissions, useCourses } from '@/lib/api';
 
 
 type TrainerFormState = {
@@ -51,7 +52,11 @@ export default function CertificationsPage() {
   const isAdminOrTrainer = isAdmin || isTrainer;
   const { data: techniciansData } = useTechnicians(undefined, isAdminOrTrainer);
   const { data: requestsData, isLoading: requestsLoading } = useCertificateRequests();
-  const { data: examSubmissionsData } = useExamSubmissions(isTrainer);
+  const isLearner = Boolean(session) && !isAdminOrTrainer;
+  const isFieldWorker = session?.role === 'technician' || session?.role === 'contractor';
+  const { data: examSubmissionsData } = useExamSubmissions(isTrainer || isLearner);
+  const { data: standing } = useMyStanding(isFieldWorker);
+  const registryQualifications = standing?.technician?.certifications ?? [];
   const { data: coursesData } = useCourses(isAdminOrTrainer);
   const courseTitles = useMemo(() => (coursesData ?? []).filter(course => course.status === 'approved').map(course => course.title), [coursesData]);
   const passedExams = useMemo(
@@ -117,10 +122,22 @@ export default function CertificationsPage() {
     return requests.filter(r => r.status === 'issued');
   }, [requests]);
 
+  const pendingCerts = isLearner ? passedAwaitingCertificate(examSubmissionsData ?? [], requests) : [];
+
   // Only admin and trainer views need the technicians list — don't block technicians on this
   if (((isAdmin || isTrainer) && techniciansData === undefined) || requestsLoading) {
     return <div className="p-8 text-sm text-slate-500">Loading…</div>;
   }
+
+  const copyProofLink = async (url: string) => {
+    const full = new URL(url, window.location.origin).toString();
+    try {
+      await navigator.clipboard.writeText(full);
+      setNotice('Proof link copied. Anyone with it can check this certificate.');
+    } catch {
+      setNotice(`Copy this link to share your certificate: ${full}`);
+    }
+  };
 
   const handleReviewRequest = async (requestId: string, action: 'approve' | 'reject' | 'issue') => {
     try {
@@ -484,8 +501,8 @@ export default function CertificationsPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Certification</h1>
-          <p className="text-gray-500 mt-1">Your issued certificates, training history &amp; available assessments</p>
+          <h1 className="text-2xl font-bold text-gray-900">Certifications</h1>
+          <p className="text-gray-600 mt-1">Your issued certificates, training history &amp; available assessments</p>
         </div>
       </div>
 
@@ -493,20 +510,32 @@ export default function CertificationsPage() {
       <div>
         <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2 mb-4">
           <Award className="h-5 w-5 text-amber-500" />
-          My Issued Certificates
+          Certificates issued from course exams
         </h2>
-        {issuedCerts.length === 0 ? (
+        {notice && <p role="status" className="mb-3 break-all rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-800">{notice}</p>}
+        {pendingCerts.length > 0 && (
+          <ul className="mb-4 space-y-2">
+            {pendingCerts.map(item => (
+              <li key={item.examSubmissionId} className="rounded-lg border border-amber-300 bg-amber-50 p-4">
+                <p className="text-sm font-bold text-gray-900">
+                  Exam passed: {item.courseTitle}{item.score !== undefined ? ` (${item.score}%)` : ''}
+                </p>
+                <p className="mt-1 text-sm text-amber-900">No certificate yet. {item.next}</p>
+              </li>
+            ))}
+          </ul>
+        )}
+        {issuedCerts.length === 0 ? (pendingCerts.length > 0 ? null : (
           <div className="bg-white border border-dashed border-gray-200 p-8 text-center">
-            <Award className="h-10 w-10 text-gray-200 mx-auto mb-3" />
-            <p className="text-sm font-semibold text-gray-500">No certificates issued yet</p>
-            <p className="text-xs text-gray-400 mt-1">Pass a course exam in the Learning Hub. Your trainer then requests your certificate.</p>
+            <Award className="h-10 w-10 text-gray-300 mx-auto mb-3" />
+            <p className="text-sm font-semibold text-gray-700">No certificates issued yet</p>
+            <p className="text-sm text-gray-600 mt-1">Pass a course exam in the Learning Hub. Your trainer then requests your certificate.</p>
           </div>
-        ) : (
+        )) : (
           <div className="grid gap-4">
             {issuedCerts.map(cert => {
               const issueDate = cert.issuedAt ?? cert.submittedAt;
-              const expiry = new Date(issueDate);
-              expiry.setFullYear(expiry.getFullYear() + 2);
+              const expiry = certificateExpiry(issueDate);
               const daysLeft = Math.ceil((expiry.getTime() - nowRef) / (1000 * 60 * 60 * 24));
               const isExpired = daysLeft <= 0;
               const isExpiringSoon = daysLeft > 0 && daysLeft <= 30;
@@ -529,10 +558,16 @@ export default function CertificationsPage() {
                     </div>
                   </div>
                   {cert.verificationUrl && (
-                    <a href={cert.verificationUrl} target="_blank" rel="noreferrer"
-                      className="flex-shrink-0 flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors">
-                      Verify <ArrowRight className="h-3 w-3" />
-                    </a>
+                    <div className="flex flex-shrink-0 flex-wrap items-center gap-3">
+                      <button type="button" onClick={() => void copyProofLink(cert.verificationUrl!)}
+                        className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50">
+                        Copy proof link
+                      </button>
+                      <a href={cert.verificationUrl} target="_blank" rel="noreferrer"
+                        className="flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-800 transition-colors">
+                        Verify <ArrowRight className="h-3 w-3" />
+                      </a>
+                    </div>
                   )}
                 </div>
               );
@@ -540,6 +575,24 @@ export default function CertificationsPage() {
           </div>
         )}
       </div>
+
+      {registryQualifications.length > 0 && (
+        <div>
+          <h2 className="text-lg font-bold text-gray-900 mb-1">Qualifications on your registry record</h2>
+          <p className="mb-4 text-sm text-gray-600">Recorded on your technician registry entry. These are separate from the course certificates above.</p>
+          <ul className="divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white">
+            {registryQualifications.map(item => (
+              <li key={`${item.name}-${item.expiryDate}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                <span className="font-semibold text-gray-900">{item.name}</span>
+                <span className="text-gray-600">
+                  <span className="capitalize">{item.status}</span>
+                  {item.expiryDate ? ` · expires ${formatDate(item.expiryDate)}` : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Training History */}
       <div>
@@ -549,18 +602,20 @@ export default function CertificationsPage() {
         </h2>
         {issuedCerts.length === 0 ? (
           <div className="bg-white border border-dashed border-gray-200 p-6 text-center">
-            <p className="text-sm text-gray-400">No completed training records found.</p>
+            <p className="text-sm text-gray-600">
+              {pendingCerts.length > 0 ? 'A passed course appears here once its certificate is issued.' : 'No completed training records found.'}
+            </p>
           </div>
         ) : (
           <div className="rounded-lg overflow-x-auto bg-white border border-gray-200 shadow-sm">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-gray-100 bg-gray-50">
-                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Course / Assessment</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Trainer</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Exam Date</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Score</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-400">Certificate</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Course / Assessment</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Trainer</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Exam Date</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Score</th>
+                  <th className="text-left px-5 py-3 text-xs font-semibold uppercase tracking-wide text-gray-600">Certificate</th>
                 </tr>
               </thead>
               <tbody>
@@ -609,12 +664,6 @@ export default function CertificationsPage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-
-        {notice && (
-          <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
-            {notice}
-          </div>
-        )}
       </div>
     </div>
   );
@@ -623,7 +672,7 @@ export default function CertificationsPage() {
 function ScoreCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="border border-gray-200 bg-gray-50 p-4">
-      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-600">{label}</p>
       <p className="mt-2 text-sm font-semibold text-gray-900">{value}</p>
     </div>
   );

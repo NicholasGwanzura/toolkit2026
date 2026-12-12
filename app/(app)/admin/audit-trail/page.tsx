@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAuditLogPage } from '@/lib/api';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 
@@ -38,11 +39,16 @@ export default function AuditTrailPage() {
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   const field = 'mt-1 w-full border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900';
 
+  const exportParams = new URLSearchParams({ format: 'csv', ...(entityType && { entityType }), ...(q && { q }), ...(from && { from }), ...(to && { to }) });
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Audit Trail</h1>
         <p className="mt-1 text-sm text-gray-500">Who made each review decision, and when. Every approval, rejection and investigation update is recorded here.</p>
+        <a href={`/api/audit-log?${exportParams}`} download className="mt-3 inline-flex border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+          Export CSV (these filters, up to 5,000 entries)
+        </a>
       </div>
 
       <div className="grid grid-cols-1 gap-3 border border-gray-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -92,7 +98,11 @@ export default function AuditTrailPage() {
                     {(e.previousStatus || e.newStatus) && <> · <span className="capitalize">{words(e.previousStatus ?? 'none')}</span> → <span className="font-semibold capitalize">{words(e.newStatus ?? 'none')}</span></>}
                   </p>
                   {e.notes && <p className="mt-1 text-xs text-gray-700">Note: {e.notes}</p>}
-                  <p className="mt-1 break-all text-[11px] text-gray-400">Record {e.entityId}</p>
+                  <p className="mt-1 break-all text-xs text-gray-600">
+                    {e.recordHref
+                      ? <Link href={e.recordHref} className="font-semibold text-blue-700 hover:underline">{e.recordLabel}</Link>
+                      : `Record ${e.entityId} (name not available)`}
+                  </p>
                 </li>
               ))}
             </ul>

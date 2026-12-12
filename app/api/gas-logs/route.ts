@@ -8,6 +8,7 @@ import type { RefrigerantLog } from '@/types/index';
 import { isFieldWorkerRole } from '@/lib/field-worker';
 import { numericReference, PLANNER_CHARGE_LOG_PREFIX, repeatsJobCharge } from '@/lib/planner-charge';
 import { lockTechnicianCharges } from '@/lib/server/planner-charge-log';
+import { registryIdsForUsers } from '@/lib/server/registry-link';
 
 const gasLogSchema = z.object({
   id: z.uuid(),
@@ -192,5 +193,9 @@ export async function GET(req: Request) {
     .orderBy(sql`${gasUsageLogs.timestamp} DESC`)
     .limit(limit);
 
-  return NextResponse.json(rows.map(toRefrigerantLog));
+  if (isFieldWorkerRole(session.role)) return NextResponse.json(rows.map(toRefrigerantLog));
+
+  // Oversight views compare these with supplier sales, which are recorded against registry ids.
+  const registryIds = await registryIdsForUsers(rows.map((row) => row.technicianId));
+  return NextResponse.json(rows.map((row) => ({ ...toRefrigerantLog(row), registryTechnicianId: registryIds.get(row.technicianId) })));
 }

@@ -24,10 +24,10 @@ import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { Drilldown } from '@/components/ui/Drilldown';
 import { FirstChargePanel } from '@/components/dashboard/FirstChargePanel';
-import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
 import { useCourses, useReorders, useVerifications, useSupplierApplications, useSupplierLedger, useSupplierComplianceApplications, useTechnicians, useGasLogs, useRecoveryTotals, useAdminDashboardSummary, setSupplierImportQuota } from '@/lib/api';
-import { quotaUsage, type QuotaStatus } from '@/lib/supplier-quota';
-import { emissionsAvoidedTonnes, type RecoveryRow } from '@/lib/recovery-emissions';
+import { quotaUsage, salesForSupplier, type QuotaStatus } from '@/lib/supplier-quota';
+import { describeUnknownGwp } from '@/lib/gwp-catalogue';
+import { reconcileTechnicians } from '@/lib/nou-reconciliation';
 import type { NOUDiscrepancyAlert, NOUGreyMarketAlert } from '@/types/index';
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -82,6 +82,46 @@ function QuotaEditor({ supplierId, current }: { supplierId: string; current: num
   );
 }
 
+const REORDER_STATUS_LABELS = {
+  pending_hevacraz: 'pending HEVACRAZ review',
+  pending_nou: 'pending NOU review',
+  approved: 'approved',
+  rejected: 'rejected',
+} as const;
+const VERIFICATION_RESULT_LABELS = {
+  valid: 'registered',
+  expired: 'registration expired',
+  revoked: 'registration not active',
+  not_found: 'not found',
+} as const;
+const VERIFICATION_METHOD_LABELS = { reg_number: 'registration number', qr: 'QR code', name: 'name' } as const;
+const QUOTA_STATUS_LABELS: Record<QuotaStatus, string> = {
+  'no-quota': 'No quota',
+  'within-quota': 'Within quota',
+  'near-limit': 'Near limit',
+  exceeded: 'Exceeded',
+};
+const CERTIFICATE_TYPE_LABELS = {
+  'distribution-compliance': 'Distribution compliance',
+  'nou-reporting': 'NOU reporting',
+  'traceability-audit': 'Traceability audit',
+} as const;
+const COMPLIANCE_STATUS_LABELS = {
+  draft: 'Draft',
+  submitted: 'Submitted',
+  'under-review': 'Under review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+} as const;
+
+function FlagsUnavailable({ state }: { state: 'loading' | 'error' }) {
+  return (
+    <p role={state === 'error' ? 'alert' : 'status'} className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-600">
+      {state === 'error' ? 'Could not load the records needed for these checks. Reload the page to try again.' : 'Checking records…'}
+    </p>
+  );
+}
+
 function AccessDenied() {
   const router = useRouter();
 
@@ -121,7 +161,7 @@ function AccessDenied() {
 export default function NouDashboard() {
   const router = useRouter();
   const { user: session, isLoading } = useAuth();
-  const { success, info } = useToast();
+  const { success } = useToast();
 
   const accessAllowed = session?.role === 'org_admin' || session?.role === 'nou_officer';
   const isAdmin = session?.role === 'org_admin';
@@ -129,14 +169,14 @@ export default function NouDashboard() {
   const { data: courses = [] } = useCourses();
   const { data: reorders = [], isLoading: reordersLoading, error: reordersError } = useReorders();
   const { data: verifications = [] } = useVerifications();
-  const { data: techniciansData = [] } = useTechnicians(undefined, accessAllowed);
+  const { data: techniciansData = [], isLoading: techniciansLoading, error: techniciansError } = useTechnicians(undefined, accessAllowed);
   const { data: registrySummary, error: registryError } = useAdminDashboardSummary('month', 'all');
   const { data: recoveryTotals, error: recoveryError } = useRecoveryTotals();
 
   const { data: supplierApplications = [] } = useSupplierApplications();
-  const { data: supplierLedger = [] } = useSupplierLedger();
+  const { data: supplierLedger = [], isLoading: ledgerLoading, error: ledgerError } = useSupplierLedger();
   const { data: supplierComplianceApplications = [] } = useSupplierComplianceApplications();
-  const { data: gasLogs = [] } = useGasLogs(undefined, undefined, 500);
+  const { data: gasLogs = [], isLoading: gasLogsLoading, error: gasLogsError } = useGasLogs(undefined, undefined, 500);
 
   const topTechnicians = useMemo(
     () =>
@@ -180,8 +220,6 @@ export default function NouDashboard() {
     const recoveryReorders = approved.filter(r => r.reorderType === 'recovery');
     const totalPurchasedKg = purchaseReorders.reduce((sum, r) => sum + r.quantityKg, 0);
     const supplierRecoveredKg = recoveryReorders.reduce((sum, r) => sum + r.quantityKg, 0);
-    const supplierRows: RecoveryRow[] = recoveryReorders.map(r => ({ refrigerant: r.gasType, kg: r.quantityKg, gwp: null }));
-    const supplierEmissions = emissionsAvoidedTonnes(supplierRows, gas => REFRIGERANT_REFERENCE[gas]?.gwp);
     const fieldRecoveredKg = recoveryTotals?.fieldRecoveredKg ?? 0;
     return {
       totalTechnicians: registrySummary?.technicians.total ?? 0,
@@ -189,7 +227,8 @@ export default function NouDashboard() {
       supplierRecoveredKg,
       fieldRecoveredKg,
       totalRecoveredKg: Math.round((supplierRecoveredKg + fieldRecoveredKg) * 10) / 10,
-      emissionsAvoidedTonnes: Math.round((supplierEmissions + (recoveryTotals?.fieldEmissionsAvoidedTonnes ?? 0)) * 10) / 10,
+      emissionsAvoidedTonnes: recoveryTotals?.emissionsAvoidedTonnes ?? 0,
+      unknownGwp: recoveryTotals?.unknownGwp ?? [],
     };
   }, [reorders, registrySummary, recoveryTotals]);
 
@@ -246,7 +285,7 @@ export default function NouDashboard() {
       .filter(app => app.status === 'approved')
       .map(app => {
         const usage = quotaUsage({
-          sales: supplierLedger.filter(e => e.supplierId === app.id && e.direction === 'sale'),
+          sales: salesForSupplier(supplierLedger, app.email),
           quotaKg: app.importQuotaKg,
           now,
         });
@@ -268,12 +307,19 @@ export default function NouDashboard() {
       : reordersLoading || !registrySummary || !recoveryTotals ? 'loading'
         : 'ready';
   const showKpi = (value: string) => (kpiState === 'ready' ? value : kpiState === 'loading' ? '…' : '—');
+  // Flags compare two data sets: with either one missing, every technician would look wrong.
+  const flagsState: 'loading' | 'error' | 'ready' =
+    ledgerError || gasLogsError || techniciansError ? 'error'
+      : ledgerLoading || gasLogsLoading || techniciansLoading ? 'loading'
+        : 'ready';
+  const reportReady = kpiState === 'ready' && flagsState === 'ready';
+  const reportFailed = kpiState === 'error' || flagsState === 'error';
   const kpis = useMemo(
     () => [
       { label: 'Registered Technicians', value: showKpi(String(liveStats.totalTechnicians)), hint: 'Across the registry', icon: Warehouse },
       { label: 'Purchased Kg', value: showKpi(liveStats.totalPurchasedKg.toLocaleString()), hint: 'Approved purchase reorders', icon: BarChart3 },
       { label: 'Recovered Kg', value: showKpi(liveStats.totalRecoveredKg.toLocaleString()), hint: `${liveStats.fieldRecoveredKg.toLocaleString()} kg in the field, ${liveStats.supplierRecoveredKg.toLocaleString()} kg supplier returns`, icon: RefreshCcw },
-      { label: 'Emissions Avoided', value: showKpi(`${liveStats.emissionsAvoidedTonnes}t`), hint: 'CO2-eq from recovered gas, all time', icon: ShieldCheck },
+      { label: 'Emissions Avoided', value: showKpi(`${liveStats.emissionsAvoidedTonnes}t`), hint: liveStats.unknownGwp.length > 0 ? `CO2-eq, all time. Leaves out ${describeUnknownGwp(liveStats.unknownGwp)}: GWP unknown` : 'CO2-eq from recovered gas, all time', icon: ShieldCheck },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [liveStats, kpiState]
@@ -307,13 +353,21 @@ export default function NouDashboard() {
     const ytdStart = `${now.getFullYear()}-01-01`;
     const map: Record<string, number> = {};
     for (const r of (reorders ?? [])) {
-      if (r.status === 'approved' && r.createdAt >= ytdStart) {
+      // Recovery returns are not purchases, matching the headline figure.
+      if (r.status === 'approved' && r.reorderType !== 'recovery' && r.createdAt >= ytdStart) {
         map[r.gasType] = (map[r.gasType] ?? 0) + r.quantityKg;
       }
     }
     return Object.entries(map).sort((a, b) => b[1] - a[1]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reorders]);
+
+  const flaggedVerifications = useMemo(
+    () => verifications
+      .filter(v => v.result === 'not_found' || v.result === 'revoked')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+    [verifications]
+  );
 
   // Recent activity feed last 10 events sorted by createdAt desc
   const recentActivity = useMemo(() => {
@@ -342,7 +396,7 @@ export default function NouDashboard() {
       if (course.status === 'pending_nou' || course.status === 'approved' || course.status === 'rejected') {
         events.push({
           id: `course-${course.id}`,
-          label: `Course "${course.title}" ${course.status === 'pending_nou' ? 'awaiting NOU approval' : course.status}`,
+          label: `Course "${course.title}" ${course.status === 'pending_nou' ? 'awaiting admin approval' : course.status}`,
           detail: `By ${course.lecturerName}`,
           at: course.updatedAt,
           kind: 'course',
@@ -354,7 +408,7 @@ export default function NouDashboard() {
     for (const r of (reorders ?? [])) {
       events.push({
         id: `reorder-${r.id}`,
-        label: `Reorder ${r.gasType} ${r.quantityKg} kg ${r.status.replace('_', ' ')}`,
+        label: `Reorder ${r.gasType} ${r.quantityKg} kg: ${REORDER_STATUS_LABELS[r.status]}`,
         detail: `${r.vendorName}`,
         at: r.createdAt,
         kind: 'reorder',
@@ -366,7 +420,7 @@ export default function NouDashboard() {
       if (v.result === 'not_found' || v.result === 'revoked') {
         events.push({
           id: `verif-${v.id}`,
-          label: `Verification flag: ${v.result.replace('_', ' ')} (${v.method})`,
+          label: `Verification flag: ${VERIFICATION_RESULT_LABELS[v.result]} (${VERIFICATION_METHOD_LABELS[v.method]})`,
           detail: `By ${v.vendorName} query: "${v.query}"`,
           at: v.createdAt,
           kind: 'verification',
@@ -398,39 +452,11 @@ export default function NouDashboard() {
 
   // Per-technician purchase vs field-usage reconciliation, drawn from real ledger + gas log data:
   // vendor-recorded sales (purchasedKg) against what the technician actually logged charging (loggedUsageKg).
-  const technicianReconciliation = useMemo(() => {
-    const byTechnician = new Map<string, { technicianId: string; technicianName: string; province: string; purchasedKg: number; loggedUsageKg: number }>();
-
-    for (const entry of supplierLedger) {
-      if (entry.direction !== 'sale' || !entry.technicianId) continue;
-      const key = entry.technicianId;
-      const existing = byTechnician.get(key) ?? {
-        technicianId: key,
-        technicianName: entry.counterpartyName,
-        province: entry.province,
-        purchasedKg: 0,
-        loggedUsageKg: 0,
-      };
-      existing.purchasedKg += entry.quantityKg;
-      byTechnician.set(key, existing);
-    }
-
-    for (const log of gasLogs) {
-      if (log.actionType !== 'Charge') continue;
-      const key = log.technicianId;
-      const existing = byTechnician.get(key) ?? {
-        technicianId: key,
-        technicianName: log.technicianName,
-        province: techniciansData.find(t => t.id === key)?.province ?? 'Unknown',
-        purchasedKg: 0,
-        loggedUsageKg: 0,
-      };
-      existing.loggedUsageKg += log.amount;
-      byTechnician.set(key, existing);
-    }
-
-    return Array.from(byTechnician.values());
-  }, [supplierLedger, gasLogs, techniciansData]);
+  const reconciliation = useMemo(
+    () => reconcileTechnicians(supplierLedger, gasLogs, techniciansData),
+    [supplierLedger, gasLogs, techniciansData]
+  );
+  const technicianReconciliation = reconciliation.rows;
 
   // Discrepancy: technician has both recorded purchases and logged usage, but the two don't
   // reconcile within a reasonable tolerance — a bookkeeping/reporting mismatch worth investigating.
@@ -501,7 +527,7 @@ export default function NouDashboard() {
               National Compliance Oversight Unit
             </p>
             <h1 className="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
-              NOU Compliance Dashboard
+              NOU Dashboard
             </h1>
             <p className="max-w-2xl text-sm leading-6 text-gray-600">
               Track refrigerant purchases, approved suppliers, recovery volumes, and flagged
@@ -511,6 +537,8 @@ export default function NouDashboard() {
 
           <div className="flex flex-wrap gap-3">
             <button
+              disabled={!reportReady}
+              aria-describedby={reportReady ? undefined : 'unep-report-unavailable'}
               onClick={() => {
                 const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
@@ -567,6 +595,9 @@ export default function NouDashboard() {
                 doc.setTextColor(107, 114, 128);
                 doc.text('This report was generated in accordance with Montreal Protocol Article 7 reporting obligations.', 20, 115);
                 doc.text('Data reflects current registry and field submissions. Figures are subject to final verification.', 20, 120);
+                if (liveStats.unknownGwp.length > 0) {
+                  doc.text(doc.splitTextToSize(`Emissions Avoided leaves out ${describeUnknownGwp(liveStats.unknownGwp)} because no GWP is known.`, 257), 20, 125);
+                }
 
                 // Footer
                 doc.setFillColor(248, 250, 252);
@@ -578,22 +609,28 @@ export default function NouDashboard() {
                 doc.save(`UNEP-compliance-report-${new Date().toISOString().split('T')[0]}.pdf`);
                 success('UNEP compliance report downloaded');
               }}
-              className="rounded-lg inline-flex items-center gap-2 border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              className="rounded-lg inline-flex items-center gap-2 border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FileDown className="h-4 w-4" />
               Generate UNEP Report
             </button>
             <button
               onClick={() => {
-                const el = document.getElementById('discrepancy-flags');
-                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                else info('Scroll down to view Discrepancy Alerts');
+                // Go to whichever list has something in it: discrepancies first, else the flagged checks.
+                const attempts = discrepancyAlerts.length === 0 ? document.getElementById('verification-flags') : null;
+                if (attempts instanceof HTMLDetailsElement) attempts.open = true;
+                (attempts ?? document.getElementById('discrepancy-flags'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
               className="inline-flex items-center gap-2 bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
             >
               <ArrowRight className="h-4 w-4" />
               Review Flags
             </button>
+            {!reportReady && (
+              <p id="unep-report-unavailable" role="status" className="w-full text-xs text-gray-600">
+                {reportFailed ? 'The report is unavailable because some data could not be loaded. Reload the page to try again.' : 'The report is available once all data has loaded.'}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -627,7 +664,7 @@ export default function NouDashboard() {
                 ) : item.label === 'Recovered Kg' ? (
                   <p>Refrigerant recovered in the field (the total of technicians&apos; recovery log entries, all time) plus approved reorders of type recovery return. Both are shown in the card note.</p>
                 ) : (
-                  <p>Recovered kilograms × each gas&apos;s global warming potential, in tonnes of CO₂-equivalent to one decimal place. It counts both field recovery logs and supplier recovery returns. A gas with no known potential adds nothing to the estimate.</p>
+                  <p>Recovered kilograms × each gas&apos;s global warming potential, in tonnes of CO₂-equivalent to one decimal place. It counts both field recovery logs and supplier recovery returns, using the refrigerant catalogue. A gas with no known potential is left out of the total and named on the card.</p>
                 )}
               </Drilldown>
             </article>
@@ -663,7 +700,7 @@ export default function NouDashboard() {
               <BookOpen className="h-5 w-5" />
             </div>
           </div>
-          <p className="mt-4 text-xs font-medium uppercase tracking-[0.16em] text-gray-400">Awaiting NOU sign-off</p>
+          <p className="mt-4 text-xs font-medium uppercase tracking-[0.16em] text-gray-400">Awaiting admin approval</p>
           <Drilldown label="Metric details" className="mt-2 border-t border-gray-100 pt-1">
             <p>Counts courses whose current status is pending_nou. Drafts and courses awaiting other review stages are not included.</p>
           </Drilldown>
@@ -714,6 +751,8 @@ export default function NouDashboard() {
           </div>
 
           <div className="space-y-3">
+            {/* Course approval is an administrator action; officers would be turned away. */}
+            {isAdmin && (
             <button
               onClick={() => router.push('/learn/approvals')}
               className="flex w-full items-center justify-between border border-amber-100 bg-amber-50 p-4 text-left transition-colors hover:bg-amber-100"
@@ -723,12 +762,13 @@ export default function NouDashboard() {
                 <div>
                   <p className="font-semibold text-gray-900">Course Approvals</p>
                   <p className="text-sm text-amber-700">
-                    {pendingCourseApprovals} course{pendingCourseApprovals !== 1 ? 's' : ''} pending NOU sign-off
+                    {pendingCourseApprovals} course{pendingCourseApprovals !== 1 ? 's' : ''} awaiting approval
                   </p>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-amber-600" />
             </button>
+            )}
 
             <button
               onClick={() => router.push('/suppliers/approvals')}
@@ -737,7 +777,7 @@ export default function NouDashboard() {
               <div className="flex items-center gap-3">
                 <PackageSearch className="h-5 w-5 text-sky-600" />
                 <div>
-                  <p className="font-semibold text-gray-900">Supplier Reorder Approvals</p>
+                  <p className="font-semibold text-gray-900">Reorder Approvals</p>
                   <p className="text-sm text-sky-700">
                     {pendingReorderApprovals} reorder{pendingReorderApprovals !== 1 ? 's' : ''} awaiting NOU approval
                   </p>
@@ -746,19 +786,28 @@ export default function NouDashboard() {
               <ArrowRight className="h-4 w-4 text-sky-600" />
             </button>
 
-            {(verifications ?? []).filter(v => v.result === 'not_found' || v.result === 'revoked').length > 0 && (
-              <div className="border border-rose-100 bg-rose-50 p-4">
-                <div className="flex items-center gap-3">
-                  <ShieldAlert className="h-5 w-5 text-rose-600" />
-                  <div>
-                    <p className="font-semibold text-gray-900">Suspicious Verification Attempts</p>
-                    <p className="text-sm text-rose-700">
-                      {(verifications ?? []).filter(v => v.result === 'not_found' || v.result === 'revoked').length} flag
-                      {(verifications ?? []).filter(v => v.result === 'not_found' || v.result === 'revoked').length !== 1 ? 's' : ''} possible unregistered buyer activity
-                    </p>
-                  </div>
-                </div>
-              </div>
+            {flaggedVerifications.length > 0 && (
+              <details id="verification-flags" className="scroll-mt-20 border border-rose-100 bg-rose-50 p-4">
+                <summary className="flex cursor-pointer items-center gap-3">
+                  <ShieldAlert className="h-5 w-5 shrink-0 text-rose-600" aria-hidden="true" />
+                  <span>
+                    <span className="block font-semibold text-gray-900">Suspicious Verification Attempts</span>
+                    <span className="block text-sm text-rose-700">
+                      {flaggedVerifications.length} flag{flaggedVerifications.length !== 1 ? 's' : ''}, possible unregistered buyer activity. Show attempts.
+                    </span>
+                  </span>
+                </summary>
+                <ul className="mt-3 max-h-72 divide-y divide-rose-100 overflow-y-auto bg-white">
+                  {flaggedVerifications.map(v => (
+                    <li key={v.id} className="px-3 py-2 text-sm">
+                      <p className="font-medium text-gray-900">&ldquo;{v.query}&rdquo;: {VERIFICATION_RESULT_LABELS[v.result]}</p>
+                      <p className="text-xs text-gray-500">
+                        Checked by {v.vendorName} using {VERIFICATION_METHOD_LABELS[v.method]} on {new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v.createdAt))}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             )}
           </div>
         </article>
@@ -937,13 +986,15 @@ export default function NouDashboard() {
               <h2 className="text-lg font-semibold text-gray-900">Supplier Review & Network</h2>
               <p className="text-sm text-gray-500">Queue intake, quota checks, and approved coverage</p>
             </div>
-            <button
-              onClick={() => router.push('/admin/suppliers/add')}
-              className="ml-auto inline-flex items-center gap-2 border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-            >
-              <Building2 className="h-4 w-4" />
-              Invite supplier
-            </button>
+            {isAdmin && (
+              <button
+                onClick={() => router.push('/admin/suppliers/add')}
+                className="ml-auto inline-flex items-center gap-2 border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-50"
+              >
+                <Building2 className="h-4 w-4" />
+                Invite supplier
+              </button>
+            )}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-4">
@@ -995,7 +1046,7 @@ export default function NouDashboard() {
                         </p>
                       </div>
                       <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-                        {application.status.replace('-', ' ')}
+                        {application.status === 'under-review' ? 'Under review' : 'Submitted'}
                       </span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
@@ -1061,7 +1112,7 @@ export default function NouDashboard() {
                       </div>
                       <div>
                         <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${supplierStatusStyles[supplier.quotaStatus]}`}>
-                          {supplier.quotaStatus.replace('-', ' ')}
+                          {QUOTA_STATUS_LABELS[supplier.quotaStatus]}
                         </span>
                       </div>
                     </div>
@@ -1085,7 +1136,9 @@ export default function NouDashboard() {
             </div>
           </div>
 
-          {discrepancyAlerts.length === 0 ? (
+          {flagsState !== 'ready' ? (
+            <FlagsUnavailable state={flagsState} />
+          ) : discrepancyAlerts.length === 0 ? (
             <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-600">
               No discrepancy alerts detected in the current reporting period.
             </div>
@@ -1198,11 +1251,11 @@ export default function NouDashboard() {
                     <div>
                       <p className="font-semibold text-gray-900">{entry.supplierName}</p>
                       <p className="text-sm text-gray-500">
-                        {entry.certificateType.replace(/-/g, ' ')} · {entry.monthCoverage}
+                        {CERTIFICATE_TYPE_LABELS[entry.certificateType]} · {entry.monthCoverage}
                       </p>
                     </div>
                     <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">
-                      {entry.status.replace(/-/g, ' ')}
+                      {COMPLIANCE_STATUS_LABELS[entry.status]}
                     </span>
                   </div>
                   <p className="mt-3 text-sm text-gray-600">{entry.supportingSummary}</p>
@@ -1223,7 +1276,15 @@ export default function NouDashboard() {
             </div>
           </div>
 
-          {greyMarketAlerts.length === 0 ? (
+          {flagsState === 'ready' && reconciliation.unlinked.accounts > 0 && (
+            <p className="mb-3 border border-gray-200 bg-gray-50 px-3 py-2 text-xs text-gray-700">
+              {reconciliation.unlinked.kg.toFixed(1)} kg of charges from {reconciliation.unlinked.accounts} account{reconciliation.unlinked.accounts === 1 ? '' : 's'} with no matching registry record {reconciliation.unlinked.accounts === 1 ? 'is' : 'are'} not checked here.
+            </p>
+          )}
+
+          {flagsState !== 'ready' ? (
+            <FlagsUnavailable state={flagsState} />
+          ) : greyMarketAlerts.length === 0 ? (
             <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-600">
               No grey market flags detected. Vendor submissions within expected ranges.
             </div>

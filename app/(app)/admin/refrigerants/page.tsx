@@ -245,6 +245,7 @@ export default function AdminRefrigerantsPage() {
               setPage(1);
             }}
             placeholder="Search synced refrigerants…"
+            aria-label="Search synced refrigerants"
             className="rounded-lg w-full border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-sm outline-none focus:border-blue-300 focus:bg-white"
           />
         </div>
@@ -255,6 +256,7 @@ export default function AdminRefrigerantsPage() {
               <button
                 key={`${chip.key}-${chip.label}`}
                 onClick={() => toggleFilter(chip)}
+                aria-pressed={active}
                 className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${
                   active ? 'border-[#D97706] bg-[#D97706]/10 text-[#D97706]' : 'border-gray-200 text-gray-600 hover:border-gray-300'
                 }`}

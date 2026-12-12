@@ -99,9 +99,11 @@ function getCalendarGrid(year: number, month: number) {
 interface TrainingCalendarProps {
   /** Where the seat CTA should point. Pass null to hide the CTA (e.g. inside the app shell). */
   reserveHref?: string | null;
+  /** Shorter month grid, so the session list is on the first screen. */
+  compact?: boolean;
 }
 
-export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCalendarProps) {
+export default function TrainingCalendar({ reserveHref = '/contact', compact = false }: TrainingCalendarProps) {
   const [referenceTime] = useState(() => Date.now());
   const [provinceFilter, setProvinceFilter] = useState<string>('all');
   const [topicFilter, setTopicFilter] = useState<string>('all');
@@ -192,7 +194,7 @@ export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCal
           <div className="flex items-center gap-1">
             <button
               onClick={() => setCalendarMonthOffset((v) => v - 1)}
-              className="px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+              className="min-h-11 min-w-11 px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
               style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
               aria-label="Previous month"
             >
@@ -200,14 +202,14 @@ export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCal
             </button>
             <button
               onClick={() => setCalendarMonthOffset(0)}
-              className="px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+              className="min-h-11 min-w-11 px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
               style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
             >
               Today
             </button>
             <button
               onClick={() => setCalendarMonthOffset((v) => v + 1)}
-              className="px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
+              className="min-h-11 min-w-11 px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
               style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
               aria-label="Next month"
             >
@@ -245,7 +247,7 @@ export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCal
                   if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
                 disabled={!hasSession && !isSelected}
-                className={`relative min-h-[72px] sm:min-h-[88px] p-1.5 sm:p-2 text-left border-t border-l first:border-l-0 transition-colors ${
+                className={`relative ${compact ? 'min-h-11 sm:min-h-14' : 'min-h-[72px] sm:min-h-[88px]'} p-1.5 sm:p-2 text-left border-t border-l first:border-l-0 transition-colors ${
                   isSelected ? 'bg-[#D97706]/10' : hasSession ? 'hover:bg-[#FAFAF9]' : ''
                 } ${!cell.inMonth ? 'opacity-35' : ''} ${!hasSession && !isSelected ? 'cursor-default' : 'cursor-pointer'}`}
                 style={{ borderColor: '#E5E0DB' }}
@@ -272,7 +274,7 @@ export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCal
                   )}
                 </div>
                 <div className="mt-1 space-y-0.5">
-                  {sessions.slice(0, 2).map((s) => (
+                  {sessions.slice(0, compact ? 1 : 2).map((s) => (
                     <span
                       key={s.id}
                       className="block text-[10px] sm:text-[11px] leading-tight truncate px-1 py-0.5 text-white"
@@ -282,8 +284,8 @@ export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCal
                       {s.title}
                     </span>
                   ))}
-                  {sessions.length > 2 && (
-                    <span className="block text-[10px] text-gray-500">+{sessions.length - 2} more</span>
+                  {sessions.length > (compact ? 1 : 2) && (
+                    <span className="block text-[10px] text-gray-600">+{sessions.length - (compact ? 1 : 2)} more</span>
                   )}
                 </div>
               </button>
@@ -482,11 +484,13 @@ export default function TrainingCalendar({ reserveHref = '/login' }: TrainingCal
 
                           {reserveHref && (
                             <Link
-                              href={reserveHref}
+                              href={reserveHref.startsWith('mailto:')
+                                ? `${reserveHref}?subject=${encodeURIComponent(`${isFull ? 'Waitlist' : 'Reserve a seat'}: ${session.title}, ${dateRangeLabel(start, end)}`)}`
+                                : reserveHref}
                               className="group/btn mt-6 inline-flex items-center justify-center gap-2 w-full py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md"
-                              style={{ backgroundColor: isFull ? '#6B7280' : '#D97706' }}
+                              style={{ backgroundColor: isFull ? '#4B5563' : '#B45309' }}
                             >
-                              {isFull ? 'Join Waitlist' : 'Reserve Seat'}
+                              {isFull ? 'Ask about the waitlist' : reserveHref.startsWith('mailto:') ? 'Email us to reserve' : 'Contact us to reserve'}
                               <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
                             </Link>
                           )}

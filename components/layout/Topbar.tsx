@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { logout } from '@/lib/auth';
+import { logout, useAuth } from '@/lib/auth';
+import { UserProfileModal } from '@/components/UserProfileModal';
+import { roleName } from '@/components/layout/sidebar-nav';
 import { useClientSession } from '@/lib/useClientSession';
 import { Menu, LogOut, User, ChevronDown } from 'lucide-react';
 import { NotificationBell } from '@/components/layout/NotificationBell';
@@ -9,8 +11,11 @@ import { NotificationBell } from '@/components/layout/NotificationBell';
 export function Topbar({ onMenuClick, title }: { onMenuClick: () => void; title?: string }) {
     const session = useClientSession();
     const [showUserMenu, setShowUserMenu] = useState(false);
+    const [showProfile, setShowProfile] = useState(false);
+    const { user } = useAuth();
 
     return (
+        <>
         <header className="sticky top-0 z-30 h-14 bg-white border-b border-[#E7E5E4] flex items-center justify-between px-6">
             <div className="flex items-center gap-4">
                 <button
@@ -45,7 +50,7 @@ export function Topbar({ onMenuClick, title }: { onMenuClick: () => void; title?
                                 session.role === 'vendor' ? 'bg-green-100 text-green-700' :
                                 'bg-slate-100 text-slate-600'
                             }`}>
-                                {session.role.replace('_', ' ')}
+                                {roleName(session.role)}
                             </span>
                             <ChevronDown className="h-3.5 w-3.5 text-[#78716C]" />
                         </button>
@@ -61,10 +66,13 @@ export function Topbar({ onMenuClick, title }: { onMenuClick: () => void; title?
                                         <p className="text-sm font-semibold text-[#1C1917]">{session.name}</p>
                                         <p className="text-xs text-[#78716C]">{session.email}</p>
                                         <span className="mt-1.5 inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#D97706]/10 text-[#D97706]">
-                                            {session.role.replace('_', ' ')}
+                                            {roleName(session.role)}
                                         </span>
                                     </div>
-                                    <button className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#44403C] hover:bg-[#F5F5F4] transition-colors">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setShowUserMenu(false); setShowProfile(true); }}
+                                        className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[#44403C] hover:bg-[#F5F5F4] transition-colors">
                                         <User className="h-4 w-4" />
                                         My Profile
                                     </button>
@@ -82,5 +90,9 @@ export function Topbar({ onMenuClick, title }: { onMenuClick: () => void; title?
                 )}
             </div>
         </header>
+        {showProfile && user && (
+            <UserProfileModal user={user} onClose={() => setShowProfile(false)} onLogout={logout} />
+        )}
+        </>
     );
 }

@@ -12,6 +12,8 @@ export interface ChecklistItem {
 export interface ChecklistCategory {
   category: string;
   items: ChecklistItem[];
+  /** Lines here may be answered "not applicable" instead of done. */
+  allowsNotApplicable?: boolean;
 }
 
 export type ChecklistType = 'installation' | 'regassing';
@@ -20,10 +22,11 @@ export type ChecklistType = 'installation' | 'regassing';
  * Bump this whenever the wording or the items change, so a saved checklist records which version
  * the technician actually ticked.
  */
-export const CHECKLIST_VERSION = '2026-10-12';
+export const CHECKLIST_VERSION = '2026-12-11';
 
 const FLAMMABLE_CONTROLS: ChecklistCategory = {
-  category: 'Flammable refrigerants (R-290, A2L and A3). Tick each line as done, or as not applicable for a non-flammable gas',
+  category: 'Flammable refrigerants (R-290, A2L and A3)',
+  allowsNotApplicable: true,
   items: [
     { text: 'Ignition sources identified, and removed or isolated from the work area', source: 'Manufacturer instructions and the refrigerant safety data sheet', url: null },
     { text: 'Flammable-gas leak detector available and tested before work starts', source: 'Manufacturer instructions and the refrigerant safety data sheet', url: null },

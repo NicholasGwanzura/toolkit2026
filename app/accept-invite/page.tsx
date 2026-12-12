@@ -5,8 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, XCircle, Loader2, UserPlus } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
+import { FormField, FormProblems, useFieldErrors } from '@/components/marketing/FormField';
+import { MIN_PASSWORD_LENGTH, confirmPasswordError, passwordError, required } from '@/lib/form-validation';
 
-const MIN_PASSWORD_LENGTH = 8;
+const inputClass = 'block w-full min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-3 py-2.5 text-sm text-[#1C1917] focus:border-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#B45309]';
 
 interface InvitePreview {
   email: string;
@@ -33,7 +35,7 @@ function AcceptInviteContent() {
 
   useEffect(() => {
     if (!token) {
-      setLoadError('This invite link is missing a token.');
+      setLoadError('This invite link is incomplete. Ask for a new one.');
       setLoading(false);
       return;
     }
@@ -50,14 +52,17 @@ function AcceptInviteContent() {
       .finally(() => setLoading(false));
   }, [token]);
 
+  const fields = useFieldErrors({
+    'invite-name': required(name, 'Enter your full name.'),
+    'invite-password': passwordError(password),
+    'invite-confirm': confirmPasswordError(password, confirmPassword),
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
 
-    if (password !== confirmPassword) {
-      setSubmitError('Passwords do not match.');
-      return;
-    }
+    if (!fields.check()) return;
 
     setSubmitting(true);
     try {
@@ -90,11 +95,11 @@ function AcceptInviteContent() {
     <div className="flex min-h-screen items-center justify-center bg-[#FAFAF9] px-4">
       <div className="w-full rounded-xl max-w-md border border-[#E5E0DB] bg-white p-8 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="p-2.5" style={{ backgroundColor: 'rgba(217,119,6,0.10)', color: '#D97706' }}>
+          <div className="p-2.5" style={{ backgroundColor: 'rgba(180,83,9,0.10)', color: '#B45309' }}>
             <UserPlus className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: '#D97706' }}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: '#B45309' }}>
               HEVACRAZ / NOU
             </p>
             <h1 className="text-xl font-bold" style={{ color: '#1C1917' }}>Accept your invite</h1>
@@ -102,7 +107,7 @@ function AcceptInviteContent() {
         </div>
 
         {loading && (
-          <div className="flex items-center justify-center gap-2 py-10 text-gray-400">
+          <div className="flex items-center justify-center gap-2 py-10 text-gray-600">
             <Loader2 className="h-5 w-5 animate-spin" /> Loading invite…
           </div>
         )}
@@ -111,7 +116,7 @@ function AcceptInviteContent() {
           <div className="border border-rose-200 bg-rose-50 p-5 text-center">
             <XCircle className="mx-auto mb-2 h-7 w-7 text-rose-500" />
             <p className="text-sm font-semibold text-rose-800">{loadError}</p>
-            <Link href="/login" className="mt-3 inline-block text-sm font-semibold text-[#D97706]">
+            <Link href="/login" className="mt-3 inline-block text-sm font-semibold text-[#B45309]">
               Go to login
             </Link>
           </div>
@@ -127,51 +132,23 @@ function AcceptInviteContent() {
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-400">Full name</label>
-                <input
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-300 focus:bg-white"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-400">Password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={MIN_PASSWORD_LENGTH}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-300 focus:bg-white"
-                />
-                <p className="mt-1 text-xs text-gray-400">At least {MIN_PASSWORD_LENGTH} characters.</p>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-400">Confirm password</label>
-                <input
-                  type="password"
-                  required
-                  minLength={MIN_PASSWORD_LENGTH}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-300 focus:bg-white"
-                />
-              </div>
+            <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-4">
+              <FormField id="invite-name" label="Full name" required error={fields.errorFor('invite-name')}>
+                <input type="text" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+              </FormField>
+              <FormField id="invite-password" label="Password" required error={fields.errorFor('invite-password')} hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}>
+                <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputClass} />
+              </FormField>
+              <FormField id="invite-confirm" label="Confirm password" required error={fields.errorFor('invite-confirm')}>
+                <input type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputClass} />
+              </FormField>
 
-              {submitError && (
-                <div className="border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                  {submitError}
-                </div>
-              )}
+              <FormProblems count={fields.invalidCount} error={submitError} />
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex w-full items-center justify-center gap-2 bg-[#D97706] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#92400E] disabled:opacity-50"
               >
                 {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                 Create account

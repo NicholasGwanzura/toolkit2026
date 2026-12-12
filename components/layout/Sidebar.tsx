@@ -10,7 +10,7 @@ import { useAuth, logout } from '@/lib/auth';
 import { useEmergencyMode } from '@/lib/emergencyMode';
 import { UserProfileModal } from '@/components/UserProfileModal';
 import { useAdminActionQueue, type AdminActionItem } from '@/lib/api';
-import { activeHref, sectionsForRole, showsEmergencyMode, type BadgeKey, type NavItem, type NavSection } from './sidebar-nav';
+import { activeHref, roleName, sectionsForRole, showsEmergencyMode, type BadgeKey, type NavItem, type NavSection } from './sidebar-nav';
 
 interface SidebarProps {
     onClose?: () => void;
@@ -212,7 +212,7 @@ export function Sidebar({ className, onClose }: SidebarProps & { className?: str
                         const hasActiveItem = section.items.some(item => item.href === current);
                         const waiting = section.items.reduce((sum, item) => sum + (item.badge ? badges[item.badge] : 0), 0);
                         // Work waiting for review must never sit inside a closed section unnoticed.
-                        const isOpen = !section.label || (expandedSections[key] ?? (hasActiveItem || waiting > 0));
+                        const isOpen = !section.label || (expandedSections[key] ?? (hasActiveItem || waiting > 0 || section.label === 'Reviews' || section.label === 'Supply'));
 
                         return (
                             <NavSectionGroup
@@ -275,8 +275,8 @@ export function Sidebar({ className, onClose }: SidebarProps & { className?: str
                     </div>
                     <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-white truncate">{user?.name ?? ' '}</p>
-                        <p className="text-xs font-medium text-[#A8A29E] capitalize truncate">
-                            {user?.role?.replace('_', ' ') ?? ''}
+                        <p className="text-xs font-medium text-[#A8A29E] truncate">
+                            {user?.role ? roleName(user.role) : ''}
                         </p>
                     </div>
                 </button>

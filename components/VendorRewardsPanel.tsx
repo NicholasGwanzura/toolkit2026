@@ -9,6 +9,12 @@ import { VENDOR_REWARDS } from '@/constants/rewards';
 import { ConfirmModal, PointsHint, RedemptionHistory } from '@/components/rewards/Shared';
 import type { UserSession } from '@/lib/auth';
 
+const CERTIFICATE_TYPE_LABELS = {
+    'distribution-compliance': 'Distribution compliance',
+    'nou-reporting': 'NOU reporting',
+    'traceability-audit': 'Traceability audit',
+} as const;
+
 function formatDate(value: string) {
     return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
 }
@@ -51,7 +57,7 @@ export default function VendorRewardsPanel({ session }: { session: UserSession }
                             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-emerald-300">
                                 Vendor rewards
                             </p>
-                            <h2 className="mt-3 text-3xl font-bold">Compliance Rewards Balance</h2>
+                            <h1 className="mt-3 text-3xl font-bold">Compliance Rewards Balance</h1>
                             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
                                 Vendors earn points for filing sales to the NOU, sharing compliant delivery records
                                 with registered technicians, and completing supplier compliance applications.
@@ -151,13 +157,13 @@ export default function VendorRewardsPanel({ session }: { session: UserSession }
                                 <div key={application.id} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
-                                            <p className="font-semibold text-gray-900">{application.certificateType.replace(/-/g, ' ')}</p>
+                                            <p className="font-semibold text-gray-900">{CERTIFICATE_TYPE_LABELS[application.certificateType]}</p>
                                             <p className="mt-1 text-sm text-gray-500">
                                                 Coverage {application.monthCoverage} · {formatDate(application.submittedAt)}
                                             </p>
                                         </div>
                                         <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">
-                                            {application.status.replace(/-/g, ' ')}
+                                            {application.status.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase())}
                                         </span>
                                     </div>
                                 </div>

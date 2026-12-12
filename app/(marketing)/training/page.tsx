@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, UploadCloud } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import TrainingCalendar from '@/components/events/TrainingCalendar';
 
 export default function TrainingPage() {
@@ -23,26 +23,25 @@ export default function TrainingPage() {
                 <br className="hidden sm:block" /> all in one place.
               </h1>
               <p className="mt-4 max-w-2xl text-gray-600 leading-relaxed text-base sm:text-lg">
-                Browse the month, filter by province or topic, and reserve a seat. Sessions run at
+                Browse the month, filter by province or topic, and contact us to reserve a seat. Sessions run at
                 HEVACRAZ centres and partner Polytechnics across Zimbabwe.
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
               <Link
-                href="/login"
-                className="group inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
+                href="/login?next=%2Flearn"
+                className="group inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2"
                 style={{ backgroundColor: '#1C1917' }}
               >
-                View Training Center
+                Sign in to the Learning Hub
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
               <Link
-                href="/login?next=%2Flearn%2Fmanage"
-                className="inline-flex items-center justify-center gap-2 border px-5 py-3.5 text-sm font-semibold transition-all duration-200 hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
+                href="/join"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border px-5 py-3.5 text-sm font-semibold transition-all duration-200 hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2"
                 style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
               >
-                <UploadCloud className="h-4 w-4" />
-                Upload courses
+                New here? Join first
               </Link>
             </div>
           </div>
@@ -50,7 +49,7 @@ export default function TrainingPage() {
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
-        <TrainingCalendar reserveHref="/login" />
+        <TrainingCalendar reserveHref="/contact" />
       </div>
     </div>
   );

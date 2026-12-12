@@ -16,7 +16,7 @@ export default function EventsCalendarPage() {
         </div>
       </header>
 
-      <TrainingCalendar reserveHref={null} />
+      <TrainingCalendar reserveHref="mailto:info@hevacraz.co.zw" compact />
     </div>
   );
 }

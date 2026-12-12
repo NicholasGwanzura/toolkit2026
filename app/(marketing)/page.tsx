@@ -9,17 +9,16 @@ import {
   Landmark,
   UserCheck,
   Globe,
-  Users,
   Wrench,
   Mic,
   GitBranch,
   LayoutDashboard,
   QrCode,
   Search,
-  Cpu,
-  Award,
   Briefcase,
   ExternalLink,
+  Pause,
+  Play,
 } from 'lucide-react';
 
 const HERO_TAGS = [
@@ -66,34 +65,6 @@ const WHY = [
     eyebrow: 'For Zimbabwe',
     body:
       'Stronger environmental compliance. Reduced illegal venting. Traceable refrigerant consumption. Credible Montreal Protocol reporting.',
-  },
-];
-
-const STATS = [
-  { v: '10', l: 'Zimbabwe provinces covered' },
-  { v: '34', l: 'Modules across three integrated systems' },
-  { v: '6', l: 'User roles for different stakeholders' },
-  { v: '100%', l: 'Compliance reporting automated for UNEP submission' },
-];
-
-const PLATFORMS = [
-  {
-    icon: <Users className="h-6 w-6" />,
-    name: 'HEVACRAZ',
-    sub: 'HVAC-R Association of Zimbabwe',
-    body: 'Registry, training, and field tools for the country’s refrigeration and air-conditioning trade.',
-  },
-  {
-    icon: <Cpu className="h-6 w-6" />,
-    name: 'RAC Field Companion',
-    sub: 'AI-powered field intelligence for technicians',
-    body: 'Safety guidance, sizing, and job-planning support grounded in ASHRAE and UNEP documentation.',
-  },
-  {
-    icon: <Award className="h-6 w-6" />,
-    name: 'CertifyZim',
-    sub: 'Digital certification engine',
-    body: 'QR-verified, tamper-proof certificates and COCs aligned with UNEP and NOU submission formats.',
   },
 ];
 
@@ -146,7 +117,6 @@ const INSTITUTIONAL_LINKS: {
 }[] = [
   { label: 'About the Platform', href: '/about' },
   { label: 'Verify a Technician', href: '/verify-technician' },
-  { label: 'NOU', href: 'https://www.unep.org/ozonaction', external: true },
   { label: 'HEVACRAZ', href: '/membership' },
   { label: 'UNEP OzonAction', href: 'https://www.unep.org/ozonaction', external: true },
   { label: 'Contact', href: '/contact' },
@@ -157,7 +127,10 @@ export default function HomePage() {
   // How far the carousel has got: slides up to the next one are loaded, and stay loaded so they can fade out.
   const [loadedSlides, setLoadedSlides] = useState(2);
 
+  const [paused, setPaused] = useState(false);
+
   useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => {
       setActiveHeroSlide((current) => {
         const next = (current + 1) % HERO_SLIDES.length;
@@ -167,7 +140,7 @@ export default function HomePage() {
     }, 5500);
 
     return () => window.clearInterval(timer);
-  }, []);
+  }, [paused]);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#ffffff' }}>
@@ -222,22 +195,28 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="text-white/80 text-base sm:text-lg md:text-xl mb-8 sm:mb-10 leading-relaxed max-w-2xl">
-              Operated by the National Ozone Unit. Supported by HEVACRAZ. Built for every certified
-              technician in the field.
+              Check that a refrigeration or air-conditioning technician is registered, apply to join,
+              or sign in to your account. Operated by the National Ozone Unit. Supported by HEVACRAZ.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
               <Link
-                href="/join"
-                className="group inline-flex min-h-12 items-center justify-center gap-2 font-semibold py-4 px-8 text-base text-white shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 hover:brightness-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                href="/verify-technician"
+                className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg font-semibold py-4 px-8 text-base text-white shadow-lg shadow-black/20 hover:shadow-xl hover:shadow-black/30 hover:brightness-110 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                 style={{ backgroundColor: '#B45309' }}
               >
-                Join Now
+                Check a technician
                 <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
               <Link
+                href="/join"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-white py-4 px-8 text-base font-semibold text-[#1C1917] transition-colors hover:bg-[#F5F5F4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+              >
+                Register
+              </Link>
+              <Link
                 href="/login"
-                className="inline-flex min-h-12 items-center justify-center gap-2 border border-white/40 hover:border-white hover:bg-white/10 text-white font-medium py-4 px-8 text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/40 hover:border-white hover:bg-white/10 text-white font-medium py-4 px-8 text-base transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
               >
                 Sign in
               </Link>
@@ -246,6 +225,15 @@ export default function HomePage() {
             <p className="mt-5 text-xs sm:text-sm text-white/60 tracking-wide">
               Aligned with the Kigali Amendment · Montreal Protocol · SI 49 of 2023
             </p>
+
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 px-3 text-xs font-medium text-white/80 hover:bg-white/10 motion-reduce:hidden"
+            >
+              {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
+              {paused ? 'Play photos' : 'Pause photos'}
+            </button>
 
           </div>
         </div>
@@ -269,7 +257,7 @@ export default function HomePage() {
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Why This Platform Exists
             </p>
             <h2
@@ -278,7 +266,7 @@ export default function HomePage() {
             >
               Value for every stakeholder
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
@@ -293,7 +281,7 @@ export default function HomePage() {
                   style={{ backgroundColor: '#FAFAF9' }}
                 >
                   <span
-                    className="transition-colors duration-300 group-hover:text-[#D97706]"
+                    className="transition-colors duration-300 group-hover:text-[#B45309]"
                     style={{ color: '#5A7D5A' }}
                   >
                     {w.icon}
@@ -309,106 +297,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* The Numbers */}
-      <section
-        className="relative py-20 sm:py-24 overflow-hidden"
-        style={{ backgroundColor: '#1C1917' }}
-      >
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-0 h-px"
-          style={{ background: 'linear-gradient(90deg, transparent, rgba(217,119,6,0.5), transparent)' }}
-        />
-        <div
-          aria-hidden
-          className="absolute -top-40 left-1/2 -translate-x-1/2 w-[800px] h-[400px] opacity-20 blur-3xl pointer-events-none"
-          style={{ background: 'radial-gradient(closest-side, #D97706, transparent 70%)' }}
-        />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12 sm:mb-14">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
-              The Numbers
-            </p>
-            <h2 className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight text-white">
-              The scope of the platform
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 text-center">
-            {STATS.map((s) => (
-              <div key={s.l} className="group">
-                <p className="text-4xl sm:text-5xl md:text-6xl font-bold text-white tracking-tight transition-colors duration-300 group-hover:text-[#D97706]">
-                  {s.v}
-                </p>
-                <p className="mt-3 text-[11px] sm:text-xs text-white/55 uppercase tracking-[0.18em] leading-relaxed">
-                  {s.l}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Three Integrated Platforms */}
-      <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14 sm:mb-16 max-w-3xl mx-auto">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
-              Architecture
-            </p>
-            <h2
-              className="text-3xl sm:text-4xl md:text-[2.75rem] font-bold tracking-tight"
-              style={{ color: '#1C1917' }}
-            >
-              Three integrated platforms, one unified system
-            </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-            {PLATFORMS.map((p) => (
-              <div
-                key={p.name}
-                className="group relative p-7 sm:p-8 bg-white border transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#D97706]/40"
-                style={{ borderColor: '#E5E0DB' }}
-              >
-                <div
-                  className="inline-flex p-3 mb-6 transition-colors duration-300 group-hover:bg-[#D97706]/10"
-                  style={{ backgroundColor: '#FAFAF9', color: '#5A7D5A' }}
-                >
-                  <span className="transition-colors duration-300 group-hover:text-[#D97706]">
-                    {p.icon}
-                  </span>
-                </div>
-                <h3
-                  className="text-lg sm:text-xl font-bold tracking-tight"
-                  style={{ color: '#1C1917' }}
-                >
-                  {p.name}
-                </h3>
-                <p
-                  className="mt-1 text-[11px] font-semibold tracking-[0.16em] uppercase"
-                  style={{ color: '#D97706' }}
-                >
-                  {p.sub}
-                </p>
-                <p className="mt-4 text-sm sm:text-[15px] text-gray-700 leading-relaxed">{p.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="mt-10 sm:mt-12 text-center text-sm text-gray-500 max-w-3xl mx-auto leading-relaxed">
-            Built on a single database, unified authentication, and one deployment, so the NOU sees
-            every handler, every certification, and every refrigerant kilogram in one view.
-          </p>
-        </div>
-      </section>
-
       {/* Features */}
       <section className="py-20 sm:py-24" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-14 sm:mb-16">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Platform Capabilities
             </p>
             <h2
@@ -417,7 +310,7 @@ export default function HomePage() {
             >
               What the platform delivers
             </h2>
-            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#D97706' }} />
+            <div className="w-20 h-[3px] mx-auto mt-5" style={{ backgroundColor: '#B45309' }} />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -432,7 +325,7 @@ export default function HomePage() {
                   style={{ backgroundColor: '#FAFAF9' }}
                 >
                   <span
-                    className="transition-colors duration-300 group-hover:text-[#D97706]"
+                    className="transition-colors duration-300 group-hover:text-[#B45309]"
                     style={{ color: '#5A7D5A' }}
                   >
                     {f.icon}
@@ -455,7 +348,7 @@ export default function HomePage() {
       <section className="py-16 sm:py-20" style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-12">
-            <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
+            <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">
               Backed By
             </p>
             <h2
@@ -480,7 +373,7 @@ export default function HomePage() {
                   {p.logo ? (
                     <Image src={p.logo} alt={p.name} width={20} height={20} className="h-5 w-5 rounded-full object-cover" />
                   ) : (
-                    <span className="transition-colors group-hover:text-[#D97706]">{p.icon}</span>
+                    <span className="transition-colors group-hover:text-[#B45309]">{p.icon}</span>
                   )}
                 </span>
                 <p

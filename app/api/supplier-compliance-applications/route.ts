@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { MAX_LIST_ROWS } from '@/lib/server/list-limits';
-import { eq } from 'drizzle-orm';
+import { and, eq, ne } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { supplierComplianceApplications } from '@/db/schema/index';
 import { readSessionFromRequest } from '@/lib/server/auth';
@@ -51,10 +51,29 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  const body = await req.json() as Partial<SupplierComplianceApplication>;
+  const body = await req.json().catch(() => ({})) as Partial<SupplierComplianceApplication>;
 
   if (!body.certificateType || !body.monthCoverage) {
     return NextResponse.json({ error: 'certificateType and monthCoverage are required' }, { status: 400 });
+  }
+  const sites = Number(body.sitesCovered);
+  if (!Number.isInteger(sites) || sites < 1) {
+    return NextResponse.json({ error: 'sitesCovered must be a whole number, 1 or more' }, { status: 400 });
+  }
+
+  // One live request per certificate type and month. A rejected one can be filed again.
+  const [existing] = await db
+    .select({ id: supplierComplianceApplications.id })
+    .from(supplierComplianceApplications)
+    .where(and(
+      eq(supplierComplianceApplications.supplierEmail, session.email),
+      eq(supplierComplianceApplications.certificateType, body.certificateType as typeof supplierComplianceApplications.$inferInsert['certificateType']),
+      eq(supplierComplianceApplications.monthCoverage, body.monthCoverage),
+      ne(supplierComplianceApplications.status, 'rejected'),
+    ))
+    .limit(1);
+  if (existing) {
+    return NextResponse.json({ error: `You already have a request of this type for ${body.monthCoverage}.` }, { status: 409 });
   }
 
   const [inserted] = await db
@@ -64,7 +83,7 @@ export async function POST(req: Request) {
       supplierName: session.name,
       certificateType: body.certificateType as typeof supplierComplianceApplications.$inferInsert['certificateType'],
       monthCoverage: body.monthCoverage,
-      sitesCovered: String(body.sitesCovered ?? 1),
+      sitesCovered: String(sites),
       contactPerson: body.contactPerson ?? session.name,
       supportingSummary: body.supportingSummary ?? '',
       status: 'submitted',

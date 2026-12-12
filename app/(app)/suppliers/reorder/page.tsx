@@ -72,16 +72,19 @@ export default function ReorderPage() {
 
     async function handleSubmit(event: React.FormEvent) {
         event.preventDefault();
+        setSuccessMsg('');
         const errs = validate();
         if (Object.keys(errs).length > 0) {
             setErrors(errs);
+            const first = Object.keys(errs)[0];
+            document.getElementById(first === 'gasType' ? 'reorder-gas' : `reorder-${first}`)?.focus();
             return;
         }
         setErrors({});
         setSubmitting(true);
 
         try {
-            await createReorder({
+            const created = await createReorder({
                 gasType: refrigerant ? refrigerantLabel(refrigerant) : '',
                 quantityKg: parseFloat(quantityKg),
                 purpose: purpose.trim(),
@@ -92,8 +95,8 @@ export default function ReorderPage() {
             setQuantityKg('');
             setPurpose('');
             setSupplierNotes('');
-            setSuccessMsg('Reorder request submitted. Status: Pending HEVACRAZ review.');
-            setTimeout(() => setSuccessMsg(''), 6000);
+            // Stays on screen until the next submission, so nobody sends it twice.
+            setSuccessMsg(`Reorder request submitted: ${created.quantityKg} kg of ${created.gasType}, reference ${created.id.slice(0, 8).toUpperCase()}. Status: Pending HEVACRAZ review.`);
         } catch (err) {
             setErrors({ submit: (err as Error).message });
         } finally {
@@ -120,37 +123,41 @@ export default function ReorderPage() {
                 <p className="mt-1 text-sm text-gray-500">All fields except supplier notes are required.</p>
 
                 {successMsg && (
-                    <div className="mt-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
+                    <div role="status" className="mt-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
                         {successMsg}
                     </div>
                 )}
 
                 {errors.submit && (
-                    <div className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                    <div role="alert" className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                         {errors.submit}
                     </div>
                 )}
 
                 <form onSubmit={handleSubmit} className="mt-6 grid gap-5 md:grid-cols-2">
-                    <div>
-                        <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+                    <fieldset id="reorder-gas" tabIndex={-1} aria-describedby={errors.gasType ? 'reorder-gasType-error' : undefined}>
+                        <legend className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
                             Gas type
-                        </label>
+                        </legend>
                         <div className="mt-2">
                             <RefrigerantAutocomplete
+                                label="Gas type"
                                 value={refrigerant}
                                 onSelect={setRefrigerant}
                                 placeholder="Search refrigerant — e.g. R-410A, R-32…"
                             />
                         </div>
-                        {errors.gasType && <p className="mt-1 text-xs text-rose-600">{errors.gasType}</p>}
-                    </div>
+                        {errors.gasType && <p id="reorder-gasType-error" role="alert" className="mt-1 text-xs text-rose-600">{errors.gasType}</p>}
+                    </fieldset>
 
                     <div>
-                        <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+                        <label htmlFor="reorder-quantityKg" className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
                             Quantity (kg)
                         </label>
                         <input
+                            id="reorder-quantityKg"
+                            aria-invalid={Boolean(errors.quantityKg)}
+                            aria-describedby={errors.quantityKg ? 'reorder-quantityKg-error' : undefined}
                             type="number"
                             min="0.1"
                             step="0.1"
@@ -159,7 +166,7 @@ export default function ReorderPage() {
                             placeholder="e.g. 50"
                             className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
-                        {errors.quantityKg && <p className="mt-1 text-xs text-rose-600">{errors.quantityKg}</p>}
+                        {errors.quantityKg && <p id="reorder-quantityKg-error" className="mt-1 text-xs text-rose-600">{errors.quantityKg}</p>}
                     </div>
 
                     <div className="md:col-span-2">
@@ -178,24 +185,28 @@ export default function ReorderPage() {
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+                        <label htmlFor="reorder-purpose" className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
                             Purpose
                         </label>
                         <input
+                            id="reorder-purpose"
+                            aria-invalid={Boolean(errors.purpose)}
+                            aria-describedby={errors.purpose ? 'reorder-purpose-error' : undefined}
                             type="text"
                             value={purpose}
                             onChange={e => setPurpose(e.target.value)}
                             placeholder="Brief description of intended use"
                             className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                         />
-                        {errors.purpose && <p className="mt-1 text-xs text-rose-600">{errors.purpose}</p>}
+                        {errors.purpose && <p id="reorder-purpose-error" className="mt-1 text-xs text-rose-600">{errors.purpose}</p>}
                     </div>
 
                     <div className="md:col-span-2">
-                        <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                            Supplier notes <span className="normal-case font-normal text-gray-400">(optional)</span>
+                        <label htmlFor="reorder-notes" className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+                            Supplier notes <span className="normal-case font-normal text-gray-500">(optional)</span>
                         </label>
                         <textarea
+                            id="reorder-notes"
                             value={supplierNotes}
                             onChange={e => setSupplierNotes(e.target.value)}
                             rows={3}
@@ -244,9 +255,6 @@ export default function ReorderPage() {
                                             <p className="text-xs text-gray-400 italic">Note: {reorder.supplierNotes}</p>
                                         )}
                                     </div>
-                                    <span className="text-xs text-gray-400 whitespace-nowrap">
-                                        Submitted {formatDate(reorder.createdAt)}
-                                    </span>
                                 </div>
 
                                 <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">

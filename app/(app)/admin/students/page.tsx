@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useStudentApplicationsPage } from '@/lib/api';
 import { Pager } from '@/components/ui/Pager';
 import { useAuth } from '@/lib/auth';
+import { ApplicationDocuments } from '@/components/admin/ApplicationDocuments';
+import { formatDay } from '@/lib/format-date';
 import { Users, Mail, Phone, Search, GraduationCap, Calendar, UserPlus } from 'lucide-react';
 
 const STATUS_BADGE: Record<string, string> = {
@@ -70,7 +72,7 @@ export default function StudentDirectoryPage() {
                 </div>
                 <Link
                     href="/admin/students/add"
-                    className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700"
+                    className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-700"
                 >
                     <UserPlus className="h-4 w-4" />
                     Add Student
@@ -125,8 +127,10 @@ export default function StudentDirectoryPage() {
                         <div className="flex items-start justify-between gap-4">
                             <div className="space-y-2">
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <h3 className="text-base font-bold text-gray-900">
-                                        {student.firstName} {student.lastName}
+                                    <h3 className="text-base font-bold">
+                                        <Link href={`/admin/applications?lane=students&status=all&q=${encodeURIComponent(student.email)}`} className="text-blue-700 hover:underline">
+                                            {student.firstName} {student.lastName}
+                                        </Link>
                                     </h3>
                                     <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider ${STATUS_BADGE[student.status] || 'bg-gray-50 text-gray-600'}`}>
                                         {student.status.replace('-', ' ')}
@@ -151,8 +155,14 @@ export default function StudentDirectoryPage() {
                                     </span>
                                 </div>
                                 <p className="text-xs text-gray-500">
-                                    Student ID: {student.studentIdNumber} · Submitted {new Date(student.submittedAt).toLocaleDateString()}
+                                    Student ID: {student.studentIdNumber} · Submitted {formatDay(student.submittedAt)}
                                 </p>
+                                <ApplicationDocuments entityType="student_application" entityId={student.id} />
+                                {(student.status === 'submitted' || student.status === 'under-review') && (
+                                    <Link href={`/admin/applications?lane=students&q=${encodeURIComponent(student.email)}`} className="inline-flex rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50">
+                                        Review application
+                                    </Link>
+                                )}
                                 {student.reviewNote && (
                                     <div className="border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
                                         <span className="font-semibold">Review note:</span> {student.reviewNote}
@@ -178,9 +188,9 @@ export default function StudentDirectoryPage() {
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
     return (
-        <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-semibold text-gray-500">{label}</p>
-            <p className="mt-2 text-2xl font-bold text-gray-900">{value}</p>
+        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
+            <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
         </div>
     );
 }

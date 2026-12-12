@@ -1,6 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Building2,
   CheckCircle2,
@@ -42,6 +44,11 @@ import type {
 } from '@/types/index';
 import type { SupplierApplicationRecord } from '@/lib/api';
 import { Pager } from '@/components/ui/Pager';
+import { useConfirm } from '@/components/admin/useConfirm';
+import { RejectApplicationDialog } from '@/components/admin/RejectApplicationDialog';
+import { useToast } from '@/components/ui/Toast';
+import { daysSince } from '@/lib/format-date';
+import { approvalConsequence } from '@/lib/approval-text';
 
 const PAGE_SIZE = 25;
 
@@ -73,6 +80,20 @@ function formatDate(iso: string) {
   return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
+/** Submission time, with how long an open application has been waiting. */
+function Submitted({ at, status }: { at: string; status: ApplicationStatus }) {
+  const open = status === 'submitted' || status === 'under-review';
+  const days = daysSince(at);
+  return (
+    <p className="text-xs text-gray-500">
+      Submitted {formatDate(at)}
+      {open && days > 0 && (
+        <span className={days >= 14 ? 'font-semibold text-amber-800' : ''}> · waiting {days} day{days === 1 ? '' : 's'}</span>
+      )}
+    </p>
+  );
+}
+
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
     <span
@@ -95,78 +116,32 @@ function EmailUnconfirmedBadge() {
   );
 }
 
-function RejectModal({
-  title,
-  onConfirm,
-  onCancel,
-}: {
-  title: string;
-  onConfirm: (notes: RejectionNotes) => void;
-  onCancel: () => void;
-}) {
-  const [applicantMessage, setApplicantMessage] = useState('');
-  const [internalNotes, setInternalNotes] = useState('');
-  const textareaClass =
-    'rounded-lg mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+export default function ApplicationsAdminPage() {
+  // useSearchParams needs a Suspense boundary.
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
-        <h3 className="text-base font-semibold text-gray-900">Reject: {title}</h3>
-        <label className="mt-4 block text-sm font-semibold text-gray-800">
-          Message to the applicant
-          <span className="ml-1 font-normal text-gray-500">(emailed to them)</span>
-          <textarea
-            value={applicantMessage}
-            onChange={(e) => setApplicantMessage(e.target.value)}
-            rows={3}
-            placeholder="Explain what was missing or why this was not approved..."
-            className={textareaClass}
-          />
-        </label>
-        <label className="mt-4 block text-sm font-semibold text-gray-800">
-          Internal note
-          <span className="ml-1 font-normal text-gray-500">(admins only, never emailed)</span>
-          <textarea
-            value={internalNotes}
-            onChange={(e) => setInternalNotes(e.target.value)}
-            rows={2}
-            placeholder="Optional"
-            className={textareaClass}
-          />
-        </label>
-        <div className="mt-4 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              applicantMessage.trim() &&
-              onConfirm({ applicantMessage: applicantMessage.trim(), internalNotes: internalNotes.trim() || undefined })
-            }
-            disabled={!applicantMessage.trim()}
-            className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Confirm rejection
-          </button>
-        </div>
-      </div>
-    </div>
+    <Suspense fallback={<div className="p-8 text-sm text-gray-500">Loading...</div>}>
+      <ApplicationsQueue />
+    </Suspense>
   );
 }
 
-export default function ApplicationsAdminPage() {
+function ApplicationsQueue() {
   const { user, isLoading: authLoading } = useAuth();
-  const [active, setActive] = useState<Lane>('students');
+  // Other screens link here as ?lane=students&status=all&q=email to open one application.
+  const params = useSearchParams();
+  const { success } = useToast();
+  const { confirm, dialog } = useConfirm();
+  const [active, setActive] = useState<Lane>(() => {
+    const lane = params.get('lane');
+    return lane && lane in LANE_META ? (lane as Lane) : 'students';
+  });
   const [acting, setActing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [registryMatch, setRegistryMatch] = useState<{ id: string; match: RegistryMatch } | null>(null);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('open');
-  const [search, setSearch] = useState('');
+  const [registryMatch, setRegistryMatch] = useState<{ id: string; name: string; match: RegistryMatch } | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+    () => STATUS_FILTERS.find((f) => f.id === params.get('status'))?.id ?? 'open',
+  );
+  const [search, setSearch] = useState(() => params.get('q') ?? '');
   const [rejectTarget, setRejectTarget] = useState<{
     lane: Lane;
     id: string;
@@ -174,7 +149,7 @@ export default function ApplicationsAdminPage() {
   } | null>(null);
 
   // Debounce the search box so each keystroke is not a request, and go back to page one on any change.
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
     return () => clearTimeout(timer);
@@ -219,7 +194,13 @@ export default function ApplicationsAdminPage() {
     );
   }
 
-  const handleApprove = async (lane: Lane, id: string, linkToExisting = false) => {
+  const handleApprove = async (lane: Lane, id: string, name: string, linkToExisting = false) => {
+    // The "link to existing record" prompt is itself the confirmation.
+    if (!linkToExisting && !(await confirm({
+      title: `Approve ${name}?`,
+      description: approvalConsequence(lane, name),
+      confirmLabel: 'Approve application',
+    }))) return;
     setActing(true);
     setActionError(null);
     setRegistryMatch(null);
@@ -228,9 +209,10 @@ export default function ApplicationsAdminPage() {
       else if (lane === 'technicians') await approveTechnicianApplication(id, { linkToExisting });
       else if (lane === 'professionals') await approveRegistrationApplication(id);
       else await approveSupplierApplication(id);
+      success(`${name}'s application was approved.`);
     } catch (err) {
       const match = lane === 'technicians' ? registryMatchFrom(err) : null;
-      if (match) setRegistryMatch({ id, match });
+      if (match) setRegistryMatch({ id, name, match });
       else setActionError(err instanceof Error ? err.message : 'Could not approve this application.');
     } finally {
       setActing(false);
@@ -247,6 +229,7 @@ export default function ApplicationsAdminPage() {
         await rejectTechnicianApplication(rejectTarget.id, notes);
       else if (rejectTarget.lane === 'professionals') await rejectRegistrationApplication(rejectTarget.id, notes);
       else await rejectSupplierApplication(rejectTarget.id, notes);
+      success(`${rejectTarget.title}'s application was rejected.`);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not reject this application.');
     } finally {
@@ -273,7 +256,7 @@ export default function ApplicationsAdminPage() {
         <RegistryMatchPrompt
           match={registryMatch.match}
           busy={acting}
-          onConfirm={() => handleApprove('technicians', registryMatch.id, true)}
+          onConfirm={() => handleApprove('technicians', registryMatch.id, registryMatch.name, true)}
           onCancel={() => setRegistryMatch(null)}
         />
       )}
@@ -354,7 +337,7 @@ export default function ApplicationsAdminPage() {
               key={app.id}
               app={app}
               acting={acting}
-              onApprove={() => handleApprove('students', app.id)}
+              onApprove={() => handleApprove('students', app.id, `${app.firstName} ${app.lastName}`)}
               onReject={() =>
                 setRejectTarget({
                   lane: 'students',
@@ -378,7 +361,7 @@ export default function ApplicationsAdminPage() {
               key={app.id}
               app={app}
               acting={acting}
-              onApprove={() => handleApprove('technicians', app.id)}
+              onApprove={() => handleApprove('technicians', app.id, app.name)}
               onReject={() =>
                 setRejectTarget({ lane: 'technicians', id: app.id, title: app.name })
               }
@@ -398,7 +381,7 @@ export default function ApplicationsAdminPage() {
               key={app.id}
               app={app}
               acting={acting}
-              onApprove={() => handleApprove('professionals', app.id)}
+              onApprove={() => handleApprove('professionals', app.id, `${app.firstName} ${app.lastName}`)}
               onReject={() =>
                 setRejectTarget({
                   lane: 'professionals',
@@ -422,7 +405,7 @@ export default function ApplicationsAdminPage() {
               key={app.id}
               app={app}
               acting={acting}
-              onApprove={() => handleApprove('suppliers', app.id)}
+              onApprove={() => handleApprove('suppliers', app.id, app.companyName)}
               onReject={() =>
                 setRejectTarget({ lane: 'suppliers', id: app.id, title: app.companyName })
               }
@@ -436,12 +419,14 @@ export default function ApplicationsAdminPage() {
       )}
 
       {rejectTarget && (
-        <RejectModal
-          title={rejectTarget.title}
+        <RejectApplicationDialog
+          name={rejectTarget.title}
+          busy={acting}
           onConfirm={handleRejectConfirm}
           onCancel={() => setRejectTarget(null)}
         />
       )}
+      {dialog}
     </div>
   );
 }
@@ -560,7 +545,7 @@ function StudentRow({
             Student ID {app.studentIdNumber} • Enrolment year {app.enrolmentYear}
             {app.idDocumentName ? ` • ${app.idDocumentName}` : ''}
           </p>
-          <p className="text-[11px] text-gray-400">Submitted {formatDate(app.submittedAt)}</p>
+          <Submitted at={app.submittedAt} status={app.status} />
           <ApplicationDocuments entityType="student_application" entityId={app.id} />
           {app.reviewNote && app.status === 'rejected' && (
             <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
@@ -599,6 +584,9 @@ function TechnicianRow({
             <MetaLine icon={Mail}>{app.email}</MetaLine>
             <MetaLine icon={Phone}>{app.contactNumber}</MetaLine>
             <MetaLine icon={ShieldCheck}>{app.registrationNumber}</MetaLine>
+            <Link href={`/admin/applicants/${app.id}`} className="text-xs font-semibold text-blue-700 hover:underline">
+              Full review page
+            </Link>
           </div>
           <p className="text-xs text-gray-500">
             {app.province} • {app.district} • {app.employmentStatus}
@@ -622,7 +610,7 @@ function TechnicianRow({
               attached
             </p>
           )}
-          <p className="text-[11px] text-gray-400">Submitted {formatDate(app.submittedAt)}</p>
+          <Submitted at={app.submittedAt} status={app.status} />
           <ApplicationDocuments entityType="technician_application" entityId={app.id} />
           {app.reviewNote && app.status === 'rejected' && (
             <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
@@ -677,7 +665,7 @@ function SupplierRow({
               ))}
             </div>
           )}
-          <p className="text-[11px] text-gray-400">Submitted {formatDate(app.submittedAt)}</p>
+          <Submitted at={app.submittedAt} status={app.status} />
           <ApplicationDocuments entityType="supplier_application" entityId={app.id} />
           {app.reviewNote && app.status === 'rejected' && (
             <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
@@ -729,7 +717,7 @@ function ProfessionalRow({
               {services.length > 0 ? ` • Services: ${services.join(', ')}` : ''}
             </p>
           )}
-          <p className="text-[11px] text-gray-400">Submitted {formatDate(app.submittedAt)}</p>
+          <Submitted at={app.submittedAt} status={app.status} />
           <ApplicationDocuments entityType="registration_application" entityId={app.id} />
           {app.reviewNote && app.status === 'rejected' && (
             <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">

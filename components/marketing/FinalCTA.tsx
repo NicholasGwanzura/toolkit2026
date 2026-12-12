@@ -1,7 +1,17 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
-export function FinalCTA() {
+export function FinalCTA({
+  title = 'Ready to Advance Your HVAC-R Career?',
+  body = "Join Zimbabwe's leading professional association today.",
+  ctaLabel = 'Become a Member Now',
+  href = '/join',
+}: {
+  title?: string;
+  body?: string;
+  ctaLabel?: string;
+  href?: string;
+} = {}) {
   return (
     <section className="relative py-20 sm:py-24 text-white overflow-hidden" style={{ backgroundColor: '#1C1917' }}>
       {/* Ambient glow */}
@@ -22,17 +32,17 @@ export function FinalCTA() {
           Get started today
         </p>
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-5 tracking-tight">
-          Ready to Advance Your HVAC-R Career?
+          {title}
         </h2>
         <p className="text-base sm:text-lg text-gray-300 mb-10 max-w-xl mx-auto leading-relaxed">
-          Join Zimbabwe&apos;s leading professional association today.
+          {body}
         </p>
         <Link
-          href="/join"
+          href={href}
           className="group inline-flex items-center gap-2 font-semibold py-4 px-10 text-base sm:text-lg shadow-sm hover:shadow-xl hover:brightness-110 transition-all duration-200 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1917]"
-          style={{ backgroundColor: '#D97706' }}
+          style={{ backgroundColor: '#B45309' }}
         >
-          Become a Member Now
+          {ctaLabel}
           <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-200 group-hover:translate-x-1" />
         </Link>
       </div>

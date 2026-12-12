@@ -2,14 +2,14 @@ import { publicLookupLimit } from '@/lib/server/rate-limit';
 import { NextResponse } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { trainerCertificateRequests } from '@/db/schema/index';
+import { technicians, trainerCertificateRequests } from '@/db/schema/index';
 import type { CertificateRecord } from '@/types/index';
+import { certificateExpiry } from '@/lib/certificates';
 
 function toCertificateRecord(row: typeof trainerCertificateRequests.$inferSelect): CertificateRecord | null {
   if (!row.certificateNumber || !row.verificationToken || !row.issuedAt) return null;
 
-  const expiry = new Date(row.issuedAt);
-  expiry.setFullYear(expiry.getFullYear() + 2);
+  const expiry = certificateExpiry(row.issuedAt);
 
   return {
     id: row.id,
@@ -50,5 +50,15 @@ export async function GET(req: Request) {
     .where(and(...conditions))
     .limit(1);
 
-  return NextResponse.json(rows.map(toCertificateRecord).filter((r): r is CertificateRecord => r !== null));
+  const records = rows.map(toCertificateRecord).filter((r): r is CertificateRecord => r !== null);
+
+  // The holder's standing travels with the certificate so a suspended technician is never shown as verified.
+  return NextResponse.json(await Promise.all(records.map(async (record) => {
+    const [holder] = await db
+      .select({ status: technicians.status, expiryDate: technicians.expiryDate })
+      .from(technicians)
+      .where(eq(technicians.id, record.technicianId))
+      .limit(1);
+    return { ...record, holder: holder ?? null };
+  })));
 }

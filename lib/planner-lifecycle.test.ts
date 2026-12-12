@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import type { PlannerSafetyChecklistItem } from '@/types/index';
-import { appendJobNote, outstandingChecklist, stampChecklist, validateTransition } from './planner-lifecycle';
+import { DEFAULT_PLANNER_SAFETY_CHECKLIST } from '@/constants/job-planner';
+import { appendJobNote, isFlammableClass, outstandingChecklist, stampChecklist, validateTransition } from './planner-lifecycle';
 
 const item = (id: string, completed: boolean, appliesTo: PlannerSafetyChecklistItem['appliesTo'] = 'all'): PlannerSafetyChecklistItem =>
     ({ id, label: id, required: true, completed, appliesTo });
+
+describe('default safety checklist', () => {
+    it('starts with nothing ticked', () => {
+        expect(DEFAULT_PLANNER_SAFETY_CHECKLIST.every(i => !i.completed)).toBe(true);
+    });
+    it.each(['A2L', 'A2', 'A3', 'B2L', 'B2', 'B3'])('includes the flammable steps for %s', (cls) => {
+        expect(isFlammableClass(cls)).toBe(true);
+        expect(outstandingChecklist(DEFAULT_PLANNER_SAFETY_CHECKLIST, cls)).toContain('Ignition sources isolated');
+    });
+    it.each(['A1', 'B1'])('does not treat %s as flammable', (cls) => {
+        expect(isFlammableClass(cls)).toBe(false);
+    });
+});
 
 describe('outstandingChecklist', () => {
     it('ignores items that do not apply to the refrigerant class', () => {

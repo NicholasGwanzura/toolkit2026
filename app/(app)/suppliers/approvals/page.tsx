@@ -9,6 +9,8 @@ import {
     nouApproveReorder,
     nouRejectReorder,
 } from '@/lib/api';
+import { Dialog } from '@/components/course-management/Dialog';
+import { Pager } from '@/components/ui/Pager';
 import type { SupplierReorder, ReorderStatus } from '@/lib/platformStore';
 
 const STATUS_LABEL: Record<ReorderStatus, string> = {
@@ -24,6 +26,11 @@ const STATUS_STYLE: Record<ReorderStatus, string> = {
     approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     rejected: 'bg-rose-50 text-rose-700 border-rose-200',
 };
+
+const HISTORY_PAGE_SIZE = 10;
+
+/** When the request was finally approved or rejected. */
+const decidedAt = (r: SupplierReorder) => r.nouReviewedAt ?? r.hevacrazReviewedAt ?? r.createdAt;
 
 function formatDate(iso: string) {
     return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
@@ -48,38 +55,41 @@ function RejectModal({
 }) {
     const [reason, setReason] = useState('');
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-            <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
-                <h3 className="text-base font-semibold text-gray-900">Reject reorder: {reorderGas}</h3>
-                <p className="mt-2 text-sm text-gray-500">Provide a reason. This will be visible to the vendor.</p>
-                <textarea
-                    value={reason}
-                    onChange={e => setReason(e.target.value)}
-                    rows={4}
-                    placeholder="Rejection reason..."
-                    className="mt-4 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-                <div className="mt-4 flex justify-end gap-3">
-                    <button
-                        type="button"
-                        onClick={onCancel}
-                        className="border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
-                    >
-                        Cancel
-                    </button>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            if (reason.trim()) onConfirm(reason.trim());
-                        }}
-                        disabled={!reason.trim()}
-                        className="bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
-                    >
-                        Confirm rejection
-                    </button>
-                </div>
+        <Dialog
+            isOpen
+            onOpenChange={open => { if (!open) onCancel(); }}
+            title={`Reject reorder: ${reorderGas}`}
+            description="Provide a reason. This will be visible to the vendor."
+        >
+            <label htmlFor="reject-reason" className="block text-sm font-semibold text-gray-700">Rejection reason</label>
+            <textarea
+                id="reject-reason"
+                autoFocus
+                value={reason}
+                onChange={e => setReason(e.target.value)}
+                rows={4}
+                className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+            <div className="mt-4 flex justify-end gap-3">
+                <button
+                    type="button"
+                    onClick={onCancel}
+                    className="border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+                >
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    onClick={() => {
+                        if (reason.trim()) onConfirm(reason.trim());
+                    }}
+                    disabled={!reason.trim()}
+                    className="bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
+                >
+                    Confirm rejection
+                </button>
             </div>
-        </div>
+        </Dialog>
     );
 }
 
@@ -120,14 +130,27 @@ function ConfirmModal({
     );
 }
 
+/** What this supplier has asked for before this request, to inform the decision. */
+function supplierHistory(all: SupplierReorder[], current: SupplierReorder): string {
+    const yearStart = `${new Date().getFullYear()}-01-01`;
+    const earlier = all.filter(r => r.vendorId === current.vendorId && r.id !== current.id);
+    const approvedThisYear = earlier.filter(r => r.status === 'approved' && r.reorderType !== 'recovery' && r.createdAt >= yearStart);
+    const kg = approvedThisYear.reduce((sum, r) => sum + r.quantityKg, 0);
+    const sameGasKg = approvedThisYear.filter(r => r.gasType === current.gasType).reduce((sum, r) => sum + r.quantityKg, 0);
+    const rejected = earlier.filter(r => r.status === 'rejected').length;
+    return `Supplier history: ${kg.toLocaleString()} kg of new stock approved this year (${sameGasKg.toLocaleString()} kg of ${current.gasType}), ${rejected} earlier request${rejected === 1 ? '' : 's'} rejected.`;
+}
+
 function ReorderRow({
     reorder,
     actions,
     note,
+    history,
 }: {
     reorder: SupplierReorder;
     actions?: React.ReactNode;
     note?: string;
+    history?: string;
 }) {
     return (
         <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
@@ -149,12 +172,13 @@ function ReorderRow({
                     <div className="flex flex-wrap gap-4 text-xs text-gray-400 pt-1">
                         <span>Submitted {formatDate(reorder.createdAt)}</span>
                         {reorder.hevacrazReviewedAt && (
-                            <span>HEVACRAZ reviewed {formatDate(reorder.hevacrazReviewedAt)}</span>
+                            <span>HEVACRAZ reviewed {formatDate(reorder.hevacrazReviewedAt)}{reorder.hevacrazReviewerName ? ` by ${reorder.hevacrazReviewerName}` : ''}</span>
                         )}
                         {reorder.nouReviewedAt && (
-                            <span>NOU reviewed {formatDate(reorder.nouReviewedAt)}</span>
+                            <span>NOU reviewed {formatDate(reorder.nouReviewedAt)}{reorder.nouReviewerName ? ` by ${reorder.nouReviewerName}` : ''}</span>
                         )}
                     </div>
+                    {history && <p className="pt-1 text-xs text-gray-600">{history}</p>}
                     {note && (
                         <p className="mt-2 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{note}</p>
                     )}
@@ -181,6 +205,8 @@ export default function ApprovalsPage() {
 
     const [rejectTarget, setRejectTarget] = useState<{ id: string; gas: string; role: 'hevacraz' | 'nou' } | null>(null);
     const [acting, setActing] = useState(false);
+    const [historySearch, setHistorySearch] = useState('');
+    const [historyPage, setHistoryPage] = useState(1);
     const [notice, setNotice] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
     const [confirmTarget, setConfirmTarget] = useState<{ reorder: SupplierReorder; stage: 'hevacraz' | 'nou' } | null>(null);
 
@@ -249,37 +275,23 @@ export default function ApprovalsPage() {
 
     const pendingHevacraz = reorders.filter(r => r.status === 'pending_hevacraz');
     const pendingNou = reorders.filter(r => r.status === 'pending_nou');
-    const history = reorders.filter(r => r.status === 'approved' || r.status === 'rejected');
+    const history = reorders
+        .filter(r => r.status === 'approved' || r.status === 'rejected')
+        .sort((a, b) => decidedAt(b).localeCompare(decidedAt(a)));
+    const query = historySearch.trim().toLowerCase();
+    const matching = history.filter(r => !query || [r.vendorName, r.gasType, r.purpose, r.hevacrazReviewerName, r.nouReviewerName, STATUS_LABEL[r.status]]
+        .some(value => value?.toLowerCase().includes(query)));
+    const currentPage = Math.min(historyPage, Math.max(1, Math.ceil(matching.length / HISTORY_PAGE_SIZE)));
+    const shown = matching.slice((currentPage - 1) * HISTORY_PAGE_SIZE, currentPage * HISTORY_PAGE_SIZE);
 
-    return (
-        <div className="space-y-8">
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
-                        Supplier Approvals
-                    </p>
-                    <h1 className="text-2xl font-bold text-gray-900">Gas Reorder Approvals</h1>
-                    <p className="max-w-2xl text-sm leading-6 text-gray-600">
-                        Review and approve vendor reorder requests across all stages.
-                    </p>
-                </div>
-            </div>
-
-            {notice && (
-                <div
-                    role={notice.kind === 'error' ? 'alert' : 'status'}
-                    className={`flex items-start justify-between gap-4 border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
-                >
-                    <span>{notice.text}</span>
-                    <button type="button" onClick={() => setNotice(null)} className="shrink-0 text-xs font-semibold underline">Dismiss</button>
-                </div>
-            )}
-
+    const hevacrazQueue = (
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-4">
                     <div>
                         <h2 className="text-base font-semibold text-gray-900">Pending HEVACRAZ review</h2>
-                        <p className="mt-1 text-sm text-gray-500">{pendingHevacraz.length} request{pendingHevacraz.length !== 1 ? 's' : ''} awaiting your review</p>
+                        <p className="mt-1 text-sm text-gray-500">
+                            {pendingHevacraz.length} request{pendingHevacraz.length !== 1 ? 's' : ''} {canHevacraz ? 'awaiting your review' : 'still with HEVACRAZ. They reach you once HEVACRAZ approves them.'}
+                        </p>
                     </div>
                     <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${pendingHevacraz.length > 0 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}`}>
                         {pendingHevacraz.length}
@@ -321,7 +333,9 @@ export default function ApprovalsPage() {
                     </div>
                 )}
             </div>
+    );
 
+    const nouQueue = (
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-4">
                     <div>
@@ -346,6 +360,7 @@ export default function ApprovalsPage() {
                                 key={reorder.id}
                                 reorder={reorder}
                                 note={sameReviewer ? 'You gave the first approval. A different reviewer must complete the NOU review, so the buttons are disabled for you.' : undefined}
+                                history={supplierHistory(reorders, reorder)}
                                 actions={canNou ? (
                                     <>
                                         <button
@@ -372,6 +387,34 @@ export default function ApprovalsPage() {
                     </div>
                 )}
             </div>
+    );
+
+    return (
+        <div className="space-y-8">
+            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                <div className="space-y-2">
+                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
+                        Suppliers
+                    </p>
+                    <h1 className="text-2xl font-bold text-gray-900">Reorder Approvals</h1>
+                    <p className="max-w-2xl text-sm leading-6 text-gray-600">
+                        Review and approve vendor reorder requests across all stages.
+                    </p>
+                </div>
+            </div>
+
+            {notice && (
+                <div
+                    role={notice.kind === 'error' ? 'alert' : 'status'}
+                    className={`flex items-start justify-between gap-4 border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
+                >
+                    <span>{notice.text}</span>
+                    <button type="button" onClick={() => setNotice(null)} className="shrink-0 text-xs font-semibold underline">Dismiss</button>
+                </div>
+            )}
+
+            {/* Each reviewer sees the queue they can act on first. */}
+            {canNou ? <>{nouQueue}{hevacrazQueue}</> : <>{hevacrazQueue}{nouQueue}</>}
 
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <h2 className="text-base font-semibold text-gray-900">Completed reorders</h2>
@@ -382,10 +425,20 @@ export default function ApprovalsPage() {
                         No completed reorders yet.
                     </div>
                 ) : (
-                    <div className="mt-6 space-y-4">
-                        {history.map(reorder => (
+                    <div className="mt-4 space-y-4">
+                        <input
+                            type="search"
+                            value={historySearch}
+                            onChange={e => { setHistorySearch(e.target.value); setHistoryPage(1); }}
+                            aria-label="Search completed reorders"
+                            placeholder="Search supplier, gas, reviewer or status"
+                            className="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                        />
+                        {matching.length === 0 && <p role="status" className="text-sm text-gray-500">No completed reorders match your search.</p>}
+                        {shown.map(reorder => (
                             <ReorderRow key={reorder.id} reorder={reorder} />
                         ))}
+                        <Pager page={currentPage} pageSize={HISTORY_PAGE_SIZE} total={matching.length} onPage={setHistoryPage} />
                     </div>
                 )}
             </div>

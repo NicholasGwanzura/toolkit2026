@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area } from 'recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import { Download, ShieldCheck, AlertTriangle } from 'lucide-react';
-import OccupationalAccidentSection from './OccupationalAccidentSection';
-import { useComplianceSummary } from '@/lib/api';
+import { AccidentSummary } from './admin/AccidentSummary';
+import { useComplianceSummary, useOccupationalAccidents } from '@/lib/api';
+import { describeUnknownGwp } from '@/lib/gwp-catalogue';
+import { formatDay } from '@/lib/format-date';
 import { Drilldown } from '@/components/ui/Drilldown';
 import { PERIOD_LABEL, type CompliancePeriod } from '@/lib/compliance-stats';
 
@@ -21,9 +23,9 @@ const KpiCard: React.FC<KpiCardProps> = ({ label, value, unit, note, description
     <p className="text-sm text-[#78716C]">{label}</p>
     <p className="mt-2 flex items-baseline gap-1">
       <span className="text-3xl font-bold text-[#1C1917]">{value}</span>
-      <span className="text-sm font-medium text-[#A8A29E]">{unit}</span>
+      <span className="text-sm font-medium text-[#78716C]">{unit}</span>
     </p>
-    <p className="mt-2 text-xs text-[#A8A29E]">{note}</p>
+    <p className="mt-2 text-xs text-[#78716C]">{note}</p>
     <Drilldown label="Calculation and scope" className="mt-3 border-t border-[#F1F0EE] pt-1">
       <p>{description}</p>
     </Drilldown>
@@ -33,6 +35,8 @@ const KpiCard: React.FC<KpiCardProps> = ({ label, value, unit, note, description
 const ComplianceDashboard: React.FC = () => {
   const [period, setPeriod] = useState<CompliancePeriod>('ytd');
   const { data, error, isLoading, isValidating, mutate } = useComplianceSummary(period);
+
+  const { data: accidents } = useOccupationalAccidents();
 
   const exportPdf = async () => {
     if (!data) return;
@@ -45,19 +49,36 @@ const ComplianceDashboard: React.FC = () => {
     doc.setFontSize(10);
     doc.text(`Generated: ${new Date().toLocaleString('en-ZW')}  |  Period: ${PERIOD_LABEL[data.period]}`, 14, 26);
 
-    autoTable(doc, {
-      startY: 34,
-      head: [['Metric', 'Value']],
-      body: [
-        [`GWP Impact (${PERIOD_LABEL[data.period]})`, `${data.kpis.gwpImpactTonnes.toLocaleString()} tCO2e`],
-        [`Approved Refrigerant Volume (${PERIOD_LABEL[data.period]})`, `${data.kpis.approvedKg.toLocaleString()} kg`],
-        ['Active Technicians', `${data.kpis.activeTechnicians}`],
-        ['Valid Certifications', `${data.kpis.validCertificates}`],
-        [`Natural Gas Share (${PERIOD_LABEL[data.period]})`, `${data.kpis.naturalSharePct}%`],
-        ['Pending Reorder Reviews (now)', `${data.kpis.pendingReviewCount}`],
-      ],
-      headStyles: { fillColor: [28, 25, 23] },
-    });
+    const { unknownGwp } = data.kpis;
+    const section = (head: string[], body: string[][], startY?: number) =>
+      autoTable(doc, {
+        startY: startY ?? (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 8,
+        head: [head],
+        body,
+        headStyles: { fillColor: [28, 25, 23] },
+      });
+
+    section(['Metric', 'Value'], [
+      [`GWP Impact (${PERIOD_LABEL[data.period]})`, `${data.kpis.gwpImpactTonnes.toLocaleString()} tCO2e`],
+      ...(unknownGwp.length > 0 ? [['Not included in GWP Impact (GWP unknown)', describeUnknownGwp(unknownGwp)]] : []),
+      [`Approved Refrigerant Volume (${PERIOD_LABEL[data.period]})`, `${data.kpis.approvedKg.toLocaleString()} kg`],
+      ['Active Technicians', `${data.kpis.activeTechnicians}`],
+      ['Valid certificates held by active technicians', `${data.kpis.validCertificates}`],
+      [`Natural Gas Share (${PERIOD_LABEL[data.period]})`, `${data.kpis.naturalSharePct}%`],
+      ['Pending Reorder Reviews (now)', `${data.kpis.pendingReviewCount}`],
+    ], 34);
+    section(['Month', 'Approved reorders (kg)'], data.monthlyVolume.map((row) => [row.month, row.kg.toLocaleString()]));
+    section(
+      [`Leak repairs, last 30 days (${data.leakRepairs.total}; latest ${data.leakRepairs.alerts.length})`, 'Client', 'Refrigerant', 'Date'],
+      data.leakRepairs.alerts.map((log) => [log.technicianName, log.clientName, `${log.amountKg} kg ${log.refrigerantType}`, formatDay(log.timestamp)]),
+    );
+    section(
+      ['Certificates expiring within 90 days or expired', 'Certificate', 'Expiry'],
+      data.expiringCertificates.map((row) => [row.technicianName, row.certificate, formatDay(row.expiryDate)]),
+    );
+    section(['Occupational accidents', 'Count'], accidents
+      ? [['Reported in total', String(accidents.length)], ['Still open', String(accidents.filter((a) => a.status !== 'Closed').length)]]
+      : [['Not loaded when this report was exported', '—']]);
 
     doc.save(`hevacraz-compliance-${new Date().toISOString().slice(0, 10)}.pdf`);
   };
@@ -91,6 +112,7 @@ const ComplianceDashboard: React.FC = () => {
           Figures for <span className="font-semibold text-[#1C1917]">{PERIOD_LABEL[period].toLowerCase()}</span>, unless a card says it is current.
           {isValidating && <span className="ml-2 text-xs text-[#A8A29E]">Updating…</span>}
         </p>
+        <div className="flex flex-wrap items-center gap-3">
         <div className="flex divide-x divide-[#E7E5E4] rounded-lg border border-[#E7E5E4] bg-white" role="group" aria-label="Reporting period">
           {(Object.keys(PERIOD_LABEL) as CompliancePeriod[]).map(option => (
             <button
@@ -104,15 +126,34 @@ const ComplianceDashboard: React.FC = () => {
             </button>
           ))}
         </div>
+        <button
+          type="button"
+          onClick={exportPdf}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-medium text-[#44403C] transition-colors hover:bg-[#FAFAF9]"
+        >
+          <Download className="h-4 w-4" />
+          Export PDF report
+        </button>
+        </div>
       </div>
+
+      {kpis.unknownGwp.length > 0 && (
+        <p role="status" className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            GWP unknown for {describeUnknownGwp(kpis.unknownGwp)}. This gas is not in the GWP impact figure, so the real total is higher.
+            Check the refrigerant catalogue under Refrigerant Sync.
+          </span>
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <KpiCard
           label="GWP of Approved Reorders"
           value={kpis.gwpImpactTonnes.toLocaleString()}
           unit="tCO2e"
-          note={PERIOD_LABEL[period]}
-          description="Approved reorders in the selected period, each weighted by its refrigerant's global warming potential. This is the potential impact of what was bought."
+          note={kpis.unknownGwp.length > 0 ? `${PERIOD_LABEL[period]}, excludes gas with unknown GWP` : PERIOD_LABEL[period]}
+          description="Approved reorders in the selected period, each weighted by the global warming potential in the refrigerant catalogue. This is the potential impact of what was bought."
         />
         <KpiCard
           label="Approved Volume"
@@ -125,7 +166,7 @@ const ComplianceDashboard: React.FC = () => {
           label="Active Technicians"
           value={String(kpis.activeTechnicians)}
           unit="active"
-          note={`${kpis.validCertificates} valid certificates`}
+          note={`${kpis.validCertificates} valid certificates held by them`}
           description="Technicians marked active in the registry right now, and the valid certificates they hold. Not affected by the period."
         />
         <KpiCard
@@ -139,37 +180,21 @@ const ComplianceDashboard: React.FC = () => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-lg border border-[#E7E5E4] bg-white p-6 lg:col-span-2">
-          <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="mb-6">
             <div>
               <h3 className="text-lg font-semibold text-[#1C1917]">Refrigerant Purchased</h3>
               <p className="text-sm text-[#78716C]">Approved reorder volume per month, in kg. Rejected and pending reorders are not included.</p>
             </div>
-            <button
-              type="button"
-              onClick={exportPdf}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-medium text-[#44403C] transition-colors hover:bg-[#FAFAF9]"
-            >
-              <Download className="h-4 w-4" />
-              Export PDF
-            </button>
           </div>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={monthlyVolume}>
-                <defs>
-                  <linearGradient id="colorCons" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D97706" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#D97706" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
+              <BarChart data={monthlyVolume} margin={{ left: 8 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F1F0EE" />
-                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#78716C' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#78716C' }} />
-                <Tooltip
-                  contentStyle={{ borderRadius: '8px', border: '1px solid #E7E5E4', boxShadow: 'none' }}
-                />
-                <Area type="monotone" dataKey="kg" name="Approved kg" stroke="#D97706" strokeWidth={2} fillOpacity={1} fill="url(#colorCons)" />
-              </AreaChart>
+                <XAxis dataKey="month" interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#57534E' }} />
+                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#57534E' }} label={{ value: 'kg', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#57534E' }} />
+                <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E7E5E4', boxShadow: 'none' }} />
+                <Bar dataKey="kg" name="Approved kg" fill="#D97706" radius={[4, 4, 0, 0]} />
+              </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
@@ -232,7 +257,7 @@ const ComplianceDashboard: React.FC = () => {
         </div>
       </div>
 
-      <OccupationalAccidentSection isAdmin={true} />
+      <AccidentSummary />
     </div>
   );
 };

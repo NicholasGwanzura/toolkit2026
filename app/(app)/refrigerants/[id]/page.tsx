@@ -5,11 +5,13 @@ import Link from 'next/link';
 import { ArrowLeft, FlaskConical, ShieldAlert, FileText, Wrench, Image as ImageIcon } from 'lucide-react';
 import { useRefrigerant } from '@/lib/api';
 import { refrigerantLabel } from '@/components/RefrigerantAutocomplete';
+import { describeSafetyClass, safetyClassFor, SAFETY_BADGE_STYLES } from '@/lib/common-refrigerants';
+import { handlingPrecautions } from '@/lib/refrigerantIntelligence';
 
 function Field({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">{label}</p>
       <p className="mt-1 text-sm font-medium text-gray-900">{value || '—'}</p>
     </div>
   );
@@ -46,6 +48,9 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
     );
   }
 
+  const safetyClass = safetyClassFor(r);
+  const meaning = safetyClass ? describeSafetyClass(safetyClass) : undefined;
+
   return (
     <div className="space-y-6">
       <Link href="/refrigerants" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
@@ -59,7 +64,7 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
         </div>
         <div className="flex flex-wrap gap-1.5">
           {r.ashraeSafetyGroup && (
-            <span className="px-2.5 py-1 text-xs font-bold bg-gray-100 text-gray-700">ASHRAE {r.ashraeSafetyGroup}</span>
+            <span className={`px-2.5 py-1 text-xs font-bold ${safetyClass ? SAFETY_BADGE_STYLES[safetyClass] : 'bg-gray-100 text-gray-700'}`}>ASHRAE {r.ashraeSafetyGroup}</span>
           )}
           {r.isHFC && <span className="px-2.5 py-1 text-xs font-semibold bg-blue-50 text-blue-700">HFC</span>}
           {r.isHCFC && <span className="px-2.5 py-1 text-xs font-semibold bg-purple-50 text-purple-700">HCFC</span>}
@@ -67,6 +72,26 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
           {!r.isSingle && <span className="px-2.5 py-1 text-xs font-semibold bg-gray-100 text-gray-600">Blend</span>}
         </div>
       </div>
+
+      <Section icon={ShieldAlert} title="Safety">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <Field label="ASHRAE Safety Group" value={safetyClass ?? r.ashraeSafetyGroup} />
+          <Field label="Flammability" value={r.flammability || meaning?.flammability} />
+          <Field label="Toxicity" value={r.toxicity || meaning?.toxicity} />
+          <Field label="Hazard Symbols" value={r.dangerSymbol.length > 0 ? `${r.dangerSymbol.length} symbol(s)` : null} />
+        </div>
+        {safetyClass ? (
+          <>
+            <h3 className="mt-5 text-sm font-bold text-gray-900">Handling precautions</h3>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-800">
+              {handlingPrecautions(safetyClass).map((item) => <li key={item}>{item}</li>)}
+            </ul>
+            <p className="mt-3 text-sm text-gray-600">Always follow the cylinder label and the safety data sheet.</p>
+          </>
+        ) : (
+          <p className="mt-4 text-sm font-semibold text-amber-800">No safety group on record. Check the cylinder label and safety data sheet before handling.</p>
+        )}
+      </Section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Section icon={FlaskConical} title="General">
@@ -91,15 +116,6 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
             <Field label="ODP Source" value={r.odpSource} />
             <Field label="Kigali GWP Value" value={r.kigaliGwpValue} />
             <Field label="Montreal Protocol Value" value={r.mpValue} />
-          </div>
-        </Section>
-
-        <Section icon={ShieldAlert} title="Safety">
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="ASHRAE Safety Group" value={r.ashraeSafetyGroup} />
-            <Field label="Flammability" value={r.flammability} />
-            <Field label="Toxicity" value={r.toxicity} />
-            <Field label="Hazard Symbols" value={r.dangerSymbol.length > 0 ? `${r.dangerSymbol.length} symbol(s)` : null} />
           </div>
         </Section>
 

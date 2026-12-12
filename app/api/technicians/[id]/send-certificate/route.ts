@@ -4,6 +4,7 @@ import { db } from '@/db/client';
 import { technicians } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { sendCertificateEmail } from '@/lib/server/email';
+import { certificateBlockedReason } from '@/lib/certificate-eligibility';
 
 const MAX_PDF_BASE64_LENGTH = 8 * 1024 * 1024; // ~6MB decoded, generous for a single-page certificate
 
@@ -17,6 +18,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const [row] = await db.select().from(technicians).where(eq(technicians.id, id)).limit(1);
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+  const blocked = certificateBlockedReason(row);
+  if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
   if (!row.email) return NextResponse.json({ error: 'This technician has no email on file' }, { status: 400 });
 
   const body = await req.json().catch(() => ({})) as { pdfBase64?: string; certificateNumber?: string };

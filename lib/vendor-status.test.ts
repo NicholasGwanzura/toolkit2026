@@ -29,6 +29,9 @@ describe('vendorAttention', () => {
     const due = vendorAttention({ ...base, monthlyComplianceSubmitted: false });
     expect(due.map((i) => i.id)).toEqual(['compliance-due']);
   });
+  it('sends a supplier with no application to the registration form', () => {
+    expect(vendorAttention({ ...base, application: { state: 'none' } })[0]).toMatchObject({ id: 'application-missing', href: '/supplier-onboarding' });
+  });
   it('flags quota near the limit and exceeded', () => {
     const near = quotaUsage({ sales: [{ quantityKg: 900, transactionDate: '2026-05-01' }], quotaKg: 1000, now: NOW });
     expect(vendorAttention({ ...base, quota: near })[0]).toMatchObject({ id: 'quota-near', tone: 'warn' });

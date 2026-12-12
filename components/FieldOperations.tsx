@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
     BellRing,
@@ -9,7 +9,6 @@ import {
     FileText,
     MapPin,
     ShieldCheck,
-    Wrench,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useEquipmentRecords, useGasLogs, useInstallations, usePlannerJobs } from '@/lib/api';
@@ -29,8 +28,8 @@ const TAB_CONFIG: Array<{
 }> = [
     {
         id: 'schedule',
-        label: 'Schedule',
-        description: 'Predictive equipment alerts and service scheduling.',
+        label: 'Equipment',
+        description: 'Equipment register, service alerts and scheduling.',
         icon: BellRing,
     },
     {
@@ -85,7 +84,16 @@ function StatusPill({ status }: { status: string }) {
     );
 }
 
+const RECORD_TYPES = ['Job', 'Installation', 'Refrigerant log'] as const;
+
+function readableDate(value: string) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(date);
+}
+
 function JobsAndLogsPanel() {
+    const [search, setSearch] = useState('');
+    const [typeFilter, setTypeFilter] = useState('');
     const router = useRouter();
     const { user: session } = useAuth();
     const { data: plannerJobs = [] } = usePlannerJobs();
@@ -156,13 +164,19 @@ function JobsAndLogsPanel() {
         );
     }, [installations, logs, visibleJobs]);
 
+    const term = search.trim().toLowerCase();
+    const shown = records.filter(record =>
+        (!typeFilter || record.type === typeFilter) &&
+        (!term || [record.clientName, record.location, record.technicianName, record.detail].join(' ').toLowerCase().includes(term)),
+    );
+
     return (
         <div className="space-y-6">
-            <div className="grid gap-4 md:grid-cols-3">
+            {records.length > 0 && <div className="grid gap-4 md:grid-cols-3">
                 <SummaryCard label="Planner jobs" value={visibleJobs.length} />
                 <SummaryCard label="Installations" value={installations.length} />
                 <SummaryCard label="Refrigerant logs" value={logs.length} />
-            </div>
+            </div>}
 
             <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
                 <div className="border-b border-gray-100 px-5 py-4">
@@ -170,16 +184,25 @@ function JobsAndLogsPanel() {
                     <p className="text-sm text-gray-500">
                         One register for scheduled jobs, installations, charge/recovery logs, and completed-work follow-up.
                     </p>
+                    {records.length > 0 && (
+                        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                            <input aria-label="Search jobs and logs" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search client, site or detail" className="min-h-11 flex-1 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:ring-2 focus:ring-orange-400" />
+                            <select aria-label="Filter by record type" value={typeFilter} onChange={event => setTypeFilter(event.target.value)} className="min-h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm">
+                                <option value="">All records</option>
+                                {RECORD_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
+                            </select>
+                        </div>
+                    )}
                 </div>
 
                 <div className="divide-y divide-gray-100">
-                    {records.length === 0 ? (
+                    {shown.length === 0 ? (
                         <div className="px-6 py-12 text-center">
                             <ClipboardList className="mx-auto h-10 w-10 text-gray-300" />
-                            <p className="mt-3 text-sm text-gray-500">No jobs or field records yet.</p>
+                            <p className="mt-3 text-sm text-gray-500">{records.length === 0 ? 'No jobs or field records yet.' : 'No records match this search.'}</p>
                         </div>
                     ) : (
-                        records.map(record => (
+                        shown.map(record => (
                             <div key={`${record.type}-${record.id}`} className="grid gap-4 px-5 py-4 text-sm lg:grid-cols-[0.8fr_1.2fr_1fr_1fr_1.2fr_auto] lg:items-center">
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Type</p>
@@ -198,7 +221,7 @@ function JobsAndLogsPanel() {
                                 </div>
                                 <div>
                                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Date</p>
-                                    <p className="mt-1 text-gray-700">{record.date}</p>
+                                    <p className="mt-1 text-gray-700">{readableDate(record.date)}</p>
                                 </div>
                                 <div className="space-y-2">
                                     <StatusPill status={record.status} />
@@ -274,24 +297,11 @@ export default function FieldOperations() {
 
     return (
         <div className="space-y-6">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                    <div className="max-w-3xl space-y-2">
-                        <div className="inline-flex items-center gap-2 rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-700">
-                            <Wrench className="h-3.5 w-3.5" />
-                            Unified tool
-                        </div>
-                        <h1 className="text-3xl font-bold text-gray-900">Field Job Planner</h1>
-                        <p className="text-sm leading-6 text-gray-600">
-                            Schedule service from equipment alerts, plan field jobs, and review jobs/logs from one workspace.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        <SummaryCard label="Equipment" value={equipment.length} onClick={() => router.push('/field-operations?tab=schedule')} />
-                        <SummaryCard label="Jobs" value={jobs.length} onClick={() => router.push('/field-operations?tab=logs')} />
-                        <SummaryCard label="Open work" value={openJobs} onClick={() => router.push('/field-operations?tab=planner')} />
-                    </div>
-                </div>
+            <div>
+                <h1 className="text-2xl font-bold text-gray-900">Field Job Planner</h1>
+                <p className="mt-1 text-sm text-gray-600">
+                    {equipment.length} piece{equipment.length === 1 ? '' : 's'} of equipment · {jobs.length} job{jobs.length === 1 ? '' : 's'} · {openJobs} open
+                </p>
             </div>
 
             <div className="grid gap-3 md:grid-cols-3">
@@ -316,7 +326,7 @@ export default function FieldOperations() {
                                 </span>
                                 <span className="font-bold text-gray-900">{tab.label}</span>
                             </div>
-                            <p className="mt-3 text-sm leading-5 text-gray-600">{tab.description}</p>
+                            <p className="mt-2 text-sm leading-5 text-gray-600">{tab.description}</p>
                         </button>
                     );
                 })}

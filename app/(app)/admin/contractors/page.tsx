@@ -2,7 +2,11 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { useContractorApplications } from '@/lib/api';
+import { useContractorApplications, useInvites, resendInvite, revokeInvite } from '@/lib/api';
+import { useConfirm } from '@/components/admin/useConfirm';
+import { useToast } from '@/components/ui/Toast';
+import { formatDay } from '@/lib/format-date';
+import type { ContractorApplication } from '@/types/index';
 import { useAuth } from '@/lib/auth';
 import { HardHat, Mail, Phone, Search, UserPlus } from 'lucide-react';
 
@@ -19,6 +23,39 @@ export default function ContractorDirectoryPage() {
   const { data: contractors, error, isLoading } = useContractorApplications();
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const { data: inviteData, mutate: reloadInvites } = useInvites();
+  const { confirm, dialog } = useConfirm();
+  const { success, warning, error: toastError } = useToast();
+
+  const pendingInviteFor = (email: string) =>
+    inviteData?.data.find((i) => i.role === 'contractor' && i.status === 'pending' && i.email.toLowerCase() === email.toLowerCase());
+
+  const handleResend = async (inviteId: string, email: string) => {
+    try {
+      const result = await resendInvite(inviteId);
+      if (result.emailSent) success(`Invite emailed to ${email} again.`);
+      else warning('The email was not delivered. Copy the link from Invites to share it manually.');
+    } catch (err) {
+      toastError(err instanceof Error ? err.message : 'Could not resend the invite.');
+    }
+  };
+
+  const handleRevoke = async (inviteId: string, email: string) => {
+    if (!(await confirm({
+      title: `Revoke the invite to ${email}?`,
+      description: `The link already sent to ${email} will stop working.`,
+      confirmLabel: 'Revoke invite',
+      variant: 'danger',
+    }))) return;
+    try {
+      await revokeInvite(inviteId);
+      await reloadInvites();
+      success(`Invite to ${email} revoked.`);
+    } catch (err) {
+      toastError(err instanceof Error ? err.message : 'Could not revoke the invite.');
+    }
+  };
 
   const filtered = useMemo(() => {
     const data = contractors ?? [];
@@ -50,6 +87,7 @@ export default function ContractorDirectoryPage() {
 
   return (
     <div className="space-y-6">
+      {dialog}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Contractor Directory</h1>
@@ -126,13 +164,53 @@ export default function ContractorDirectoryPage() {
                       {c.tradeSpecialization && <span>{c.tradeSpecialization}</span>}
                     </div>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {pendingInviteFor(c.email) && (
+                      <>
+                        <button type="button" onClick={() => void handleResend(pendingInviteFor(c.email)!.id, c.email)} className={ROW_BUTTON}>Resend invite</button>
+                        <button type="button" onClick={() => void handleRevoke(pendingInviteFor(c.email)!.id, c.email)} className={ROW_BUTTON}>Revoke invite</button>
+                      </>
+                    )}
+                    <button type="button" onClick={() => setOpenId(openId === c.id ? null : c.id)} aria-expanded={openId === c.id} className={ROW_BUTTON}>
+                      {openId === c.id ? 'Hide details' : 'View details'}
+                    </button>
+                  </div>
                 </div>
+                {openId === c.id && <ContractorDetails contractor={c} />}
               </div>
             ))}
           </div>
         )}
       </div>
     </div>
+  );
+}
+
+const ROW_BUTTON = 'rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50';
+
+function ContractorDetails({ contractor: c }: { contractor: ContractorApplication }) {
+  const fields: Array<[string, string | undefined]> = [
+    ['Contact name', c.contactName],
+    ['Trade', c.tradeSpecialization],
+    ['Years in operation', c.yearsInOperation],
+    ['Team size', c.teamSize],
+    ['Safety certification', c.hasSafetyCertification],
+    ['Services', c.servicesOffered?.join(', ')],
+    ['Biggest challenge', c.biggestChallenge],
+    ['Invited by', c.invitedBy],
+    ['Invited', formatDay(c.createdAt)],
+    ['Submitted', formatDay(c.submittedAt)],
+    ['Review note', c.reviewNote],
+  ];
+  return (
+    <dl className="mt-4 grid gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      {fields.map(([label, value]) => (
+        <div key={label}>
+          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</dt>
+          <dd className="mt-0.5 text-gray-900">{value || '—'}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

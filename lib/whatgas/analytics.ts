@@ -1,5 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { db } from '@/db/client';
+import { NATURAL_REFRIGERANTS } from '@/lib/compliance-stats';
+import { gwpKey } from '@/lib/gwp-catalogue';
 import { fillMonths, mergeUsage, type UsageRow } from './analytics-helpers';
 
 export type RefrigerantUsageEntry = { refrigerant: string; totalKg: number; count: number };
@@ -47,9 +49,12 @@ export async function getMostRecoveredRefrigerants(limit = 10): Promise<Refriger
  * Logs that are not linked to a catalogue refrigerant appear as "Not linked to catalogue".
  */
 export async function getClassificationBreakdown(): Promise<ClassificationBreakdown[]> {
+  // Natural refrigerants are matched by code, so unlinked logs still count: "r 290" and "R-290" are one gas.
+  const naturalKeys = sql.join([...NATURAL_REFRIGERANTS].map((code) => sql`${`R${gwpKey(code)}`}`), sql`, `);
   const rows = await db.execute<{ category: string; total_kg: string; count: number }>(sql`
     WITH classified AS (
-      SELECT g.amount, (r.id IS NOT NULL) AS linked, r.is_hfc, r.is_hcfc, r.is_cfc, r.is_odp,
+      SELECT g.amount, (r.id IS NOT NULL) AS linked,
+        upper(regexp_replace(g.refrigerant_type, '[[:space:]_-]', '', 'g')) IN (${naturalKeys}) AS is_natural, r.is_hfc, r.is_hcfc, r.is_cfc, r.is_odp,
         (r.gwp ~ '^[0-9.]+$' AND r.gwp::numeric >= 1000) AS high_gwp,
         (r.kigali_gwp_value IS NOT NULL AND r.kigali_gwp_value != '' AND r.kigali_gwp_value != '0') AS kigali_controlled,
         r.is_ctrl_montreal_protocol AS montreal_controlled
@@ -57,6 +62,8 @@ export async function getClassificationBreakdown(): Promise<ClassificationBreakd
       LEFT JOIN refrigerants r ON r.id = g.refrigerant_id
     )
     SELECT 'HFC' AS category, COALESCE(SUM(amount) FILTER (WHERE is_hfc), 0) AS total_kg, COUNT(*) FILTER (WHERE is_hfc)::int AS count FROM classified
+    UNION ALL
+    SELECT 'Natural', COALESCE(SUM(amount) FILTER (WHERE is_natural), 0), COUNT(*) FILTER (WHERE is_natural)::int FROM classified
     UNION ALL
     SELECT 'HCFC', COALESCE(SUM(amount) FILTER (WHERE is_hcfc), 0), COUNT(*) FILTER (WHERE is_hcfc)::int FROM classified
     UNION ALL
@@ -73,6 +80,18 @@ export async function getClassificationBreakdown(): Promise<ClassificationBreakd
     SELECT 'Not linked to catalogue', COALESCE(SUM(amount) FILTER (WHERE NOT linked), 0), COUNT(*) FILTER (WHERE NOT linked)::int FROM classified
   `);
   return rows.rows.map((r) => ({ category: r.category, totalKg: Number(r.total_kg), count: r.count }));
+}
+
+/** Names on gas logs that are not linked to a catalogue refrigerant, so someone can correct them. */
+export async function getUnlinkedRefrigerants(limit = 10): Promise<RefrigerantUsageEntry[]> {
+  const rows = await db.execute<RawUsage>(sql`
+    SELECT g.refrigerant_type AS refrigerant, COALESCE(SUM(g.amount), 0) AS total_kg, COUNT(*)::int AS count
+    FROM gas_usage_logs g
+    LEFT JOIN refrigerants r ON r.id = g.refrigerant_id
+    WHERE r.id IS NULL
+    GROUP BY g.refrigerant_type
+  `);
+  return mergeUsage(toUsage(rows.rows), limit);
 }
 
 /** Total kg logged per month for the last 6 months. Months with no logs are returned as zero. */

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, Mail } from 'lucide-react';
 
-const inputClass = 'block w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#D97706] focus:outline-none focus:ring-1 focus:ring-[#D97706]';
+const inputClass = 'block w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#B45309] focus:outline-none focus:ring-1 focus:ring-[#B45309]';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
         <form onSubmit={submit} className="mt-6 space-y-4">
           <label htmlFor="reset-email" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">Work email</label>
           <div className="relative">
-            <Mail aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
+            <Mail aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
             <input
               id="reset-email"
               type="email"
@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
           </div>
           {message && <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p>}
           {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-          <button type="submit" disabled={submitting} className="w-full rounded bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#b45309] disabled:cursor-not-allowed disabled:opacity-50">
+          <button type="submit" disabled={submitting} className="w-full rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50">
             {submitting ? 'Sending…' : 'Send reset link'}
           </button>
         </form>

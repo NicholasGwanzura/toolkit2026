@@ -20,6 +20,7 @@ import {
 import { useAuth } from '@/lib/auth';
 import { useSupplierApplications, approveSupplierApplication, markSupplierApplicationUnderReview, rejectSupplierApplication, useApprovedSuppliers } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/admin/useConfirm';
 import { NEAR_LIMIT_PERCENT } from '@/lib/supplier-quota';
 import VendorReportingPanel from '@/components/VendorReportingPanel';
 import type {
@@ -195,6 +196,17 @@ export default function SupplierManagement() {
     ];
     const stats = isVendor ? vendorStats : adminStats;
 
+    const { confirm, dialog: confirmDialog } = useConfirm();
+
+    const confirmApproval = async (application: { id: string; companyName: string }) => {
+        const ok = await confirm({
+            title: 'Approve this supplier?',
+            description: `${application.companyName} will be listed as an approved supplier and their vendor account will be updated.`,
+            confirmLabel: 'Approve supplier',
+        });
+        if (ok) await updateStatus(application.id, 'approved');
+    };
+
     const updateStatus = async (id: string, status: SupplierRegistrationStatus) => {
         if (status === 'rejected' && !reviewNote.trim()) {
             error('Add a rejection note before rejecting this supplier application.');
@@ -229,6 +241,7 @@ export default function SupplierManagement() {
 
     return (
         <div className="space-y-6">
+            {confirmDialog}
             {canReview && (
             <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
@@ -307,22 +320,29 @@ export default function SupplierManagement() {
                         <Badge className="border-gray-200 bg-gray-50 text-gray-600">Vendor view</Badge>
                     </div>
 
-                    {myApplications.length === 0 ? (
+                    {applicationsLoading ? (
+                        <p role="status" className="mt-6 text-sm text-gray-500">Loading your supplier record…</p>
+                    ) : applicationsError ? (
+                        <p role="alert" className="mt-6 text-sm text-rose-700">Could not load your supplier record. Reload the page to try again.</p>
+                    ) : myApplications.length === 0 ? (
                         <div className="mt-6 border border-dashed border-gray-200 bg-gray-50 p-6">
                             <div className="flex items-start gap-4">
                                 <CircleDashed className="mt-0.5 h-5 w-5 text-gray-400" />
                                 <div className="space-y-2">
-                                    <p className="font-semibold text-gray-900">No supplier application linked yet</p>
+                                    <p className="font-semibold text-gray-900">Your supplier registration is not complete</p>
                                     <p className="max-w-2xl text-sm leading-6 text-gray-600">
-                                        Ask the administrator who invited you to resend the onboarding invitation. Supplier records are created only through that secure flow.
+                                        Submit your company details for review. Reorders, buyer checks and the ledger open once your registration is approved.
                                     </p>
-                                    <Link
-                                        href="/contact"
-                                        className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800"
-                                    >
-                                        Contact HEVACRAZ
-                                        <ArrowRight className="h-4 w-4" />
-                                    </Link>
+                                    <div className="flex flex-wrap items-center gap-4">
+                                        <Link
+                                            href="/supplier-onboarding"
+                                            className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800"
+                                        >
+                                            Complete registration
+                                            <ArrowRight className="h-4 w-4" />
+                                        </Link>
+                                        <Link href="/contact" className="text-sm font-semibold text-gray-700 underline">Contact HEVACRAZ</Link>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -346,7 +366,7 @@ export default function SupplierManagement() {
 
                                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
                                     <InfoCard label="Province" value={myApplications[0].province} />
-                                    <InfoCard label="Supplier type" value={myApplications[0].supplierType.replace('-', ' ')} />
+                                    <InfoCard label="Supplier type" value={myApplications[0].supplierType.replace('-', ' ').replace(/^./, c => c.toUpperCase())} />
                                     <InfoCard label="Refrigerants" value={myApplications[0].refrigerantsSupplied.join(', ')} wide />
                                     <InfoCard label="Contact" value={myApplications[0].contactName} />
                                 </div>
@@ -390,6 +410,7 @@ export default function SupplierManagement() {
                                 <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                                     <Filter className="h-4 w-4" />
                                     <select
+                                        aria-label="Filter by status"
                                         value={statusFilter}
                                         onChange={(event) => setStatusFilter(event.target.value as StatusFilter)}
                                         className="bg-transparent text-sm outline-none"
@@ -404,6 +425,7 @@ export default function SupplierManagement() {
                                 <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-600">
                                     <MapPin className="h-4 w-4" />
                                     <select
+                                        aria-label="Filter by province"
                                         value={provinceFilter}
                                         onChange={(event) => setProvinceFilter(event.target.value)}
                                         className="bg-transparent text-sm outline-none"
@@ -464,7 +486,7 @@ export default function SupplierManagement() {
                                             <button
                                                 type="button"
                                                 disabled={actingStatus !== null || selectedApplication.status === 'approved'}
-                                                onClick={() => updateStatus(selectedApplication.id, 'approved')}
+                                                onClick={() => confirmApproval(selectedApplication)}
                                                 className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
                                             >
                                                 <CheckCircle2 className="h-4 w-4" />

@@ -1,4 +1,5 @@
 // Adding equipment to the register. Pure and shared by the form and the server.
+import { findCommonRefrigerant } from '@/lib/common-refrigerants';
 import type { EquipmentStatus, PlannerServiceRecord, RefrigerantSafetyClass } from '@/types/index';
 
 export const SAFETY_CLASSES: RefrigerantSafetyClass[] = ['A1', 'A2L', 'A2', 'A3', 'B1', 'B2L', 'B2', 'B3'];
@@ -57,7 +58,8 @@ export function validateNewEquipment(value: unknown): { ok: true; equipment: New
       refrigerantType,
       lastServiceDate,
       nextServiceDue,
-      ashraeSafetyClass: raw.ashraeSafetyClass as RefrigerantSafetyClass,
+      // A known gas decides its own class, so the two can never disagree.
+      ashraeSafetyClass: findCommonRefrigerant(refrigerantType)?.safetyClass ?? (raw.ashraeSafetyClass as RefrigerantSafetyClass),
       manufacturer: text(raw.manufacturer, 120) || undefined,
       model: text(raw.model, 120) || undefined,
       serialNumber: text(raw.serialNumber, 120) || undefined,

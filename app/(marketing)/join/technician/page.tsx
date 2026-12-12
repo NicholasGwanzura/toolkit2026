@@ -18,6 +18,8 @@ import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import { ApplicationSubmittedNotice } from '@/components/marketing/ApplicationSubmittedNotice';
 import { SignupClosedNotice } from '@/components/marketing/SignupClosedNotice';
 import { SectorSurveyFields } from '@/components/technician/SectorSurveyFields';
+import { ConsentCheckbox, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
+import { confirmPasswordError, emailError, passwordError, required } from '@/lib/form-validation';
 import type { TechnicianApplication, TechnicianApplicationCertification, TechnicianSurveyData } from '@/types/index';
 
 const ACCENT = '#1E40AF';
@@ -119,17 +121,24 @@ function JoinTechnicianForm() {
       certifications: f.certifications.filter((_, i) => i !== index),
     }));
 
+  const fields = useFieldErrors({
+    'tech-name': required(form.name, 'Enter your full name.'),
+    'tech-nationalId': required(form.nationalId, 'Enter your national ID number.'),
+    'tech-email': emailError(form.email),
+    'tech-phone': required(form.contactNumber, 'Enter your mobile number.'),
+    'tech-specialization': required(form.specialization, 'Choose a sub-sector.'),
+    'tech-skills': SHOW_TECHNICIAN_SKILLS ? required(form.technicianSkills, 'Choose your skills.') : undefined,
+    'tech-province': required(form.province, 'Choose a province.'),
+    'tech-district': required(form.district, 'Choose a district.'),
+    'tech-password': passwordError(form.password),
+    'tech-confirmPassword': confirmPasswordError(form.password, form.confirmPassword),
+    'tech-agree': form.agree ? undefined : 'Tick this box to submit your registration.',
+  });
+  const field = (id: string) => ({ id, error: fields.errorFor(id) });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.agree || submitting) return;
-    if (form.password.length < 8) {
-      setError('Password must be at least 8 characters');
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
+    if (submitting || !fields.check()) return;
 
     setSubmitting(true);
     setError(null);
@@ -216,74 +225,41 @@ function JoinTechnicianForm() {
                 accentTint={ACCENT_TINT}
               />
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
+                <RequiredNote />
                 <fieldset className="space-y-5">
                   <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
                     Identity
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <Field label="Full name" required>
+                    <FormField {...field('tech-name')} label="Full name" required>
                       <Input
                         value={form.name}
                         onChange={(v) => update('name', v)}
-                        required
+                        autoComplete="name"
                         placeholder="As on national ID"
                       />
-                    </Field>
-                    <Field label="National ID" required>
+                    </FormField>
+                    <FormField {...field('tech-nationalId')} label="National ID" required>
                       <Input
                         value={form.nationalId}
                         onChange={(v) => update('nationalId', v)}
-                        required
                         placeholder="12-3456789A12"
                       />
-                    </Field>
-                    <Field label="Years of experience">
-                      <Input
-                        type="number"
-                        min={0}
-                        max={60}
-                        value={String(form.yearsExperience)}
-                        onChange={(v) => update('yearsExperience', Number(v) || 0)}
-                      />
-                    </Field>
-                    <Field label="Email" required>
-                      <Input
-                        type="email"
-                        value={form.email}
-                        onChange={(v) => update('email', v)}
-                        required
-                      />
-                    </Field>
-                    <Field label="Mobile" required>
+                    </FormField>
+                    <FormField {...field('tech-email')} label="Email" required>
+                      <Input type="email" autoComplete="email" value={form.email} onChange={(v) => update('email', v)} />
+                    </FormField>
+                    <FormField {...field('tech-phone')} label="Mobile" required>
                       <Input
                         type="tel"
+                        autoComplete="tel"
                         value={form.contactNumber}
                         onChange={(v) => update('contactNumber', v)}
-                        required
                         placeholder="+263..."
                       />
-                    </Field>
-                    <Field label="Password" required>
-                      <Input
-                        type="password"
-                        value={form.password}
-                        onChange={(v) => update('password', v)}
-                        required
-                      />
-                    </Field>
-                    <Field label="Confirm password" required>
-                      <Input
-                        type="password"
-                        value={form.confirmPassword}
-                        onChange={(v) => update('confirmPassword', v)}
-                        required
-                      />
-                    </Field>
+                    </FormField>
                   </div>
-                  <p className="text-xs text-gray-500">
-                    This will be your sign-in password once your registration is approved. Minimum 8 characters.
-                  </p>
                   <p className="text-xs text-gray-500">
                     Your HEVACRAZ registration number is issued automatically once your application is
                     submitted — you don&apos;t need to supply one.
@@ -298,7 +274,16 @@ function JoinTechnicianForm() {
                     Practice
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <Field label="RAC Sub-sector" required>
+                    <FormField id="tech-years" label="Years of experience">
+                      <Input
+                        type="number"
+                        min={0}
+                        max={60}
+                        value={String(form.yearsExperience)}
+                        onChange={(v) => update('yearsExperience', Number(v) || 0)}
+                      />
+                    </FormField>
+                    <FormField {...field('tech-specialization')} label="RAC Sub-sector" required>
                       <Select
                         value={form.specialization}
                         onChange={(v) => update('specialization', v)}
@@ -311,9 +296,9 @@ function JoinTechnicianForm() {
                           </option>
                         ))}
                       </Select>
-                    </Field>
+                    </FormField>
                     {SHOW_TECHNICIAN_SKILLS && (
-                      <Field label="Technician Skills" required>
+                      <FormField {...field('tech-skills')} label="Technician Skills" required>
                         <Select
                           value={form.technicianSkills}
                           onChange={(v) => update('technicianSkills', v)}
@@ -326,9 +311,9 @@ function JoinTechnicianForm() {
                             </option>
                           ))}
                         </Select>
-                      </Field>
+                      </FormField>
                     )}
-                    <Field label="Employment status" required>
+                    <FormField id="tech-employment" label="Employment status" required>
                       <Select
                         value={form.employmentStatus}
                         onChange={(v) => update('employmentStatus', v as FormState['employmentStatus'])}
@@ -338,17 +323,17 @@ function JoinTechnicianForm() {
                         <option value="self-employed">Self-employed</option>
                         <option value="unemployed">Unemployed</option>
                       </Select>
-                    </Field>
+                    </FormField>
                     {form.employmentStatus !== 'unemployed' && (
-                      <Field label="Employer">
+                      <FormField id="tech-employer" label="Employer">
                         <Input
                           value={form.employer}
                           onChange={(v) => update('employer', v)}
                           placeholder="Company or contracting business"
                         />
-                      </Field>
+                      </FormField>
                     )}
-                    <Field label="Province" required>
+                    <FormField {...field('tech-province')} label="Province" required>
                       <Select
                         value={form.province}
                         onChange={(v) => {
@@ -364,8 +349,8 @@ function JoinTechnicianForm() {
                           </option>
                         ))}
                       </Select>
-                    </Field>
-                    <Field label="District" required>
+                    </FormField>
+                    <FormField {...field('tech-district')} label="District" required>
                       <Select
                         value={form.district}
                         onChange={(v) => update('district', v)}
@@ -379,16 +364,17 @@ function JoinTechnicianForm() {
                           </option>
                         ))}
                       </Select>
-                    </Field>
+                    </FormField>
                   </div>
 
-                  <div>
-                    <label
+                  <div role="group" aria-labelledby="tech-refrigerants-label">
+                    <p
+                      id="tech-refrigerants-label"
                       className="block text-sm font-medium mb-2"
                       style={{ color: '#1C1917' }}
                     >
                       Refrigerants you handle
-                    </label>
+                    </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
                       {REFRIGERANTS.map((r) => {
                         const active = form.refrigerantsHandled.includes(r);
@@ -396,6 +382,7 @@ function JoinTechnicianForm() {
                           <button
                             key={r}
                             type="button"
+                            aria-pressed={active}
                             onClick={() => toggleRefrigerant(r)}
                             className="px-3 py-2.5 text-sm font-semibold border transition-colors rounded-lg"
                             style={{
@@ -444,17 +431,20 @@ function JoinTechnicianForm() {
                             value={cert.name}
                             onChange={(v) => updateCertification(idx, 'name', v)}
                             placeholder="Certificate name"
+                            aria-label="Certificate name"
                           />
                           <Input
                             value={cert.issuingBody}
                             onChange={(v) => updateCertification(idx, 'issuingBody', v)}
                             placeholder="Issuing body"
+                            aria-label="Issuing body"
                           />
                           <div className="flex gap-2">
                             <Input
                               value={cert.certificateNumber ?? ''}
                               onChange={(v) => updateCertification(idx, 'certificateNumber', v)}
                               placeholder="Certificate #"
+                            aria-label="Certificate number"
                             />
                             <button
                               type="button"
@@ -472,43 +462,51 @@ function JoinTechnicianForm() {
                   )}
                 </fieldset>
 
-                <div className="pt-5 border-t" style={{ borderColor: BORDER }}>
-                  <SectorSurveyFields
-                    value={form.surveyData}
-                    onChange={(surveyData) => update('surveyData', surveyData)}
-                  />
-                </div>
-
-                <fieldset className="pt-5 border-t" style={{ borderColor: BORDER }}>
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={form.agree}
-                      onChange={(e) => update('agree', e.target.checked)}
-                      className="mt-1 h-4 w-4 cursor-pointer rounded border-gray-300 text-[#1E40AF] focus:ring-[#1E40AF]"
-                      required
-                    />
-                    <span className="text-sm text-gray-600 leading-relaxed">
-                      I confirm the information above is accurate. I consent to HEVACRAZ verifying my
-                      credentials with the issuing bodies and listing my approved registration on the
-                      public verification portal.
-                    </span>
-                  </label>
+                <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
+                  <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+                    Choose a password
+                  </legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <FormField {...field('tech-password')} label="Password" required hint="At least 8 characters. You will sign in with it once approved.">
+                      <Input type="password" autoComplete="new-password" value={form.password} onChange={(v) => update('password', v)} />
+                    </FormField>
+                    <FormField {...field('tech-confirmPassword')} label="Confirm password" required>
+                      <Input type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(v) => update('confirmPassword', v)} />
+                    </FormField>
+                  </div>
                 </fieldset>
 
-                {error && (
-                  <div
-                    className="rounded border px-4 py-3 text-sm"
-                    style={{ borderColor: '#F87171', backgroundColor: '#FEF2F2', color: '#991B1B' }}
-                  >
-                    {error}
+                <details className="rounded-lg border p-4" style={{ borderColor: BORDER }}>
+                  <summary className="cursor-pointer text-sm font-semibold text-[#1C1917]">
+                    Sector survey (optional). Open to answer
+                  </summary>
+                  <div className="mt-4">
+                    <SectorSurveyFields
+                      value={form.surveyData}
+                      onChange={(surveyData) => update('surveyData', surveyData)}
+                    />
                   </div>
-                )}
+                </details>
+
+                <div className="pt-5 border-t" style={{ borderColor: BORDER }}>
+                  <ConsentCheckbox
+                    id="tech-agree"
+                    checked={form.agree}
+                    onChange={(agree) => update('agree', agree)}
+                    error={fields.errorFor('tech-agree')}
+                  >
+                    I confirm the information above is accurate. I consent to HEVACRAZ verifying my
+                    credentials with the issuing bodies and listing my approved registration on the
+                    public verification portal.
+                  </ConsentCheckbox>
+                </div>
+
+                <FormProblems count={fields.invalidCount} error={error} />
 
                 <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <button
                     type="submit"
-                    disabled={!form.agree || submitting}
+                    disabled={submitting}
                     className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
                     style={{ backgroundColor: ACCENT }}
                   >
@@ -538,52 +536,21 @@ function JoinTechnicianForm() {
   );
 }
 
-function Field({
-  label,
-  required = false,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-        {label}
-        {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
-      </label>
-      {children}
-    </div>
-  );
-}
-
 function Input({
   value,
   onChange,
   type = 'text',
-  required,
-  placeholder,
-  min,
-  max,
-}: {
+  ...rest
+}: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
   value: string;
   onChange: (v: string) => void;
-  type?: string;
-  required?: boolean;
-  placeholder?: string;
-  min?: number;
-  max?: number;
 }) {
   return (
     <input
+      {...rest}
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      required={required}
-      placeholder={placeholder}
-      min={min}
-      max={max}
       className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent rounded-lg"
       style={{ borderColor: BORDER }}
     />
@@ -593,22 +560,17 @@ function Input({
 function Select({
   value,
   onChange,
-  required,
-  disabled,
   children,
-}: {
+  ...rest
+}: Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange'> & {
   value: string;
   onChange: (v: string) => void;
-  required?: boolean;
-  disabled?: boolean;
-  children: React.ReactNode;
 }) {
   return (
     <select
+      {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      required={required}
-      disabled={disabled}
       className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
       style={{ borderColor: BORDER }}
     >
@@ -616,4 +578,3 @@ function Select({
     </select>
   );
 }
-

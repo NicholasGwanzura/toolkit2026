@@ -4,7 +4,7 @@ import { validateReorder } from '@/lib/server/reorder-validation';
 import { NextResponse } from 'next/server';
 import { eq, inArray } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { supplierReorders } from '@/db/schema/index';
+import { supplierReorders, users } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { requireApprovedSupplier } from '@/lib/server/supplier-access';
 
@@ -29,7 +29,18 @@ export async function GET(req: Request) {
     .from(supplierReorders)
     .where(inArray(supplierReorders.status, ['pending_hevacraz', 'pending_nou', 'approved', 'rejected']))
     .limit(MAX_LIST_ROWS);
-  return NextResponse.json(rows.map(toSupplierReorder));
+
+  const reviewerIds = [...new Set(rows.flatMap((row) => [row.hevacrazReviewerId, row.nouReviewerId]).filter((id): id is string => Boolean(id)))];
+  const reviewers = reviewerIds.length
+    ? await db.select({ id: users.id, name: users.name }).from(users).where(inArray(users.id, reviewerIds))
+    : [];
+  const nameOf = new Map(reviewers.map((user) => [user.id, user.name]));
+
+  return NextResponse.json(rows.map((row) => ({
+    ...toSupplierReorder(row),
+    hevacrazReviewerName: row.hevacrazReviewerId ? nameOf.get(row.hevacrazReviewerId) : undefined,
+    nouReviewerName: row.nouReviewerId ? nameOf.get(row.nouReviewerId) : undefined,
+  })));
 }
 
 export async function POST(req: Request) {

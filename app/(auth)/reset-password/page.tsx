@@ -5,7 +5,7 @@ import { FormEvent, Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
 
-const inputClass = 'block w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#A8A29E] focus:border-[#D97706] focus:outline-none focus:ring-1 focus:ring-[#D97706]';
+const inputClass = 'block w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#B45309] focus:outline-none focus:ring-1 focus:ring-[#B45309]';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -21,6 +21,10 @@ function ResetPasswordForm() {
     setError('');
     if (!token) {
       setError('This reset link is invalid or expired. Request another link.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Use at least 8 characters.');
       return;
     }
     if (password !== confirmPassword) {
@@ -54,25 +58,25 @@ function ResetPasswordForm() {
         {success ? (
           <div className="mt-4 space-y-4">
             <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-              Your password was changed. Sign in again; other active sessions have been invalidated.
+              Your password was changed. You&apos;ve been signed out elsewhere, so sign in again.
             </p>
-            <Link href="/login" className="inline-flex items-center gap-2 rounded bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#b45309]">
+            <Link href="/login" className="inline-flex items-center gap-2 rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#92400E]">
               <ArrowLeft className="h-4 w-4" /> Go to sign in
             </Link>
           </div>
         ) : (
           <>
-            <p className="mt-2 text-sm leading-6 text-[#78716C]">The link expires after 30 minutes and can only be used once. Passwords must be 8–72 UTF-8 bytes.</p>
-            <form onSubmit={submit} className="mt-6 space-y-4">
+            <p className="mt-2 text-sm leading-6 text-[#78716C]">The link expires after 30 minutes and can only be used once. Use at least 8 characters.</p>
+            <form onSubmit={submit} noValidate className="mt-6 space-y-4">
               <label htmlFor="new-password" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">New password</label>
               <div className="relative">
-                <Lock aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
-                <input id="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} className={`${inputClass} pl-9`} />
+                <Lock aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
+                <input id="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={error && password.length < 8 ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} className={`${inputClass} pl-9`} />
               </div>
               <label htmlFor="confirm-password" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">Confirm new password</label>
-              <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className={inputClass} />
-              {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-              <button type="submit" disabled={submitting || !token} className="w-full rounded bg-[#D97706] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#b45309] disabled:cursor-not-allowed disabled:opacity-50">
+              <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-invalid={error && password !== confirmPassword ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} className={inputClass} />
+              {error && <p id="reset-error" role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
+              <button type="submit" disabled={submitting || !token} className="w-full rounded bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50">
                 {submitting ? 'Updating…' : 'Update password'}
               </button>
             </form>

@@ -44,13 +44,13 @@ const LANGUAGE_OPTIONS: { value: NonNullable<SupplierSurveyData['preferredLangua
 
 function Field({ label, required = false, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
+    <label className="block">
+      <span className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
         {label}
         {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
-      </label>
+      </span>
       {children}
-    </div>
+    </label>
   );
 }
 
@@ -84,17 +84,18 @@ function Select({ value, onChange, required, children }: { value: string; onChan
 
 function ScaleField({ label, value, onChange, required }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; required?: boolean }) {
   return (
-    <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
+    <div role="group" aria-label={`${label} (1 = very low, 5 = very high)`}>
+      <p className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
         {label}
         {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
-        <span className="ml-1 text-xs font-normal text-gray-400">(1 = very low, 5 = very high)</span>
-      </label>
+        <span className="ml-1 text-xs font-normal text-gray-500">(1 = very low, 5 = very high)</span>
+      </p>
       <div className="grid grid-cols-6 gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
             key={n}
             type="button"
+            aria-pressed={value === n}
             onClick={() => onChange(value === n ? undefined : n)}
             className="py-2.5 text-sm font-semibold border transition-colors rounded-lg"
             style={{
@@ -109,12 +110,13 @@ function ScaleField({ label, value, onChange, required }: { label: string; value
         {!required && (
           <button
             type="button"
+            aria-pressed={value === undefined}
             onClick={() => onChange(undefined)}
             className="py-2.5 text-xs font-semibold border transition-colors rounded-lg"
             style={{
               borderColor: value === undefined ? ACCENT : BORDER,
               backgroundColor: value === undefined ? ACCENT_TINT : '#ffffff',
-              color: value === undefined ? ACCENT : '#9CA3AF',
+              color: value === undefined ? ACCENT : '#57534E',
             }}
           >
             N/A

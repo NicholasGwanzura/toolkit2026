@@ -1,8 +1,9 @@
 // Service worker: keeps the field tools usable with poor or no signal.
 //
-// - Pages the technician visits (the toolkit, emergency mode) are saved after a successful load and
+// - Field pages (toolkit, emergency mode, safety centre, sizing tool) are saved after a successful load and
 //   shown from the saved copy only when the network fails. A normal load always asks the server first,
-//   so a saved page can never be older than the last time the person was online.
+//   so a saved page can never be older than the last time the person was online. A page that was
+//   never saved shows offline.html, which says what is available.
 // - Hashed build files and the OCR engine never change under the same address, so they are served from the
 //   saved copy once fetched.
 // - Nothing from /api is ever saved or intercepted: data always comes from the server.
@@ -12,11 +13,11 @@
 //   never visited.
 //
 // Saved pages are removed when the person signs out (see logout() in lib/auth.tsx).
-const VERSION = 'v3';
+const VERSION = 'v5';
 const STATIC_CACHE = `coolpro-static-${VERSION}`;
 const PAGE_CACHE = `coolpro-pages-${VERSION}`;
-const PRECACHE = ['/manifest.webmanifest', '/emergency-safety/en.json', '/emergency-safety/fr.json'];
-const SAVED_PAGES = ['/field-toolkit', '/emergency-mode'];
+const PRECACHE = ['/offline.html', '/manifest.webmanifest', '/emergency-safety/en.json', '/emergency-safety/fr.json'];
+const SAVED_PAGES = ['/field-toolkit', '/emergency-mode', '/safety-center', '/sizing-tool', '/whatgas', '/resources'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -45,7 +46,7 @@ async function networkThenSaved(request, url) {
     return response;
   } catch (error) {
     const cache = await caches.open(PAGE_CACHE);
-    const saved = await cache.match(new Request(url.pathname)) ?? (await cache.match(new Request('/field-toolkit')));
+    const saved = await cache.match(new Request(url.pathname)) ?? (await caches.match('/offline.html'));
     if (saved) return saved;
     throw error;
   }

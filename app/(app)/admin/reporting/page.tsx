@@ -10,28 +10,27 @@ import {
     useReorders,
     useRegistrationApplications,
     useReportingSummary,
+    useOccupationalAccidents,
 } from '@/lib/api';
 import type { Pipeline, ReportRange } from '@/lib/reporting-summary';
 // NOTE: Multiple admin pages (Dashboard, Reporting, NOU Dashboard) independently fetch
 // the same underlying datasets via SWR. SWR deduplicates requests with the same key,
 // so this is a maintenance/perf smell rather than a functional issue.
-import OccupationalAccidentSection from '@/components/OccupationalAccidentSection';
+import { AccidentSummary } from '@/components/admin/AccidentSummary';
+import { downloadCsv } from '@/lib/csv';
+import { formatDay } from '@/lib/format-date';
 import type { SupplierReorder } from '@/lib/platformStore';
 import type { StudentApplication, TechnicianApplication, SupplierRegistration, RegistrationApplication } from '@/types/index';
 import type { ManagedCourse } from '@/lib/platformStore';
 import {
     Download,
-    GraduationCap,
-    Wrench,
     Building2,
-    BookOpen,
     CheckCircle2,
     XCircle,
     UserPlus,
     FileText,
     ShoppingCart,
     Activity,
-    ChevronRight,
     Eye,
 } from 'lucide-react';
 import Link from 'next/link';
@@ -96,6 +95,9 @@ const ACTIVITY_META: Record<ActivityType, { color: string; bg: string; icon: typ
     role_rejected:       { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
 };
 
+const applicationHref = (lane: string, email: string) =>
+    `/admin/applications?lane=${lane}&status=all&q=${encodeURIComponent(email)}`;
+
 function buildStudentActivity(items: StudentApplication[] | undefined): ActivityEntry[] {
     if (!items) return [];
     return items.map(s => ({
@@ -111,7 +113,7 @@ function buildStudentActivity(items: StudentApplication[] | undefined): Activity
                 : `${s.firstName} ${s.lastName} rejected`,
         description: `${s.fieldOfStudy} · ${s.polytech}`,
         actor: `${s.firstName} ${s.lastName}`,
-        href: '/admin/students',
+        href: applicationHref('students', s.email),
     }));
 }
 
@@ -130,7 +132,7 @@ function buildTechnicianActivity(items: TechnicianApplication[] | undefined): Ac
                 : `${t.name} application rejected`,
         description: `${t.specialization} · ${t.province} · ${t.yearsExperience}yrs exp`,
         actor: t.name,
-        href: '/technician-registry',
+        href: `/admin/applicants/${t.id}`,
     }));
 }
 
@@ -149,7 +151,7 @@ function buildRegistrationActivity(items: RegistrationApplication[] | undefined)
                 : `${a.firstName} ${a.lastName} applied as ${a.role}`,
         description: `${a.region}${a.organisation ? ` · ${a.organisation}` : ''}`,
         actor: `${a.firstName} ${a.lastName}`,
-        href: '/admin/applications',
+        href: applicationHref('professionals', a.email),
     }));
 }
 
@@ -186,7 +188,7 @@ function buildSupplierActivity(items: SupplierRegistration[] | undefined): Activ
                 : `Supplier rejected: ${s.companyName}`,
         description: `${s.supplierType.replace('-', ' ')} · ${s.province}`,
         actor: s.companyName,
-        href: '/admin/applications',
+        href: applicationHref('suppliers', s.email),
     }));
 }
 
@@ -221,6 +223,7 @@ export default function ReportingPage() {
     const { data: courses } = useCourses();
     const { data: suppliers } = useSupplierApplications();
     const { data: reorders } = useReorders();
+    const { data: accidents } = useOccupationalAccidents();
 
     const [dateFilter, setDateFilter] = useState<ReportRange>('all');
     const [nowRef] = useState(() => Date.now());
@@ -293,21 +296,17 @@ export default function ReportingPage() {
             ['Suppliers', 'Rejected', reports.suppliers.rejected],
             ['Reorders', 'Total', reports.reorders.total],
             ['Reorders', 'Pending Review', reports.reorders.pending],
-            ['Accidents', 'Logged', '(see accidents section on the page)'],
         ];
+        if (accidents) {
+            const start = rangeStart(dateFilter, new Date(nowRef));
+            const inRange = start ? accidents.filter(a => new Date(a.date).getTime() >= start.getTime()) : accidents;
+            rows.push(
+                ['Accidents', 'Reported', inRange.length],
+                ['Accidents', 'Still open', inRange.filter(a => a.status !== 'Closed').length],
+            );
+        }
 
-        const cell = (value: string | number) => {
-            const text = String(value);
-            return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-        };
-        const csv = rows.map(r => r.map(cell).join(',')).join('\n');
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `hevacraz-report-${dateFilter}-${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
+        downloadCsv(`hevacraz-report-${dateFilter}-${new Date().toISOString().slice(0, 10)}.csv`, rows);
     };
 
     if (authLoading) {
@@ -338,6 +337,7 @@ export default function ReportingPage() {
                             <button
                                 key={range}
                                 onClick={() => setDateFilter(range)}
+                                aria-pressed={dateFilter === range}
                                 className={`px-3 py-2 text-sm font-medium transition-colors ${
                                     dateFilter === range
                                         ? 'bg-gray-900 text-white'
@@ -350,7 +350,7 @@ export default function ReportingPage() {
                     </div>
                     <button
                         onClick={exportCSV}
-                        disabled={!summary}
+                        disabled={!summary || !accidents}
                         className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
                     >
                         <Download className="h-4 w-4" />
@@ -360,7 +360,7 @@ export default function ReportingPage() {
             </div>
 
             <p className="-mt-4 text-xs text-gray-500">
-                The period applies to the summary cards, the pipelines, the CSV export and the timeline. Registry totals always cover the whole registry.
+                The period applies to the table, the CSV export and the timeline. Registry totals always cover the whole registry.
             </p>
 
             {!summary ? (
@@ -373,171 +373,29 @@ export default function ReportingPage() {
                     <p className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500">Loading report totals…</p>
                 )
             ) : (<>
-            {/* ── Summary Cards ── */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                <ReportCard
-                    icon={GraduationCap}
-                    label="Students"
-                    value={reports.students.total}
-                    sub={`${reports.students.approved} approved · ${reports.students.pending} pending`}
-                    color="text-emerald-600 bg-emerald-50"
-                />
-                <ReportCard
-                    icon={Wrench}
-                    label="Technicians"
-                    value={reports.technicians.registered}
-                    sub={`${reports.technicians.active} active · ${reports.technicians.totalApps} applications`}
-                    color="text-blue-600 bg-blue-50"
-                />
-                <ReportCard
-                    icon={UserPlus}
-                    label="Trainers, lecturers, contractors"
-                    value={reports.otherRoles.total}
-                    sub={`${reports.otherRoles.approved} approved · ${reports.otherRoles.pending} pending`}
-                    color="text-indigo-600 bg-indigo-50"
-                />
-                <ReportCard
-                    icon={BookOpen}
-                    label="Courses"
-                    value={reports.courses.total}
-                    sub={`${reports.courses.approved} approved · ${reports.courses.pending} pending`}
-                    color="text-purple-600 bg-purple-50"
-                />
-                <ReportCard
-                    icon={Building2}
-                    label="Suppliers"
-                    value={reports.suppliers.total}
-                    sub={`${reports.suppliers.approved} approved · ${reports.suppliers.pending} pending`}
-                    color="text-amber-600 bg-amber-50"
-                />
-                <ReportCard
-                    icon={ShoppingCart}
-                    label="Reorders"
-                    value={reports.reorders.total}
-                    sub={`${reports.reorders.pending} awaiting review`}
-                    color="text-cyan-600 bg-cyan-50"
-                />
-            </div>
-
-            {/* ── Detailed Bar Chart Sections ── */}
-            <div className="grid gap-6 lg:grid-cols-3">
-                {/* Student Pipeline */}
-                <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-emerald-50">
-                                <GraduationCap className="h-5 w-5 text-emerald-600" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-gray-900">Student Pipeline</h3>
-                                <p className="text-xs text-gray-500">Applications &amp; enrolment</p>
-                            </div>
-                        </div>
-                        <Link href="/admin/students" className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 hover:text-emerald-700">
-                            View <ChevronRight className="h-3 w-3" />
-                        </Link>
-                    </div>
-                    <div className="space-y-3">
-                        <BarRow label="Total Applications" value={reports.students.total} max={Math.max(reports.students.total, 1)} color="bg-emerald-500" />
-                        <BarRow label="Approved" value={reports.students.approved} max={Math.max(reports.students.total, 1)} color="bg-green-500" />
-                        <BarRow label="Pending Review" value={reports.students.pending} max={Math.max(reports.students.total, 1)} color="bg-amber-500" />
-                        <BarRow label="Rejected" value={reports.students.rejected} max={Math.max(reports.students.total, 1)} color="bg-red-400" />
-                    </div>
-                </section>
-
-                {/* Technician Pipeline */}
-                <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-blue-50">
-                                <Wrench className="h-5 w-5 text-blue-600" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-gray-900">Technician Pipeline</h3>
-                                <p className="text-xs text-gray-500">Registration funnel</p>
-                            </div>
-                        </div>
-                        <Link href="/technician-registry" className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700">
-                            View <ChevronRight className="h-3 w-3" />
-                        </Link>
-                    </div>
-                    <div className="space-y-3">
-                        <BarRow label="Applications" value={reports.technicians.totalApps} max={Math.max(reports.technicians.totalApps, 1)} color="bg-blue-500" />
-                        <BarRow label="Approved" value={reports.technicians.approved} max={Math.max(reports.technicians.totalApps, 1)} color="bg-green-500" />
-                        <BarRow label="In Registry" value={reports.technicians.registered} max={Math.max(reports.technicians.registered, 1)} color="bg-indigo-500" />
-                        <BarRow label="Active" value={reports.technicians.active} max={Math.max(reports.technicians.registered, 1)} color="bg-emerald-500" />
-                    </div>
-                </section>
-
-                {/* Course Pipeline */}
-                <section className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-purple-50">
-                                <BookOpen className="h-5 w-5 text-purple-600" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-gray-900">Course Pipeline</h3>
-                                <p className="text-xs text-gray-500">Content development</p>
-                            </div>
-                        </div>
-                        <Link href="/learn/approvals" className="inline-flex items-center gap-1 text-xs font-semibold text-purple-600 hover:text-purple-700">
-                            View <ChevronRight className="h-3 w-3" />
-                        </Link>
-                    </div>
-                    <div className="space-y-3">
-                        <BarRow label="Total Courses" value={reports.courses.total} max={Math.max(reports.courses.total, 1)} color="bg-purple-500" />
-                        <BarRow label="Approved" value={reports.courses.approved} max={Math.max(reports.courses.total, 1)} color="bg-green-500" />
-                        <BarRow label="Pending / Draft" value={reports.courses.pending} max={Math.max(reports.courses.total, 1)} color="bg-amber-500" />
-                        <BarRow label="Rejected" value={reports.courses.rejected} max={Math.max(reports.courses.total, 1)} color="bg-red-400" />
-                    </div>
-                </section>
-            </div>
-
-            {/* ── Second row: Supplier + Reorder + Accident mini-cards ── */}
-            <div className="grid gap-6 sm:grid-cols-2">
-                <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-amber-50">
-                                <Building2 className="h-5 w-5 text-amber-600" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-gray-900">Supplier Network</h3>
-                                <p className="text-xs text-gray-500">Onboarding</p>
-                            </div>
-                        </div>
-                        <Link href="/suppliers/approvals" className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 hover:text-amber-700">
-                            View <ChevronRight className="h-3 w-3" />
-                        </Link>
-                    </div>
-                    <div className="space-y-3">
-                        <BarRow label="Applications" value={reports.suppliers.total} max={Math.max(reports.suppliers.total, 1)} color="bg-amber-500" />
-                        <BarRow label="Approved" value={reports.suppliers.approved} max={Math.max(reports.suppliers.total, 1)} color="bg-green-500" />
-                        <BarRow label="Pending" value={reports.suppliers.pending} max={Math.max(reports.suppliers.total, 1)} color="bg-gray-400" />
-                    </div>
-                </div>
-                <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="p-2 bg-cyan-50">
-                                <ShoppingCart className="h-5 w-5 text-cyan-600" />
-                            </div>
-                            <div>
-                                <h3 className="text-sm font-bold text-gray-900">Refrigerant Reorders</h3>
-                                <p className="text-xs text-gray-500">Supply requests</p>
-                            </div>
-                        </div>
-                        <Link href="/suppliers/reorder" className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-600 hover:text-cyan-700">
-                            View <ChevronRight className="h-3 w-3" />
-                        </Link>
-                    </div>
-                    <div className="space-y-3">
-                        <BarRow label="Total Reorders" value={reports.reorders.total} max={Math.max(reports.reorders.total, 1)} color="bg-cyan-500" />
-                        <BarRow label="Pending Review" value={reports.reorders.pending} max={Math.max(reports.reorders.total, 1)} color="bg-amber-500" />
-                    </div>
-                </div>
-            </div>
+            <section className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+                <table className="w-full text-sm">
+                    <caption className="px-5 py-4 text-left text-base font-bold text-gray-900">Applications and requests</caption>
+                    <thead>
+                        <tr className="border-y border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">
+                            <th scope="col" className="px-5 py-3">Area</th>
+                            {['Total', 'Approved', 'Pending', 'Rejected'].map(h => <th key={h} scope="col" className="px-5 py-3 text-right">{h}</th>)}
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                        <PipelineRow label="Student applications" href="/admin/students" pipeline={reports.students} />
+                        <PipelineRow label="Technician applications" href="/admin/applicants" pipeline={{ ...reports.technicians, total: reports.technicians.totalApps }} />
+                        <PipelineRow label="Trainer, lecturer and contractor applications" href="/admin/applications?lane=professionals" pipeline={reports.otherRoles} />
+                        <PipelineRow label="Supplier applications" href="/admin/applications?lane=suppliers" pipeline={reports.suppliers} />
+                        <PipelineRow label="Courses (pending includes drafts)" href="/learn/approvals" pipeline={reports.courses} />
+                        <PipelineRow label="Refrigerant reorders" href="/suppliers/approvals" pipeline={{ total: reports.reorders.total, pending: reports.reorders.pending }} />
+                    </tbody>
+                </table>
+                <p className="border-t border-gray-100 px-5 py-3 text-sm text-gray-600">
+                    <Link href="/technician-registry" className="font-semibold text-blue-700 hover:underline">Technician registry</Link>
+                    {' '}(all time): {reports.technicians.registered} registered, {reports.technicians.active} active.
+                </p>
+            </section>
 
             </>)}
             {/* ── System-Wide Activity Timeline ── */}
@@ -579,7 +437,7 @@ export default function ReportingPage() {
                                             <p className="text-sm font-semibold text-gray-900 truncate">
                                                 {entry.label}
                                             </p>
-                                            <span className="text-[11px] text-gray-400 whitespace-nowrap">
+                                            <span className="text-xs text-gray-500 whitespace-nowrap">
                                                 {formatRelativeTime(entry.timestamp)}
                                             </span>
                                         </div>
@@ -590,7 +448,7 @@ export default function ReportingPage() {
                                     {entry.href && (
                                         <Link
                                             href={entry.href}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gray-500 bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors shrink-0"
                                         >
                                             <Eye className="h-3 w-3" />
                                             View
@@ -603,8 +461,7 @@ export default function ReportingPage() {
                 </div>
             </section>
 
-            {/* ── Accidents Module ── */}
-            <OccupationalAccidentSection isAdmin={true} />
+            <AccidentSummary />
         </div>
     );
 }
@@ -625,47 +482,22 @@ function formatRelativeTime(dateStr: string): string {
     if (diffMin < 60) return `${diffMin}m ago`;
     if (diffHrs < 24) return `${diffHrs}h ago`;
     if (diffDays < 7) return `${diffDays}d ago`;
-    return new Date(dateStr).toLocaleDateString('en-ZW', { day: 'numeric', month: 'short' });
+    return formatDay(dateStr);
 }
 
-function ReportCard({
-    icon: Icon,
-    label,
-    value,
-    sub,
-    color,
-}: {
-    icon: React.ComponentType<{ className?: string }>;
+function PipelineRow({ label, href, pipeline }: {
     label: string;
-    value: number;
-    sub: string;
-    color: string;
+    href: string;
+    pipeline: { total: number; approved?: number; pending: number; rejected?: number };
 }) {
     return (
-        <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-            <div className="flex items-center gap-3 mb-3">
-                <div className={`p-2 ${color}`}>
-                    <Icon className="h-5 w-5" />
-                </div>
-                <span className="text-sm font-semibold text-gray-500">{label}</span>
-            </div>
-            <p className="text-3xl font-bold text-gray-900">{value}</p>
-            <p className="mt-1 text-xs text-gray-500">{sub}</p>
-        </div>
-    );
-}
-
-function BarRow({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
-    const pct = max > 0 ? Math.round((value / max) * 100) : 0;
-    return (
-        <div>
-            <div className="flex items-center justify-between text-sm mb-1">
-                <span className="text-gray-600">{label}</span>
-                <span className="font-semibold text-gray-900">{value}</span>
-            </div>
-            <div className="h-2 bg-gray-100 overflow-hidden">
-                <div className={`h-full transition-all duration-500 ${color}`} style={{ width: `${pct}%` }} />
-            </div>
-        </div>
+        <tr>
+            <th scope="row" className="px-5 py-3 text-left font-medium">
+                <Link href={href} className="text-blue-700 hover:underline">{label}</Link>
+            </th>
+            {[pipeline.total, pipeline.approved, pipeline.pending, pipeline.rejected].map((value, i) => (
+                <td key={i} className="px-5 py-3 text-right tabular-nums text-gray-900">{value ?? '—'}</td>
+            ))}
+        </tr>
     );
 }

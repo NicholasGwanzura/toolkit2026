@@ -26,6 +26,24 @@
         "Porter la protection respiratoire.",
         "Isoler la zone avant toute intervention."
       ]
+    },
+    {
+      "title": "Fuite de CO2",
+      "refrigerantCode": "R-744",
+      "steps": [
+        "Quitter la zone immediatement et empecher l'acces. Le CO2 est inodore et s'accumule dans les fosses et les locaux bas.",
+        "Ventiler depuis l'exterieur. Ne pas revenir sans mesure de CO2 correcte ou sans appareil respiratoire.",
+        "Ne pas emprisonner du CO2 liquide entre deux vannes fermees. La pression monte vite et peut rompre la tuyauterie."
+      ]
+    },
+    {
+      "title": "Fuite de R-22",
+      "refrigerantCode": "R-22",
+      "steps": [
+        "Quitter la zone et ventiler. Le gaz est plus lourd que l'air et chasse l'oxygene.",
+        "Eteindre les flammes et eloigner les surfaces chaudes. La chaleur produit des vapeurs toxiques.",
+        "Ne pas revenir avant controle de l'air avec un detecteur."
+      ]
     }
   ]
 }

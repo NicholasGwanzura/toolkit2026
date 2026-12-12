@@ -63,7 +63,7 @@ export function StandingPanel({ standing, now }: { standing: MyStanding | undefi
 
   return (
     <section className={CARD} aria-label="Registration and membership">
-      <Header title="Registration and membership" subtitle="Your registry record, membership and certificates" />
+      <Header title="Registration and membership" subtitle="Your registry record and membership" />
       <div className="divide-y divide-[#E7E5E4]">
         {rows.map((row) => (
           <div key={row.label} className="flex items-center justify-between gap-4 px-6 py-4">
@@ -76,7 +76,7 @@ export function StandingPanel({ standing, now }: { standing: MyStanding | undefi
         ))}
         {technician && (
           <div className="flex items-center justify-between gap-4 px-6 py-4">
-            <p className="text-sm font-semibold text-[#1C1917]">Your certificates</p>
+            <Link href="/certifications" className="text-sm font-semibold text-[#1C1917] underline underline-offset-2">Qualifications on your registry record</Link>
             <p className="text-xs text-[#44403C]">
               <span className="font-semibold text-emerald-700">{certSummary.valid} valid</span>
               {certSummary.expiringSoon > 0 && <span className="ml-2 font-semibold text-amber-700">{certSummary.expiringSoon} expiring within 90 days</span>}
@@ -133,7 +133,7 @@ export function GettingStartedChecklist({ items, storageKey }: { items: Checklis
           <li key={item.key}>
             <Link href={item.href} className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-sm text-[#1C1917] border border-blue-100 hover:border-blue-300">
               {item.done ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <Circle className="h-4 w-4 text-gray-400" />}
-              <span className={item.done ? 'line-through text-[#A8A29E]' : ''}>{item.label}</span>
+              <span className={item.done ? 'line-through text-[#57534E]' : ''}>{item.label}</span>
             </Link>
           </li>
         ))}
@@ -221,7 +221,7 @@ export function MyCoursesPanel({ courses, loading }: { courses: LearnerCourse[];
             return (
               <li key={course.id} className="px-6 py-4">
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-[#1C1917] truncate">{course.title}</p>
+                  <Link href={`/learn/${course.id}`} className="text-sm font-semibold text-[#1C1917] truncate hover:underline">{course.title}</Link>
                   <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${EXAM_STYLE[exam.state]}`}>
                     {EXAM_LABEL[exam.state]}
                   </span>

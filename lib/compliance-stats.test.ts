@@ -36,8 +36,18 @@ describe('summarizeReorderTotals', () => {
 
   it('has no natural share when nothing was approved', () => {
     expect(summarizeReorderTotals([], { pendingReviewCount: 0, gwpOf: () => 1, naturalGases: natural })).toEqual({
-      approvedKg: 0, gwpImpactTonnes: 0, naturalSharePct: 0, pendingReviewCount: 0,
+      approvedKg: 0, gwpImpactTonnes: 0, unknownGwp: [], naturalSharePct: 0, pendingReviewCount: 0,
     });
+  });
+
+  it('reports a gas with no known GWP instead of counting it as zero', () => {
+    const result = kpis([
+      { status: 'approved', gasType: 'R-410A', quantityKg: 100 },
+      { status: 'approved', gasType: 'R-999', quantityKg: 55 },
+    ]);
+    expect(result.gwpImpactTonnes).toBe(209);
+    expect(result.unknownGwp).toEqual([{ gas: 'R-999', kg: 55 }]);
+    expect(result.approvedKg).toBe(155);
   });
 
   it('ignores a group whose quantity is not a finite number', () => {

@@ -14,6 +14,7 @@ import { startApplicantVerification } from '@/lib/server/application-flow';
 import { pendingVerificationIds } from '@/lib/server/email-verification';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import type { StudentApplication } from '@/types/index';
+import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
 const SIGNUP_RATE_LIMIT = 5;
 const SIGNUP_RATE_WINDOW_MS = 15 * 60 * 1000;
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Too many applications from this address. Try again later.' }, { status: 429 });
   }
 
-  const body = (await req.json().catch(() => ({}))) as Partial<StudentApplication> & { password?: string };
+  const body = (await req.json().catch(() => ({}))) as Partial<StudentApplication> & { password?: string; province?: string };
 
   const required: Array<keyof StudentApplication> = [
     'firstName', 'lastName', 'email', 'phone', 'polytech',
@@ -92,6 +93,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: `${key} is required` }, { status: 400 });
     }
   }
+
+  const province = ZIMBABWE_PROVINCES.find((p) => p.name === body.province)?.name;
+  if (!province) return NextResponse.json({ error: 'province is required' }, { status: 400 });
 
   if (!isPasswordStrongEnough(body.password ?? '')) {
     return NextResponse.json(
@@ -145,6 +149,7 @@ export async function POST(req: Request) {
       studentIdNumber: String(body.studentIdNumber).trim(),
       enrolmentYear: Number(body.enrolmentYear),
       idDocumentName: body.idDocumentName ?? null,
+      surveyData: { province },
       status: 'submitted',
     })
     .returning();

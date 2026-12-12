@@ -1,0 +1,34 @@
+Category,Metric,Value
+Report,Period,All time
+Students,Total Applications,2
+Students,Approved,0
+Students,Pending Review,2
+Students,Rejected,0
+Technicians,Total Applications,4
+Technicians,Approved,0
+Technicians,Pending,3
+Technicians,Rejected,1
+Technicians,Registered (whole registry),6
+Technicians,Active (whole registry),5
+"Trainers, lecturers and contractors",Total Applications,4
+"Trainers, lecturers and contractors",Approved,0
+"Trainers, lecturers and contractors",Pending,4
+"Trainers, lecturers and contractors",Rejected,0
+Applications: lecturer,Total,1
+Applications: lecturer,Approved,0
+Applications: contractor,Total,1
+Applications: contractor,Approved,0
+Applications: trainer,Total,2
+Applications: trainer,Approved,0
+Courses,Total,3
+Courses,Approved,1
+Courses,Pending / Draft,2
+Courses,Rejected,0
+Suppliers,Total Applications,3
+Suppliers,Approved,1
+Suppliers,Pending,2
+Suppliers,Rejected,0
+Reorders,Total,4
+Reorders,Pending Review,3
+Accidents,Reported,2
+Accidents,Still open,2

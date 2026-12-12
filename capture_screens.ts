@@ -263,6 +263,7 @@ async function publicScreens(browser: Browser, data: Seeded) {
       await shot(page, `${slug}_empty`, `${name}: empty`, R);
       await fill(page);
       for (const box of await page.getByRole('checkbox').all()) if (await box.evaluate((e) => (e as HTMLInputElement).required)) await box.check();
+      for (const box of await page.getByRole('checkbox', { name: /i confirm|i agree|i consent/i }).all()) await box.check();
       await shot(page, `${slug}_filled`, `${name}: filled`, R);
       const passwords = page.locator('input[type="password"]');
       if (await passwords.count() >= 2) {
@@ -280,10 +281,7 @@ async function publicScreens(browser: Browser, data: Seeded) {
 
   await step('Sign in', async () => {
     await go(page, '/login');
-    await shot(page, 'login_empty', 'Sign in: technician tab, empty', R);
-    await page.getByRole('tab', { name: /supplier/i }).click();
-    await shot(page, 'login_supplier_tab', 'Sign in: supplier tab', R);
-    await page.getByRole('tab', { name: /technician/i }).click();
+    await shot(page, 'login_empty', 'Sign in: empty', R);
     await page.locator('#email').fill('nobody@example.test');
     await page.locator('#password').fill('wrong-password');
     await shot(page, 'login_filled', 'Sign in: filled', R);
@@ -450,7 +448,7 @@ async function technicianScreens(browser: Browser, data: Seeded) {
     await shot(page, 'tech_job_planner', 'Field operations: job planner', R);
     await click(page, /new job/i);
     await shot(page, 'new_job_empty', 'New job: empty', R);
-    await fill(page);
+    await fill(page, page.getByRole('dialog'));
     await shot(page, 'new_job_filled', 'New job: filled', R);
   });
   await visit(page, '/jobs', 'tech_jobs_logs', 'Jobs and logs', R, '/field-operations');
@@ -479,7 +477,7 @@ async function technicianScreens(browser: Browser, data: Seeded) {
     await shot(page, 'safety_hazards', 'Safety centre: hazards', R);
   });
 
-  await visit(page, '/health-safety', 'health_safety_library', 'Safety and hazards library', R);
+  await visit(page, '/health-safety', 'health_safety_redirect', 'Health and safety (opens the safety centre)', R, '/safety-center');
   await visit(page, '/safety', 'safety_redirect', 'Safety (opens the safety centre)', R, '/safety-center');
   await visit(page, '/learn', 'tech_learning_hub', 'Learning hub', R);
   await visit(page, `/learn/${data.courseId}`, 'tech_course_passed', 'Course page (exam already passed)', R);
@@ -501,14 +499,14 @@ async function technicianScreens(browser: Browser, data: Seeded) {
     await go(page, '/field-toolkit?tab=register');
     try {
       await ctx.setOffline(true);
-      await page.getByText(/you are currently offline/i).waitFor();
+      await page.getByText(/you are offline/i).first().waitFor();
       await shot(page, 'offline_gas_register', 'Offline: banner on the gas register', R, { fullPage: false });
       // Refrigerant search needs a connection, so fill the form first and lose signal before saving.
       await ctx.setOffline(false);
       await click(page, 'New log entry');
       await fill(page, page.getByRole('dialog'));
       await ctx.setOffline(true);
-      await page.getByText(/you are currently offline/i).waitFor();
+      await page.getByText(/you are offline/i).first().waitFor();
       await shot(page, 'offline_log_filled', 'Offline: gas log entry ready to save', R, { fullPage: false });
       await click(page, 'Save log entry');
       await page.waitForTimeout(1500);
@@ -604,8 +602,8 @@ async function supplierScreens(browser: Browser) {
     await technician.selectOption({ index: 1 });
     await fill(page);
     await shot(page, 'supplier_sale_filled', 'Sale log: filled', R);
-    await submit(page, 'Save Sale Log');
-    await expectText(page, /sale logged for/i);
+    await submit(page, 'Save sale');
+    await expectText(page, /logged for/i);
     await shot(page, 'supplier_sale_success', 'Sale log: saved', R);
   });
 
@@ -630,9 +628,7 @@ async function supplierScreens(browser: Browser) {
     await box.fill('ZIM/TECH/0000/000');
     await click(page, 'Lookup');
     await shot(page, 'verify_buyer_not_found', 'Verify buyer: not found', R);
-    await click(page, 'By QR token');
-    await shot(page, 'verify_buyer_qr', 'Verify buyer: by QR token', R);
-    await click(page, 'By name search');
+    await page.getByRole('tab', { name: 'By name search' }).click();
     await shot(page, 'verify_buyer_by_name', 'Verify buyer: by name', R);
   });
 
@@ -731,19 +727,13 @@ async function adminScreens(browser: Browser, data: Seeded) {
   ]) await visit(page, path, slug, name, R);
   await visit(page, '/admin/technicians', 'admin_technicians_redirect', 'Admin technicians (opens the registry)', R, '/technician-registry');
 
-  await step('Applicant detail tabs', async () => {
-    await go(page, `/admin/applicants/${data.applicationId}`);
-    for (const tab of ['Personal Information', 'Contact & Location', 'Survey Questions & Answers', 'Skills & RAC Sub-sectors', 'Uploaded Documents', 'Membership Information', 'Audit Trail']) {
-      await page.locator('main').getByRole('button', { name: tab, exact: true }).click();
-      await shot(page, `admin_applicant_${tab.split(' ')[0].toLowerCase()}`, `Applicant detail: ${tab}`, R);
-    }
-  });
+  await visit(page, `/admin/applicants/${data.applicationId}`, 'admin_applicant_detail', 'Applicant detail (all sections)', R);
 
   // Exports: capture the screen and keep the file the button produces.
   mkdirSync(`${OUT}/exports`, { recursive: true });
   for (const [path, button, slug, name] of [
     ['/admin/reporting', 'Export CSV', 'export_report_csv', 'Export report as CSV'],
-    ['/admin', 'Export PDF', 'export_compliance_pdf', 'Export compliance report as PDF'],
+    ['/admin', 'Export PDF report', 'export_compliance_pdf', 'Export compliance report as PDF'],
     ['/technician-registry', 'Export PDF Report', 'export_registry_pdf', 'Export registry as PDF'],
     ['/technician-registry/manage', 'Export Registry', 'export_registry_csv', 'Export registry as CSV'],
   ]) {

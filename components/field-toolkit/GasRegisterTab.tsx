@@ -20,6 +20,7 @@ import { searchRefrigerantsOnce, useApprovedSuppliers, useGasLogs, usePlannerJob
 import { useGasLogQueue } from '@/lib/gas-log-queue';
 import { downloadGasLogPdf } from '@/lib/gas-log-pdf';
 import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/RefrigerantAutocomplete';
+import { registryId, searchCommonRefrigerants, findCommonRefrigerant } from '@/lib/common-refrigerants';
 import { Modal } from '@/components/ui/Modal';
 import { JobTypeLabels, type JobType, type Refrigerant, type RefrigerantLog } from '@/types/index';
 import { JOB_TYPE_OPTIONS } from './checklists';
@@ -53,7 +54,7 @@ function Field({ label, htmlFor, hint, children }: { label: string; htmlFor?: st
     <div className="space-y-1.5">
       <label htmlFor={htmlFor} className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">
         {label}
-        {hint && <span className="ml-2 text-[11px] font-medium normal-case tracking-normal text-[#A8A29E]">{hint}</span>}
+        {hint && <span className="ml-2 text-[11px] font-medium normal-case tracking-normal text-[#78716C]">{hint}</span>}
       </label>
       {children}
     </div>
@@ -74,7 +75,7 @@ interface GasRegisterTabProps {
   onPrefillConsumed?: () => void;
 }
 
-type Notice = { kind: 'ok' | 'error'; text: string };
+type Notice = { kind: 'ok' | 'error'; text: string; offlineId?: string };
 
 export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegisterTabProps) {
   const { user } = useAuth();
@@ -122,6 +123,8 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
           refrigerant = (await searchRefrigerantsOnce({ q: prefill.code, pageSize: 1 })).data[0] ?? null;
         } catch (err) {
           console.error('Could not look up the refrigerant:', err);
+          const common = findCommonRefrigerant(prefill.code);
+          if (common) refrigerant = searchCommonRefrigerants(common.code)[0] ?? null;
         }
       }
       if (cancelled) return;
@@ -142,6 +145,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
 
   const chooseJob = (jobId: string) => {
     const job = openJobs.find(item => item.id === jobId);
+    if (job?.clientName) clearError('clientName');
     setForm(prev => ({
       ...prev,
       plannerJobId: jobId,
@@ -189,10 +193,17 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
     });
   }, [history, query, actionFilter, periodStart]);
 
+  const clearError = (key: string) => setErrors(prev => {
+    if (!prev[key]) return prev;
+    const next = { ...prev };
+    delete next[key];
+    return next;
+  });
+
   const validate = () => {
     const next: Record<string, string> = {};
     if (!form.clientName.trim()) next.clientName = 'Enter the client name.';
-    // It must come from the registry list, so the safety class, GWP and ODP are recorded with the log.
+    // It must come from a list, so the safety class, GWP and ODP can be recorded with the log.
     if (!form.refrigerant) next.refrigerant = form.refrigerantType.trim() ? 'That refrigerant is not in the registry list. Search for it and pick it from the list.' : 'Choose the refrigerant from the list.';
     const amount = Number(form.amount);
     if (!form.amount.trim() || !Number.isFinite(amount) || amount <= 0) next.amount = 'Enter a weight greater than zero.';
@@ -215,7 +226,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
       location: form.location.trim(),
       plannerJobId: form.plannerJobId || undefined,
       jobType: form.jobType,
-      refrigerantId: form.refrigerant?.id,
+      refrigerantId: registryId(form.refrigerant),
       refrigerantType: form.refrigerantType,
       amount: Number(form.amount),
       actionType: form.actionType,
@@ -232,6 +243,8 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
     setNotice({
       kind: 'ok',
       text: isOnline ? 'Log saved. Syncing to the central database.' : 'Log saved on this device. It will sync when you are back online.',
+      // The "saved on this device" message stops being true once the queue has been sent.
+      offlineId: isOnline ? undefined : log.id,
     });
   };
 
@@ -272,20 +285,22 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
         <p className="text-xs leading-5 text-[#57534E]">
           <span className="font-semibold text-[#1C1917]">Compliance: </span>
-          The Field Toolkit supports refrigerants compliant with SI 49 of 2023 and the Kigali Amendment. Only R-290, R-744 (CO₂) and R-32 are permitted for new entries.
+          Record the refrigerant actually handled, including older gases recovered or repaired. Use of refrigerants is regulated under SI 49 of 2023 and the Kigali Amendment.
         </p>
       </div>
 
+      {(history.length > 0 || pendingCount > 0 || failedLogs.length > 0) && (
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <StatCard label="Logs on record" value={String(stats.logs)} hint={`${stats.verified} with verified supplier`} />
         <StatCard label="Refrigerant recorded" value={`${stats.kg.toLocaleString()} kg`} hint={`${stats.monthKg.toLocaleString()} kg this month`} tone="sage" />
         <StatCard label="Awaiting sync" value={String(pendingCount)} hint={isOnline ? 'Saved on this device' : 'You are offline'} tone="amber" />
         <StatCard label="Refused by server" value={String(failedLogs.length)} hint={failedLogs.length ? 'Needs attention' : 'Nothing to fix'} tone={failedLogs.length ? 'rose' : 'stone'} />
       </div>
+      )}
 
       <SyncBanner isOnline={isOnline} syncing={syncing} pending={pendingCount} failedCount={failedLogs.length} onRetry={retry} />
 
-      {notice && (
+      {notice && !(notice.offlineId && !queue.some(log => log.id === notice.offlineId)) && (
         <p
           role={notice.kind === 'error' ? 'alert' : 'status'}
           className={`rounded-xl border px-4 py-3 text-sm font-medium ${notice.kind === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}
@@ -325,13 +340,14 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               Recent activity
               {user && <span className="text-sm font-medium text-[#b45309]">for {user.name}</span>}
             </h3>
-            <span className="text-xs font-medium text-[#A8A29E]">{visibleHistory.length} of {history.length} shown</span>
+            <span className="text-xs font-medium text-[#78716C]">{visibleHistory.length} of {history.length} shown</span>
           </div>
 
+          {(history.length > 0 || query || actionFilter !== 'all' || periodFilter !== 'all') && (
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_170px_170px]">
             <label className="relative block">
               <span className="sr-only">Search logs</span>
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
               <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search client, site or refrigerant" className={`${inputClass} pl-9`} />
             </label>
             <label className="block">
@@ -350,13 +366,14 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               </select>
             </label>
           </div>
+          )}
         </div>
 
         {visibleHistory.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <History className="mx-auto h-8 w-8 text-[#D6D3D1]" aria-hidden="true" />
             <p className="mt-3 text-sm font-semibold text-[#57534E]">{history.length === 0 ? 'No logs recorded yet.' : 'No logs match these filters.'}</p>
-            <p className="mt-1 text-sm text-[#A8A29E]">{history.length === 0 ? 'Use “New log entry” to record your first charge or recovery.' : 'Clear the search or pick a different action or period.'}</p>
+            <p className="mt-1 text-sm text-[#78716C]">{history.length === 0 ? 'Use “New log entry” to record your first charge or recovery.' : 'Clear the search or pick a different action or period.'}</p>
           </div>
         ) : (
           <ul className="divide-y divide-[#F1F0EE]">
@@ -370,7 +387,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${actionStyle.chip}`}>{log.actionType}</span>
                       {log.firstCharge && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-blue-700">First-time charge</span>}
                       <SyncChip state={state} />
-                      <span className="text-xs text-[#A8A29E]">
+                      <span className="text-xs text-[#78716C]">
                         {new Date(log.timestamp).toLocaleDateString('en-ZW')} {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
@@ -409,7 +426,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
         size="lg"
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#A8A29E]">{isOnline ? 'Saves to the central database immediately.' : 'Saves on this device and syncs when you are back online.'}</p>
+            <p className="text-xs text-[#78716C]">{isOnline ? 'Saves to the central database immediately.' : 'Saves on this device and syncs when you are back online.'}</p>
             <div className="flex gap-2 sm:justify-end">
               <button type="button" onClick={() => setFormOpen(false)} className="min-h-11 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#FAFAF9]">
                 Cancel
@@ -466,7 +483,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               </select>
             </Field>
             <Field label="Client name" htmlFor="log-client">
-              <input id="log-client" value={form.clientName} onChange={e => setForm({ ...form, clientName: e.target.value })} aria-invalid={Boolean(errors.clientName)} className={inputClass} placeholder="Shoprite Bulawayo" />
+              <input id="log-client" value={form.clientName} onChange={e => { setForm({ ...form, clientName: e.target.value }); clearError('clientName'); }} aria-invalid={Boolean(errors.clientName)} className={inputClass} placeholder="Shoprite Bulawayo" />
               {errors.clientName && <p role="alert" className="text-xs text-rose-700">{errors.clientName}</p>}
             </Field>
             <Field label="Work location" htmlFor="log-location">
@@ -474,9 +491,11 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
             </Field>
             <Field label="Refrigerant">
               <RefrigerantAutocomplete
+                offlineFallback
                 value={form.refrigerant}
                 onSelect={refrigerant => {
                   setForm({ ...form, refrigerant, refrigerantType: refrigerant ? refrigerantLabel(refrigerant) : '' });
+                  if (refrigerant) clearError('refrigerant');
                   setPrefillNotice('');
                 }}
               />
@@ -484,11 +503,11 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               {prefillNotice && <p className="text-xs font-medium text-emerald-700">{prefillNotice}</p>}
             </Field>
             <Field label="Amount (kg)" htmlFor="log-amount">
-              <input id="log-amount" type="number" inputMode="decimal" min="0" step="0.001" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} aria-invalid={Boolean(errors.amount)} className={inputClass} placeholder="0.00" />
+              <input id="log-amount" type="number" inputMode="decimal" min="0" step="0.001" value={form.amount} onChange={e => { setForm({ ...form, amount: e.target.value }); clearError('amount'); }} aria-invalid={Boolean(errors.amount)} className={inputClass} placeholder="0.00" />
               {errors.amount && <p role="alert" className="text-xs text-rose-700">{errors.amount}</p>}
             </Field>
             <Field label="Approved supplier" htmlFor="log-supplier">
-              <select id="log-supplier" value={form.approvedSupplierId} onChange={e => setForm({ ...form, approvedSupplierId: e.target.value })} disabled={suppliersLoading} className={`${inputClass} disabled:bg-[#F5F5F4] disabled:text-[#A8A29E]`}>
+              <select id="log-supplier" value={form.approvedSupplierId} onChange={e => setForm({ ...form, approvedSupplierId: e.target.value })} disabled={suppliersLoading} className={`${inputClass} disabled:bg-[#F5F5F4] disabled:text-[#78716C]`}>
                 <option value="">{suppliersLoading ? 'Loading suppliers…' : 'No approved supplier'}</option>
                 {suppliers.map(supplier => <option key={supplier.id} value={supplier.id}>{supplier.name}</option>)}
               </select>
@@ -517,11 +536,11 @@ function StatCard({ label, value, hint, tone = 'stone' }: { label: string; value
   return (
     <div className="rounded-xl border border-[#E7E5E4] bg-white p-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#A8A29E]">{label}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-[#57534E]">{label}</p>
         <span className={`h-2 w-2 rounded-full ${tones[tone]}`} aria-hidden="true" />
       </div>
       <p className="mt-2 text-xl font-bold text-[#1C1917]">{value}</p>
-      <p className="mt-0.5 text-[11px] text-[#A8A29E]">{hint}</p>
+      <p className="mt-0.5 text-xs text-[#57534E]">{hint}</p>
     </div>
   );
 }

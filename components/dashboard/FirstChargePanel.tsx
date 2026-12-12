@@ -2,6 +2,7 @@
 
 import { Sparkles } from 'lucide-react';
 import { useFirstChargeTotals } from '@/lib/api';
+import { describeUnknownGwp } from '@/lib/gwp-catalogue';
 
 const kg = (value: number) => `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg`;
 
@@ -28,6 +29,11 @@ export function FirstChargePanel() {
             <Figure label="CO2-eq now in service" value={`${data.co2eTonnes.toLocaleString(undefined, { maximumFractionDigits: 1 })} t`} hint="Released if it all leaked" />
             <Figure label="Last 30 days" value={kg(data.last30Days.kg)} hint={`${data.last30Days.count} new system${data.last30Days.count === 1 ? '' : 's'}`} />
           </div>
+          {data.unknownGwp?.length > 0 && (
+            <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              GWP unknown for {describeUnknownGwp(data.unknownGwp)}, so it is not in the CO2-eq figure.
+            </p>
+          )}
           {data.count === 0 ? (
             <p className="text-sm text-gray-500">No first-time charges recorded yet. They appear when a new-system job is completed or a technician logs one.</p>
           ) : (

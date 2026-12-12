@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Search, Loader2, FlaskConical, ChevronDown } from 'lucide-react';
 import { searchRefrigerantsOnce } from '@/lib/api';
+import { searchCommonRefrigerants } from '@/lib/common-refrigerants';
 import type { Refrigerant } from '@/types/index';
 
 const SAFETY_BADGE_STYLES: Record<string, string> = {
@@ -45,17 +46,23 @@ export interface RefrigerantAutocompleteProps {
   /** Search endpoint — defaults to the authenticated catalogue; pass '/api/public/refrigerants'
    * for unauthenticated pages (e.g. supplier signup) since /api/refrigerants requires a session. */
   apiPath?: string;
+  /** Offer the built-in list of common gases when the server cannot be reached. Only for forms that accept a gas without a registry id. */
+  offlineFallback?: boolean;
+  /** What the field is called, for screen readers. */
+  label?: string;
 }
 
 export function RefrigerantAutocomplete({
   value,
   onSelect,
-  placeholder = 'Search refrigerant — name, ASHRAE code, formula, CAS, trade name…',
+  placeholder = 'Search refrigerant, e.g. R-32',
   required,
   disabled,
   className = '',
   accentColor = '#D97706',
   apiPath = '/api/refrigerants',
+  offlineFallback = false,
+  label = 'Refrigerant',
 }: RefrigerantAutocompleteProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -64,6 +71,8 @@ export function RefrigerantAutocomplete({
   const [highlighted, setHighlighted] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const listboxId = useId();
+  const [offlineList, setOfflineList] = useState(false);
   const debouncedQuery = useDebouncedValue(query, 250);
 
   useEffect(() => {
@@ -82,6 +91,20 @@ export function RefrigerantAutocomplete({
     const timer = setTimeout(() => {
       if (cancelled) return;
 
+      const showSaved = () => {
+        setResults(searchCommonRefrigerants(debouncedQuery));
+        setOfflineList(true);
+        setHighlighted(0);
+        setLoading(false);
+        setError(null);
+      };
+
+      if (open && offlineFallback && !navigator.onLine) {
+        showSaved();
+        return;
+      }
+      setOfflineList(false);
+
       if (!open || debouncedQuery.trim().length < 2) {
         setResults([]);
         return;
@@ -97,7 +120,9 @@ export function RefrigerantAutocomplete({
           }
         })
         .catch(() => {
-          if (!cancelled) setError('Search failed. Try again.');
+          if (cancelled) return;
+          if (offlineFallback) showSaved();
+          else setError('Search failed. Try again.');
         })
         .finally(() => {
           if (!cancelled) setLoading(false);
@@ -108,7 +133,7 @@ export function RefrigerantAutocomplete({
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [debouncedQuery, open, apiPath]);
+  }, [debouncedQuery, open, apiPath, offlineFallback]);
 
   const grouped = useMemo(() => {
     const groups = new Map<string, Refrigerant[]>();
@@ -147,6 +172,10 @@ export function RefrigerantAutocomplete({
       const picked = flatResults[highlighted];
       if (picked) handleSelect(picked);
     } else if (event.key === 'Escape') {
+      // Close only the list, not the dialog around it.
+      event.preventDefault();
+      event.stopPropagation();
+      event.nativeEvent.stopImmediatePropagation();
       setOpen(false);
     }
   };
@@ -158,8 +187,11 @@ export function RefrigerantAutocomplete({
           type="button"
           disabled={disabled}
           onClick={() => {
-            if (!disabled) setOpen(true);
+            if (disabled) return;
+            onSelect(null);
+            setOpen(true);
           }}
+          aria-label={`${label}: ${refrigerantLabel(value)}. Change`}
           className="rounded-lg flex w-full items-center justify-between gap-2 border border-gray-200 bg-white px-3 py-2.5 text-left text-sm outline-none transition focus:border-blue-300 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -181,7 +213,8 @@ export function RefrigerantAutocomplete({
             type="text"
             role="combobox"
             aria-expanded={open}
-            aria-controls="refrigerant-autocomplete-listbox"
+            aria-controls={listboxId}
+            aria-label={label}
             aria-autocomplete="list"
             value={query}
             required={required}
@@ -200,7 +233,7 @@ export function RefrigerantAutocomplete({
 
       {open && !value && (
         <div
-          id="refrigerant-autocomplete-listbox"
+          id={listboxId}
           role="listbox"
           className="absolute z-30 mt-1 max-h-80 w-full overflow-y-auto border border-gray-200 bg-white shadow-lg"
         >
@@ -210,10 +243,11 @@ export function RefrigerantAutocomplete({
             </div>
           )}
           {!loading && error && <div className="px-4 py-3 text-sm text-red-600">{error}</div>}
-          {!loading && !error && debouncedQuery.trim().length < 2 && (
+          {offlineList && <div className="px-4 py-2 text-xs font-medium text-amber-800 bg-amber-50">No connection to the registry. Showing common refrigerants saved on this device.</div>}
+          {!loading && !error && !offlineList && debouncedQuery.trim().length < 2 && (
             <div className="px-4 py-3 text-sm text-gray-400">Type at least 2 characters to search.</div>
           )}
-          {!loading && !error && debouncedQuery.trim().length >= 2 && flatResults.length === 0 && (
+          {!loading && !error && (offlineList || debouncedQuery.trim().length >= 2) && flatResults.length === 0 && (
             <div className="px-4 py-3 text-sm text-gray-400">No refrigerants matched &ldquo;{debouncedQuery}&rdquo;.</div>
           )}
           {!loading &&

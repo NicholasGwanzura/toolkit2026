@@ -10,6 +10,8 @@ import { useTechnician, uploadTechnicianPhoto, useTechnicianCertificationDocumen
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { SITE_URL } from '@/lib/site-url';
+import { certificateBlockedReason } from '@/lib/certificate-eligibility';
+import { useConfirm } from '@/components/admin/useConfirm';
 import type { Technician } from '@/types/index';
 
 const HEVACRAZ_LOGO_PATH = '/logos/hevacraz-logo.jpeg';
@@ -156,6 +158,7 @@ export default function TechnicianDetailsPage() {
   const router = useRouter();
   const { success, info, error: toastError } = useToast();
   const { user: session } = useAuth();
+  const { confirm, dialog } = useConfirm();
   const qrCanvasRef = useRef<HTMLCanvasElement>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const [generatingCertificate, setGeneratingCertificate] = useState(false);
@@ -268,12 +271,16 @@ export default function TechnicianDetailsPage() {
     }).format(date);
   };
 
+  const certificateBlocked = certificateBlockedReason(technician);
+
   return (
     <div className="space-y-6">
+      {dialog}
       {/* Header */}
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.push('/technician-registry')}
+          aria-label="Back to the registry"
           className="p-2 hover:bg-gray-100 transition-colors"
         >
           <ArrowLeft className="h-5 w-5 text-gray-600" />
@@ -515,8 +522,14 @@ export default function TechnicianDetailsPage() {
           <div className="bg-blue-50 border border-blue-200 p-6">
             <h3 className="text-lg font-semibold text-blue-900 mb-4">Quick Actions</h3>
             <div className="space-y-3">
+              {certificateBlocked && (
+                <p id="certificate-blocked" role="note" className="border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  {certificateBlocked}
+                </p>
+              )}
               <button
-                disabled={generatingCertificate}
+                disabled={generatingCertificate || Boolean(certificateBlocked)}
+                aria-describedby={certificateBlocked ? 'certificate-blocked' : undefined}
                 onClick={async () => {
                   setGeneratingCertificate(true);
                   try {
@@ -533,9 +546,15 @@ export default function TechnicianDetailsPage() {
                 Generate National Certificate
               </button>
               <button
-                disabled={sendingCertificate || !technician.email}
+                disabled={sendingCertificate || !technician.email || Boolean(certificateBlocked)}
                 title={technician.email ? undefined : 'This technician has no email on file'}
+                aria-describedby={certificateBlocked ? 'certificate-blocked' : undefined}
                 onClick={async () => {
+                  if (!(await confirm({
+                    title: `Email a certificate to ${technician.name}?`,
+                    description: `The national certificate will be sent to ${technician.email}. It cannot be recalled.`,
+                    confirmLabel: 'Send certificate',
+                  }))) return;
                   setSendingCertificate(true);
                   try {
                     const { doc, certificateNumber } = await buildCertificateDoc(technician, qrCanvasRef.current);
@@ -689,7 +708,7 @@ export default function TechnicianDetailsPage() {
                 className="w-full px-4 py-2 bg-white text-blue-600 border border-blue-300 hover:bg-blue-50 transition-colors disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-2"
               >
                 {generatingIdCard && <Loader2 className="h-4 w-4 animate-spin" />}
-                Send Digital ID Card
+                Download ID card
               </button>
             </div>
           </div>

@@ -114,6 +114,9 @@ export interface SupplierReorder {
     hevacrazReviewedAt?: string;
     nouReviewerId?: string;
     nouReviewedAt?: string;
+    /** Reviewer names, sent to reviewers only. */
+    hevacrazReviewerName?: string;
+    nouReviewerName?: string;
     rejectionReason?: string;
     rejectedBy?: 'hevacraz' | 'nou';
     createdAt: string;

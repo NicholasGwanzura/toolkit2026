@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { gasUsageLogs } from '@/db/schema/index';
+import { gasUsageLogs, supplierReorders } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
-import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
-import { emissionsAvoidedTonnes, totalKg, type RecoveryRow } from '@/lib/recovery-emissions';
+import { loadGwpLookup } from '@/lib/server/gwp-catalogue';
+import { emissionsAvoidedTonnes, totalKg, unknownGwpGases, withCatalogueGwp, type RecoveryRow } from '@/lib/recovery-emissions';
 
-/** Refrigerant technicians have recovered in the field (all time), worked out from their logs. */
+/**
+ * Recovered refrigerant, all time: what technicians logged in the field, plus the emissions avoided
+ * by that and by approved supplier recovery returns.
+ */
 export async function GET(req: Request) {
   try {
     await requireRole(req, ['org_admin', 'nou_officer']);
@@ -24,14 +27,23 @@ export async function GET(req: Request) {
     .where(eq(gasUsageLogs.actionType, 'Recovery'))
     .groupBy(gasUsageLogs.refrigerantType);
 
-  const recovery: RecoveryRow[] = rows.map((row) => ({
+  const returns = await db
+    .select({ refrigerant: supplierReorders.gasType, kg: sql<string>`coalesce(sum(${supplierReorders.quantityKg}), 0)` })
+    .from(supplierReorders)
+    .where(and(eq(supplierReorders.status, 'approved'), eq(supplierReorders.reorderType, 'recovery')))
+    .groupBy(supplierReorders.gasType);
+
+  const lookup = await loadGwpLookup();
+  const recovery: RecoveryRow[] = withCatalogueGwp(rows.map((row) => ({
     refrigerant: row.refrigerant,
     kg: Number(row.kg),
     gwp: row.gwp === null ? null : Number(row.gwp),
-  }));
+  })), lookup);
+  const all: RecoveryRow[] = [...recovery, ...returns.map((row) => ({ refrigerant: row.refrigerant, kg: Number(row.kg), gwp: lookup(row.refrigerant) ?? null }))];
 
   return NextResponse.json({
     fieldRecoveredKg: totalKg(recovery),
-    fieldEmissionsAvoidedTonnes: emissionsAvoidedTonnes(recovery, (name) => REFRIGERANT_REFERENCE[name]?.gwp),
+    emissionsAvoidedTonnes: emissionsAvoidedTonnes(all, lookup),
+    unknownGwp: unknownGwpGases(all, lookup),
   });
 }

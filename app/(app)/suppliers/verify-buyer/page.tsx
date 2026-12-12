@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { verifyTechnician, type VerifyTechnicianResult } from '@/lib/api';
 import type { VerificationMethod } from '@/lib/platformStore';
+import { refusalReason } from '@/lib/buyer-verification';
 import type { Technician } from '@/types/index';
 
-type LookupTab = 'reg_number' | 'qr' | 'name';
+type LookupTab = 'reg_number' | 'name';
 
 function ResultPanel({ data }: { data: VerifyTechnicianResult }) {
     const { technician: tech, result } = data;
@@ -15,12 +16,12 @@ function ResultPanel({ data }: { data: VerifyTechnicianResult }) {
     return (
         <div className="mt-6 space-y-4">
             {isClear ? (
-                <div className="rounded-lg border border-emerald-300 bg-emerald-600 px-5 py-4 text-base font-bold text-white">
-                    Registered Sale authorized
+                <div role="status" className="rounded-lg border border-emerald-300 bg-emerald-700 px-5 py-4 text-base font-bold text-white">
+                    Registered and active. Sale authorised{tech ? ` for ${tech.name} (${tech.registrationNumber})` : ''}.
                 </div>
             ) : (
-                <div className="rounded-lg border border-rose-300 bg-rose-600 px-5 py-4 text-base font-bold text-white">
-                    DO NOT SELL {result === 'not_found' ? 'Technician not found' : result === 'expired' ? 'Registration expired' : 'Registration revoked'}
+                <div role="alert" className="rounded-lg border border-rose-300 bg-rose-600 px-5 py-4 text-base font-bold text-white">
+                    DO NOT SELL. {refusalReason(result, tech?.status)}
                 </div>
             )}
 
@@ -29,7 +30,7 @@ function ResultPanel({ data }: { data: VerifyTechnicianResult }) {
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 text-sm">
                         <InfoRow label="Name" value={tech.name} />
                         <InfoRow label="Registration no." value={tech.registrationNumber} />
-                        <InfoRow label="Region / Province" value={`${tech.region} ${tech.province}`} />
+                        <InfoRow label="Region / Province" value={[...new Set([tech.region, tech.province].filter(Boolean))].join(' / ')} />
                         <InfoRow label="Registration status" value={tech.status} />
                         <InfoRow label="Registered" value={tech.registrationDate} />
                         <InfoRow label="Expiry" value={tech.expiryDate} />
@@ -90,10 +91,11 @@ export default function VerifyBuyerPage() {
 
     const [activeTab, setActiveTab] = useState<LookupTab>('reg_number');
     const [regInput, setRegInput] = useState('');
-    const [qrInput, setQrInput] = useState('');
     const [nameInput, setNameInput] = useState('');
     const [result, setResult] = useState<VerifyTechnicianResult | null>(null);
     const [nameResults, setNameResults] = useState<Technician[]>([]);
+    // The term of the last search that finished, so "no matches" never shows while someone is typing.
+    const [searchedTerm, setSearchedTerm] = useState('');
     const [looking, setLooking] = useState(false);
     const [lookupError, setLookupError] = useState('');
 
@@ -113,12 +115,13 @@ export default function VerifyBuyerPage() {
         );
     }
 
-    async function doVerify(method: VerificationMethod, query: string) {
+    async function doVerify(method: VerificationMethod, query: string, technicianId?: string) {
+        if (!query) return;
         setLooking(true);
         setLookupError('');
         setResult(null);
         try {
-            const res = await verifyTechnician({ method, query });
+            const res = await verifyTechnician({ method, query, technicianId });
             setResult(res);
         } catch (err) {
             setLookupError((err as Error).message);
@@ -134,6 +137,8 @@ export default function VerifyBuyerPage() {
         }
         setLooking(true);
         setLookupError('');
+        setSearchedTerm('');
+        setResult(null);
         try {
             const res = await fetch(`/api/technicians?q=${encodeURIComponent(nameInput.trim())}`, {
                 credentials: 'include',
@@ -141,7 +146,7 @@ export default function VerifyBuyerPage() {
             if (!res.ok) throw new Error(`Search failed: ${res.status}`);
             const data = await res.json() as Technician[];
             setNameResults(data);
-            setResult(null);
+            setSearchedTerm(nameInput.trim());
         } catch (err) {
             setLookupError((err as Error).message);
         } finally {
@@ -151,12 +156,12 @@ export default function VerifyBuyerPage() {
 
     async function selectFromNameResults(tech: Technician) {
         setNameResults([]);
-        await doVerify('name', tech.name);
+        setSearchedTerm('');
+        await doVerify('name', tech.name, tech.id);
     }
 
     const TABS: { id: LookupTab; label: string }[] = [
         { id: 'reg_number', label: 'By registration number' },
-        { id: 'qr', label: 'By QR token' },
         { id: 'name', label: 'By name search' },
     ];
 
@@ -167,19 +172,24 @@ export default function VerifyBuyerPage() {
                     <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Vendor workspace</p>
                     <h1 className="text-2xl font-bold text-gray-900">Verify Technician Before Sale</h1>
                     <p className="max-w-2xl text-sm leading-6 text-gray-600">
-                        Look up a technician by their registration number, QR code token, or name. Each lookup is logged for audit purposes.
+                        Look up a technician by their registration number or name. Each lookup is logged for audit purposes.
                     </p>
                 </div>
             </div>
 
             <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex border-b border-gray-200">
+                <div role="tablist" aria-label="How to look up the buyer" className="flex border-b border-gray-200">
                     {TABS.map(tab => (
                         <button
                             key={tab.id}
                             type="button"
+                            role="tab"
+                            id={`tab-${tab.id}`}
+                            aria-selected={activeTab === tab.id}
+                            aria-controls="lookup-panel"
                             onClick={() => {
                                 setActiveTab(tab.id);
+                                setSearchedTerm('');
                                 setResult(null);
                                 setNameResults([]);
                                 setLookupError('');
@@ -195,15 +205,16 @@ export default function VerifyBuyerPage() {
                     ))}
                 </div>
 
-                <div className="mt-6">
+                <div id="lookup-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="mt-6">
                     {activeTab === 'reg_number' && (
                         <div className="flex gap-3">
                             <input
                                 type="text"
+                                aria-label="Registration number"
                                 value={regInput}
                                 onChange={e => setRegInput(e.target.value)}
                                 onKeyDown={e => e.key === 'Enter' && doVerify('reg_number', regInput.trim())}
-                                placeholder="e.g. TEC-2024-001"
+                                placeholder="e.g. ZIM/TECH/2026/001"
                                 className="flex-1 border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                             />
                             <button
@@ -217,39 +228,16 @@ export default function VerifyBuyerPage() {
                         </div>
                     )}
 
-                    {activeTab === 'qr' && (
-                        <div className="space-y-3">
-                            <p className="text-sm text-gray-500">
-                                Paste the QR code token string below.
-                            </p>
-                            <div className="flex gap-3">
-                                <textarea
-                                    value={qrInput}
-                                    onChange={e => setQrInput(e.target.value)}
-                                    rows={3}
-                                    placeholder="Paste QR token here..."
-                                    className="flex-1 border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none"
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => doVerify('qr', qrInput.trim())}
-                                    disabled={looking || !qrInput.trim()}
-                                    className="self-start bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50"
-                                >
-                                    {looking ? 'Looking up...' : 'Lookup'}
-                                </button>
-                            </div>
-                        </div>
-                    )}
-
                     {activeTab === 'name' && (
                         <div className="space-y-4">
                             <div className="flex gap-3">
                                 <input
                                     type="text"
+                                    aria-label="Technician name or registration number"
                                     value={nameInput}
                                     onChange={e => {
                                         setNameInput(e.target.value);
+                                        setSearchedTerm('');
                                         if (!e.target.value.trim()) setNameResults([]);
                                     }}
                                     onKeyDown={e => e.key === 'Enter' && handleNameSearch()}
@@ -291,14 +279,18 @@ export default function VerifyBuyerPage() {
                                 </div>
                             )}
 
-                            {nameInput.trim() && nameResults.length === 0 && !result && !looking && (
-                                <p className="text-sm text-gray-500">No matches. Try a broader term or check for spelling.</p>
-                            )}
+                            <p role="status" className="text-sm text-gray-500">
+                                {searchedTerm && !looking
+                                    ? nameResults.length === 0
+                                        ? `No matches for "${searchedTerm}". Try a broader term or check the spelling.`
+                                        : `${nameResults.length} match${nameResults.length === 1 ? '' : 'es'}. Select the buyer to check their registration.`
+                                    : ''}
+                            </p>
                         </div>
                     )}
 
                     {lookupError && (
-                        <div className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                        <div role="alert" className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                             {lookupError}
                         </div>
                     )}

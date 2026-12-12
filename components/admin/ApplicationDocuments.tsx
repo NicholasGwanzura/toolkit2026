@@ -26,11 +26,13 @@ function formatSize(bytes: number) {
 export function ApplicationDocuments({
   entityType,
   entityId,
+  defaultOpen = false,
 }: {
   entityType: 'technician_application' | 'student_application' | 'supplier_application' | 'registration_application';
   entityId: string;
+  defaultOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const { data, error } = useSWR(
     open ? `/api/admin/application-documents?entityType=${entityType}&entityId=${entityId}` : null,
     fetcher,

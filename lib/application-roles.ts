@@ -34,7 +34,7 @@ export const APPLICANT_ROLES: Record<ApplicantRole, ApplicantRoleInfo> = {
     reviewTime: 'about 5 working days',
     afterApproval: [
       'Appear in the national technician registry with a verifiable credential',
-      'Plan jobs, log refrigerant use and request Certificates of Compliance',
+      'Plan jobs, log refrigerant use and request Certificates of Conformity',
       'Take courses and track your certifications and renewals',
     ],
   },
@@ -67,15 +67,15 @@ export const APPLICANT_ROLES: Record<ApplicantRole, ApplicantRoleInfo> = {
     reviewTime: 'about 5 working days',
     afterApproval: [
       'Plan jobs, log installations and refrigerant use',
-      'Request Certificates of Compliance for completed work',
+      'Request Certificates of Conformity for completed work',
       'Verify technician certificates before you hire',
     ],
   },
   supplier: {
     label: 'Supplier',
     withArticle: 'a supplier',
-    reviewFocus: 'your company, licence and refrigerant details',
-    reviewTime: 'up to 10 working days (HEVACRAZ and NOU both review)',
+    reviewFocus: 'your company, licence and refrigerant details (HEVACRAZ and NOU both review)',
+    reviewTime: 'up to 10 working days',
     afterApproval: [
       'Verify buyers before a sale',
       'Submit refrigerant reorders for two-step approval',

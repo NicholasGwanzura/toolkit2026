@@ -9,8 +9,10 @@ export const STATUS_TRANSITIONS: Record<PlannerJobStatus, PlannerJobStatus[]> = 
     cancelled: [],
 };
 
+const FLAMMABLE_CLASSES = ['A2L', 'A2', 'A3', 'B2L', 'B2', 'B3'];
+
 export function isFlammableClass(refrigerantClass: RefrigerantSafetyClass | string): boolean {
-    return refrigerantClass === 'A2L' || refrigerantClass === 'A3';
+    return FLAMMABLE_CLASSES.includes(refrigerantClass);
 }
 
 export function applicableItems(

@@ -93,7 +93,7 @@ export async function POST(req: Request) {
       clientName: linkedInstallation!.clientName,
       location: linkedInstallation!.location!,
       equipmentType: linkedInstallation!.jobType,
-      serialNumber: null,
+      serialNumber: typeof body.serialNumber === 'string' ? body.serialNumber.trim().slice(0, 100) || null : null,
       installationDate: linkedInstallation!.installationDate.toISOString().slice(0, 10),
       details: linkedInstallation!.jobDetails,
       checklistSnapshot: linkedInstallation!.checklistSnapshot,

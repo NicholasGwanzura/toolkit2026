@@ -357,6 +357,8 @@ export interface VerifyTechnicianResult {
 export async function verifyTechnician(body: {
   method: VerificationMethod;
   query: string;
+  /** Required for a name check: the exact record picked from the search results. */
+  technicianId?: string;
 }): Promise<VerifyTechnicianResult> {
   const result = await post<VerifyTechnicianResult>('/api/technician-verifications', body);
   await mutate('/api/technician-verifications');
@@ -643,11 +645,16 @@ export async function createLedgerEntry(body: Omit<SupplierLedgerEntry, 'id'>): 
   return result;
 }
 
+export async function markLedgerEntryFiled(id: string): Promise<void> {
+  await patch(`/api/supplier-ledger/${id}`, { reportedToNou: true });
+  await mutate('/api/supplier-ledger');
+}
+
 // ---------------------------------------------------------------------------
 // Student applications (public submit + admin review)
 // ---------------------------------------------------------------------------
 
-export type StudentApplicationInput = Omit<StudentApplication, 'id' | 'status' | 'submittedAt' | 'reviewedAt' | 'reviewedBy' | 'reviewNote'> & { password: string };
+export type StudentApplicationInput = Omit<StudentApplication, 'id' | 'status' | 'submittedAt' | 'reviewedAt' | 'reviewedBy' | 'reviewNote'> & { password: string; province: string };
 
 export interface ApplicationPageQuery {
   /** open (submitted + under review), submitted, under-review, approved, rejected or all. */
@@ -688,7 +695,7 @@ export async function createStudentApplication(body: StudentApplicationInput): P
   return result;
 }
 
-export type AdminCreateStudentInput = Omit<StudentApplication, 'id' | 'status' | 'submittedAt' | 'reviewedAt' | 'reviewedBy' | 'reviewNote'>;
+export type AdminCreateStudentInput = Omit<StudentApplication, 'id' | 'status' | 'submittedAt' | 'reviewedAt' | 'reviewedBy' | 'reviewNote'> & { province: string };
 
 export async function adminCreateStudent(body: AdminCreateStudentInput): Promise<{ id: string; status: string }> {
   const result = await post<{ id: string; status: string }>('/api/student-applications/admin-create', body);
@@ -738,13 +745,17 @@ export type RegistrationApplicationInput = {
 
 export interface RecoveryTotals {
   fieldRecoveredKg: number;
-  fieldEmissionsAvoidedTonnes: number;
+  /** Field recovery and approved supplier returns together. */
+  emissionsAvoidedTonnes: number;
+  /** Gas left out of the tonnes figure because no GWP is known for it. */
+  unknownGwp: Array<{ gas: string; kg: number }>;
 }
 
 export interface FirstChargeTotals {
   count: number;
   kg: number;
   co2eTonnes: number;
+  unknownGwp: Array<{ gas: string; kg: number }>;
   last30Days: { count: number; kg: number };
   byRefrigerant: Array<{ refrigerant: string; kg: number; count: number }>;
   recent: Array<{ id: string; timestamp: string; technicianName: string; clientName: string; location: string; refrigerantType: string; amount: number }>;
@@ -979,7 +990,8 @@ export function useGasUsage(from?: string, to?: string, enabled = true) {
 /** Save gas usage logs to the DB */
 export async function createGasLogs(logs: RefrigerantLog[]): Promise<RefrigerantLog[]> {
   const result = await post<RefrigerantLog[]>('/api/gas-logs', { logs });
-  await mutate('/api/gas-logs');
+  // Every list of gas logs, whatever its date range or limit.
+  await mutate((key) => typeof key === 'string' && key.startsWith('/api/gas-logs'));
   await mutate((key) => typeof key === 'string' && key.startsWith('/api/jobs/gas-usage'));
   return result;
 }
@@ -1223,6 +1235,12 @@ export async function revokeInvite(id: string): Promise<Invite> {
   return result;
 }
 
+export async function resendInvite(id: string): Promise<{ invite: Invite; inviteUrl: string; emailSent: boolean }> {
+  const result = await post<{ invite: Invite; inviteUrl: string; emailSent: boolean }>(`/api/admin/invites/${id}/resend`);
+  await mutate('/api/admin/invites');
+  return result;
+}
+
 export async function resendSupplierInvite(id: string): Promise<{ invite: Invite; inviteUrl: string; emailSent: boolean }> {
   const result = await post<{ invite: Invite; inviteUrl: string; emailSent: boolean }>(`/api/supplier-applications/admin-create/${id}/resend`);
   await mutate('/api/admin/invites');
@@ -1365,7 +1383,7 @@ export async function createInstallation(
 
 export async function updateInstallation(
   id: string,
-  body: Partial<Pick<Installation, 'status' | 'cocRequested' | 'cocApproved' | 'cocApprovalDate'>>,
+  body: Partial<Pick<Installation, 'status' | 'cocRequested' | 'cocApproved' | 'cocApprovalDate' | 'checklistSnapshot'>>,
 ): Promise<Installation> {
   const result = await patch<Installation>(`/api/installations/${id}`, body);
   await mutate('/api/installations');
@@ -1438,9 +1456,9 @@ export function useMemberships(params: { province?: string; status?: string; q?:
   return useSWR<Membership[]>(`/api/memberships${query ? `?${query}` : ''}`, fetcher);
 }
 
-export async function createMembership(body: { technicianId: string; membershipType?: string }): Promise<Membership> {
+export async function createMembership(body: { technicianId: string; membershipType?: string; activateTechnician?: boolean }): Promise<Membership> {
   const result = await post<Membership>('/api/memberships', body);
-  await mutate((key) => typeof key === 'string' && key.startsWith('/api/memberships'));
+  await mutate((key) => typeof key === 'string' && (key.startsWith('/api/memberships') || (Boolean(body.activateTechnician) && key.startsWith('/api/technicians'))));
   return result;
 }
 

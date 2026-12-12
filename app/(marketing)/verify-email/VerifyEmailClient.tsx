@@ -74,7 +74,7 @@ export function VerifyEmailClient() {
             <p className="mt-3 text-sm leading-6 text-gray-600">
               {view.already
                 ? 'Your application is with our reviewers. We will email you the decision.'
-                : `Thank you. Your application is now in the review queue${info ? `, usually reviewed within ${info.reviewTime}` : ''}. We will email you the decision, and we have sent you a message confirming we received it.`}
+                : `Thank you. Your application is now in the review queue${info ? `. Review usually takes ${info.reviewTime}` : ''}. We will email you the decision, and we have sent you a message confirming we received it.`}
             </p>
             <ApplicationDocumentsPanel token={token} />
             <Link href="/" className="mt-6 inline-flex items-center justify-center bg-[#1C1917] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#2C2420]">
@@ -85,7 +85,7 @@ export function VerifyEmailClient() {
 
         {view.kind === 'problem' && (
           <>
-            <MailWarning className="mx-auto h-10 w-10 text-[#D97706]" />
+            <MailWarning className="mx-auto h-10 w-10 text-[#B45309]" />
             <h1 className="mt-4 text-xl font-bold text-[#1C1917]">
               {view.expired ? 'This link has expired' : 'We could not use this link'}
             </h1>
@@ -98,8 +98,11 @@ export function VerifyEmailClient() {
               </p>
             ) : (
               <form onSubmit={handleResend} className="mt-5 space-y-3">
+                <label htmlFor="resend-email" className="block text-left text-sm font-medium text-[#1C1917]">Email you applied with</label>
                 <input
+                  id="resend-email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -109,11 +112,11 @@ export function VerifyEmailClient() {
                 <button
                   type="submit"
                   disabled={resend === 'sending'}
-                  className="w-full bg-[#D97706] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+                  className="w-full bg-[#B45309] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
                 >
                   {resend === 'sending' ? 'Sending…' : 'Send me a new link'}
                 </button>
-                {resend === 'failed' && <p className="text-sm text-rose-600">Could not send it. Please try again shortly.</p>}
+                {resend === 'failed' && <p role="alert" className="text-sm text-rose-700">Could not send it. Please try again shortly.</p>}
               </form>
             )}
           </>

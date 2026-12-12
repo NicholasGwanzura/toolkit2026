@@ -5,8 +5,11 @@ import { useState } from 'react';
 import { GraduationCap, ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { createStudentApplication } from '@/lib/api';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
+import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { ApplicationSubmittedNotice } from '@/components/marketing/ApplicationSubmittedNotice';
 import { SignupClosedNotice } from '@/components/marketing/SignupClosedNotice';
+import { ConsentCheckbox, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
+import { confirmPasswordError, emailError, passwordError, required } from '@/lib/form-validation';
 import type { StudentApplication } from '@/types/index';
 
 const POLYTECHS = [
@@ -46,6 +49,7 @@ function JoinStudentForm() {
     email: '',
     phone: '',
     polytech: '',
+    province: '',
     studentId: '',
     fieldOfStudy: '',
     enrolmentYear: new Date().getFullYear(),
@@ -54,17 +58,28 @@ function JoinStudentForm() {
     agree: false,
   });
 
+  const maxEnrolmentYear = new Date().getFullYear() + 1;
+  const fields = useFieldErrors({
+    firstName: required(form.firstName, 'Enter your first name.'),
+    lastName: required(form.lastName, 'Enter your last name.'),
+    email: emailError(form.email),
+    phone: required(form.phone, 'Enter your mobile number.'),
+    password: passwordError(form.password),
+    confirmPassword: confirmPasswordError(form.password, form.confirmPassword),
+    polytech: required(form.polytech, 'Choose your Polytechnic.'),
+    province: required(form.province, 'Choose your province.'),
+    fieldOfStudy: required(form.fieldOfStudy, 'Choose your field of study.'),
+    studentId: required(form.studentId, 'Enter your student ID number.'),
+    enrolmentYear:
+      form.enrolmentYear >= 2020 && form.enrolmentYear <= maxEnrolmentYear
+        ? undefined
+        : `Enter a year from 2020 to ${maxEnrolmentYear}.`,
+    agree: form.agree ? undefined : 'Tick this box to submit your application.',
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.agree || submitting) return;
-    if (form.password.length < 8) {
-      setError('Password must be at least 8 characters');
-      return;
-    }
-    if (form.password !== form.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
+    if (submitting || !fields.check()) return;
 
     setSubmitting(true);
     setError(null);
@@ -76,6 +91,7 @@ function JoinStudentForm() {
         password: form.password,
         phone: form.phone.trim(),
         polytech: form.polytech,
+        province: form.province,
         fieldOfStudy: form.fieldOfStudy,
         studentIdNumber: form.studentId.trim(),
         enrolmentYear: Number(form.enrolmentYear),
@@ -141,103 +157,80 @@ function JoinStudentForm() {
                 accentTint="rgba(90,125,90,0.12)"
               />
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
+                <RequiredNote />
                 <fieldset className="space-y-5">
                   <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
                     Your details
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="firstName" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        First name
-                      </label>
+                    <FormField id="firstName" label="First name" required error={fields.errorFor('firstName')}>
                       <input
-                        id="firstName"
+                        autoComplete="given-name"
                         type="text"
-                        required
                         value={form.firstName}
                         onChange={(e) => update('firstName', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="lastName" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Last name
-                      </label>
+                    </FormField>
+                    <FormField id="lastName" label="Last name" required error={fields.errorFor('lastName')}>
                       <input
-                        id="lastName"
+                        autoComplete="family-name"
                         type="text"
-                        required
                         value={form.lastName}
                         onChange={(e) => update('lastName', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
+                    </FormField>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Email
-                      </label>
+                    <FormField id="email" label="Email" required error={fields.errorFor('email')}>
                       <input
-                        id="email"
+                        autoComplete="email"
                         type="email"
-                        required
                         value={form.email}
                         onChange={(e) => update('email', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="phone" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Mobile
-                      </label>
+                    </FormField>
+                    <FormField id="phone" label="Mobile" required error={fields.errorFor('phone')}>
                       <input
-                        id="phone"
+                        autoComplete="tel"
                         type="tel"
-                        required
                         placeholder="+263..."
                         value={form.phone}
                         onChange={(e) => update('phone', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
+                    </FormField>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="password" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Password
-                      </label>
+                    <FormField id="password" label="Password" required error={fields.errorFor('password')}>
                       <input
-                        id="password"
+                        autoComplete="new-password"
                         type="password"
-                        required
                         minLength={8}
                         value={form.password}
                         onChange={(e) => update('password', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="confirmPassword" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Confirm password
-                      </label>
+                    </FormField>
+                    <FormField id="confirmPassword" label="Confirm password" required error={fields.errorFor('confirmPassword')}>
                       <input
-                        id="confirmPassword"
+                        autoComplete="new-password"
                         type="password"
-                        required
                         minLength={8}
                         value={form.confirmPassword}
                         onChange={(e) => update('confirmPassword', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
+                    </FormField>
                   </div>
                   <p className="text-xs text-gray-500">
                     This will be your sign-in password once your application is approved. Minimum 8 characters.
@@ -249,13 +242,8 @@ function JoinStudentForm() {
                     Enrolment
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="polytech" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Polytechnic
-                      </label>
+                    <FormField id="polytech" label="Polytechnic" required error={fields.errorFor('polytech')}>
                       <select
-                        id="polytech"
-                        required
                         value={form.polytech}
                         onChange={(e) => update('polytech', e.target.value)}
                         className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
@@ -266,14 +254,9 @@ function JoinStudentForm() {
                           <option key={p}>{p}</option>
                         ))}
                       </select>
-                    </div>
-                    <div>
-                      <label htmlFor="fieldOfStudy" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Field of study
-                      </label>
+                    </FormField>
+                    <FormField id="fieldOfStudy" label="Field of study" required error={fields.errorFor('fieldOfStudy')}>
                       <select
-                        id="fieldOfStudy"
-                        required
                         value={form.fieldOfStudy}
                         onChange={(e) => update('fieldOfStudy', e.target.value)}
                         className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
@@ -284,31 +267,34 @@ function JoinStudentForm() {
                           <option key={f}>{f}</option>
                         ))}
                       </select>
-                    </div>
+                    </FormField>
                   </div>
+                  <FormField id="province" label="Province" required error={fields.errorFor('province')}>
+                    <select
+                      value={form.province}
+                      onChange={(e) => update('province', e.target.value)}
+                      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
+                      style={{ borderColor: '#E5E0DB' }}
+                    >
+                      <option value="">Select...</option>
+                      {ZIMBABWE_PROVINCES.map((p) => (
+                        <option key={p.id}>{p.name}</option>
+                      ))}
+                    </select>
+                  </FormField>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label htmlFor="studentId" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Student ID number
-                      </label>
+                    <FormField id="studentId" label="Student ID number" required error={fields.errorFor('studentId')}>
                       <input
-                        id="studentId"
                         type="text"
-                        required
                         value={form.studentId}
                         onChange={(e) => update('studentId', e.target.value)}
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="enrolmentYear" className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-                        Enrolment year
-                      </label>
+                    </FormField>
+                    <FormField id="enrolmentYear" label="Enrolment year" required error={fields.errorFor('enrolmentYear')}>
                       <input
-                        id="enrolmentYear"
                         type="number"
-                        required
                         min={2020}
                         max={new Date().getFullYear() + 1}
                         value={form.enrolmentYear}
@@ -316,7 +302,7 @@ function JoinStudentForm() {
                         className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
                         style={{ borderColor: '#E5E0DB' }}
                       />
-                    </div>
+                    </FormField>
                   </div>
                   <div className="rounded-lg border p-4 text-sm leading-6" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9', color: '#44403C' }}>
                     <strong style={{ color: '#1C1917' }}>Your student ID comes next.</strong> After you submit, we email you a link. When you
@@ -324,33 +310,20 @@ function JoinStudentForm() {
                   </div>
                 </fieldset>
 
-                <fieldset className="pt-5 border-t" style={{ borderColor: '#E5E0DB' }}>
-                  <label className="flex items-start gap-3 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={form.agree}
-                      onChange={(e) => update('agree', e.target.checked)}
-                      className="mt-1 h-4 w-4 cursor-pointer rounded border-gray-300 text-[#5A7D5A] focus:ring-[#5A7D5A]"
-                      required
-                    />
-                    <span className="text-sm text-gray-600 leading-relaxed">
-                      I confirm the information above is accurate and consent to HEVACRAZ verifying my
-                      enrolment with the Polytechnic. I understand that my account will be suspended if
-                      verification fails or expires.
-                    </span>
-                  </label>
-                </fieldset>
+                <div className="pt-5 border-t" style={{ borderColor: '#E5E0DB' }}>
+                  <ConsentCheckbox id="agree" checked={form.agree} onChange={(agree) => update('agree', agree)} error={fields.errorFor('agree')}>
+                    I confirm the information above is accurate and consent to HEVACRAZ verifying my
+                    enrolment with the Polytechnic. I understand that my account will be suspended if
+                    verification fails or expires.
+                  </ConsentCheckbox>
+                </div>
 
-                {error && (
-                  <div className="rounded border px-4 py-3 text-sm" style={{ borderColor: '#F87171', backgroundColor: '#FEF2F2', color: '#991B1B' }}>
-                    {error}
-                  </div>
-                )}
+                <FormProblems count={fields.invalidCount} error={error} />
 
                 <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
                   <button
                     type="submit"
-                    disabled={!form.agree || submitting}
+                    disabled={submitting}
                     className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
                     style={{ backgroundColor: '#5A7D5A' }}
                   >

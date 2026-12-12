@@ -97,10 +97,10 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                         <Play className="h-3.5 w-3.5" /> Start job
                     </button>
                 ))}
-                <button type="button" onClick={() => setPanel(panel === 'complete' ? 'none' : 'complete')}
+                {!(blocked && job.status === 'scheduled') && <button type="button" onClick={() => setPanel(panel === 'complete' ? 'none' : 'complete')}
                     className={`${button} min-h-11 border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100`}>
                     <ClipboardCheck className="h-3.5 w-3.5" /> Complete
-                </button>
+                </button>}
                 <button type="button" onClick={() => setMore(open => !open)} aria-expanded={more}
                     className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50">
                     More <ChevronDown className={`h-3.5 w-3.5 transition ${more ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -130,10 +130,10 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             </div>}
 
             {blocked && job.status === 'scheduled' && !isDone && (
-                <p className="text-xs text-amber-700">Tick every required checklist item to start this job.</p>
+                <p className="text-xs text-amber-700">Tick every required checklist item on site to start or complete this job.</p>
             )}
 
-            {(panel === 'checklist' || (panel === 'complete' && blocked && job.status === 'scheduled')) && (
+            {panel === 'checklist' && (
                 <div className="space-y-1.5 rounded-lg border border-gray-200 bg-gray-50 p-3">
                     {checklistItems.length === 0 && <p className="text-xs text-gray-500">No checklist recorded for this job.</p>}
                     {checklistItems.map(item => (

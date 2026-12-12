@@ -190,7 +190,7 @@ function TechnicianRegistryContent() {
         <SummaryCard label="Employed" value={registrySummary.employed} />
         <SummaryCard label="Provinces" value={registrySummary.provinces} />
         <SummaryCard label="Towns" value={registrySummary.towns} />
-        <SummaryCard label="Valid Certs" value={registrySummary.validCertificates} />
+        <SummaryCard label="Valid Certs (all technicians)" value={registrySummary.validCertificates} />
       </div>
 
       <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">

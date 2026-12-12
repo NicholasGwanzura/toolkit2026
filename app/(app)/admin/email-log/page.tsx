@@ -204,7 +204,7 @@ export default function EmailLogAdminPage() {
                   <th className="px-5 py-3">About</th>
                   <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3">Sent</th>
-                  <th className="px-5 py-3"><span className="sr-only">Actions</span></th>
+                  <th className="sticky right-0 bg-gray-50 px-3 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -217,18 +217,21 @@ export default function EmailLogAdminPage() {
                         <p className="font-medium text-gray-900">{typeLabel(e.emailType)}</p>
                         {e.subject && <p className="mt-0.5 max-w-xs truncate text-xs text-gray-500" title={e.subject}>{e.subject}</p>}
                       </td>
-                      <td className="px-5 py-3 text-gray-600">{e.recipientEmail}</td>
+                      <td className="max-w-[14rem] break-all px-5 py-3 text-gray-600">{e.recipientEmail}</td>
                       <td className="px-5 py-3 text-xs text-gray-500">
                         {link ? <Link href={link} className="font-semibold text-blue-700 hover:underline">{aboutText}</Link> : aboutText}
                       </td>
                       <td className="px-5 py-3">
                         <StatusBadge status={e.status as EmailStatus} />
                         {e.errorMessage && isProblem(e.status) && (
-                          <p className="mt-1 max-w-xs text-xs leading-5 text-rose-700">{e.errorMessage}</p>
+                          <details className="mt-1 w-48 text-xs leading-5 text-rose-700">
+                            <summary className="cursor-pointer truncate">{e.errorMessage}</summary>
+                            <p className="mt-1 whitespace-normal break-words">{e.errorMessage}</p>
+                          </details>
                         )}
                       </td>
                       <td className="px-5 py-3 whitespace-nowrap text-gray-500">{formatDate(e.sentAt)}</td>
-                      <td className="px-5 py-3 text-right">
+                      <td className="sticky right-0 whitespace-nowrap bg-white px-3 py-3 text-right">
                         {e.canResend && (
                           <button
                             type="button"

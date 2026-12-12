@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ArrowRight, GraduationCap, Wrench, Factory, HelpCircle } from 'lucide-react';
 import { FinalCTA } from '@/components/marketing/FinalCTA';
+import { APPLICANT_ROLES } from '@/lib/application-roles';
 
 type Category = 'general' | 'students' | 'technicians' | 'suppliers';
 
@@ -75,8 +76,7 @@ const FAQS: FAQ[] = [
   {
     category: 'technicians',
     question: 'How long does certification approval take?',
-    answer:
-      'Straightforward applications with complete documentation are typically reviewed within 5 to 7 working days. Applications requiring additional evidence or on-site assessment can take up to 21 working days. You can track live status from your dashboard.',
+    answer: `Review of a technician application usually takes ${APPLICANT_ROLES.technician.reviewTime} after you confirm your email. We email you the decision.`,
   },
   {
     category: 'technicians',
@@ -108,7 +108,7 @@ const FAQS: FAQ[] = [
     category: 'suppliers',
     question: 'How do suppliers join HEVACRAZ?',
     answer:
-      'Supplier access is invitation-only. Contact HEVACRAZ to request onboarding. An administrator sends a secure link to the approved contact, who then submits company details, tax registration, NOU trading licence, and authorised product list for review. Once approved, the account unlocks the Verify Buyer tool and Reorder queue.',
+      `Apply online using Register as Supplier on the Join page, with your company, contact and refrigerant details. Confirm your email, then HEVACRAZ and the NOU review the application, which usually takes ${APPLICANT_ROLES.supplier.reviewTime}. Once approved, the account unlocks the Verify Buyer tool and Reorder queue.`,
   },
   {
     category: 'suppliers',
@@ -139,7 +139,7 @@ const FAQS: FAQ[] = [
 const CATEGORIES: { id: Category | 'all'; label: string; icon?: React.ReactNode; accent?: string }[] = [
   { id: 'all', label: 'All questions', icon: <HelpCircle className="h-3.5 w-3.5" /> },
   { id: 'students', label: 'Students', icon: <GraduationCap className="h-3.5 w-3.5" />, accent: '#5A7D5A' },
-  { id: 'technicians', label: 'Technicians', icon: <Wrench className="h-3.5 w-3.5" />, accent: '#D97706' },
+  { id: 'technicians', label: 'Technicians', icon: <Wrench className="h-3.5 w-3.5" />, accent: '#B45309' },
   { id: 'suppliers', label: 'Suppliers', icon: <Factory className="h-3.5 w-3.5" />, accent: '#1C1917' },
 ];
 
@@ -161,7 +161,7 @@ const SECTION_META: Record<
   },
   technicians: {
     label: 'For Technicians',
-    accent: '#D97706',
+    accent: '#B45309',
     icon: <Wrench className="h-4 w-4" />,
     blurb: 'Certification, COCs, registry, and renewals.',
   },
@@ -191,7 +191,7 @@ export default function FaqPage() {
           style={{ background: 'radial-gradient(closest-side, #D97706, transparent 70%)' }}
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Support</p>
+          <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Support</p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.08]" style={{ color: '#1C1917' }}>
             Frequently Asked Questions
           </h1>
@@ -315,7 +315,7 @@ export default function FaqPage() {
 
           <p className="text-center text-sm text-gray-500 pt-4">
             Still have questions?{' '}
-            <a href="/contact" className="font-semibold hover:underline" style={{ color: '#D97706' }}>
+            <a href="/contact" className="font-semibold hover:underline" style={{ color: '#B45309' }}>
               Contact us
             </a>
             .

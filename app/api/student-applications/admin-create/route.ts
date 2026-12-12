@@ -8,6 +8,7 @@ import { sendInviteEmail } from '@/lib/server/email';
 import { SITE_URL } from '@/lib/site-url';
 import type { StudentApplication, StudentSurveyData } from '@/types/index';
 import { logAndIgnore } from '@/lib/server/log-error';
+import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,12 +30,16 @@ export async function POST(req: Request) {
     firstName?: string; lastName?: string; email?: string; phone?: string;
     polytech?: string; fieldOfStudy?: string; studentIdNumber?: string; enrolmentYear?: number;
     surveyData?: StudentSurveyData;
+    province?: string;
   };
 
   const required = ['firstName', 'lastName', 'email', 'phone', 'polytech', 'fieldOfStudy', 'studentIdNumber', 'enrolmentYear'] as const;
   for (const key of required) {
     if (!body[key]) return NextResponse.json({ error: `${key} is required` }, { status: 400 });
   }
+
+  const province = ZIMBABWE_PROVINCES.find((p) => p.name === body.province)?.name;
+  if (!province) return NextResponse.json({ error: 'province is required' }, { status: 400 });
 
   const email = String(body.email).trim().toLowerCase();
   if (!EMAIL_RE.test(email)) {
@@ -55,7 +60,7 @@ export async function POST(req: Request) {
       fieldOfStudy: String(body.fieldOfStudy).trim(),
       studentIdNumber: String(body.studentIdNumber).trim(),
       enrolmentYear: Number(body.enrolmentYear),
-      surveyData: body.surveyData ?? null,
+      surveyData: { ...body.surveyData, province },
       status: 'approved',
       reviewedBy: session.name,
       reviewedAt: new Date(),
@@ -68,7 +73,7 @@ export async function POST(req: Request) {
       email,
       passwordHash: null,
       role: 'student',
-      region: inserted.polytech,
+      region: province,
     });
   } catch (err) {
     if (err instanceof ProvisionConflictError) {
@@ -84,7 +89,7 @@ export async function POST(req: Request) {
   await db.insert(invites).values({
     email,
     role: 'student',
-    region: inserted.polytech,
+    region: province,
     token,
     invitedBy: session.email,
     expiresAt,

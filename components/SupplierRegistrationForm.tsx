@@ -1,17 +1,30 @@
 'use client';
 
 import { ApplicationSubmittedNotice } from '@/components/marketing/ApplicationSubmittedNotice';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import type { SupplierRegistration, SupplierSurveyData } from '@/types/index';
 import { completeInvitedSupplierApplication, createSupplierApplication } from '@/lib/api';
 import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/RefrigerantAutocomplete';
-import { isSupplierSurveyComplete, SupplierSurveyFields } from '@/components/supplier/SupplierSurveyFields';
+import { SupplierSurveyFields } from '@/components/supplier/SupplierSurveyFields';
+import { ConsentCheckbox, FieldError, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
+import { confirmPasswordError, emailError, missingAnswersError, passwordError, required } from '@/lib/form-validation';
 
-const ACCENT = '#D97706';
-const ACCENT_TINT = 'rgba(217,119,6,0.10)';
+const ACCENT = '#B45309';
+const ACCENT_TINT = 'rgba(180,83,9,0.10)';
 const BORDER = '#E5E0DB';
+
+const SURVEY_QUESTIONS: Record<string, string> = {
+  employeeCountBand: 'Business size',
+  yearsInOperation: 'Years in operation',
+  recoveryEquipmentAccess: 'Access to recovery equipment',
+  loadSheddingFrequency: 'Load shedding',
+  preferredLanguage: 'Preferred language',
+  biggestDistributionChallenge: 'Biggest supply challenge',
+  storageComplianceConfidence: 'Storage compliance confidence',
+  lowGwpRegulationConfidence: 'Low-GWP regulation confidence',
+};
 
 const SUPPLIER_TYPES: Array<SupplierRegistration['supplierType']> = [
   'importer',
@@ -78,30 +91,24 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
         : [...f.refrigerantsSupplied, code],
     }));
 
+  const fields = useFieldErrors({
+    'supplier-companyName': required(form.companyName, 'Enter the company name.'),
+    'supplier-contactName': required(form.contactName, 'Enter a contact name.'),
+    'supplier-email': emailError(form.email),
+    'supplier-phone': required(form.phone, 'Enter a phone number.'),
+    'supplier-password': inviteOnly ? undefined : passwordError(form.password),
+    'supplier-confirmPassword': inviteOnly ? undefined : confirmPasswordError(form.password, form.confirmPassword),
+    'supplier-city': required(form.city, 'Enter the city or town.'),
+    'supplier-address': required(form.address, 'Enter the physical address.'),
+    'supplier-refrigerants': form.refrigerantsSupplied.length ? undefined : 'Add at least one refrigerant you supply.',
+    'supplier-survey': missingAnswersError(form.surveyData, SURVEY_QUESTIONS),
+    'supplier-agree': form.agree ? undefined : 'Tick this box to submit your application.',
+  });
+  const field = (id: string) => ({ id, required: true, error: fields.errorFor(id) });
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (submitting || !form.agree) return;
-
-    if (!form.companyName || !form.contactName || !form.email || !form.phone) {
-      setError('Please complete the required company and contact fields.');
-      return;
-    }
-    if (form.refrigerantsSupplied.length === 0) {
-      setError('Select at least one refrigerant category before submitting.');
-      return;
-    }
-    if (!isSupplierSurveyComplete(form.surveyData)) {
-      setError('Please complete the supplier questionnaire before submitting.');
-      return;
-    }
-    if (!inviteOnly && form.password.length < 8) {
-      setError('Password must be at least 8 characters.');
-      return;
-    }
-    if (!inviteOnly && form.password !== form.confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
+    if (submitting || !fields.check()) return;
 
     setSubmitting(true);
     setError(null);
@@ -151,28 +158,30 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
 
   return (
     <div className="rounded-xl bg-white border p-6 sm:p-8" style={{ borderColor: BORDER }}>
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
+        <RequiredNote />
         <fieldset className="space-y-5">
           <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
             Company details
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Field label="Company name" required>
+            <FormField {...field('supplier-companyName')} label="Company name">
               <Input
+                autoComplete="organization"
                 value={form.companyName}
                 onChange={(v) => update('companyName', v)}
                 required
                 placeholder="Zimbabwe Refrigeration Supplies"
               />
-            </Field>
-            <Field label="Trading name">
+            </FormField>
+            <FormField id="supplier-tradingName" label="Trading name">
               <Input
                 value={form.tradingName}
                 onChange={(v) => update('tradingName', v)}
                 placeholder="Optional"
               />
-            </Field>
-            <Field label="Supplier type" required>
+            </FormField>
+            <FormField id="supplier-type" label="Supplier type" required>
               <Select
                 value={form.supplierType}
                 onChange={(v) => update('supplierType', v as SupplierRegistration['supplierType'])}
@@ -184,7 +193,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
                   </option>
                 ))}
               </Select>
-            </Field>
+            </FormField>
           </div>
           <p className="text-xs text-gray-500">
             Your HEVACRAZ supplier registration number is issued automatically once your application is
@@ -197,50 +206,55 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             Contact
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Field label="Contact name" required>
+            <FormField {...field('supplier-contactName')} label="Contact name">
               <Input
+                autoComplete="name"
                 value={form.contactName}
                 onChange={(v) => update('contactName', v)}
                 required
                 placeholder="Primary contact"
               />
-            </Field>
-            <Field label="Email" required>
+            </FormField>
+            <FormField {...field('supplier-email')} label="Email">
               <Input
                 type="email"
+                autoComplete="email"
                 value={form.email}
                 onChange={(v) => update('email', v)}
                 required
                 placeholder="supplier@example.co.zw"
                 readOnly={inviteOnly}
               />
-            </Field>
-            <Field label="Phone" required>
+            </FormField>
+            <FormField {...field('supplier-phone')} label="Phone">
               <Input
                 type="tel"
+                autoComplete="tel"
                 value={form.phone}
                 onChange={(v) => update('phone', v)}
                 required
                 placeholder="+263 77 000 0000"
               />
-            </Field>
-            {!inviteOnly && <Field label="Password" required>
+            </FormField>
+            {!inviteOnly && <FormField {...field('supplier-password')} label="Password">
               <Input
                 type="password"
+                autoComplete="new-password"
                 value={form.password}
                 onChange={(v) => update('password', v)}
                 required
               />
-            </Field>}
-            {!inviteOnly && <Field label="Confirm password" required>
+            </FormField>}
+            {!inviteOnly && <FormField {...field('supplier-confirmPassword')} label="Confirm password">
               <Input
                 type="password"
+                autoComplete="new-password"
                 value={form.confirmPassword}
                 onChange={(v) => update('confirmPassword', v)}
                 required
               />
-            </Field>}
-            <Field label="Province" required>
+            </FormField>}
+            <FormField id="supplier-province" label="Province" required>
               <Select
                 value={form.province}
                 onChange={(v) => update('province', v)}
@@ -252,25 +266,27 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
                   </option>
                 ))}
               </Select>
-            </Field>
-            <Field label="City / town" required>
+            </FormField>
+            <FormField {...field('supplier-city')} label="City / town">
               <Input
+                autoComplete="address-level2"
                 value={form.city}
                 onChange={(v) => update('city', v)}
                 required
                 placeholder="Harare, Bulawayo, Mutare..."
               />
-            </Field>
+            </FormField>
           </div>
-          <Field label="Physical address" required>
+          <FormField {...field('supplier-address')} label="Physical address">
             <Textarea
-              value={form.address}
+              autoComplete="street-address"
+                value={form.address}
               onChange={(v) => update('address', v)}
               required
               rows={3}
               placeholder="Warehouse or office address"
             />
-          </Field>
+          </FormField>
         </fieldset>
 
         <fieldset className="space-y-3 pt-5 border-t" style={{ borderColor: BORDER }}>
@@ -282,6 +298,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
               Choose at least one
             </span>
           </div>
+          <div id="supplier-refrigerants" tabIndex={-1}>
           <RefrigerantAutocomplete
             value={null}
             onSelect={(r) => {
@@ -292,6 +309,8 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             placeholder="Search and add a refrigerant your company supplies…"
             apiPath="/api/public/refrigerants"
           />
+          </div>
+          <FieldError id="supplier-refrigerants-error" message={fields.errorFor('supplier-refrigerants')} />
           {form.refrigerantsSupplied.length > 0 && (
             <div className="flex flex-wrap gap-2 pt-1">
               {form.refrigerantsSupplied.map((code) => (
@@ -309,68 +328,53 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
           )}
         </fieldset>
 
-        <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
+        <div id="supplier-survey" tabIndex={-1} className="pt-5 border-t" style={{ borderColor: BORDER }}>
           <SupplierSurveyFields
             value={form.surveyData}
             onChange={(surveyData) => update('surveyData', surveyData)}
             required
           />
-        </fieldset>
+          <FieldError id="supplier-survey-error" message={fields.errorFor('supplier-survey')} />
+        </div>
 
         <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
           <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
             Optional
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <Field label="Tax number">
+            <FormField id="supplier-taxNumber" label="Tax number">
               <Input
                 value={form.taxNumber}
                 onChange={(v) => update('taxNumber', v)}
                 placeholder="Tax reference"
               />
-            </Field>
+            </FormField>
           </div>
-          <Field label="Website / notes">
+          <FormField id="supplier-notes" label="Website / notes">
             <Textarea
               value={form.notes}
               onChange={(v) => update('notes', v)}
               rows={3}
               placeholder="Website, business notes, branch locations"
             />
-          </Field>
+          </FormField>
         </fieldset>
 
-        <fieldset className="pt-5 border-t" style={{ borderColor: BORDER }}>
-          <label className="flex items-start gap-3 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={form.agree}
-              onChange={(e) => update('agree', e.target.checked)}
-              className="mt-1 h-4 w-4 cursor-pointer rounded border-gray-300 text-[#D97706] focus:ring-[#D97706]"
-              required
-            />
-            <span className="text-sm text-gray-600 leading-relaxed">
-              I confirm the information above is accurate. I consent to HEVACRAZ verifying my
-              business credentials with the registrar and listing my approved supplier profile in
-              the public supplier directory.
-            </span>
-          </label>
-        </fieldset>
+        <div className="pt-5 border-t" style={{ borderColor: BORDER }}>
+          <ConsentCheckbox id="supplier-agree" checked={form.agree} onChange={(agree) => update('agree', agree)} error={fields.errorFor('supplier-agree')}>
+            I confirm the information above is accurate. I consent to HEVACRAZ verifying my
+            business credentials with the registrar and listing my approved supplier profile in
+            the supplier directory.
+          </ConsentCheckbox>
+        </div>
 
-        {error && (
-          <div
-            className="rounded-lg border px-4 py-3 text-sm"
-            style={{ borderColor: '#F87171', backgroundColor: '#FEF2F2', color: '#991B1B' }}
-          >
-            {error}
-          </div>
-        )}
+        <FormProblems count={fields.invalidCount} error={error} />
 
         <div className="pt-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <button
             type="submit"
-            disabled={!form.agree || submitting}
-            className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+            disabled={submitting}
+            className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
             style={{ backgroundColor: ACCENT }}
           >
             {submitting ? (
@@ -395,50 +399,22 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
   );
 }
 
-function Field({
-  label,
-  required = false,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
-        {label}
-        {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
-      </label>
-      {children}
-    </div>
-  );
-}
-
 function Input({
   value,
   onChange,
   type = 'text',
-  required,
-  placeholder,
-  readOnly,
-}: {
+  ...rest
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
   value: string;
   onChange: (v: string) => void;
-  type?: string;
-  required?: boolean;
-  placeholder?: string;
-  readOnly?: boolean;
 }) {
   return (
     <input
+      {...rest}
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      required={required}
-      placeholder={placeholder}
-      readOnly={readOnly}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent rounded-lg"
+      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-lg"
       style={{ borderColor: BORDER }}
     />
   );
@@ -447,20 +423,18 @@ function Input({
 function Select({
   value,
   onChange,
-  required,
   children,
-}: {
+  ...rest
+}: Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange'> & {
   value: string;
   onChange: (v: string) => void;
-  required?: boolean;
-  children: ReactNode;
 }) {
   return (
     <select
+      {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      required={required}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent rounded-lg"
+      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-lg"
       style={{ borderColor: BORDER }}
     >
       {children}
@@ -471,24 +445,19 @@ function Select({
 function Textarea({
   value,
   onChange,
-  required,
   rows = 3,
-  placeholder,
-}: {
+  ...rest
+}: Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | 'onChange'> & {
   value: string;
   onChange: (v: string) => void;
-  required?: boolean;
-  rows?: number;
-  placeholder?: string;
 }) {
   return (
     <textarea
+      {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      required={required}
       rows={rows}
-      placeholder={placeholder}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent rounded-lg"
+      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-lg"
       style={{ borderColor: BORDER }}
     />
   );

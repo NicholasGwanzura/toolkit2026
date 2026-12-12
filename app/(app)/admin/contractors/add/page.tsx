@@ -9,7 +9,7 @@ import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
 export default function AddContractorPage() {
   const router = useRouter();
-  const { success, error } = useToast();
+  const { success, warning, error } = useToast();
   const [email, setEmail] = useState('');
   const [region, setRegion] = useState('Harare');
   const [submitting, setSubmitting] = useState(false);
@@ -19,9 +19,8 @@ export default function AddContractorPage() {
     setSubmitting(true);
     try {
       const result = await adminCreateContractor({ email: email.trim(), region });
-      success(result.emailSent
-        ? 'Contractor invite sent. They will complete their own profile and questionnaire from the secure link.'
-        : 'Contractor invite created. Email delivery failed; copy the secure link from Invites to share it manually.');
+      if (result.emailSent) success('Contractor invite sent. They will complete their own profile and questionnaire from the secure link.');
+      else warning('Contractor invite created, but the email was not delivered. Copy the secure link from Invites to share it manually.');
       router.push('/admin/invites');
     } catch (err) {
       error(err instanceof Error ? err.message : 'Failed to create contractor invite.');
@@ -33,7 +32,7 @@ export default function AddContractorPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-4">
-        <button onClick={() => router.push('/admin/contractors')} className="rounded-full p-2 transition-colors hover:bg-gray-100">
+        <button onClick={() => router.push('/admin/contractors')} aria-label="Back to contractors" className="rounded-full p-2 transition-colors hover:bg-gray-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>

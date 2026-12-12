@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server';
 import { and, count, desc, eq, gte, inArray, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { gasUsageLogs, supplierReorders, technicians } from '@/db/schema/index';
-import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
 import { requireRole } from '@/lib/server/auth';
+import { loadGwpLookup } from '@/lib/server/gwp-catalogue';
 import {
   expiringCertificates,
   monthlyApprovedKg,
@@ -36,7 +36,7 @@ export async function GET(req: Request) {
   const leakFrom = new Date(now - LEAK_LOOKBACK_DAYS * 86_400_000);
 
   try {
-    const [approvedGroups, pending, monthlyRows, techRows, leakRows, leakTotal] = await Promise.all([
+    const [approvedGroups, pending, monthlyRows, techRows, leakRows, leakTotal, gwpOf] = await Promise.all([
       db
         .select({
           status: supplierReorders.status,
@@ -79,6 +79,7 @@ export async function GET(req: Request) {
         .select({ total: count() })
         .from(gasUsageLogs)
         .where(and(eq(gasUsageLogs.actionType, 'Leak Repair'), gte(gasUsageLogs.timestamp, leakFrom))),
+      loadGwpLookup(),
     ]);
 
     const techniciansWithCerts = techRows.map((row) => ({
@@ -91,7 +92,7 @@ export async function GET(req: Request) {
       approvedGroups.map((group) => ({ status: group.status, gasType: group.gasType, quantityKg: Number(group.quantityKg) })),
       {
         pendingReviewCount: Number(pending[0]?.total ?? 0),
-        gwpOf: (gasType) => REFRIGERANT_REFERENCE[gasType]?.gwp,
+        gwpOf,
         naturalGases: NATURAL_REFRIGERANTS,
       },
     );

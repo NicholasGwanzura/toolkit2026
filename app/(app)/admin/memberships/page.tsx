@@ -7,6 +7,8 @@ import { useAuth } from '@/lib/auth';
 import { useMemberships, useTechnicians, updateMembership } from '@/lib/api';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { useToast } from '@/components/ui/Toast';
+import { useConfirm } from '@/components/admin/useConfirm';
+import { daysUntil, formatDay as formatDate } from '@/lib/format-date';
 import type { MembershipStatus, Technician } from '@/types/index';
 
 const STATUS_BADGE: Record<MembershipStatus, string> = {
@@ -16,10 +18,7 @@ const STATUS_BADGE: Record<MembershipStatus, string> = {
   revoked: 'bg-rose-50 text-rose-800 border-rose-200',
 };
 
-function formatDate(iso?: string) {
-  if (!iso) return '—';
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(iso));
-}
+const EXPIRY_WARNING_DAYS = 60;
 
 export default function MembershipsAdminPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -29,6 +28,7 @@ export default function MembershipsAdminPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [expiryFilter, setExpiryFilter] = useState<'' | 'expiring-soon' | 'expired'>('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const { confirm, dialog } = useConfirm();
 
   const { data: memberships } = useMemberships({
     province: provinceFilter || undefined,
@@ -46,13 +46,18 @@ export default function MembershipsAdminPage() {
   const filtered = useMemo(() => {
     let rows = memberships ?? [];
     if (expiryFilter === 'expiring-soon') {
-      const soon = Date.now() + 60 * 24 * 60 * 60 * 1000;
-      rows = rows.filter((m) => m.status === 'active' && new Date(m.expiryDate).getTime() <= soon);
+      rows = rows.filter((m) => m.status === 'active' && daysUntil(m.expiryDate) <= EXPIRY_WARNING_DAYS);
     } else if (expiryFilter === 'expired') {
       rows = rows.filter((m) => new Date(m.expiryDate).getTime() < Date.now());
     }
     return rows;
   }, [memberships, expiryFilter]);
+
+  const expiringSoon = filtered.filter(
+    (m) => m.status === 'active' && daysUntil(m.expiryDate) >= 0 && daysUntil(m.expiryDate) <= EXPIRY_WARNING_DAYS,
+  );
+  const nameOf = (technicianId: string) => technicianById.get(technicianId)?.name ?? 'this member';
+  const renewedUntil = `31 December ${new Date().getFullYear() + 1}`;
 
   const resetFilters = () => {
     setProvinceFilter('');
@@ -61,11 +66,16 @@ export default function MembershipsAdminPage() {
     setExpiryFilter('');
   };
 
-  const handleRenew = async (id: string) => {
+  const handleRenew = async (id: string, name: string) => {
+    if (!(await confirm({
+      title: `Renew ${name}'s membership?`,
+      description: `The membership becomes active and runs until ${renewedUntil}.`,
+      confirmLabel: 'Renew membership',
+    }))) return;
     setBusyId(id);
     try {
       await updateMembership(id, { renew: true });
-      success('Membership renewed.');
+      success(`${name}'s membership was renewed.`);
     } catch (err) {
       toastError(err instanceof Error ? err.message : 'Failed to renew membership.');
     } finally {
@@ -73,11 +83,39 @@ export default function MembershipsAdminPage() {
     }
   };
 
-  const handleSuspend = async (id: string) => {
+  const handleRenewExpiring = async () => {
+    const targets = expiringSoon;
+    if (!(await confirm({
+      title: `Renew ${targets.length} expiring membership${targets.length === 1 ? '' : 's'}?`,
+      description: `${targets.map((m) => nameOf(m.technicianId)).join(', ')}. Each will run until ${renewedUntil}.`,
+      confirmLabel: 'Renew all',
+    }))) return;
+    setBusyId('bulk');
+    let renewed = 0;
+    try {
+      for (const m of targets) {
+        await updateMembership(m.id, { renew: true });
+        renewed += 1;
+      }
+      success(`${renewed} membership${renewed === 1 ? '' : 's'} renewed.`);
+    } catch (err) {
+      toastError(`${renewed} of ${targets.length} renewed. ${err instanceof Error ? err.message : 'The rest failed.'}`);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleSuspend = async (id: string, name: string) => {
+    if (!(await confirm({
+      title: `Suspend ${name}'s membership?`,
+      description: `${name} will no longer hold an active HEVACRAZ membership until you renew it.`,
+      confirmLabel: 'Suspend membership',
+      variant: 'danger',
+    }))) return;
     setBusyId(id);
     try {
       await updateMembership(id, { status: 'suspended' });
-      success('Membership suspended.');
+      success(`${name}'s membership was suspended.`);
     } catch (err) {
       toastError(err instanceof Error ? err.message : 'Failed to suspend membership.');
     } finally {
@@ -119,26 +157,37 @@ export default function MembershipsAdminPage() {
             <input
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search membership number"
+              placeholder="Search name or number"
+              aria-label="Search by member name or membership number"
               className="rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-300 focus:bg-white"
             />
           </div>
-          <select value={provinceFilter} onChange={(e) => setProvinceFilter(e.target.value)} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white">
+          <select aria-label="Filter by province" value={provinceFilter} onChange={(e) => setProvinceFilter(e.target.value)} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white">
             <option value="">All provinces</option>
             {ZIMBABWE_PROVINCES.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
           </select>
-          <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as MembershipStatus | '')} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white">
+          <select aria-label="Filter by status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as MembershipStatus | '')} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white">
             <option value="">All statuses</option>
             <option value="active">Active</option>
             <option value="expired">Expired</option>
             <option value="suspended">Suspended</option>
             <option value="revoked">Revoked</option>
           </select>
-          <select value={expiryFilter} onChange={(e) => setExpiryFilter(e.target.value as typeof expiryFilter)} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white">
+          <select aria-label="Filter by expiry" value={expiryFilter} onChange={(e) => setExpiryFilter(e.target.value as typeof expiryFilter)} className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white">
             <option value="">Any expiry</option>
             <option value="expiring-soon">Expiring within 60 days</option>
             <option value="expired">Already expired</option>
           </select>
+          {expiringSoon.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void handleRenewExpiring()}
+              disabled={busyId !== null}
+              className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-50"
+            >
+              Renew {expiringSoon.length} expiring within {EXPIRY_WARNING_DAYS} days
+            </button>
+          )}
           {(provinceFilter || statusFilter || searchTerm || expiryFilter) && (
             <button onClick={resetFilters} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
               Clear filters
@@ -185,12 +234,19 @@ export default function MembershipsAdminPage() {
                           {m.status}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-gray-500">{formatDate(m.expiryDate)}</td>
+                      <td className="px-5 py-3 text-gray-600">
+                        {formatDate(m.expiryDate)}
+                        {m.status === 'active' && daysUntil(m.expiryDate) <= EXPIRY_WARNING_DAYS && (
+                          <span className="mt-1 block w-fit rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                            {daysUntil(m.expiryDate) < 0 ? 'Past expiry' : `Expires in ${daysUntil(m.expiryDate)} days`}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center justify-end gap-2">
-                          {m.status !== 'active' && (
+                          {(m.status !== 'active' || daysUntil(m.expiryDate) <= EXPIRY_WARNING_DAYS) && (
                             <button
-                              onClick={() => handleRenew(m.id)}
+                              onClick={() => void handleRenew(m.id, nameOf(m.technicianId))}
                               disabled={busyId === m.id}
                               className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
                             >
@@ -199,7 +255,7 @@ export default function MembershipsAdminPage() {
                           )}
                           {m.status === 'active' && (
                             <button
-                              onClick={() => handleSuspend(m.id)}
+                              onClick={() => void handleSuspend(m.id, nameOf(m.technicianId))}
                               disabled={busyId === m.id}
                               className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100 disabled:opacity-50"
                             >
@@ -221,6 +277,7 @@ export default function MembershipsAdminPage() {
           </div>
         )}
       </div>
+      {dialog}
     </div>
   );
 }

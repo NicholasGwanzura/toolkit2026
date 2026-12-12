@@ -27,12 +27,20 @@ describe('verify buyer lookup', () => {
   it.each(['reg_number', 'qr', 'name'])('does not expose ID or contact details (%s)', async (method) => {
     const res = await POST(new Request('http://localhost/api/technician-verifications', {
       method: 'POST',
-      body: JSON.stringify({ method, query: 'Test' }),
+      body: JSON.stringify({ method, query: 'Test', technicianId: '00000000-0000-4000-8000-000000000001' }),
     }));
     expect(res.status).toBe(201);
     const { technician, result } = await res.json();
     expect(result).toBe('valid');
     expect(technician).toMatchObject({ name: 'Test Tech', registrationNumber: 'REG-1', nationalId: '', contactNumber: '', trainingHistory: [] });
     for (const key of ['email', 'qrToken', 'supplierId']) expect(technician).not.toHaveProperty(key);
+  });
+
+  it('refuses a name lookup that does not say which technician was picked', async () => {
+    const res = await POST(new Request('http://localhost/api/technician-verifications', {
+      method: 'POST',
+      body: JSON.stringify({ method: 'name', query: 'Test' }),
+    }));
+    expect(res.status).toBe(400);
   });
 });

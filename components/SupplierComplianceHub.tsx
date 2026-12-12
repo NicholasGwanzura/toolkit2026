@@ -6,11 +6,27 @@ import { useSupplierComplianceApplications, createSupplierComplianceApplication 
 import type { SupplierComplianceApplication, SupplierRegistration } from '@/types/index';
 import type { UserSession } from '@/lib/auth';
 
+const SUBMITTED_NOTE = 'Submitted from supplier compliance module.';
+
 type FormState = {
     certificateType: SupplierComplianceApplication['certificateType'];
     monthCoverage: string;
     sitesCovered: string;
     supportingSummary: string;
+};
+
+const CERTIFICATE_TYPE_LABELS: Record<SupplierComplianceApplication['certificateType'], string> = {
+    'distribution-compliance': 'Distribution compliance',
+    'nou-reporting': 'NOU reporting',
+    'traceability-audit': 'Traceability audit',
+};
+
+const STATUS_LABELS: Record<SupplierComplianceApplication['status'], string> = {
+    draft: 'Draft',
+    submitted: 'Submitted',
+    'under-review': 'Under review',
+    approved: 'Approved',
+    rejected: 'Rejected',
 };
 
 function formatDate(value: string) {
@@ -25,11 +41,12 @@ export default function SupplierComplianceHub({
     application?: SupplierRegistration;
 }) {
     const { data: allApplications = [] } = useSupplierComplianceApplications();
-    const [notice, setNotice] = useState('');
+    const [notice, setNotice] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
+    const [submitting, setSubmitting] = useState(false);
     const [form, setForm] = useState<FormState>({
         certificateType: 'distribution-compliance',
         monthCoverage: new Date().toISOString().slice(0, 7),
-        sitesCovered: '3',
+        sitesCovered: '',
         supportingSummary: '',
     });
 
@@ -50,25 +67,36 @@ export default function SupplierComplianceHub({
 
     const submitApplication = async (event: React.FormEvent) => {
         event.preventDefault();
+        if (submitting) return;
 
-        if (!form.monthCoverage || !form.sitesCovered || !form.supportingSummary.trim()) {
-            setNotice('Complete the coverage period, site count, and support summary before submitting.');
+        const sites = Number(form.sitesCovered);
+        if (!form.monthCoverage || !Number.isInteger(sites) || sites < 1 || !form.supportingSummary.trim()) {
+            setNotice({ kind: 'error', text: 'Enter the coverage month, the number of sites (1 or more) and a supporting summary.' });
             return;
         }
 
-        await createSupplierComplianceApplication({
-            certificateType: form.certificateType,
-            monthCoverage: form.monthCoverage,
-            sitesCovered: Number(form.sitesCovered),
-            contactPerson: application?.contactName ?? session.name,
-            supportingSummary: form.supportingSummary.trim(),
-            notes: 'Submitted from supplier compliance module.',
-        });
+        setSubmitting(true);
+        setNotice(null);
+        try {
+            await createSupplierComplianceApplication({
+                certificateType: form.certificateType,
+                monthCoverage: form.monthCoverage,
+                sitesCovered: sites,
+                contactPerson: application?.contactName ?? session.name,
+                supportingSummary: form.supportingSummary.trim(),
+                notes: SUBMITTED_NOTE,
+            });
+        } catch (err) {
+            setNotice({ kind: 'error', text: `Your request was not submitted. ${err instanceof Error ? err.message : 'Try again.'}` });
+            return;
+        } finally {
+            setSubmitting(false);
+        }
 
-        setNotice(`Certificate request submitted for ${form.monthCoverage}.`);
+        setNotice({ kind: 'success', text: `Certificate request submitted for ${form.monthCoverage}.` });
         setForm((current) => ({
             ...current,
-            sitesCovered: '3',
+            sitesCovered: '',
             supportingSummary: '',
         }));
     };
@@ -151,15 +179,19 @@ export default function SupplierComplianceHub({
 
                     <button
                         type="submit"
-                        className="mt-5 inline-flex items-center gap-2 bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                        disabled={submitting}
+                        className="mt-5 inline-flex items-center gap-2 bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
                     >
                         <ShieldCheck className="h-4 w-4" />
-                        Submit Certificate Request
+                        {submitting ? 'Submitting…' : 'Submit Certificate Request'}
                     </button>
 
                     {notice && (
-                        <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
-                            {notice}
+                        <div
+                            role={notice.kind === 'error' ? 'alert' : 'status'}
+                            className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
+                        >
+                            {notice.text}
                         </div>
                     )}
                 </form>
@@ -178,16 +210,21 @@ export default function SupplierComplianceHub({
                                 <div key={entry.id} className="border border-gray-200 bg-gray-50 p-4">
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
-                                            <p className="font-semibold text-gray-900">{entry.certificateType.replace(/-/g, ' ')}</p>
+                                            <p className="font-semibold text-gray-900">{CERTIFICATE_TYPE_LABELS[entry.certificateType]}</p>
                                             <p className="mt-1 text-sm text-gray-500">
-                                                {entry.monthCoverage} · {entry.sitesCovered} sites
+                                                {entry.monthCoverage} · {entry.sitesCovered} site{entry.sitesCovered === 1 ? '' : 's'}
                                             </p>
                                         </div>
                                         <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">
-                                            {entry.status.replace(/-/g, ' ')}
+                                            {STATUS_LABELS[entry.status]}
                                         </span>
                                     </div>
                                     <p className="mt-3 text-sm text-gray-600">{entry.supportingSummary}</p>
+                                    {entry.status === 'rejected' && entry.notes && entry.notes !== SUBMITTED_NOTE && (
+                                        <p className="mt-3 border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                                            <span className="font-semibold">Reviewer&apos;s note:</span> {entry.notes}
+                                        </p>
+                                    )}
                                     <p className="mt-3 text-xs uppercase tracking-[0.18em] text-gray-400">
                                         Submitted {formatDate(entry.submittedAt)}
                                     </p>

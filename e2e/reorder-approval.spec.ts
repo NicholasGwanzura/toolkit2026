@@ -6,7 +6,7 @@ test('HEVACRAZ and NOU approve a reorder in separate stages', async ({ page, con
   // Stage 1: the org admin (HEVACRAZ) approves and sees no NOU action.
   await loginViaApi(page, USERS.orgAdmin.email);
   await page.goto('/suppliers/approvals');
-  await expect(page.getByRole('heading', { name: 'Gas Reorder Approvals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Reorder Approvals' })).toBeVisible();
   await page.getByRole('button', { name: 'Approve and send to NOU' }).click();
   await page.getByRole('button', { name: 'Approve and send', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('sent it to NOU');

@@ -1,6 +1,6 @@
 'use client';
 
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +33,33 @@ export function ConfirmModal({
   onCancel,
   children,
 }: ConfirmModalProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const onCancelRef = useRef(onCancel);
+  useEffect(() => { onCancelRef.current = onCancel; });
+
+  // Focus starts on Cancel, Escape closes, Tab stays inside, and focus returns where it came from.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    cancelRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { onCancelRef.current(); return; }
+      if (event.key !== 'Tab') return;
+      const items = panelRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input, select, textarea, a[href]');
+      if (!items || items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previous?.focus();
+    };
+  }, [open]);
+
   if (!open) return null;
 
   return (
@@ -50,7 +77,7 @@ export function ConfirmModal({
       />
 
       {/* Panel */}
-      <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6 flex flex-col gap-4">
+      <div ref={panelRef} className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6 flex flex-col gap-4">
         <div className="flex items-start gap-3">
           <div className={cn(
             'flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center',
@@ -78,6 +105,7 @@ export function ConfirmModal({
 
         <div className="flex gap-3 justify-end pt-2">
           <button
+            ref={cancelRef}
             onClick={onCancel}
             className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
           >

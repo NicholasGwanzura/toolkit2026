@@ -6,6 +6,7 @@ import {
   getMostRecoveredRefrigerants,
   getClassificationBreakdown,
   getMonthlyUsageTrend,
+  getUnlinkedRefrigerants,
 } from '@/lib/whatgas/analytics';
 
 export async function GET(req: Request) {
@@ -16,13 +17,14 @@ export async function GET(req: Request) {
   }
 
   try {
-  const [mostUsed, mostInstalled, mostRecovered, classificationBreakdown, monthlyTrend] =
+  const [mostUsed, mostInstalled, mostRecovered, classificationBreakdown, monthlyTrend, unlinked] =
     await Promise.all([
       getMostUsedRefrigerants(10),
       getMostInstalledRefrigerants(10),
       getMostRecoveredRefrigerants(10),
       getClassificationBreakdown(),
       getMonthlyUsageTrend(),
+      getUnlinkedRefrigerants(),
     ]);
 
   return NextResponse.json({
@@ -31,6 +33,7 @@ export async function GET(req: Request) {
     mostRecovered,
     classificationBreakdown,
     monthlyTrend,
+    unlinked,
   });
   } catch (error) {
     console.error('Refrigerant analytics failed', error);

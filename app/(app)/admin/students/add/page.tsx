@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/Toast';
 import { adminCreateStudent } from '@/lib/api';
 import { StudentSurveyFields, isStudentSurveyComplete } from '@/components/student/StudentSurveyFields';
 import type { StudentSurveyData } from '@/types/index';
+import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
 const POLYTECHS = [
   'Harare Polytechnic',
@@ -37,6 +38,7 @@ export default function AddStudentPage() {
     email: '',
     phone: '',
     polytech: '',
+    province: '',
     fieldOfStudy: '',
     studentIdNumber: '',
     enrolmentYear: new Date().getFullYear(),
@@ -55,8 +57,8 @@ export default function AddStudentPage() {
       error('Please fill in all required fields.');
       return;
     }
-    if (!formData.polytech || !formData.fieldOfStudy || !formData.studentIdNumber) {
-      error('Please complete institution, field of study, and student ID.');
+    if (!formData.polytech || !formData.province || !formData.fieldOfStudy || !formData.studentIdNumber) {
+      error('Please complete institution, province, field of study, and student ID.');
       return;
     }
     if (!isStudentSurveyComplete(surveyData)) {
@@ -81,6 +83,7 @@ export default function AddStudentPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.push('/admin/students')}
+          aria-label="Back to the student directory"
           className="p-2 rounded-full hover:bg-gray-100 transition-colors"
         >
           <ArrowLeft className="h-5 w-5 text-gray-600" />
@@ -122,6 +125,13 @@ export default function AddStudentPage() {
               <select name="polytech" required className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent" value={formData.polytech} onChange={handleChange}>
                 <option value="">Select institution</option>
                 {POLYTECHS.map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="student-province" className="block text-sm font-medium text-gray-700 mb-1">Province *</label>
+              <select id="student-province" name="province" required className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-green-500 focus:border-transparent" value={formData.province} onChange={handleChange}>
+                <option value="">Select province</option>
+                {ZIMBABWE_PROVINCES.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
               </select>
             </div>
             <div>

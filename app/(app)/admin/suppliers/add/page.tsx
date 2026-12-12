@@ -9,7 +9,7 @@ import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
 export default function AddSupplierPage() {
   const router = useRouter();
-  const { success, error } = useToast();
+  const { success, warning, error } = useToast();
   const [email, setEmail] = useState('');
   const [region, setRegion] = useState('Harare');
   const [submitting, setSubmitting] = useState(false);
@@ -19,9 +19,8 @@ export default function AddSupplierPage() {
     setSubmitting(true);
     try {
       const result = await adminCreateSupplier({ email: email.trim(), region });
-      success(result.emailSent
-        ? 'Supplier invite sent. They will complete their company and compliance questionnaire from the secure link.'
-        : 'Supplier invite created. Email delivery failed; copy the secure link from Invites to share it manually.');
+      if (result.emailSent) success('Supplier invite sent. They will complete their company and compliance questionnaire from the secure link.');
+      else warning('Supplier invite created, but the email was not delivered. Copy the secure link from Invites to share it manually.');
       router.push('/admin/invites');
     } catch (err) {
       error(err instanceof Error ? err.message : 'Failed to create supplier invite.');
@@ -33,7 +32,7 @@ export default function AddSupplierPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-4">
-        <button onClick={() => router.push('/suppliers')} className="rounded-full p-2 transition-colors hover:bg-gray-100">
+        <button onClick={() => router.push('/suppliers')} aria-label="Back to Supplier Management" className="rounded-full p-2 transition-colors hover:bg-gray-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>
