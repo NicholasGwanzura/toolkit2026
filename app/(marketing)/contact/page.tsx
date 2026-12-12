@@ -120,7 +120,7 @@ export default function ContactPage() {
                 <div>
                   <CardTitle>National Ozone Unit</CardTitle>
                 <p className="mt-2 text-sm leading-6 text-gray-600">
-                  Ministry of Environment, Water and Climate<br />
+                  Ministry of Environment, Climate and Wildlife<br />
                   12th Floor, Kaguvi Building, Central Avenue<br />
                   Private Bag 7753 Causeway<br />
                   Harare, Zimbabwe

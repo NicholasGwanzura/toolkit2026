@@ -138,7 +138,7 @@ const PARTNERS = [
   },
   {
     logo: '/logos/ministry-of-environment.jpeg',
-    name: 'Ministry of Environment, Climate and Tourism',
+    name: 'Ministry of Environment, Climate and Wildlife',
     role: 'Government oversight',
   },
 ];
@@ -148,7 +148,7 @@ const CONTACTS = [
     label: 'National Ozone Unit',
     purpose: 'Institutional and regulatory queries',
     email: 'nou@environment.gov.zw',
-    address: 'Ministry of Environment, Water and Climate, 12th Floor, Kaguvi Building, Central Avenue, Private Bag 7753 Causeway, Harare, Zimbabwe',
+    address: 'Ministry of Environment, Climate and Wildlife, 12th Floor, Kaguvi Building, Central Avenue, Private Bag 7753 Causeway, Harare, Zimbabwe',
     phone: '(263) 4 701551/701691/2, +263 778 410 281',
   },
   {
@@ -304,7 +304,7 @@ export default function AboutPage() {
                     Operated by
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">
-                    Ministry of Environment, Climate and Tourism
+                    Ministry of Environment, Climate and Wildlife
                   </dd>
                 </div>
                 <div>

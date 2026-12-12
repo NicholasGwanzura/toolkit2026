@@ -107,7 +107,7 @@ const PARTNERS = [
   { icon: <Landmark />, name: 'National Ozone Unit Zimbabwe' },
   { logo: '/logos/hevacraz-logo.jpeg', name: 'HEVACRAZ' },
   { icon: <Globe />, name: 'UNEP OzonAction' },
-  { logo: '/logos/ministry-of-environment.jpeg', name: 'Ministry of Environment, Climate and Tourism' },
+  { logo: '/logos/ministry-of-environment.jpeg', name: 'Ministry of Environment, Climate and Wildlife' },
   { icon: <Briefcase />, name: 'Multilateral Fund for the Implementation of the Montreal Protocol' },
 ];
 
@@ -307,7 +307,7 @@ export default function HomePage() {
               </p>
               <p className="text-base sm:text-lg text-white/75 leading-relaxed max-w-xl">
                 This platform is operated by the National Ozone Unit (NOU) under the Ministry of
-                Environment, Climate and Tourism, with professional support from the HVAC-R
+                Environment, Climate and Wildlife, with professional support from the HVAC-R
                 Association of Zimbabwe (HEVACRAZ). It implements Zimbabwe’s obligations under the
                 Montreal Protocol and the Kigali Amendment.
               </p>
