@@ -80,6 +80,7 @@ export function SiteFooter() {
             </h4>
             <ul className="space-y-3">
               {[
+                { href: '/library', label: 'Field guides' },
                 { href: '/faq', label: 'FAQ' },
                 { href: '/for-businesses', label: 'For Businesses' },
                 { href: '/for-suppliers', label: 'For Suppliers' },

@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ExternalLink, Search } from 'lucide-react';
+import Image from 'next/image';
+import { Download, ExternalLink, Search } from 'lucide-react';
 import {
   filterResources,
   RESOURCE_CATEGORIES,
@@ -29,6 +30,27 @@ export default function ResourcesPage() {
           The standards, handbooks and tools behind the Commercial Refrigeration Sizing Tool, Field Toolkit and WhatGas. Links open the publisher&apos;s own site, and some standards must be bought.
           Always check you are using the current edition.
         </p>
+      </div>
+
+      <div className="flex flex-col gap-4 border border-gray-200 bg-white p-4 sm:flex-row sm:items-center">
+        <Image
+          src="/downloads/commercial-refrigeration-field-guide-cover.jpg"
+          alt="Cover of the Commercial Refrigeration Installation & Local Assembly technician field guide"
+          width={80}
+          height={103}
+          className="h-auto w-20 shrink-0 border border-gray-200"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-gray-900">Commercial Refrigeration Installation &amp; Local Assembly — technician field guide (PDF, 3.5 MB)</p>
+          <p className="mt-1 text-xs leading-5 text-gray-600">A practical sequence from cooling load and sizing through installation, testing, charging, commissioning and records.</p>
+        </div>
+        <a
+          href="/downloads/commercial-refrigeration-installation-field-guide-zimbabwe.pdf"
+          download
+          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-900 sm:min-h-0"
+        >
+          <Download className="h-4 w-4" aria-hidden="true" /> Download PDF
+        </a>
       </div>
 
       <div className="grid grid-cols-1 gap-3 border border-gray-200 bg-white p-4 sm:grid-cols-3">

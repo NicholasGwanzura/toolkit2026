@@ -9,6 +9,7 @@ const PRIMARY_LINKS = [
   { name: 'About', href: '/about' },
   { name: 'Membership', href: '/membership' },
   { name: 'Training', href: '/training' },
+  { name: 'Resources', href: '/library' },
   { name: 'FAQ', href: '/faq' },
   { name: 'Contact', href: '/contact' },
 ];

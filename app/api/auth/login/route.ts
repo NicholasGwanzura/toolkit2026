@@ -70,7 +70,7 @@ export async function POST(req: Request) {
   // Generic error for both "no such user" and "wrong password" to avoid leaking
   // which emails are registered.
   const invalidCredentials = async () => {
-    checkRateLimit(failureKey, ACCOUNT_FAILURE_LIMIT, LOGIN_RATE_WINDOW_MS);
+    await checkRateLimit(failureKey, ACCOUNT_FAILURE_LIMIT, LOGIN_RATE_WINDOW_MS);
     return NextResponse.json({ error: 'Invalid email or password' }, { status: 401 });
   };
 
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
     sessionVersion: user.sessionVersion,
   };
 
-  resetRateLimit(failureKey);
+  await resetRateLimit(failureKey);
   await db
     .update(users)
     .set({ lastLoginAt: new Date() })
