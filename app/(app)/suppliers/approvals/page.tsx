@@ -12,6 +12,11 @@ import {
 import { Dialog } from '@/components/course-management/Dialog';
 import { Pager } from '@/components/ui/Pager';
 import type { SupplierReorder, ReorderStatus } from '@/lib/platformStore';
+import { CheckCircle2, Clock3, Inbox, ListChecks } from 'lucide-react';
+import { DashboardHeader, Notice, Panel, PanelEmpty, PanelLoading, StatTile, StatusPill, type PillTone } from '@/components/dashboard/DashboardCard';
+import { Drawer } from '@/components/ui/Drawer';
+import { DetailList, Meta } from '@/components/ui/DetailList';
+import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL, formatDate as formatDateTime } from '@/components/supplier/styles';
 
 const STATUS_LABEL: Record<ReorderStatus, string> = {
     pending_hevacraz: 'Pending HEVACRAZ',
@@ -20,29 +25,17 @@ const STATUS_LABEL: Record<ReorderStatus, string> = {
     rejected: 'Rejected',
 };
 
-const STATUS_STYLE: Record<ReorderStatus, string> = {
-    pending_hevacraz: 'bg-amber-50 text-amber-700 border-amber-200',
-    pending_nou: 'bg-blue-50 text-blue-700 border-blue-200',
-    approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+const STATUS_TONE: Record<ReorderStatus, PillTone> = {
+    pending_hevacraz: 'warning',
+    pending_nou: 'warning',
+    approved: 'ok',
+    rejected: 'danger',
 };
 
 const HISTORY_PAGE_SIZE = 10;
 
 /** When the request was finally approved or rejected. */
 const decidedAt = (r: SupplierReorder) => r.nouReviewedAt ?? r.hevacrazReviewedAt ?? r.createdAt;
-
-function formatDate(iso: string) {
-    return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
-}
-
-function Badge({ status }: { status: ReorderStatus }) {
-    return (
-        <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${STATUS_STYLE[status]}`}>
-            {STATUS_LABEL[status]}
-        </span>
-    );
-}
 
 function RejectModal({
     reorderGas,
@@ -61,30 +54,23 @@ function RejectModal({
             title={`Reject reorder: ${reorderGas}`}
             description="Provide a reason. This will be visible to the vendor."
         >
-            <label htmlFor="reject-reason" className="block text-sm font-semibold text-gray-700">Rejection reason</label>
+            <label htmlFor="reject-reason" className={LABEL}>Rejection reason</label>
             <textarea
                 id="reject-reason"
                 autoFocus
                 value={reason}
                 onChange={e => setReason(e.target.value)}
                 rows={4}
-                className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className={`${INPUT} mt-1`}
             />
-            <div className="mt-4 flex justify-end gap-3">
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+                {!reason.trim() && <p className="mr-auto text-xs text-[#57534E]">Enter a reason to continue.</p>}
+                <button type="button" onClick={onCancel} className={BTN_SECONDARY}>Cancel</button>
                 <button
                     type="button"
-                    onClick={onCancel}
-                    className="border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
-                >
-                    Cancel
-                </button>
-                <button
-                    type="button"
-                    onClick={() => {
-                        if (reason.trim()) onConfirm(reason.trim());
-                    }}
+                    onClick={() => { if (reason.trim()) onConfirm(reason.trim()); }}
                     disabled={!reason.trim()}
-                    className="bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-50"
+                    className={BTN_PRIMARY}
                 >
                     Confirm Rejection
                 </button>
@@ -114,16 +100,12 @@ function ConfirmModal({
             aria-label={title}
             onKeyDown={e => { if (e.key === 'Escape') onCancel(); }}
         >
-            <div className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
-                <h3 className="text-base font-semibold text-gray-900">{title}</h3>
-                <p className="mt-2 text-sm text-gray-600">{body}</p>
+            <div className="w-full max-w-md rounded-lg border border-[#E5E0DB] bg-white p-6">
+                <h3 className="text-base font-semibold text-[#1C1917]">{title}</h3>
+                <p className="mt-2 text-sm text-[#44403C]">{body}</p>
                 <div className="mt-5 flex justify-end gap-3">
-                    <button type="button" onClick={onCancel} className="border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50">
-                        Cancel
-                    </button>
-                    <button type="button" autoFocus onClick={onConfirm} className="bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700">
-                        {confirmLabel}
-                    </button>
+                    <button type="button" onClick={onCancel} className={BTN_SECONDARY}>Cancel</button>
+                    <button type="button" autoFocus onClick={onConfirm} className={BTN_PRIMARY}>{confirmLabel}</button>
                 </div>
             </div>
         </div>
@@ -141,60 +123,71 @@ function supplierHistory(all: SupplierReorder[], current: SupplierReorder): stri
     return `Supplier history: ${kg.toLocaleString()} kg of new stock approved this year (${sameGasKg.toLocaleString()} kg of ${current.gasType}), ${rejected} earlier request${rejected === 1 ? '' : 's'} rejected.`;
 }
 
-function ReorderRow({
-    reorder,
-    actions,
-    note,
-    history,
+/** A table of reorder requests. `actions` adds a final column of per-row buttons. */
+function ReorderTable({
+    rows,
+    onOpen,
+    noteFor,
+    historyFor,
+    showStatus = true,
 }: {
-    reorder: SupplierReorder;
-    actions?: React.ReactNode;
-    note?: string;
-    history?: string;
+    rows: SupplierReorder[];
+    onOpen?: (reorder: SupplierReorder) => void;
+    noteFor?: (reorder: SupplierReorder) => string | undefined;
+    historyFor?: (reorder: SupplierReorder) => string | undefined;
+    showStatus?: boolean;
 }) {
     return (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-3">
-                        <span className="text-sm font-bold text-gray-900">{reorder.vendorName}</span>
-                        <span className="text-sm font-semibold text-blue-700">{reorder.gasType}</span>
-                        <span className="text-sm text-gray-600">{reorder.quantityKg} kg</span>
-                        <span className="inline-flex border border-gray-200 bg-white px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-gray-600">
-                            {reorder.reorderType === 'recovery' ? 'Return of recovered gas' : 'Purchase of new stock'}
-                        </span>
-                        <Badge status={reorder.status} />
-                    </div>
-                    <p className="text-sm text-gray-600">{reorder.purpose}</p>
-                    {reorder.supplierNotes && (
-                        <p className="text-xs text-gray-400 italic">Note: {reorder.supplierNotes}</p>
-                    )}
-                    <div className="flex flex-wrap gap-4 text-xs text-gray-400 pt-1">
-                        <span>Submitted {formatDate(reorder.createdAt)}</span>
-                        {reorder.hevacrazReviewedAt && (
-                            <span>HEVACRAZ reviewed {formatDate(reorder.hevacrazReviewedAt)}{reorder.hevacrazReviewerName ? ` by ${reorder.hevacrazReviewerName}` : ''}</span>
-                        )}
-                        {reorder.nouReviewedAt && (
-                            <span>NOU reviewed {formatDate(reorder.nouReviewedAt)}{reorder.nouReviewerName ? ` by ${reorder.nouReviewerName}` : ''}</span>
-                        )}
-                    </div>
-                    {history && <p className="pt-1 text-xs text-gray-600">{history}</p>}
-                    {note && (
-                        <p className="mt-2 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">{note}</p>
-                    )}
-                    {reorder.status === 'rejected' && reorder.rejectionReason && (
-                        <div className="mt-2 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-                            <span className="font-semibold">Rejected by {reorder.rejectedBy === 'hevacraz' ? 'HEVACRAZ' : 'NOU'}:</span> {reorder.rejectionReason}
-                        </div>
-                    )}
-                </div>
-
-                {actions && (
-                    <div className="flex flex-wrap gap-2 shrink-0">
-                        {actions}
-                    </div>
-                )}
-            </div>
+        <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px] text-left text-sm">
+                <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+                    <tr>
+                        <th scope="col" className="px-5 py-3">Supplier</th>
+                        <th scope="col" className="px-3 py-3">Request</th>
+                        <th scope="col" className="px-3 py-3">Reviews</th>
+                        {showStatus && <th scope="col" className="px-3 py-3">Status</th>}
+                        {onOpen && <th scope="col" className="px-5 py-3"><span className="sr-only">Actions</span></th>}
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E0DB]">
+                    {rows.map(reorder => {
+                        const note = noteFor?.(reorder);
+                        const history = historyFor?.(reorder);
+                        return (
+                            <tr key={reorder.id} className="align-top">
+                                <td className="px-5 py-3">
+                                    <p className="font-semibold text-[#1C1917]">{reorder.vendorName}</p>
+                                    <p className="text-xs text-[#57534E]">Submitted <Meta>{formatDateTime(reorder.createdAt)}</Meta></p>
+                                </td>
+                                <td className="px-3 py-3">
+                                    <p className="font-semibold text-[#1C1917]">{reorder.gasType} <Meta>{reorder.quantityKg} kg</Meta></p>
+                                    <p className="text-xs text-[#57534E]">{reorder.reorderType === 'recovery' ? 'Return of recovered gas' : 'Purchase of new stock'}</p>
+                                    <p className="mt-1 text-[#44403C]">{reorder.purpose}</p>
+                                    {reorder.supplierNotes && <p className="text-xs italic text-[#78716C]">Note: {reorder.supplierNotes}</p>}
+                                    {history && <p className="mt-1 text-xs text-[#57534E]">{history}</p>}
+                                    {note && <p className="mt-2 rounded-md border border-[#B45309]/40 bg-[#FEF3C7] px-3 py-2 text-xs text-[#78350F]">{note}</p>}
+                                    {reorder.status === 'rejected' && reorder.rejectionReason && (
+                                        <p className="mt-2 text-xs font-medium text-red-800">
+                                            Rejected by {reorder.rejectedBy === 'hevacraz' ? 'HEVACRAZ' : 'NOU'}: {reorder.rejectionReason}
+                                        </p>
+                                    )}
+                                </td>
+                                <td className="px-3 py-3 text-xs text-[#57534E]">
+                                    {reorder.hevacrazReviewedAt && <p>HEVACRAZ {formatDateTime(reorder.hevacrazReviewedAt)}{reorder.hevacrazReviewerName ? ` by ${reorder.hevacrazReviewerName}` : ''}</p>}
+                                    {reorder.nouReviewedAt && <p>NOU {formatDateTime(reorder.nouReviewedAt)}{reorder.nouReviewerName ? ` by ${reorder.nouReviewerName}` : ''}</p>}
+                                    {!reorder.hevacrazReviewedAt && !reorder.nouReviewedAt && <p>Not reviewed yet</p>}
+                                </td>
+                                {showStatus && <td className="px-3 py-3"><StatusPill tone={STATUS_TONE[reorder.status]}>{STATUS_LABEL[reorder.status]}</StatusPill></td>}
+                                {onOpen && (
+                                    <td className="px-5 py-2 text-right">
+                                        <button type="button" onClick={() => onOpen(reorder)} aria-label={`Review ${reorder.vendorName} ${reorder.gasType} request`} className={BTN_SECONDARY}>Review</button>
+                                    </td>
+                                )}
+                            </tr>
+                        );
+                    })}
+                </tbody>
+            </table>
         </div>
     );
 }
@@ -205,33 +198,26 @@ export default function ApprovalsPage() {
 
     const [rejectTarget, setRejectTarget] = useState<{ id: string; gas: string; role: 'hevacraz' | 'nou' } | null>(null);
     const [acting, setActing] = useState(false);
+    const [openId, setOpenId] = useState<string | null>(null);
     const [historySearch, setHistorySearch] = useState('');
     const [historyPage, setHistoryPage] = useState(1);
     const [notice, setNotice] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
     const [confirmTarget, setConfirmTarget] = useState<{ reorder: SupplierReorder; stage: 'hevacraz' | 'nou' } | null>(null);
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
-            </div>
-        );
+        return <PanelLoading label="Loading reorder approvals" className="h-40" />;
     }
 
     if (!session || (session.role !== 'org_admin' && session.role !== 'nou_officer')) {
-        return (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-                Access restricted. This page is for HEVACRAZ administrators and NOU officers only.
-            </div>
-        );
+        return <Notice tone="danger" role="alert">Access restricted. This page is for HEVACRAZ administrators and NOU officers only.</Notice>;
     }
 
     if (error) {
-        return <div className="p-8 text-sm text-red-600">Failed to load. {error.message}</div>;
+        return <Notice tone="danger" role="alert">Failed to load reorders. {error.message}</Notice>;
     }
 
     if (reorders === undefined) {
-        return <div className="p-8 text-sm text-slate-500">Loading...</div>;
+        return <PanelLoading label="Loading reorder approvals" className="h-40" />;
     }
 
     // HEVACRAZ review is for org_admin and NOU sign-off is for nou_officer. The API enforces the
@@ -284,164 +270,134 @@ export default function ApprovalsPage() {
     const currentPage = Math.min(historyPage, Math.max(1, Math.ceil(matching.length / HISTORY_PAGE_SIZE)));
     const shown = matching.slice((currentPage - 1) * HISTORY_PAGE_SIZE, currentPage * HISTORY_PAGE_SIZE);
 
-    const hevacrazQueue = (
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <h2 className="text-base font-semibold text-gray-900">Pending HEVACRAZ Review</h2>
-                        <p className="mt-1 text-sm text-gray-500">
-                            {pendingHevacraz.length} request{pendingHevacraz.length !== 1 ? 's' : ''} {canHevacraz ? 'awaiting your review' : 'still with HEVACRAZ. They reach you once HEVACRAZ approves them.'}
-                        </p>
-                    </div>
-                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${pendingHevacraz.length > 0 ? 'bg-amber-100 text-amber-700' : 'bg-gray-100 text-gray-500'}`}>
-                        {pendingHevacraz.length}
-                    </span>
-                </div>
+    const opened = openId ? reorders.find(r => r.id === openId) ?? null : null;
+    const drawerStage: 'hevacraz' | 'nou' | null =
+        opened?.status === 'pending_hevacraz' && canHevacraz ? 'hevacraz'
+        : opened?.status === 'pending_nou' && canNou ? 'nou'
+        : null;
+    const drawerBlocked = drawerStage === 'nou' && opened?.hevacrazReviewerId === session.id;
 
-                {pendingHevacraz.length === 0 ? (
-                    <div className="mt-6 rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-500">
-                        No pending requests at this stage.
-                    </div>
-                ) : (
-                    <div className="mt-6 space-y-4">
-                        {pendingHevacraz.map(reorder => (
-                            <ReorderRow
-                                key={reorder.id}
-                                reorder={reorder}
-                                actions={canHevacraz ? (
-                                    <>
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmTarget({ reorder, stage: 'hevacraz' })}
-                                            disabled={acting}
-                                            className="rounded-lg inline-flex items-center gap-1.5 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
-                                        >
-                                            Approve and Send to NOU
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setRejectTarget({ id: reorder.id, gas: reorder.gasType, role: 'hevacraz' })}
-                                            disabled={acting}
-                                            className="rounded-lg inline-flex items-center gap-1.5 border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60 disabled:cursor-not-allowed"
-                                        >
-                                            Reject
-                                        </button>
-                                    </>
-                                ) : undefined}
-                            />
-                        ))}
-                    </div>
-                )}
-            </div>
+    const hevacrazQueue = (
+        <Panel
+            id="pending-hevacraz"
+            title="Pending HEVACRAZ Review"
+            subtitle={`${pendingHevacraz.length} request${pendingHevacraz.length !== 1 ? 's' : ''} ${canHevacraz ? 'awaiting your review' : 'still with HEVACRAZ. They reach you once HEVACRAZ approves them.'}`}
+        >
+            {pendingHevacraz.length === 0 ? (
+                <PanelEmpty icon={Inbox}>No pending requests at this stage.</PanelEmpty>
+            ) : (
+                <ReorderTable rows={pendingHevacraz} showStatus={false} onOpen={(r) => setOpenId(r.id)} />
+            )}
+        </Panel>
     );
 
     const nouQueue = (
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="flex items-center justify-between gap-4">
-                    <div>
-                        <h2 className="text-base font-semibold text-gray-900">Pending NOU Review</h2>
-                        <p className="mt-1 text-sm text-gray-500">{pendingNou.length} request{pendingNou.length !== 1 ? 's' : ''} approved by HEVACRAZ and awaiting NOU sign-off</p>
-                    </div>
-                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm font-bold ${pendingNou.length > 0 ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-500'}`}>
-                        {pendingNou.length}
-                    </span>
-                </div>
-
-                {pendingNou.length === 0 ? (
-                    <div className="mt-6 rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-500">
-                        No requests awaiting NOU review at this time.
-                    </div>
-                ) : (
-                    <div className="mt-6 space-y-4">
-                        {pendingNou.map(reorder => {
-                            const sameReviewer = reorder.hevacrazReviewerId === session.id;
-                            return (
-                            <ReorderRow
-                                key={reorder.id}
-                                reorder={reorder}
-                                note={sameReviewer ? 'You gave the first approval. A different reviewer must complete the NOU review, so the buttons are disabled for you.' : undefined}
-                                history={supplierHistory(reorders, reorder)}
-                                actions={canNou ? (
-                                    <>
-                                        <button
-                                            type="button"
-                                            onClick={() => setConfirmTarget({ reorder, stage: 'nou' })}
-                                            disabled={acting || sameReviewer}
-                                            className="rounded-lg inline-flex items-center gap-1.5 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60 disabled:cursor-not-allowed"
-                                        >
-                                            Approve
-                                        </button>
-                                        <button
-                                            type="button"
-                                            onClick={() => setRejectTarget({ id: reorder.id, gas: reorder.gasType, role: 'nou' })}
-                                            disabled={acting || sameReviewer}
-                                            className="rounded-lg inline-flex items-center gap-1.5 border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60 disabled:cursor-not-allowed"
-                                        >
-                                            Reject
-                                        </button>
-                                    </>
-                                ) : undefined}
-                            />
-                            );
-                        })}
-                    </div>
-                )}
-            </div>
+        <Panel
+            id="pending-nou"
+            title="Pending NOU Review"
+            subtitle={`${pendingNou.length} request${pendingNou.length !== 1 ? 's' : ''} approved by HEVACRAZ and awaiting NOU sign-off`}
+        >
+            {pendingNou.length === 0 ? (
+                <PanelEmpty icon={Inbox}>No requests awaiting NOU review at this time.</PanelEmpty>
+            ) : (
+                <ReorderTable
+                    rows={pendingNou}
+                    showStatus={false}
+                    onOpen={(r) => setOpenId(r.id)}
+                    historyFor={(reorder) => supplierHistory(reorders, reorder)}
+                    noteFor={(reorder) => reorder.hevacrazReviewerId === session.id
+                        ? 'You gave the first approval. A different reviewer must complete the NOU review.'
+                        : undefined}
+                />
+            )}
+        </Panel>
     );
 
     return (
-        <div className="space-y-8">
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
-                        Suppliers
-                    </p>
-                    <h1 className="text-2xl font-bold text-gray-900">Reorder Approvals</h1>
-                    <p className="max-w-2xl text-sm leading-6 text-gray-600">
-                        Review and approve vendor reorder requests across all stages.
-                    </p>
-                </div>
-            </div>
+        <div className="space-y-6">
+            <DashboardHeader title="Reorder Approvals" subtitle="Review and approve vendor reorder requests across both stages." />
+
+            <section aria-label="Reorder figures" className="grid gap-4 sm:grid-cols-3">
+                <StatTile label="Awaiting HEVACRAZ" value={pendingHevacraz.length} note="First review" icon={Clock3} attention={pendingHevacraz.length > 0 && canHevacraz} />
+                <StatTile label="Awaiting NOU" value={pendingNou.length} note="Second review and final sign-off" icon={ListChecks} attention={pendingNou.length > 0 && canNou} />
+                <StatTile label="Completed" value={history.length} note="Approved or rejected, all vendors" icon={CheckCircle2} />
+            </section>
 
             {notice && (
-                <div
-                    role={notice.kind === 'error' ? 'alert' : 'status'}
-                    className={`flex items-start justify-between gap-4 border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
-                >
-                    <span>{notice.text}</span>
-                    <button type="button" onClick={() => setNotice(null)} className="shrink-0 text-xs font-semibold underline">Dismiss</button>
+                <div className="flex items-start gap-3">
+                    <div className="flex-1">
+                        <Notice tone={notice.kind === 'error' ? 'danger' : 'success'} role={notice.kind === 'error' ? 'alert' : 'status'}>{notice.text}</Notice>
+                    </div>
+                    <button type="button" onClick={() => setNotice(null)} className={BTN_SECONDARY}>Dismiss</button>
                 </div>
             )}
 
             {/* Each reviewer sees the queue they can act on first. */}
             {canNou ? <>{nouQueue}{hevacrazQueue}</> : <>{hevacrazQueue}{nouQueue}</>}
 
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-gray-900">Completed Reorders</h2>
-                <p className="mt-1 text-sm text-gray-500">{history.length} completed (approved + rejected) across all vendors</p>
-
+            <Panel id="completed-reorders" title="Completed Reorders" subtitle={`${history.length} completed (approved and rejected) across all vendors`}>
                 {history.length === 0 ? (
-                    <div className="mt-6 rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-500">
-                        No completed reorders yet.
-                    </div>
+                    <PanelEmpty icon={Inbox}>No completed reorders yet.</PanelEmpty>
                 ) : (
-                    <div className="mt-4 space-y-4">
-                        <input
-                            type="search"
-                            value={historySearch}
-                            onChange={e => { setHistorySearch(e.target.value); setHistoryPage(1); }}
-                            aria-label="Search completed reorders"
-                            placeholder="Search supplier, gas, reviewer or status"
-                            className="w-full max-w-sm rounded-lg border border-gray-300 px-3 py-2 text-sm"
-                        />
-                        {matching.length === 0 && <p role="status" className="text-sm text-gray-500">No completed reorders match your search.</p>}
-                        {shown.map(reorder => (
-                            <ReorderRow key={reorder.id} reorder={reorder} />
-                        ))}
-                        <Pager page={currentPage} pageSize={HISTORY_PAGE_SIZE} total={matching.length} onPage={setHistoryPage} />
+                    <div>
+                        <div className="border-b border-[#E5E0DB] p-4 sm:px-6">
+                            <label htmlFor="history-search" className={LABEL}>Search completed reorders</label>
+                            <input
+                                id="history-search"
+                                type="search"
+                                value={historySearch}
+                                onChange={e => { setHistorySearch(e.target.value); setHistoryPage(1); }}
+                                placeholder="Supplier, gas, reviewer or status"
+                                className={`${INPUT} mt-1 max-w-sm`}
+                            />
+                        </div>
+                        {matching.length === 0
+                            ? <PanelEmpty icon={Inbox}>No completed reorders match your search.</PanelEmpty>
+                            : <ReorderTable rows={shown} />}
+                        <div className="px-4 pb-4 sm:px-6">
+                            <Pager page={currentPage} pageSize={HISTORY_PAGE_SIZE} total={matching.length} onPage={setHistoryPage} />
+                        </div>
                     </div>
                 )}
-            </div>
+            </Panel>
+
+            {opened && (
+                <Drawer
+                    open
+                    onClose={() => setOpenId(null)}
+                    title={`${opened.gasType}, ${opened.quantityKg} kg`}
+                    description={<StatusPill tone={STATUS_TONE[opened.status]}>{STATUS_LABEL[opened.status]}</StatusPill>}
+                    footer={drawerStage ? (
+                        <div className="space-y-2">
+                            {drawerBlocked && <p className="text-xs text-[#78350F]">You gave the first approval. A different reviewer must complete the NOU review, so these buttons are disabled for you.</p>}
+                            <div className="flex flex-wrap justify-end gap-2">
+                                <button type="button" onClick={() => { setRejectTarget({ id: opened.id, gas: opened.gasType, role: drawerStage }); setOpenId(null); }} disabled={acting || drawerBlocked} className={BTN_DANGER}>Reject</button>
+                                <button type="button" onClick={() => { setConfirmTarget({ reorder: opened, stage: drawerStage }); setOpenId(null); }} disabled={acting || drawerBlocked} className={BTN_PRIMARY}>
+                                    {drawerStage === 'hevacraz' ? 'Approve and Send to NOU' : 'Approve'}
+                                </button>
+                            </div>
+                        </div>
+                    ) : undefined}
+                >
+                    <div className="space-y-6">
+                        <DetailList
+                            items={[
+                                { label: 'Supplier', value: opened.vendorName },
+                                { label: 'Type', value: opened.reorderType === 'recovery' ? 'Return of recovered gas' : 'Purchase of new stock' },
+                                { label: 'Gas type', value: opened.gasType },
+                                { label: 'Quantity', value: `${opened.quantityKg} kg`, mono: true },
+                                { label: 'Submitted', value: formatDateTime(opened.createdAt), mono: true },
+                                { label: 'Request ID', value: opened.id.slice(0, 8).toUpperCase(), mono: true },
+                                { label: 'Purpose', value: opened.purpose },
+                                { label: 'Supplier notes', value: opened.supplierNotes || 'None' },
+                                { label: 'HEVACRAZ review', value: opened.hevacrazReviewedAt ? `${formatDateTime(opened.hevacrazReviewedAt)}${opened.hevacrazReviewerName ? `, ${opened.hevacrazReviewerName}` : ''}` : 'Not reviewed yet', mono: true },
+                                { label: 'NOU review', value: opened.nouReviewedAt ? `${formatDateTime(opened.nouReviewedAt)}${opened.nouReviewerName ? `, ${opened.nouReviewerName}` : ''}` : 'Not reviewed yet', mono: true },
+                            ]}
+                        />
+                        <p className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">{supplierHistory(reorders, opened)}</p>
+                    </div>
+                </Drawer>
+            )}
 
             {confirmTarget && (
                 <ConfirmModal

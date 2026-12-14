@@ -92,13 +92,13 @@ export function ApplicationSubmittedNotice({
               {resend === 'sending' ? 'sending…' : 'send the link again'}
             </button>
             .
-            {resend === 'failed' && <span className="block text-rose-600">Could not send it. Please try again shortly.</span>}
+            {resend === 'failed' && <span className="block text-red-600">Could not send it. Please try again shortly.</span>}
           </>
         )}
       </div>
 
       <div className="mt-5 inline-flex flex-col items-center gap-1 rounded-lg border px-4 py-3 text-xs" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9' }}>
-        <span className="text-gray-500 uppercase tracking-[0.18em] font-semibold">Reference</span>
+        <span className="text-gray-500 font-semibold">Reference</span>
         <span className="font-mono text-sm font-semibold" style={{ color: '#1C1917' }}>{reference.slice(0, 8).toUpperCase()}</span>
       </div>
 

@@ -7,6 +7,7 @@ import { Button } from '@/components/marketing/Button';
 import { Card } from '@/components/marketing/Card';
 import { DetailGrid, VerificationResult, VerifyPageHeader, bannerKindFor, formatDay } from '@/components/verify/VerificationResult';
 import { cocLookupErrors, cocVerdict } from '@/lib/verification-status';
+import { controlClass } from '@/components/ui/field-styles';
 
 const NOT_FOUND = 'No approved certificate matches that reference.';
 
@@ -105,7 +106,7 @@ function VerifyCocContent() {
               </p>
             )}
             <div>
-              <label htmlFor="coc-number" className="mb-2 block text-sm font-medium text-[#1C1917]">Certificate Number</label>
+              <label htmlFor="coc-number" className="block text-sm font-medium text-[#1C1917] mb-1.5">Certificate Number</label>
               <div className="relative">
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
                 <input
@@ -118,13 +119,13 @@ function VerifyCocContent() {
                   autoComplete="off"
                   aria-invalid={fieldErrors.number ? true : undefined}
                   aria-describedby={fieldErrors.number ? 'coc-number-error' : undefined}
-                  className="w-full rounded-md border border-[#D6D3D1] bg-white py-3 pl-12 pr-4 text-base text-[#1C1917] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+                  className={controlClass('input', { className: 'pl-12 pr-4' })}
                 />
               </div>
               {fieldErrors.number && <p id="coc-number-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.number}</p>}
             </div>
             <div>
-              <label htmlFor="coc-token" className="mb-2 block text-sm font-medium text-[#1C1917]">Verification Token</label>
+              <label htmlFor="coc-token" className="block text-sm font-medium text-[#1C1917] mb-1.5">Verification Token</label>
               <input
                 id="coc-token"
                 type="text"
@@ -134,7 +135,7 @@ function VerifyCocContent() {
                 autoComplete="off"
                 aria-invalid={fieldErrors.token ? true : undefined}
                 aria-describedby={fieldErrors.token ? 'coc-token-help coc-token-error' : 'coc-token-help'}
-                className="w-full rounded-md border border-[#D6D3D1] bg-white px-4 py-3 font-mono text-base text-[#1C1917] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]"
+                className={controlClass('input', { className: 'font-mono' })}
               />
               <p id="coc-token-help" className="mt-1.5 text-sm text-[#57534E]">
                 Scanning the QR code on the certificate fills in both fields for you. To type it, copy the text after

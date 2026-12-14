@@ -63,22 +63,22 @@ export async function PATCH(
     return NextResponse.json({ error: 'Technicians cannot change installation review status.' }, { status: 403 });
   }
   if (isFieldWorkerRole(session.role) && body.cocRequested === false && existing.cocRequested) {
-    return NextResponse.json({ error: 'Submitted COC requests cannot be withdrawn here.' }, { status: 409 });
+    return NextResponse.json({ error: 'Submitted CoC requests cannot be withdrawn here.' }, { status: 409 });
   }
   if (session.role === 'org_admin' && body.cocApproved && !existing.cocRequested) {
-    return NextResponse.json({ error: 'COC approval requires a technician request first.' }, { status: 409 });
+    return NextResponse.json({ error: 'CoC approval requires a technician request first.' }, { status: 409 });
   }
 
-  // A COC request is made only through the COC request endpoint, which checks the checklist and site.
+  // A CoC request is made only through the CoC request endpoint, which checks the checklist and site.
   // Setting the flag here would skip those checks.
   if (isFieldWorkerRole(session.role) && body.cocRequested !== undefined) {
-    return NextResponse.json({ error: 'Request a COC from the installation card, not by editing the record.' }, { status: 403 });
+    return NextResponse.json({ error: 'Request a CoC from the installation card, not by editing the record.' }, { status: 403 });
   }
-  // The saved checklist is evidence. It can be replaced until a COC is requested, never afterwards,
+  // The saved checklist is evidence. It can be replaced until a CoC is requested, never afterwards,
   // and always has to pass the same checks as when it was first saved.
   if (body.checklistSnapshot !== undefined) {
     if (isFieldWorkerRole(session.role) && existing.cocRequested) {
-      return NextResponse.json({ error: 'The checklist is locked once a COC has been requested.' }, { status: 409 });
+      return NextResponse.json({ error: 'The checklist is locked once a CoC has been requested.' }, { status: 409 });
     }
     if (!checklistSchema.safeParse(body.checklistSnapshot).success) {
       return NextResponse.json({ error: 'Invalid checklist snapshot' }, { status: 400 });

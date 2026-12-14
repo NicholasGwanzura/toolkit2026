@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Installation not found for this technician' }, { status: 404 });
     }
     if (installation.cocRequested) {
-      return NextResponse.json({ error: 'A COC request already exists for this installation' }, { status: 409 });
+      return NextResponse.json({ error: 'A CoC request already exists for this installation' }, { status: 409 });
     }
     const snapshot = installation.checklistSnapshot;
     if (!installation.location?.trim() || !snapshot || !Array.isArray(snapshot.items) ||
@@ -106,7 +106,7 @@ export async function POST(req: Request) {
     });
   } catch (error) {
     if (error instanceof Error && error.message === 'COC_ALREADY_REQUESTED') {
-      return NextResponse.json({ error: 'A COC request already exists for this installation' }, { status: 409 });
+      return NextResponse.json({ error: 'A CoC request already exists for this installation' }, { status: 409 });
     }
     throw error;
   }

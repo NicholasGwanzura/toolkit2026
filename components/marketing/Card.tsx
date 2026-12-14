@@ -118,7 +118,7 @@ export function CardEyebrow({
 }) {
   return (
     <p
-      className={`mb-2 text-xs font-semibold uppercase tracking-wider ${
+      className={`mb-2 text-xs font-semiboldr ${
         tone === 'dark' ? 'text-white/70' : 'text-[#5A7D5A]'
       } ${className}`}
     >

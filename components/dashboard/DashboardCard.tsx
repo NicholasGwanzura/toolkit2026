@@ -70,34 +70,30 @@ export function PanelLoading({ label, className = 'h-24' }: { label: string; cla
   return <div role="status" aria-label={label} className={`animate-pulse rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] ${className}`} />;
 }
 
-/** A figure with its label and a short note. `attention` marks a queue that needs someone to act. */
+/**
+ * A figure with its label and a short note. `attention` marks a queue that needs someone to act.
+ * `icon` is accepted so existing callers keep compiling, but tiles no longer draw an icon box.
+ */
 export function StatTile({
   label,
   value,
   note,
-  icon: Icon,
   attention = false,
   children,
 }: {
   label: string;
   value: string | number;
   note?: string;
+  /** @deprecated Ignored: tiles carry no icon. */
   icon?: LucideIcon;
   attention?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div className="flex h-full flex-col rounded-lg border border-[#E5E0DB] bg-white p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium text-[#57534E]">{label}</p>
-        {Icon && (
-          <span className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg min-[420px]:flex ${attention ? 'bg-[#FEF3C7] text-[#B45309]' : 'bg-[#EEF3EE] text-[#5A7D5A]'}`}>
-            <Icon className="h-5 w-5" aria-hidden="true" />
-          </span>
-        )}
-      </div>
-      <p className={`mt-2 text-2xl font-bold tabular-nums sm:text-3xl ${attention ? 'text-[#B45309]' : 'text-[#1C1917]'}`} aria-live="polite">{value}</p>
-      {note && <p className="mt-1 text-xs text-[#57534E]">{note}</p>}
+    <div className="flex h-full flex-col rounded-lg border border-[#E5E0DB] bg-white px-4 py-3.5">
+      <p className="text-sm font-medium text-[#57534E]">{label}</p>
+      <p className={`mt-1 font-mono text-2xl font-semibold tabular-nums ${attention ? 'text-[#B45309]' : 'text-[#1C1917]'}`} aria-live="polite">{value}</p>
+      {note && <p className="mt-0.5 text-xs text-[#78716C]">{note}</p>}
       {children && <div className="mt-auto pt-3">{children}</div>}
     </div>
   );

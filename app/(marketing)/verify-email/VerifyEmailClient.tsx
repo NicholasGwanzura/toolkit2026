@@ -7,6 +7,7 @@ import { CheckCircle, Loader2, MailWarning } from 'lucide-react';
 import { APPLICANT_ROLES, isApplicantRole } from '@/lib/application-roles';
 import { resendApplicationVerification } from '@/lib/api';
 import { ApplicationDocumentsPanel } from '@/components/marketing/ApplicationDocumentsPanel';
+import { controlClass } from '@/components/ui/field-styles';
 
 type View =
   | { kind: 'checking' }
@@ -98,7 +99,7 @@ export function VerifyEmailClient() {
               </p>
             ) : (
               <form onSubmit={handleResend} className="mt-5 space-y-3">
-                <label htmlFor="resend-email" className="block text-left text-sm font-medium text-[#1C1917]">Email you applied with</label>
+                <label htmlFor="resend-email" className="block text-sm font-medium text-[#1C1917] text-left">Email you applied with</label>
                 <input
                   id="resend-email"
                   type="email"
@@ -107,12 +108,12 @@ export function VerifyEmailClient() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#1C1917]/20"
+                  className={controlClass('input')}
                 />
                 <Button type="submit" disabled={resend === 'sending'} fullWidth>
                   {resend === 'sending' ? 'Sending…' : 'Send Me a New Link'}
                 </Button>
-                {resend === 'failed' && <p role="alert" className="text-sm text-rose-700">Could not send it. Please try again shortly.</p>}
+                {resend === 'failed' && <p role="alert" className="text-sm text-red-700">Could not send it. Please try again shortly.</p>}
               </form>
             )}
           </>

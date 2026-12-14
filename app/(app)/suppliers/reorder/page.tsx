@@ -8,6 +8,9 @@ import {
 } from '@/lib/api';
 import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/RefrigerantAutocomplete';
 import type { SupplierReorder, ReorderStatus } from '@/lib/platformStore';
+import { DashboardHeader, Notice, Panel, PanelEmpty, PanelLoading, StatusPill, type PillTone } from '@/components/dashboard/DashboardCard';
+import { BTN_PRIMARY, HINT, INPUT, LABEL } from '@/components/supplier/styles';
+import { PackageOpen } from 'lucide-react';
 import type { Refrigerant } from '@/types/index';
 
 const STATUS_LABEL: Record<ReorderStatus, string> = {
@@ -17,11 +20,11 @@ const STATUS_LABEL: Record<ReorderStatus, string> = {
     rejected: 'Rejected',
 };
 
-const STATUS_STYLE: Record<ReorderStatus, string> = {
-    pending_hevacraz: 'bg-amber-50 text-amber-700 border-amber-200',
-    pending_nou: 'bg-blue-50 text-blue-700 border-blue-200',
-    approved: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    rejected: 'bg-rose-50 text-rose-700 border-rose-200',
+const STATUS_TONE: Record<ReorderStatus, PillTone> = {
+    pending_hevacraz: 'warning',
+    pending_nou: 'warning',
+    approved: 'ok',
+    rejected: 'danger',
 };
 
 function formatDate(iso: string) {
@@ -42,23 +45,15 @@ export default function ReorderPage() {
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
-            </div>
-        );
+        return <PanelLoading label="Loading reorders" className="h-40" />;
     }
 
     if (!session || (session.role !== 'vendor' && session.role !== 'org_admin')) {
-        return (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
-                Access restricted. This page is for vendors and admins only.
-            </div>
-        );
+        return <Notice tone="danger" role="alert">Access restricted. This page is for vendors and admins only.</Notice>;
     }
 
     if (error) {
-        return <div className="p-8 text-sm text-red-600">Failed to load. {error.message}</div>;
+        return <Notice tone="danger" role="alert">Failed to load reorders. {error.message}</Notice>;
     }
 
     function validate() {
@@ -105,188 +100,158 @@ export default function ReorderPage() {
     }
 
     const myReorders: SupplierReorder[] = reorders ?? [];
+    const qty = parseFloat(quantityKg);
+    const missing = [
+        !refrigerant && 'a gas type',
+        !(qty > 0) && 'a quantity above zero',
+        !purpose.trim() && 'a purpose',
+    ].filter(Boolean) as string[];
+    const ready = missing.length === 0;
 
     return (
-        <div className="space-y-8">
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Vendor workspace</p>
-                    <h1 className="text-2xl font-bold text-gray-900">Gas Reorder Requests</h1>
-                    <p className="max-w-2xl text-sm leading-6 text-gray-600">
-                        Submit a refrigerant reorder request. Each request goes through HEVACRAZ review, then NOU approval before it is cleared.
-                    </p>
-                </div>
-            </div>
+        <div className="mx-auto max-w-4xl space-y-6">
+            <DashboardHeader
+                title="Gas Reorder Requests"
+                subtitle="Each request goes through HEVACRAZ review, then NOU approval, before it is cleared."
+            />
 
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-gray-900">Submit Reorder Request</h2>
-                <p className="mt-1 text-sm text-gray-500">All fields except supplier notes are required.</p>
+            <Panel title="Submit a Reorder Request" subtitle="All fields except supplier notes are required.">
+                <div className="space-y-4 p-5 sm:p-6">
+                    {successMsg && <Notice tone="success" role="status">{successMsg}</Notice>}
+                    {errors.submit && <Notice tone="danger" role="alert">{errors.submit}</Notice>}
 
-                {successMsg && (
-                    <div role="status" className="mt-4 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700">
-                        {successMsg}
-                    </div>
-                )}
-
-                {errors.submit && (
-                    <div role="alert" className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                        {errors.submit}
-                    </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="mt-6 grid gap-5 md:grid-cols-2">
-                    <fieldset id="reorder-gas" tabIndex={-1} aria-describedby={errors.gasType ? 'reorder-gasType-error' : undefined}>
-                        <legend className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                            Gas Type
-                        </legend>
-                        <div className="mt-2">
-                            <RefrigerantAutocomplete
-                                label="Gas Type"
-                                value={refrigerant}
-                                onSelect={setRefrigerant}
-                                placeholder="Search refrigerant — e.g. R-410A, R-32…"
-                            />
-                        </div>
-                        {errors.gasType && <p id="reorder-gasType-error" role="alert" className="mt-1 text-xs text-rose-600">{errors.gasType}</p>}
-                    </fieldset>
-
-                    <div>
-                        <label htmlFor="reorder-quantityKg" className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                            Quantity (kg)
-                        </label>
-                        <input
-                            id="reorder-quantityKg"
-                            aria-invalid={Boolean(errors.quantityKg)}
-                            aria-describedby={errors.quantityKg ? 'reorder-quantityKg-error' : undefined}
-                            type="number"
-                            min="0.1"
-                            step="0.1"
-                            value={quantityKg}
-                            onChange={e => setQuantityKg(e.target.value)}
-                            placeholder="e.g. 50"
-                            className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                        {errors.quantityKg && <p id="reorder-quantityKg-error" className="mt-1 text-xs text-rose-600">{errors.quantityKg}</p>}
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <label className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500" htmlFor="reorder-type">
-                            What is this reorder?
-                        </label>
-                        <select
-                            id="reorder-type"
-                            value={reorderType}
-                            onChange={e => setReorderType(e.target.value as 'purchase' | 'recovery')}
-                            className="mt-2 w-full border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        >
-                            <option value="purchase">Purchase of new stock</option>
-                            <option value="recovery">Return of recovered refrigerant</option>
-                        </select>
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <label htmlFor="reorder-purpose" className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                            Purpose
-                        </label>
-                        <input
-                            id="reorder-purpose"
-                            aria-invalid={Boolean(errors.purpose)}
-                            aria-describedby={errors.purpose ? 'reorder-purpose-error' : undefined}
-                            type="text"
-                            value={purpose}
-                            onChange={e => setPurpose(e.target.value)}
-                            placeholder="Brief description of intended use"
-                            className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                        {errors.purpose && <p id="reorder-purpose-error" className="mt-1 text-xs text-rose-600">{errors.purpose}</p>}
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <label htmlFor="reorder-notes" className="block text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
-                            Supplier notes <span className="normal-case font-normal text-gray-500">(optional)</span>
-                        </label>
-                        <textarea
-                            id="reorder-notes"
-                            value={supplierNotes}
-                            onChange={e => setSupplierNotes(e.target.value)}
-                            rows={3}
-                            placeholder="Any additional notes for the reviewer"
-                            className="mt-2 w-full border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                        />
-                    </div>
-
-                    <div className="md:col-span-2">
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                            className="inline-flex items-center gap-2 bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
-                        >
-                            {submitting ? 'Submitting...' : 'Submit Reorder Request'}
-                        </button>
-                    </div>
-                </form>
-            </div>
-
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-base font-semibold text-gray-900">Your Reorder History</h2>
-                <p className="mt-1 text-sm text-gray-500">{myReorders.length} request{myReorders.length !== 1 ? 's' : ''} linked to your account.</p>
-
-                {myReorders === undefined ? (
-                    <div className="p-8 text-sm text-slate-500">Loading...</div>
-                ) : myReorders.length === 0 ? (
-                    <div className="mt-6 rounded-lg border border-dashed border-gray-200 bg-gray-50 p-6 text-sm text-gray-500">
-                        No reorder requests yet. Submit your first request above.
-                    </div>
-                ) : (
-                    <div className="mt-6 space-y-4">
-                        {myReorders.map(reorder => (
-                            <div key={reorder.id} className="rounded-lg border border-gray-200 bg-gray-50 p-5">
-                                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="space-y-1">
-                                        <div className="flex flex-wrap items-center gap-3">
-                                            <span className="text-sm font-bold text-gray-900">{reorder.gasType}</span>
-                                            <span className="text-sm text-gray-600">{reorder.quantityKg} kg</span>
-                                            <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${STATUS_STYLE[reorder.status]}`}>
-                                                {STATUS_LABEL[reorder.status]}
-                                            </span>
-                                        </div>
-                                        <p className="text-sm text-gray-600">{reorder.purpose}</p>
-                                        {reorder.supplierNotes && (
-                                            <p className="text-xs text-gray-400 italic">Note: {reorder.supplierNotes}</p>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="mt-4 flex flex-wrap gap-4 text-xs text-gray-500">
-                                    <span>
-                                        <span className="font-semibold text-gray-700">Submitted:</span> {formatDate(reorder.createdAt)}
-                                    </span>
-                                    {reorder.hevacrazReviewedAt && (
-                                        <span>
-                                            <span className="font-semibold text-gray-700">HEVACRAZ reviewed:</span> {formatDate(reorder.hevacrazReviewedAt)}
-                                        </span>
-                                    )}
-                                    {reorder.nouReviewedAt && (
-                                        <span>
-                                            <span className="font-semibold text-gray-700">NOU reviewed:</span> {formatDate(reorder.nouReviewedAt)}
-                                        </span>
-                                    )}
-                                </div>
-
-                                {reorder.status === 'rejected' && reorder.rejectionReason && (
-                                    <div className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                                        <span className="font-semibold">Rejection Reason</span>
-                                        {reorder.rejectedBy && (
-                                            <span className="ml-1 text-xs text-rose-500">({reorder.rejectedBy === 'hevacraz' ? 'HEVACRAZ' : 'NOU'})</span>
-                                        )}
-                                        : {reorder.rejectionReason}
-                                    </div>
-                                )}
+                    <form onSubmit={handleSubmit} className="grid gap-5 md:grid-cols-2">
+                        <fieldset id="reorder-gas" tabIndex={-1} aria-describedby={errors.gasType ? 'reorder-gasType-error' : undefined}>
+                            <legend className={LABEL}>Gas type</legend>
+                            <div className="mt-1">
+                                <RefrigerantAutocomplete
+                                    label="Gas Type"
+                                    value={refrigerant}
+                                    onSelect={setRefrigerant}
+                                    placeholder="Search a refrigerant, for example R-410A"
+                                />
                             </div>
-                        ))}
+                            {errors.gasType && <p id="reorder-gasType-error" role="alert" className="mt-1 text-xs text-red-700">{errors.gasType}</p>}
+                        </fieldset>
+
+                        <div>
+                            <label htmlFor="reorder-quantityKg" className={LABEL}>Quantity (kg)</label>
+                            <input
+                                id="reorder-quantityKg"
+                                aria-invalid={Boolean(errors.quantityKg)}
+                                aria-describedby={errors.quantityKg ? 'reorder-quantityKg-error' : 'reorder-quantityKg-hint'}
+                                type="number"
+                                min="0.1"
+                                step="0.1"
+                                inputMode="decimal"
+                                value={quantityKg}
+                                onChange={e => setQuantityKg(e.target.value)}
+                                className={`${INPUT} mt-1`}
+                            />
+                            {errors.quantityKg
+                                ? <p id="reorder-quantityKg-error" className="mt-1 text-xs text-red-700">{errors.quantityKg}</p>
+                                : <p id="reorder-quantityKg-hint" className={HINT}>For example 50</p>}
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label className={LABEL} htmlFor="reorder-type">What is this reorder?</label>
+                            <select
+                                id="reorder-type"
+                                value={reorderType}
+                                onChange={e => setReorderType(e.target.value as 'purchase' | 'recovery')}
+                                className={`${INPUT} mt-1`}
+                            >
+                                <option value="purchase">Purchase of new stock</option>
+                                <option value="recovery">Return of recovered refrigerant</option>
+                            </select>
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label htmlFor="reorder-purpose" className={LABEL}>Purpose</label>
+                            <input
+                                id="reorder-purpose"
+                                aria-invalid={Boolean(errors.purpose)}
+                                aria-describedby={errors.purpose ? 'reorder-purpose-error' : 'reorder-purpose-hint'}
+                                type="text"
+                                value={purpose}
+                                onChange={e => setPurpose(e.target.value)}
+                                className={`${INPUT} mt-1`}
+                            />
+                            {errors.purpose
+                                ? <p id="reorder-purpose-error" className="mt-1 text-xs text-red-700">{errors.purpose}</p>
+                                : <p id="reorder-purpose-hint" className={HINT}>A short description of the intended use, for example restocking for commercial installations.</p>}
+                        </div>
+
+                        <div className="md:col-span-2">
+                            <label htmlFor="reorder-notes" className={LABEL}>
+                                Supplier notes <span className="font-normal text-[#57534E]">(optional)</span>
+                            </label>
+                            <textarea
+                                id="reorder-notes"
+                                value={supplierNotes}
+                                onChange={e => setSupplierNotes(e.target.value)}
+                                rows={3}
+                                className={`${INPUT} mt-1`}
+                            />
+                            <p className={HINT}>Anything else the reviewer should know.</p>
+                        </div>
+
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center md:col-span-2">
+                            <button type="submit" disabled={submitting || !ready} className={BTN_PRIMARY}>
+                                {submitting ? 'Submitting…' : 'Submit Reorder Request'}
+                            </button>
+                            {!ready && <p className="text-xs text-[#57534E]">Still needed: {missing.join(', ')}.</p>}
+                        </div>
+                    </form>
+                </div>
+            </Panel>
+
+            <Panel
+                title="Your Reorder History"
+                subtitle={reorders === undefined ? 'Loading your requests' : `${myReorders.length} request${myReorders.length !== 1 ? 's' : ''} linked to your account`}
+            >
+                {reorders === undefined ? (
+                    <div className="p-4"><PanelLoading label="Loading reorder history" className="h-32" /></div>
+                ) : myReorders.length === 0 ? (
+                    <PanelEmpty icon={PackageOpen}>No reorder requests yet. Submit your first request above.</PanelEmpty>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[640px] text-left text-sm">
+                            <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+                                <tr>
+                                    <th scope="col" className="px-5 py-3">Request</th>
+                                    <th scope="col" className="px-3 py-3">Submitted</th>
+                                    <th scope="col" className="px-3 py-3">Reviews</th>
+                                    <th scope="col" className="px-5 py-3">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-[#E5E0DB]">
+                                {myReorders.map(reorder => (
+                                    <tr key={reorder.id} className="align-top">
+                                        <td className="px-5 py-3">
+                                            <p className="font-semibold text-[#1C1917]">{reorder.gasType} <span className="font-normal text-[#44403C]">· {reorder.quantityKg} kg</span></p>
+                                            <p className="text-xs text-[#57534E]">{reorder.purpose}</p>
+                                            {reorder.supplierNotes && <p className="text-xs italic text-[#78716C]">Note: {reorder.supplierNotes}</p>}
+                                            {reorder.status === 'rejected' && reorder.rejectionReason && (
+                                                <p className="mt-1 text-xs font-medium text-red-800">
+                                                    Rejected by {reorder.rejectedBy === 'hevacraz' ? 'HEVACRAZ' : 'NOU'}: {reorder.rejectionReason}
+                                                </p>
+                                            )}
+                                        </td>
+                                        <td className="whitespace-nowrap px-3 py-3 text-[#44403C]">{formatDate(reorder.createdAt)}</td>
+                                        <td className="px-3 py-3 text-xs text-[#57534E]">
+                                            {reorder.hevacrazReviewedAt ? <p>HEVACRAZ {formatDate(reorder.hevacrazReviewedAt)}</p> : null}
+                                            {reorder.nouReviewedAt ? <p>NOU {formatDate(reorder.nouReviewedAt)}</p> : null}
+                                            {!reorder.hevacrazReviewedAt && !reorder.nouReviewedAt && <p>Not reviewed yet</p>}
+                                        </td>
+                                        <td className="px-5 py-3"><StatusPill tone={STATUS_TONE[reorder.status]}>{STATUS_LABEL[reorder.status]}</StatusPill></td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 )}
-            </div>
+            </Panel>
         </div>
     );
 }

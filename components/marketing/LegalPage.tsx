@@ -24,7 +24,7 @@ export function LegalPage({
           <Link href="/" className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[#78716C] hover:text-[#1C1917] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to HEVACRAZ
           </Link>
-          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.22em] text-[#B45309]">HEVACRAZ platform</p>
+          <p className="mt-8 text-xs font-semibold text-[#B45309]">HEVACRAZ platform</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl">{title}</h1>
           <p className="mt-4 max-w-3xl text-base leading-7 text-[#57534E]">{intro}</p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-xs text-[#78716C]">

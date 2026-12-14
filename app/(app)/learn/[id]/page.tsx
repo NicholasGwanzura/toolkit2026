@@ -18,6 +18,6 @@ export default function LearnCoursePage() {
     if (!isLoading && !canOpen) router.replace(`/learn/manage/${id}`);
   }, [isLoading, canOpen, router, id]);
 
-  if (isLoading || !canOpen) return <p className="p-4 text-sm text-gray-500">Loading…</p>;
+  if (isLoading || !canOpen) return <p className="p-4 text-sm text-[#78716C]">Loading…</p>;
   return <CoursePage courseId={id} preview={isAdmin} />;
 }

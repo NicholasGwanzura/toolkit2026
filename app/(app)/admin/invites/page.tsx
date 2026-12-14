@@ -10,6 +10,7 @@ import { Pager } from '@/components/ui/Pager';
 import { formatDay } from '@/lib/format-date';
 import { USER_ROLE_NAMES } from '@/lib/user-role-options';
 import type { InviteStatus } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const ROLES = [
   { value: 'trainer', label: 'Trainer' },
@@ -23,9 +24,9 @@ const PAGE_SIZE = 20;
 
 const STATUS_STYLES: Record<InviteStatus, string> = {
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  accepted: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  revoked: 'bg-gray-100 text-gray-500 border-gray-200',
-  expired: 'bg-rose-50 text-rose-700 border-rose-200',
+  accepted: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  revoked: 'bg-[#F5F5F4] text-[#78716C] border-[#E5E0DB]',
+  expired: 'bg-red-50 text-red-700 border-red-200',
 };
 
 export default function AdminInvitesPage() {
@@ -109,17 +110,17 @@ export default function AdminInvitesPage() {
     <div className="space-y-6">
       {dialog}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Invites</h1>
-        <p className="mt-1 text-gray-500">
+        <h1 className="text-2xl font-bold text-[#1C1917]">Invites</h1>
+        <p className="mt-1 text-[#78716C]">
           Invite a new user by email and role. An email with the invite link is sent
           automatically — the link is also shown below in case you need to share it directly.
         </p>
       </div>
 
-      <form onSubmit={handleCreate} className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+      <form onSubmit={handleCreate} className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
           <div className="sm:col-span-2">
-            <label htmlFor="invite-email" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600">Email</label>
+            <label htmlFor="invite-email" className="block text-sm font-medium text-[#1C1917] mb-1.5">Email</label>
             <input
               id="invite-email"
               type="email"
@@ -127,16 +128,16 @@ export default function AdminInvitesPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="name@example.com"
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-300 focus:bg-white"
+              className={controlClass('input')}
             />
           </div>
           <div>
-            <label htmlFor="invite-role" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600">Role</label>
+            <label htmlFor="invite-role" className="block text-sm font-medium text-[#1C1917] mb-1.5">Role</label>
             <select
               id="invite-role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-300 focus:bg-white"
+              className={controlClass('select')}
             >
               {ROLES.map((r) => (
                 <option key={r.value} value={r.value}>{r.label}</option>
@@ -144,12 +145,12 @@ export default function AdminInvitesPage() {
             </select>
           </div>
           <div>
-            <label htmlFor="invite-region" className="mb-1 block text-xs font-semibold uppercase tracking-wide text-gray-600">Region</label>
+            <label htmlFor="invite-region" className="block text-sm font-medium text-[#1C1917] mb-1.5">Region</label>
             <select
               id="invite-region"
               value={region}
               onChange={(e) => setRegion(e.target.value)}
-              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm outline-none focus:border-blue-300 focus:bg-white"
+              className={controlClass('select')}
             >
               {ZIMBABWE_PROVINCES.map((p) => <option key={p.id} value={p.name}>{p.name}</option>)}
             </select>
@@ -157,25 +158,25 @@ export default function AdminInvitesPage() {
         </div>
 
         {error && (
-          <div className="mt-4 rounded-lg flex items-center gap-2 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+          <div className="mt-4 rounded-lg flex items-center gap-2 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
             <AlertCircle className="h-4 w-4 shrink-0" />
             {error}
           </div>
         )}
 
         {lastInviteUrl && (
-          <div role="status" className={`mt-4 border p-4 ${lastEmailSent ? 'border-emerald-200 bg-emerald-50' : 'border-amber-300 bg-amber-50'}`}>
-            <p className={`text-sm font-semibold ${lastEmailSent ? 'text-emerald-800' : 'text-amber-900'}`}>
+          <div role="status" className={`mt-4 border p-4 ${lastEmailSent ? 'border-[#5A7D5A]/30 bg-[#EEF3EE]' : 'border-amber-300 bg-amber-50'}`}>
+            <p className={`text-sm font-semibold ${lastEmailSent ? 'text-[#2F4A2F]' : 'text-amber-900'}`}>
               {lastEmailSent ? 'Invite ready. Email sent.' : 'Invite created. Email could not be sent — share this link manually:'}
             </p>
             <div className="mt-2 flex items-center gap-2">
-              <code className="flex-1 truncate border border-gray-200 bg-white px-3 py-2 text-xs text-gray-700">
+              <code className="flex-1 truncate border border-[#E5E0DB] bg-white px-3 py-2 text-xs text-[#44403C]">
                 {lastInviteUrl}
               </code>
               <button
                 type="button"
                 onClick={() => navigator.clipboard.writeText(lastInviteUrl)}
-                className="rounded-lg inline-flex items-center gap-1.5 bg-gray-900 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+                className="rounded-lg inline-flex items-center gap-1.5 bg-[#1C1917] px-3 py-2 text-xs font-semibold text-white hover:bg-[#44403C]"
               >
                 <Copy className="h-3.5 w-3.5" /> Copy
               </button>
@@ -195,9 +196,9 @@ export default function AdminInvitesPage() {
         </div>
       </form>
 
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
-          <h2 className="text-sm font-semibold text-gray-900">All Invites</h2>
+      <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0DB] px-5 py-4">
+          <h2 className="text-sm font-semibold text-[#1C1917]">All Invites</h2>
           <div className="flex flex-wrap gap-2">
             <input
               type="search"
@@ -205,13 +206,13 @@ export default function AdminInvitesPage() {
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search email"
               aria-label="Search invites by email"
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+              className={controlClass('input', { size: 'sm' })}
             />
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value as InviteStatus | ''); setPage(1); }}
               aria-label="Filter invites by status"
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm"
+              className={controlClass('select', { size: 'sm' })}
             >
               <option value="">All statuses</option>
               {(Object.keys(STATUS_STYLES) as InviteStatus[]).map((s) => (
@@ -222,11 +223,11 @@ export default function AdminInvitesPage() {
         </div>
 
         {isLoading ? (
-          <div className="p-8 text-center text-sm text-gray-400">Loading…</div>
+          <div className="p-8 text-center text-sm text-[#78716C]">Loading…</div>
         ) : matching.length === 0 ? (
-          <div className="p-8 text-center text-sm text-gray-500">{invites.length === 0 ? 'No invites yet.' : 'No invites match.'}</div>
+          <div className="p-8 text-center text-sm text-[#78716C]">{invites.length === 0 ? 'No invites yet.' : 'No invites match.'}</div>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#E5E0DB]">
             {pageItems.map((invite) => {
               const url = invite.token && typeof window !== 'undefined'
                 ? `${window.location.origin}/accept-invite?token=${invite.token}`
@@ -235,16 +236,16 @@ export default function AdminInvitesPage() {
                 <div key={invite.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <Mail className="h-4 w-4 shrink-0 text-gray-400" />
-                      <p className="truncate text-sm font-semibold text-gray-900">{invite.email}</p>
-                      <span className={`shrink-0 border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${STATUS_STYLES[invite.status]}`}>
+                      <Mail className="h-4 w-4 shrink-0 text-[#A8A29E]" />
+                      <p className="truncate text-sm font-semibold text-[#1C1917]">{invite.email}</p>
+                      <span className={`shrink-0 border px-2 py-0.5 text-[10px] font-bold capitalize ${STATUS_STYLES[invite.status]}`}>
                         {invite.status}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-[#78716C]">
                       {USER_ROLE_NAMES[invite.role as keyof typeof USER_ROLE_NAMES] ?? invite.role} · {invite.region} · invited by {invite.invitedBy}
                     </p>
-                    <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-600">
+                    <p className="mt-0.5 flex items-center gap-1 text-xs text-[#57534E]">
                       <Clock className="h-3 w-3" />
                       Expires {formatDay(invite.expiresAt)}
                     </p>
@@ -261,14 +262,14 @@ export default function AdminInvitesPage() {
                         <button
                           disabled={!url}
                           onClick={() => copyLink(invite.id, url)}
-                          className="inline-flex items-center gap-1.5 border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                          className="inline-flex items-center gap-1.5 border border-[#E5E0DB] px-3 py-1.5 text-xs font-semibold text-[#44403C] hover:bg-[#FAFAF9]"
                         >
-                          {copiedId === invite.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedId === invite.id ? <Check className="h-3.5 w-3.5 text-[#5A7D5A]" /> : <Copy className="h-3.5 w-3.5" />}
                           {copiedId === invite.id ? 'Copied' : 'Copy Link'}
                         </button>
                         <button
                           onClick={() => void handleRevoke(invite.id, invite.email)}
-                          className="inline-flex items-center gap-1.5 border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                          className="inline-flex items-center gap-1.5 border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50"
                         >
                           <X className="h-3.5 w-3.5" /> Revoke
                         </button>

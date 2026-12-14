@@ -83,12 +83,12 @@ export function RefrigerantIntelligencePanel({
     const saved = findCommonRefrigerant(query);
 
     return (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <section className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gray-600">WhatGas + risk engine</p>
-                    <h2 className="mt-2 text-xl font-bold text-gray-900">Refrigerant Intelligence</h2>
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
+                    <p className="text-xs font-semibold text-[#57534E]">WhatGas + risk engine</p>
+                    <h2 className="mt-2 text-xl font-bold text-[#1C1917]">Refrigerant Intelligence</h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#57534E]">
                         Look up refrigerant handling guidance, safety class, and the pre-job controls that should be loaded into the field pack.
                     </p>
                     {/* Data freshness indicator */}
@@ -96,7 +96,7 @@ export function RefrigerantIntelligencePanel({
                         <div className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold ${
                             syncIsStale
                                 ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                                : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                : 'bg-[#EEF3EE] text-[#2F4A2F] border border-[#5A7D5A]/30'
                         }`}>
                             <RefreshCw className={`h-3 w-3 ${syncIsStale ? '' : ''}`} />
                             {syncIsStale
@@ -105,7 +105,7 @@ export function RefrigerantIntelligencePanel({
                         </div>
                     )}
                 </div>
-                <label className="flex w-full items-center gap-2 border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600 lg:max-w-xs" aria-label="Search refrigerants">
+                <label className="flex w-full items-center gap-2 border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#57534E] lg:max-w-xs" aria-label="Search refrigerants">
                     <Search className="h-4 w-4" aria-hidden="true" />
                     <input
                         value={query}
@@ -120,33 +120,33 @@ export function RefrigerantIntelligencePanel({
             {!isLoading && !profile && saved && settledQuery === query ? (
                 <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-5">
                     <p className="text-sm font-semibold text-amber-900">No registry record could be loaded, so this comes from the short list saved on this device.</p>
-                    <p className="mt-3 flex flex-wrap items-center gap-2 text-lg font-bold text-gray-900">
+                    <p className="mt-3 flex flex-wrap items-center gap-2 text-lg font-bold text-[#1C1917]">
                         {saved.code} · {saved.name}
                         <span className={`rounded px-2.5 py-1 text-xs font-bold ${SAFETY_BADGE_STYLES[saved.safetyClass]}`}>ASHRAE {saved.safetyClass}</span>
                     </p>
-                    <p className="mt-1 text-sm text-gray-800">{describeSafetyClass(saved.safetyClass).flammability} · {describeSafetyClass(saved.safetyClass).toxicity}</p>
-                    <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-gray-800">
+                    <p className="mt-1 text-sm text-[#1C1917]">{describeSafetyClass(saved.safetyClass).flammability} · {describeSafetyClass(saved.safetyClass).toxicity}</p>
+                    <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[#1C1917]">
                         {handlingPrecautions(saved.safetyClass).map((item) => <li key={item}>{item}</li>)}
                     </ul>
                 </div>
             ) : isLoading ? (
-                <div className="mt-5 border border-dashed border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
+                <div className="mt-5 border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-5 text-sm text-[#57534E]">
                     Searching the WhatGas registry...
                 </div>
             ) : lookupError ? (
-                <div className="mt-5 border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700">{lookupError}</div>
+                <div className="mt-5 border border-red-200 bg-red-50 p-5 text-sm text-red-700">{lookupError}</div>
             ) : !profile || !summary ? (
-                <div className="mt-5 border border-dashed border-gray-200 bg-gray-50 p-5 text-sm text-gray-600">
+                <div className="mt-5 border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-5 text-sm text-[#57534E]">
                     No match found. Try a code like `R-290`, `R-32`, `R-744`, or `R-717`.
                 </div>
             ) : (
                 <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-                    <article className="rounded-lg border border-gray-200 bg-gray-50 p-5">
+                    <article className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-5">
                         <div className="flex items-start justify-between gap-4">
                             <div>
-                                <p className="text-sm font-semibold text-gray-500">{profile.code}</p>
-                                <h3 className="mt-1 text-2xl font-bold text-gray-900">{profile.commonName}</h3>
-                                <p className="mt-2 text-sm text-gray-600">{profile.typicalUse}</p>
+                                <p className="text-sm font-semibold text-[#78716C]">{profile.code}</p>
+                                <h3 className="mt-1 text-2xl font-bold text-[#1C1917]">{profile.commonName}</h3>
+                                <p className="mt-2 text-sm text-[#57534E]">{profile.typicalUse}</p>
                             </div>
                             <RefrigerantRiskBadge color={summary.color} label={summary.label} />
                         </div>
@@ -157,29 +157,29 @@ export function RefrigerantIntelligencePanel({
                             <Metric label="GWP" value={String(profile.gwp)} />
                         </div>
 
-                        <div className="mt-5 rounded-lg border border-gray-200 bg-white p-4">
-                            <div className="flex items-center gap-2 text-sm font-semibold text-gray-700">
+                        <div className="mt-5 rounded-lg border border-[#E5E0DB] bg-white p-4">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-[#44403C]">
                                 <Info className="h-4 w-4" />
                                 WhatGas match
                             </div>
-                            <p className="mt-2 text-sm text-gray-600">{profile.whatGasReference}</p>
-                            <p className="mt-3 text-sm text-gray-700">{summary.guidance}</p>
+                            <p className="mt-2 text-sm text-[#57534E]">{profile.whatGasReference}</p>
+                            <p className="mt-3 text-sm text-[#44403C]">{summary.guidance}</p>
                             <Link href={`/refrigerants/${profile.id}`} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#b45309] underline underline-offset-2">
                                 Open the Full Record
                             </Link>
                         </div>
                     </article>
 
-                    <article className="border border-gray-200 bg-gray-900 p-5 text-white">
-                        <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-gray-300">
+                    <article className="border border-[#E5E0DB] bg-[#1C1917] p-5 text-white">
+                        <div className="flex items-center gap-2 text-sm font-semibold text-[#A8A29E]">
                             <ShieldAlert className="h-4 w-4" />
                             Pre-job safety checklist
                         </div>
-                        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-gray-100">
+                        <ul className="mt-4 list-disc space-y-2 pl-5 text-sm text-[#E7E5E4]">
                             {checklist.map((item) => <li key={item}>{item}</li>)}
                         </ul>
                         <div className="mt-4 rounded-md border border-white/10 bg-white/5">
-                            <Drilldown label="Using This Safety Guidance" className="text-gray-100 [&>summary]:text-gray-100 [&>summary:hover]:bg-white/10 [&>div]:text-gray-300">
+                            <Drilldown label="Using This Safety Guidance" className="text-[#E7E5E4] [&>summary]:text-[#E7E5E4] [&>summary:hover]:bg-white/10 [&>div]:text-[#A8A29E]">
                                 <p>Use this checklist as a pre-job prompt, not as a substitute for the equipment manufacturer’s instructions, the site risk assessment, or the refrigerant safety data sheet.</p>
                                 <p className="mt-2">Confirm the refrigerant identity and safety class against the cylinder label and authoritative current documentation before work. Site conditions and charge size can change the required controls.</p>
                             </Drilldown>
@@ -193,9 +193,9 @@ export function RefrigerantIntelligencePanel({
 
 function Metric({ label, value }: { label: string; value: string }) {
     return (
-        <div className="rounded-lg border border-gray-200 bg-white p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-600">{label}</p>
-            <p className="mt-2 text-xl font-bold text-gray-900">{value}</p>
+        <div className="rounded-lg border border-[#E5E0DB] bg-white p-4">
+            <p className="text-xs font-semibold text-[#57534E]">{label}</p>
+            <p className="mt-2 text-xl font-bold text-[#1C1917]">{value}</p>
         </div>
     );
 }

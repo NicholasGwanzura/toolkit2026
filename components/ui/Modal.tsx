@@ -105,11 +105,10 @@ export function Modal({
         ref={panelRef}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E7E5E4] bg-white shadow-2xl outline-none sm:rounded-2xl',
+          'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl border border-[#E7E5E4] bg-white shadow-lg outline-none sm:rounded-2xl',
           SIZE_CLASSES[size],
         )}
       >
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#1C1917] via-[#D97706] to-[#5A7D5A]" aria-hidden="true" />
         <div className="flex items-start gap-3 border-b border-[#E7E5E4] px-5 py-4 sm:px-6">
           {icon && (
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#b45309]">

@@ -25,10 +25,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const [existing] = await db.select().from(cocRequests).where(eq(cocRequests.id, id)).limit(1);
   if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (existing.status !== 'submitted') {
-    return NextResponse.json({ error: 'Only submitted COC requests can be approved.' }, { status: 409 });
+    return NextResponse.json({ error: 'Only submitted CoC requests can be approved.' }, { status: 409 });
   }
   if (!existing.complianceCheck) {
-    return NextResponse.json({ error: 'COC request is missing the technician compliance confirmation.' }, { status: 400 });
+    return NextResponse.json({ error: 'CoC request is missing the technician compliance confirmation.' }, { status: 400 });
   }
 
   const updated = await db.transaction(async (tx) => {
@@ -52,7 +52,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     return request;
   });
-  if (!updated) return NextResponse.json({ error: 'COC request is no longer pending review' }, { status: 409 });
+  if (!updated) return NextResponse.json({ error: 'CoC request is no longer pending review' }, { status: 409 });
 
   await notifyUser(updated.technicianId, notificationTemplates.cocDecision(true, updated.location));
   await recordAuditEventSafe({

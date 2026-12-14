@@ -44,25 +44,25 @@ export function ApplicationDocuments({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1C1917] underline-offset-2 hover:underline"
       >
         <Paperclip className="h-3.5 w-3.5" />
         {open ? 'Hide Documents' : 'View Uploaded Documents'}
       </button>
       {open && (
         <div className="mt-2 space-y-1.5">
-          {error && <p className="text-xs text-rose-600">{error.message}</p>}
-          {!data && !error && <p className="text-xs text-gray-500">Loading…</p>}
-          {data && data.length === 0 && <p className="text-xs text-gray-500">The applicant has not uploaded any documents.</p>}
+          {error && <p className="text-xs text-red-600">{error.message}</p>}
+          {!data && !error && <p className="text-xs text-[#78716C]">Loading…</p>}
+          {data && data.length === 0 && <p className="text-xs text-[#78716C]">The applicant has not uploaded any documents.</p>}
           {data?.map((doc) => (
             <a
               key={doc.id}
               href={`/api/admin/application-documents/${doc.id}`}
-              className="flex items-center gap-2 rounded border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs text-gray-800 hover:border-blue-300 hover:bg-white"
+              className="flex items-center gap-2 rounded border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-1.5 text-xs text-[#1C1917] hover:border-[#1C1917] hover:bg-white"
             >
-              <FileText className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+              <FileText className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" />
               <span className="truncate">{doc.fileName}</span>
-              <span className="ml-auto shrink-0 text-gray-500">{formatSize(doc.sizeBytes)}</span>
+              <span className="ml-auto shrink-0 text-[#78716C]">{formatSize(doc.sizeBytes)}</span>
             </a>
           ))}
         </div>

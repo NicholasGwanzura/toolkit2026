@@ -55,10 +55,10 @@ const PATHS: JoinPath[] = [
     icon: <Wrench />,
     title: 'Working Technician',
     audience: 'For HVAC-R and refrigeration technicians who need a public, QR-verifiable credential.',
-    outcome: 'Listing in the national registry, and digital tools for jobs, COCs, permits and refrigerant handling.',
+    outcome: 'Listing in the national registry, and digital tools for jobs, CoCs, permits and refrigerant handling.',
     timeline: `Reviewed in ${APPLICANT_ROLES.technician.reviewTime}`,
     proof: 'National ID, experience, certificates',
-    features: ['Public verification listing', 'COC request workflow', 'CPD and renewal tracking'],
+    features: ['Public verification listing', 'CoC request workflow', 'CPD and renewal tracking'],
     cta: 'Register as a Technician',
     href: '/join/technician',
   },
@@ -144,7 +144,7 @@ export default function JoinPage() {
       <section className="relative overflow-hidden bg-[#1C1917] pt-28 text-white sm:pt-32">
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-16">
           <div className="max-w-2xl">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-white/80">Join HEVACRAZ</p>
+            <p className="mb-4 text-xs font-semibold text-white/80">Join HEVACRAZ</p>
             <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl text-balance">
               HVAC-R Registration in Zimbabwe
             </h1>
@@ -185,33 +185,33 @@ export default function JoinPage() {
                 <div className="flex items-start justify-between gap-4">
                   <CardIcon>{path.icon}</CardIcon>
                   {isOpen ? (
-                    <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <span className="text-xs font-semiboldr text-gray-500">
                       {path.eyebrow}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[#FAFAF9] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-[#FAFAF9] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semiboldr text-gray-500">
                       <Lock className="h-3 w-3" />
                       Closed
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs font-semibold uppercase tracking-wider text-[#5A7D5A]">{path.label}</p>
+                <p className="text-xs font-semiboldr text-[#5A7D5A]">{path.label}</p>
                 <h2 className="mt-1 text-lg font-semibold leading-snug text-[#1C1917]">{path.title}</h2>
                 <CardBody>{path.audience}</CardBody>
 
                 <div className="mt-5 border-y border-[#E5E0DB] py-5">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">What it covers</p>
+                  <p className="text-xs font-semiboldr text-gray-500">What it covers</p>
                   <p className="mt-2 text-sm leading-6 text-gray-600">{path.outcome}</p>
                 </div>
 
                 <div className="grid gap-3 pt-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
                   <div className="rounded-md bg-[#FAFAF9] p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Review</p>
+                    <p className="text-xs font-semiboldr text-gray-500">Review</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.timeline}</p>
                   </div>
                   <div className="rounded-md bg-[#FAFAF9] p-3">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-gray-500">Proof</p>
+                    <p className="text-xs font-semiboldr text-gray-500">Proof</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.proof}</p>
                   </div>
                 </div>
@@ -246,7 +246,7 @@ export default function JoinPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid gap-8 border-y border-[#E5E0DB] py-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#B45309]">What happens next</p>
+              <p className="text-xs font-bold text-[#B45309]">What happens next</p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917]">What Happens After You Apply</h2>
             </div>
             <div className="grid gap-6 sm:grid-cols-3">

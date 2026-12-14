@@ -9,6 +9,7 @@ import { useToast } from '@/components/ui/Toast';
 import { createTechnician } from '@/lib/api';
 import { SectorSurveyFields, isSectorSurveyComplete } from '@/components/technician/SectorSurveyFields';
 import type { TechnicianSurveyData } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 export default function AddTechnicianPage() {
   const router = useRouter();
@@ -181,63 +182,63 @@ export default function AddTechnicianPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.push('/technician-registry/manage')}
-          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
+          className="p-2 rounded-full hover:bg-[#F5F5F4] transition-colors"
         >
-          <ArrowLeft className="h-5 w-5 text-gray-600" />
+          <ArrowLeft className="h-5 w-5 text-[#57534E]" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Add New Technician</h1>
-          <p className="text-gray-500 mt-1">Register a new technician in the national registry</p>
+          <h1 className="text-2xl font-bold text-[#1C1917]">Add New Technician</h1>
+          <p className="text-[#78716C] mt-1">Register a new technician in the national registry</p>
         </div>
       </div>
 
       {/* Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Personal Information */}
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Personal Information</h2>
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
+          <h2 className="text-lg font-semibold text-[#1C1917] mb-4">Personal Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Full Name *</label>
               <input
                 type="text"
                 name="name"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('input')}
                 value={formData.name}
                 onChange={handleInputChange}
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">National ID *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">National ID *</label>
               <input
                 type="text"
                 name="nationalId"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('input')}
                 value={formData.nationalId}
                 onChange={handleInputChange}
                 placeholder="e.g. 12-3456789A12"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Registration Number *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Registration Number *</label>
               <input
                 type="text"
                 name="registrationNumber"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('input')}
                 value={formData.registrationNumber}
                 onChange={handleInputChange}
                 placeholder="e.g. ZIM/TECH/2024/001"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">RAC Sub-sector *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">RAC Sub-sector *</label>
               <select
                 name="specialization"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('select')}
                 value={formData.specialization}
                 onChange={handleInputChange}
               >
@@ -248,10 +249,10 @@ export default function AddTechnicianPage() {
               </select>
             </div>
             {SHOW_TECHNICIAN_SKILLS && <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Technician Skills</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Technician Skills</label>
               <select
                 name="technicianSkills"
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('select')}
                 value={formData.technicianSkills}
                 onChange={handleInputChange}
               >
@@ -262,23 +263,23 @@ export default function AddTechnicianPage() {
               </select>
             </div>}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Contact Number *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Contact Number *</label>
               <input
                 type="tel"
                 name="contactNumber"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('input')}
                 value={formData.contactNumber}
                 onChange={handleInputChange}
                 placeholder="+263 77 123 4567"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Email</label>
               <input
                 type="email"
                 name="email"
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('input')}
                 value={formData.email}
                 onChange={handleInputChange}
                 placeholder="email@example.com"
@@ -288,15 +289,15 @@ export default function AddTechnicianPage() {
         </div>
 
         {/* Employment Information */}
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Employment Information</h2>
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
+          <h2 className="text-lg font-semibold text-[#1C1917] mb-4">Employment Information</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Employment Status *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Employment Status *</label>
               <select
                 name="employmentStatus"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('select')}
                 value={formData.employmentStatus}
                 onChange={handleInputChange}
               >
@@ -307,11 +308,11 @@ export default function AddTechnicianPage() {
             </div>
             {formData.employmentStatus !== 'unemployed' && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Employer</label>
+                <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Employer</label>
                 <input
                   type="text"
                   name="employer"
-                  className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className={controlClass('input')}
                   value={formData.employer}
                   onChange={handleInputChange}
                 />
@@ -321,15 +322,15 @@ export default function AddTechnicianPage() {
         </div>
 
         {/* Location */}
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Location</h2>
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
+          <h2 className="text-lg font-semibold text-[#1C1917] mb-4">Location</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Province *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Province *</label>
               <select
                 name="province"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('select')}
                 value={formData.province}
                 onChange={handleProvinceChange}
               >
@@ -340,11 +341,11 @@ export default function AddTechnicianPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">District *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">District *</label>
               <select
                 name="district"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('select')}
                 value={formData.district}
                 onChange={handleInputChange}
                 disabled={!selectedProvince}
@@ -356,12 +357,12 @@ export default function AddTechnicianPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Region *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Region *</label>
               <input
                 type="text"
                 name="region"
                 required
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={controlClass('input')}
                 value={formData.region}
                 onChange={handleInputChange}
                 disabled
@@ -371,18 +372,18 @@ export default function AddTechnicianPage() {
         </div>
 
         {/* Sector Survey */}
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
           <SectorSurveyFields value={surveyData} onChange={setSurveyData} required />
         </div>
 
         {/* Certifications */}
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Certifications</h2>
+            <h2 className="text-lg font-semibold text-[#1C1917]">Certifications</h2>
             <button
               type="button"
               onClick={handleAddCertification}
-              className="px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center gap-1"
+              className="px-3 py-2 rounded-lg bg-[#1C1917] text-white hover:bg-[#44403C] transition-colors flex items-center gap-1"
             >
               <Plus className="h-4 w-4" />
               Add Certification
@@ -390,7 +391,7 @@ export default function AddTechnicianPage() {
           </div>
           <div className="space-y-4">
             {formData.certifications.map((cert, index) => (
-              <div key={index} className="border border-gray-200 p-4">
+              <div key={index} className="border border-[#E5E0DB] p-4">
                 <div className="flex justify-end mb-3">
                   <button
                     type="button"
@@ -402,51 +403,51 @@ export default function AddTechnicianPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Name *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Certificate Name *</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={cert.name}
                       onChange={(e) => handleCertificationChange(index, 'name', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Issuing Body *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Issuing Body *</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={cert.issuingBody}
                       onChange={(e) => handleCertificationChange(index, 'issuingBody', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Number *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Certificate Number *</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={cert.certificateNumber}
                       onChange={(e) => handleCertificationChange(index, 'certificateNumber', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Date Issued *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Date Issued *</label>
                     <input
                       type="date"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={cert.dateIssued}
                       onChange={(e) => handleCertificationChange(index, 'dateIssued', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Expiry Date *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Expiry Date *</label>
                     <input
                       type="date"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={cert.expiryDate}
                       onChange={(e) => handleCertificationChange(index, 'expiryDate', e.target.value)}
                     />
@@ -458,13 +459,13 @@ export default function AddTechnicianPage() {
         </div>
 
         {/* Training History */}
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6">
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-semibold text-gray-900">Training History</h2>
+            <h2 className="text-lg font-semibold text-[#1C1917]">Training History</h2>
             <button
               type="button"
               onClick={handleAddTraining}
-              className="px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center gap-1"
+              className="px-3 py-2 rounded-lg bg-[#1C1917] text-white hover:bg-[#44403C] transition-colors flex items-center gap-1"
             >
               <Plus className="h-4 w-4" />
               Add Training
@@ -472,7 +473,7 @@ export default function AddTechnicianPage() {
           </div>
           <div className="space-y-4">
             {formData.trainingHistory.map((training, index) => (
-              <div key={index} className="border border-gray-200 p-4">
+              <div key={index} className="border border-[#E5E0DB] p-4">
                 <div className="flex justify-end mb-3">
                   <button
                     type="button"
@@ -484,51 +485,51 @@ export default function AddTechnicianPage() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Course Name *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Course Name *</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={training.courseName}
                       onChange={(e) => handleTrainingChange(index, 'courseName', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Training Provider *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Training Provider *</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={training.provider}
                       onChange={(e) => handleTrainingChange(index, 'provider', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Date Completed *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Date Completed *</label>
                     <input
                       type="date"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={training.dateCompleted}
                       onChange={(e) => handleTrainingChange(index, 'dateCompleted', e.target.value)}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Duration *</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Duration *</label>
                     <input
                       type="text"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={training.duration}
                       onChange={(e) => handleTrainingChange(index, 'duration', e.target.value)}
                       placeholder="e.g. 40 hours"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Certificate Number</label>
+                    <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Certificate Number</label>
                     <input
                       type="text"
-                      className="w-full px-3 py-2 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                      className={controlClass('input')}
                       value={training.certificateNumber}
                       onChange={(e) => handleTrainingChange(index, 'certificateNumber', e.target.value)}
                     />
@@ -544,14 +545,14 @@ export default function AddTechnicianPage() {
           <button
             type="button"
             onClick={() => router.push('/technician-registry/manage')}
-            className="px-6 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition-colors"
+            className="px-6 py-2 rounded-lg border border-[#D6D3D1] text-[#44403C] hover:bg-[#FAFAF9] transition-colors"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={submitting}
-            className="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="px-6 py-2 rounded-lg bg-[#1C1917] text-white hover:bg-[#44403C] transition-colors flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Save className="h-4 w-4" />
             {submitting ? 'Saving...' : 'Save Technician'}

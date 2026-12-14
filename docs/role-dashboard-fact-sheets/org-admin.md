@@ -29,11 +29,10 @@ The first panel lists everything waiting on an administrator, with a count and a
 ### KPI cards
 | Card | What it shows | Follows the filters? |
 |---|---|---|
-| Active Techs | Technicians marked active | Province only |
-| Total Technicians | Everyone in the registry | Province only |
-| Pending Reorder Reviews | Reorders waiting for HEVACRAZ or NOU, all provinces | Neither |
-| Provinces | Provinces with registered technicians | Province only |
-| Refrigerant Reordered | Quantity on reorders created in the period (what was requested, not used) | Period only |
+| Registered Technicians | Everyone in the registry; the note counts those marked active | Province only |
+| Reorders Awaiting Review | Reorders waiting for HEVACRAZ or NOU, all provinces | Neither |
+| Provinces Covered | Provinces with registered technicians | Province only |
+| Refrigerant Requested | Quantity on reorders created in the period (what was requested, not used) | Period only |
 
 These figures are counted in the database, so the page stays fast as the registry grows.
 

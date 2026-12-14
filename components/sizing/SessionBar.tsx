@@ -7,6 +7,7 @@ import { JobTypeLabels } from '@/types/index';
 import type { SizingDraft, SizingSession } from '@/lib/sizing-session';
 import { CALCULATOR_LABELS } from './constants';
 import { Notice } from './fields';
+import { controlClass } from '@/components/ui/field-styles';
 
 interface Props {
   signedIn: boolean;
@@ -112,13 +113,13 @@ export function SessionBar({ signedIn, sessions, draft, notice, onDismissNotice,
       >
         <form id="sizing-save-session" onSubmit={(e) => { e.preventDefault(); onSave(label.trim() || suggestedLabel); setSaveOpen(false); }} className="space-y-4">
           <div className="space-y-1.5">
-            <label htmlFor="sizing-case-name" className="block text-sm font-semibold">Case Name</label>
+            <label htmlFor="sizing-case-name" className="block text-sm font-medium text-[#1C1917]">Case Name</label>
             <input
               id="sizing-case-name"
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               maxLength={80}
-              className="min-h-12 w-full rounded-md border border-[#E5E0DB] px-3 text-base outline-none focus-visible:border-[#1C1917] focus-visible:ring-2 focus-visible:ring-[#B45309]"
+              className={controlClass('input')}
             />
           </div>
           <dl className="space-y-1.5 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm">

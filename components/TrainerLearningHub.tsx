@@ -10,6 +10,7 @@ import {
 } from '@/lib/api';
 import type { UserSession } from '@/lib/auth';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { controlClass } from '@/components/ui/field-styles';
 
 type SessionFormState = {
   title: string;
@@ -148,42 +149,42 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <article className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Training calendar</p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">Upcoming Sessions with Venue and Fees</h2>
-            <p className="mt-2 text-sm leading-6 text-gray-600">
+            <p className="text-xs font-semibold text-[#78716C]">Training calendar</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#1C1917]">Upcoming Sessions with Venue and Fees</h2>
+            <p className="mt-2 text-sm leading-6 text-[#57534E]">
               Anything you add here also appears in the public landing-page training schedule.
             </p>
           </div>
 
           <div className="space-y-3">
-            {sessionsLoading && <p className="text-sm text-gray-500">Loading training sessions…</p>}
+            {sessionsLoading && <p className="text-sm text-[#78716C]">Loading training sessions…</p>}
             {!sessionsLoading && trainerSessions.length === 0 && (
-              <p className="text-sm text-gray-500">No training sessions scheduled yet.</p>
+              <p className="text-sm text-[#78716C]">No training sessions scheduled yet.</p>
             )}
             {trainerSessions.map((sessionItem) => (
-              <div key={sessionItem.id} className="border border-gray-200 bg-gray-50 p-4">
+              <div key={sessionItem.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                 <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <p className="font-semibold text-gray-900">{sessionItem.title}</p>
-                    <p className="mt-1 text-sm text-gray-500">{sessionItem.summary}</p>
-                    <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-600">
+                    <p className="font-semibold text-[#1C1917]">{sessionItem.title}</p>
+                    <p className="mt-1 text-sm text-[#78716C]">{sessionItem.summary}</p>
+                    <div className="mt-3 flex flex-wrap gap-4 text-sm text-[#57534E]">
                       <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4" /> {formatDate(sessionItem.startDate)}</span>
                       <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> {sessionItem.venue}, {sessionItem.province}</span>
                       <span className="inline-flex items-center gap-2"><Ticket className="h-4 w-4" /> ${sessionItem.feeUsd}</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-                    <div className="border border-gray-200 bg-white px-4 py-3 text-right">
-                      <p className="text-xs uppercase tracking-[0.18em] text-gray-400">Seats</p>
-                      <p className="mt-1 text-lg font-bold text-gray-900">{sessionItem.seatsRemaining}/{sessionItem.seats}</p>
+                    <div className="border border-[#E5E0DB] bg-white px-4 py-3 text-right">
+                      <p className="text-xs text-[#78716C]">Seats</p>
+                      <p className="mt-1 text-lg font-bold text-[#1C1917]">{sessionItem.seatsRemaining}/{sessionItem.seats}</p>
                     </div>
                     <div className="flex gap-2">
                       <button
                         type="button"
                         onClick={() => startEdit(sessionItem)}
-                        className="inline-flex items-center gap-1.5 border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
+                        className="inline-flex items-center gap-1.5 border border-[#D6D3D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition hover:bg-[#FAFAF9]"
                       >
                         <Pencil className="h-3.5 w-3.5" /> Edit
                       </button>
@@ -202,11 +203,11 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
           </div>
         </article>
 
-        <form onSubmit={handleSubmit} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <form onSubmit={handleSubmit} className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
           <div className="mb-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">{editingId ? 'Edit session' : 'Add session'}</p>
-            <h2 className="mt-2 text-2xl font-bold text-gray-900">{editingId ? 'Update This Session' : 'Schedule a Session'}</h2>
-            <p className="mt-2 text-sm leading-6 text-gray-600">
+            <p className="text-xs font-semibold text-[#78716C]">{editingId ? 'Edit session' : 'Add session'}</p>
+            <h2 className="mt-2 text-2xl font-bold text-[#1C1917]">{editingId ? 'Update This Session' : 'Schedule a Session'}</h2>
+            <p className="mt-2 text-sm leading-6 text-[#57534E]">
               {editingId ? 'Change the details and save; the calendar updates immediately.' : 'Add the details, dates, venue, and fee.'}
             </p>
           </div>
@@ -295,7 +296,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
                 type="button"
                 onClick={stopEdit}
                 disabled={submitting}
-                className="inline-flex items-center gap-2 border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center gap-2 border border-[#D6D3D1] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Discard Changes
               </button>
@@ -303,7 +304,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
           </div>
 
           {notice && (
-            <div role="status" className="mt-4 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+            <div role="status" className="mt-4 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
               {notice}
             </div>
           )}
@@ -314,11 +315,11 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
   );
 }
 
-const INPUT = 'w-full border border-gray-200 bg-white px-4 py-3 font-normal outline-none focus:ring-2 focus:ring-blue-500';
+const INPUT = controlClass('input');
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block space-y-1.5 text-sm font-semibold text-gray-700">
+    <label className="block text-sm font-medium text-[#1C1917] space-y-1.5">
       <span>{label}</span>
       {children}
     </label>
@@ -337,17 +338,17 @@ function MetricCard({
   icon: typeof CalendarDays;
 }) {
   return (
-    <article className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
+          <p className="text-sm text-[#78716C]">{label}</p>
+          <p className="mt-2 text-3xl font-bold text-[#1C1917]">{value}</p>
         </div>
-        <div className="bg-slate-50 p-3 text-slate-700">
+        <div className="bg-[#F5F5F4] p-3 text-[#44403C]">
           <Icon className="h-5 w-5" />
         </div>
       </div>
-      <p className="mt-4 text-xs uppercase tracking-[0.16em] text-gray-400">{hint}</p>
+      <p className="mt-4 text-xs text-[#78716C]">{hint}</p>
     </article>
   );
 }

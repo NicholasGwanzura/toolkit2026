@@ -70,7 +70,7 @@ const PLATFORM_CAPABILITIES = [
   },
   {
     icon: <Award />,
-    title: 'Digital Certification and COC Issuance',
+    title: 'Digital Certification and CoC Issuance',
     body: 'QR-verified certificates with tamper-proof authentication.',
     eyebrow: 'Output',
   },
@@ -176,7 +176,7 @@ export default function AboutPage() {
         style={{ backgroundColor: '#1C1917' }}
       >
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-4">
+          <p className="text-[#D97706] text-xs font-semibold mb-4">
             About the platform
           </p>
 
@@ -195,12 +195,12 @@ export default function AboutPage() {
               className="flex items-center gap-4 rounded-lg border border-white/15 bg-white/5 p-6"
             >
               <div
-                className="shrink-0 flex items-center justify-center w-12 h-12 rounded-md border border-white/25 text-xs font-semibold tracking-wider uppercase text-white"
+                className="shrink-0 flex items-center justify-center w-12 h-12 rounded-md border border-white/25 text-xs font-semiboldr text-white"
               >
                 NOU
               </div>
               <div>
-                <p className="text-xs text-white/60 uppercase tracking-wider">Operating authority</p>
+                <p className="text-xs text-white/60r">Operating authority</p>
                 <p className="text-sm font-semibold text-white mt-0.5">National Ozone Unit Zimbabwe</p>
               </div>
             </div>
@@ -216,14 +216,14 @@ export default function AboutPage() {
                 style={{ borderColor: 'rgba(255,255,255,0.25)' }}
               />
               <div>
-                <p className="text-xs text-white/60 uppercase tracking-wider">Industry partner</p>
+                <p className="text-xs text-white/60r">Industry partner</p>
                 <p className="text-sm font-semibold text-white mt-0.5">HEVACRAZ</p>
               </div>
             </div>
           </div>
 
           {/* Tag row */}
-          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[11px] sm:text-xs font-medium text-white/70 uppercase tracking-[0.18em]">
+          <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-[11px] sm:text-xs font-medium text-white/70">
             {HERO_TAGS.map((tag) => (
               <span key={tag} className="inline-flex items-center gap-2">
                 <CheckCircle className="h-4 w-4 text-[#D97706] shrink-0" />
@@ -289,7 +289,7 @@ export default function AboutPage() {
                   <Landmark />
                 </CardIcon>
                 <div>
-                  <p className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <p className="text-xs font-semiboldr text-gray-500">
                     Regulatory authority
                   </p>
                   <h3 className="mt-1 text-lg font-semibold leading-snug" style={{ color: '#1C1917' }}>
@@ -300,7 +300,7 @@ export default function AboutPage() {
 
               <dl className="space-y-5 text-sm">
                 <div>
-                  <dt className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <dt className="text-xs font-semiboldr text-gray-500">
                     Operated by
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">
@@ -308,7 +308,7 @@ export default function AboutPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <dt className="text-xs font-semiboldr text-gray-500">
                     International mandate
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">
@@ -316,7 +316,7 @@ export default function AboutPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <dt className="text-xs font-semiboldr text-gray-500">
                     Role on the platform
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">
@@ -334,7 +334,7 @@ export default function AboutPage() {
                   <Users />
                 </CardIcon>
                 <div>
-                  <p className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <p className="text-xs font-semiboldr text-gray-500">
                     Industry partner
                   </p>
                   <h3 className="mt-1 text-lg font-semibold leading-snug" style={{ color: '#1C1917' }}>
@@ -345,7 +345,7 @@ export default function AboutPage() {
 
               <dl className="space-y-5 text-sm">
                 <div>
-                  <dt className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <dt className="text-xs font-semiboldr text-gray-500">
                     Full name
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">
@@ -353,7 +353,7 @@ export default function AboutPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <dt className="text-xs font-semiboldr text-gray-500">
                     Role
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">
@@ -362,7 +362,7 @@ export default function AboutPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-xs font-semibold tracking-wider uppercase text-gray-500">
+                  <dt className="text-xs font-semiboldr text-gray-500">
                     Role on the platform
                   </dt>
                   <dd className="mt-1.5 leading-6 text-gray-600">

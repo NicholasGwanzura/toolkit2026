@@ -6,12 +6,10 @@ import { useSearchParams } from 'next/navigation';
 import {
   Building2,
   CheckCircle2,
-  ClockAlert,
+  Send,
   GraduationCap,
-  Mail,
+  HelpCircle,
   MailWarning,
-  Phone,
-  ShieldCheck,
   UserRoundCog,
   Wrench,
   XCircle,
@@ -22,6 +20,7 @@ import {
   approveRegistrationApplication,
   approveStudentApplication,
   approveSupplierApplication,
+  adminResendConfirmation,
   approveTechnicianApplication,
   rejectRegistrationApplication,
   rejectStudentApplication,
@@ -36,6 +35,9 @@ import {
 } from '@/lib/api';
 import { APPLICANT_ROLES } from '@/lib/application-roles';
 import { ApplicationDocuments } from '@/components/admin/ApplicationDocuments';
+import { Drawer } from '@/components/ui/Drawer';
+import { Steps } from '@/components/ui/Steps';
+import { DetailList, Meta, type DetailItem } from '@/components/ui/DetailList';
 import type {
   ApplicationStatus,
   RegistrationApplication,
@@ -47,59 +49,75 @@ import { Pager } from '@/components/ui/Pager';
 import { useConfirm } from '@/components/admin/useConfirm';
 import { RejectApplicationDialog } from '@/components/admin/RejectApplicationDialog';
 import { useToast } from '@/components/ui/Toast';
-import { daysSince } from '@/lib/format-date';
+import { daysSince, formatDateTime } from '@/lib/format-date';
+import { lastEmailNote } from '@/lib/application-email-note';
 import { approvalConsequence } from '@/lib/approval-text';
+import { controlClass } from '@/components/ui/field-styles';
 
 const PAGE_SIZE = 25;
 
 type Lane = 'students' | 'technicians' | 'professionals' | 'suppliers';
-type StatusFilter = 'open' | 'approved' | 'rejected' | 'all';
+type StatusFilter = 'open' | 'awaiting-email' | 'approved' | 'rejected' | 'all';
+type EntityType = 'technician_application' | 'student_application' | 'supplier_application' | 'registration_application';
+
+const LANE_ENTITY: Record<Lane, EntityType> = {
+  students: 'student_application',
+  technicians: 'technician_application',
+  professionals: 'registration_application',
+  suppliers: 'supplier_application',
+};
 
 const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
   { id: 'open', label: 'Needs Action' },
+  { id: 'awaiting-email', label: 'Awaiting Email Confirmation' },
   { id: 'approved', label: 'Approved' },
   { id: 'rejected', label: 'Rejected' },
   { id: 'all', label: 'All' },
 ];
 
 const LANE_META: Record<Lane, { label: string; icon: React.ComponentType<{ className?: string }>; accent: string }> = {
-  students: { label: 'Students', icon: GraduationCap, accent: 'text-emerald-700 bg-emerald-50 border-emerald-200' },
-  technicians: { label: 'Technicians', icon: Wrench, accent: 'text-blue-700 bg-blue-50 border-blue-200' },
-  professionals: { label: 'Trainers, Lecturers & Contractors', icon: UserRoundCog, accent: 'text-violet-700 bg-violet-50 border-violet-200' },
+  students: { label: 'Students', icon: GraduationCap, accent: 'text-[#2F4A2F] bg-[#EEF3EE] border-[#5A7D5A]/30' },
+  technicians: { label: 'Technicians', icon: Wrench, accent: 'text-[#44403C] bg-[#F5F5F4] border-[#E5E0DB]' },
+  professionals: { label: 'Trainers, Lecturers & Contractors', icon: UserRoundCog, accent: 'text-[#44403C] bg-[#F5F5F4] border-[#E5E0DB]' },
   suppliers: { label: 'Suppliers', icon: Building2, accent: 'text-amber-700 bg-amber-50 border-amber-200' },
 };
 
 const STATUS_BADGE: Record<ApplicationStatus, string> = {
-  submitted: 'bg-amber-50 text-amber-800 border-amber-200',
-  'under-review': 'bg-blue-50 text-blue-800 border-blue-200',
-  approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  rejected: 'bg-rose-50 text-rose-800 border-rose-200',
+  submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
 
-function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
-}
+const STATUS_LABEL: Record<ApplicationStatus, string> = {
+  submitted: 'Submitted',
+  'under-review': 'Under review',
+  approved: 'Approved',
+  rejected: 'Rejected',
+};
 
 /** Submission time, with how long an open application has been waiting. */
-function Submitted({ at, status }: { at: string; status: ApplicationStatus }) {
+function SubmittedAt({ at, status }: { at: string; status: ApplicationStatus }) {
   const open = status === 'submitted' || status === 'under-review';
   const days = daysSince(at);
   return (
-    <p className="text-xs text-gray-500">
-      Submitted {formatDate(at)}
+    <p>
+      <Meta className="block">{formatDateTime(at)}</Meta>
       {open && days > 0 && (
-        <span className={days >= 14 ? 'font-semibold text-amber-800' : ''}> · waiting {days} day{days === 1 ? '' : 's'}</span>
+        <span className={`block text-xs ${days >= 14 ? 'font-medium text-[#B45309]' : 'text-[#78716C]'}`}>Waiting {days} day{days === 1 ? '' : 's'}</span>
       )}
     </p>
   );
 }
 
+const BLOCKED_REASON = 'Waiting for the applicant to confirm their email';
+
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${STATUS_BADGE[status]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[status]}`}
     >
-      {status.replace('-', ' ')}
+      {STATUS_LABEL[status]}
     </span>
   );
 }
@@ -108,7 +126,7 @@ function EmailUnconfirmedBadge() {
   return (
     <span
       title="This applicant has not clicked the link in their confirmation email yet. They cannot be approved until they do."
-      className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800"
+      className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B45309]"
     >
       <MailWarning className="h-3 w-3" />
       Email not confirmed
@@ -119,7 +137,7 @@ function EmailUnconfirmedBadge() {
 export default function ApplicationsAdminPage() {
   // useSearchParams needs a Suspense boundary.
   return (
-    <Suspense fallback={<div className="p-8 text-sm text-gray-500">Loading...</div>}>
+    <Suspense fallback={<div className="p-8 text-sm text-[#78716C]">Loading...</div>}>
       <ApplicationsQueue />
     </Suspense>
   );
@@ -142,6 +160,7 @@ function ApplicationsQueue() {
     () => STATUS_FILTERS.find((f) => f.id === params.get('status'))?.id ?? 'open',
   );
   const [search, setSearch] = useState(() => params.get('q') ?? '');
+  const [selected, setSelected] = useState<string | null>(null);
   const [rejectTarget, setRejectTarget] = useState<{
     lane: Lane;
     id: string;
@@ -169,8 +188,22 @@ function ApplicationsQueue() {
   const professionalsResp = useRegistrationApplicationsPage(query, active === 'professionals');
   const activeResp = { students: studentsResp, technicians: techsResp, suppliers: suppliersResp, professionals: professionalsResp }[active];
 
-  // Open applications with a confirmed email are the ones waiting for review (counted in the database).
+  const rows: ApplicantRow[] = (
+    active === 'students' ? (studentsResp.data?.items ?? []).map(studentRow)
+    : active === 'technicians' ? (techsResp.data?.items ?? []).map(technicianRow)
+    : active === 'suppliers' ? (suppliersResp.data?.items ?? []).map(supplierRow)
+    : (professionalsResp.data?.items ?? []).map(professionalRow)
+  );
+  const selectedRow = rows.find((row) => row.id === selected) ?? null;
+
+  // Needs Action means open with a confirmed email; open with an unconfirmed email is its own filter.
+  // The list API and these counts share one rule (matchesStatusFilter), so they always agree.
   const { data: applicationCounts } = useApplicationCounts();
+  const laneCounts = applicationCounts?.byLane[active];
+  const filterCounts: Partial<Record<StatusFilter, number>> = {
+    open: laneCounts?.awaitingReview,
+    'awaiting-email': laneCounts?.awaitingEmail,
+  };
   const counts = {
     students: applicationCounts?.byLane.students.awaitingReview ?? 0,
     technicians: applicationCounts?.byLane.technicians.awaitingReview ?? 0,
@@ -181,14 +214,14 @@ function ApplicationsQueue() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
+        <div className="h-8 w-8 border-2 border-[#D6D3D1] border-t-[#1C1917] rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!user || user.role !== 'org_admin') {
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">
         Access restricted. This page is for HEVACRAZ admins only.
       </div>
     );
@@ -210,12 +243,23 @@ function ApplicationsQueue() {
       else if (lane === 'professionals') await approveRegistrationApplication(id);
       else await approveSupplierApplication(id);
       success(`${name}'s application was approved.`);
+      setSelected(null);
     } catch (err) {
       const match = lane === 'technicians' ? registryMatchFrom(err) : null;
       if (match) setRegistryMatch({ id, name, match });
       else setActionError(err instanceof Error ? err.message : 'Could not approve this application.');
     } finally {
       setActing(false);
+    }
+  };
+
+  const handleResend = async (lane: Lane, id: string, email: string) => {
+    setActionError(null);
+    try {
+      await adminResendConfirmation(LANE_ENTITY[lane], id);
+      success(`Confirmation email sent to ${email}.`);
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Could not send the confirmation email.');
     }
   };
 
@@ -230,6 +274,7 @@ function ApplicationsQueue() {
       else if (rejectTarget.lane === 'professionals') await rejectRegistrationApplication(rejectTarget.id, notes);
       else await rejectSupplierApplication(rejectTarget.id, notes);
       success(`${rejectTarget.title}'s application was rejected.`);
+      setSelected(null);
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Could not reject this application.');
     } finally {
@@ -240,17 +285,21 @@ function ApplicationsQueue() {
 
   return (
     <div className="space-y-8">
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">
-            HEVACRAZ admin
-          </p>
-        <h1 className="mt-2 text-2xl font-bold text-gray-900">Registration Applications</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-600">
-          Review and approve incoming registration applications for every role. Applicants confirm
-          their email address first, then wait here. Approved technicians are added to the public
-          registry. Applicants are emailed when you approve or reject, so write the rejection
-          message for them to read.
-        </p>
-      </div>
+      <header>
+        <h1 className="text-2xl font-bold text-[#1C1917]">Registration Applications</h1>
+        <p className="mt-1 text-sm text-[#57534E]">Review and decide on incoming registration applications.</p>
+        <details className="group mt-3 max-w-2xl text-sm text-[#57534E]">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 font-medium text-[#1C1917] hover:underline [&::-webkit-details-marker]:hidden">
+            <HelpCircle className="h-4 w-4 text-[#78716C]" aria-hidden />
+            How Review Works
+          </summary>
+          <ul className="mt-2 list-disc space-y-1 pl-9 leading-6">
+            <li>Applicants confirm their email address first. Until they do, they appear under Awaiting Email Confirmation and cannot be approved.</li>
+            <li>Approving a technician adds them to the public registry.</li>
+            <li>Applicants are emailed when you approve or reject, so write the rejection message for them to read.</li>
+          </ul>
+        </details>
+      </header>
 
       {registryMatch && (
         <RegistryMatchPrompt
@@ -262,13 +311,13 @@ function ApplicationsQueue() {
       )}
 
       {actionError && (
-        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
           {actionError}
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-gray-200">
+      <div className="-mt-2 flex flex-wrap gap-x-2 border-b border-[#E5E0DB]" role="tablist" aria-label="Applicant role">
         {(Object.keys(LANE_META) as Lane[]).map((lane) => {
           const meta = LANE_META[lane];
           const Icon = meta.icon;
@@ -277,19 +326,22 @@ function ApplicationsQueue() {
             <button
               key={lane}
               type="button"
-              onClick={() => setActive(lane)}
-              className={`inline-flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-colors border-b-2 -mb-px ${
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => { setActive(lane); setSelected(null); }}
+              className={`inline-flex items-center gap-2 px-3 py-3 text-sm font-medium transition-colors border-b-2 -mb-px ${
                 isActive
-                  ? 'border-gray-900 text-gray-900'
-                  : 'border-transparent text-gray-500 hover:text-gray-900'
+                  ? 'border-[#1C1917] text-[#1C1917]'
+                  : 'border-transparent text-[#78716C] hover:text-[#1C1917]'
               }`}
             >
               <Icon className="h-4 w-4" />
               {meta.label}
               <span
-                className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
-                  counts[lane] > 0 ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-500'
+                className={`inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-xs font-medium ${
+                  counts[lane] > 0 ? 'bg-[#1C1917] text-white' : 'bg-[#F5F5F4] text-[#78716C]'
                 }`}
+                aria-label={`${counts[lane]} needing action`}
               >
                 {counts[lane]}
               </span>
@@ -306,13 +358,16 @@ function ApplicationsQueue() {
               type="button"
               onClick={() => setStatusFilter(option.id)}
               aria-pressed={statusFilter === option.id}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                 statusFilter === option.id
-                  ? 'border-gray-900 bg-gray-900 text-white'
-                  : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                  ? 'border-[#1C1917] bg-[#1C1917] text-white'
+                  : 'border-[#E5E0DB] bg-white text-[#57534E] hover:bg-[#FAFAF9]'
               }`}
             >
               {option.label}
+              {filterCounts[option.id] !== undefined && (
+                <span className={statusFilter === option.id ? 'text-white/80' : 'text-[#78716C]'}>{filterCounts[option.id]}</span>
+              )}
             </button>
           ))}
         </div>
@@ -322,101 +377,63 @@ function ApplicationsQueue() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search name or email"
           aria-label="Search applications by name or email"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:w-64"
+          className={controlClass('input', { className: 'sm:w-64' })}
         />
       </div>
 
-      {active === 'students' && (
-        <LaneSection
-          loading={studentsResp.data === undefined}
-          error={studentsResp.error}
-          empty="No student applications match."
-        >
-          {(studentsResp.data?.items ?? []).map((app) => (
-            <StudentRow
-              key={app.id}
-              app={app}
-              acting={acting}
-              onApprove={() => handleApprove('students', app.id, `${app.firstName} ${app.lastName}`)}
-              onReject={() =>
-                setRejectTarget({
-                  lane: 'students',
-                  id: app.id,
-                  title: `${app.firstName} ${app.lastName}`,
-                })
-              }
-            />
+      <LaneSection
+        loading={activeResp.data === undefined}
+        error={activeResp.error}
+        empty={`No ${LANE_META[active].label.toLowerCase()} match these filters.`}
+        count={rows.length}
+      >
+        <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_8rem] gap-4 px-4 pb-2 text-xs font-medium text-[#78716C] md:grid">
+          <span>Applicant</span>
+          <span>Contact</span>
+          <span>Submitted</span>
+          <span>Status</span>
+        </div>
+        <ul className="divide-y divide-[#E5E0DB] overflow-hidden rounded-lg border border-[#E5E0DB] bg-white">
+          {rows.map((row) => (
+            <li key={row.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(row.id)}
+                className="grid w-full grid-cols-1 gap-1 px-4 py-3 text-left transition hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_8rem] md:items-center md:gap-4"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-[#1C1917]">{row.name}</span>
+                  <span className="block truncate text-xs text-[#57534E]">{row.roleLabel}</span>
+                </span>
+                <span className="min-w-0">
+                  <Meta className="block truncate">{row.email}</Meta>
+                  <Meta className="block truncate">{row.phone}</Meta>
+                </span>
+                <span className="min-w-0">
+                  <SubmittedAt at={row.submittedAt} status={row.status} />
+                </span>
+                <span className="flex flex-wrap items-center gap-1.5">
+                  <StatusBadge status={row.status} />
+                  {row.emailUnconfirmed && row.isOpen && <EmailUnconfirmedBadge />}
+                </span>
+              </button>
+            </li>
           ))}
-        </LaneSection>
-      )}
-
-      {active === 'technicians' && (
-        <LaneSection
-          loading={techsResp.data === undefined}
-          error={techsResp.error}
-          empty="No technician applications match."
-        >
-          {(techsResp.data?.items ?? []).map((app) => (
-            <TechnicianRow
-              key={app.id}
-              app={app}
-              acting={acting}
-              onApprove={() => handleApprove('technicians', app.id, app.name)}
-              onReject={() =>
-                setRejectTarget({ lane: 'technicians', id: app.id, title: app.name })
-              }
-            />
-          ))}
-        </LaneSection>
-      )}
-
-      {active === 'professionals' && (
-        <LaneSection
-          loading={professionalsResp.data === undefined}
-          error={professionalsResp.error}
-          empty="No trainer, lecturer or contractor applications match."
-        >
-          {(professionalsResp.data?.items ?? []).map((app) => (
-            <ProfessionalRow
-              key={app.id}
-              app={app}
-              acting={acting}
-              onApprove={() => handleApprove('professionals', app.id, `${app.firstName} ${app.lastName}`)}
-              onReject={() =>
-                setRejectTarget({
-                  lane: 'professionals',
-                  id: app.id,
-                  title: `${app.firstName} ${app.lastName}`,
-                })
-              }
-            />
-          ))}
-        </LaneSection>
-      )}
-
-      {active === 'suppliers' && (
-        <LaneSection
-          loading={suppliersResp.data === undefined}
-          error={suppliersResp.error}
-          empty="No supplier applications match."
-        >
-          {(suppliersResp.data?.items ?? []).map((app) => (
-            <SupplierRow
-              key={app.id}
-              app={app}
-              acting={acting}
-              onApprove={() => handleApprove('suppliers', app.id, app.companyName)}
-              onReject={() =>
-                setRejectTarget({ lane: 'suppliers', id: app.id, title: app.companyName })
-              }
-            />
-          ))}
-        </LaneSection>
-      )}
+        </ul>
+      </LaneSection>
 
       {activeResp.data && (
         <Pager page={activeResp.data.page} pageSize={activeResp.data.pageSize} total={activeResp.data.total} onPage={setPage} />
       )}
+
+      <ApplicantDrawer
+        row={selectedRow}
+        acting={acting}
+        onClose={() => setSelected(null)}
+        onApprove={(row) => handleApprove(row.lane, row.id, row.name)}
+        onReject={(row) => setRejectTarget({ lane: row.lane, id: row.id, title: row.name })}
+        onResend={(row) => handleResend(row.lane, row.id, row.email)}
+      />
 
       {rejectTarget && (
         <RejectApplicationDialog
@@ -435,298 +452,313 @@ function LaneSection({
   loading,
   error,
   empty,
+  count,
   children,
 }: {
   loading: boolean;
   error: unknown;
   empty: string;
+  count: number;
   children: React.ReactNode;
 }) {
   if (loading) {
-    return <div className="p-8 text-sm text-gray-500">Loading...</div>;
+    return <div className="p-8 text-sm text-[#78716C]">Loading...</div>;
   }
   if (error) {
     const message = error instanceof Error ? error.message : 'Failed to load.';
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">
         {message}
       </div>
     );
   }
-  const arr = (children as React.ReactNode[]) ?? [];
-  if (Array.isArray(arr) && arr.length === 0) {
+  if (count === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-8 text-center text-sm text-gray-500">
+      <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-8 text-center text-sm text-[#78716C]">
         {empty}
       </div>
     );
   }
-  return <div className="space-y-4">{children}</div>;
+  return <div>{children}</div>;
 }
 
-function ActionRow({
-  status,
-  acting,
-  emailUnconfirmed,
-  onApprove,
-  onReject,
-}: {
+// ---------------------------------------------------------------------------
+// One shape for every kind of application, so the list and the drawer are written once.
+// ---------------------------------------------------------------------------
+
+interface ApplicantRow {
+  lane: Lane;
+  id: string;
+  name: string;
+  roleLabel: string;
   status: ApplicationStatus;
-  acting: boolean;
-  emailUnconfirmed?: boolean;
-  onApprove: () => void;
-  onReject: () => void;
-}) {
-  if (status !== 'submitted' && status !== 'under-review') return null;
-  return (
-    <div className="flex flex-wrap gap-2 shrink-0">
-      <button
-        type="button"
-        onClick={onApprove}
-        disabled={acting || emailUnconfirmed}
-        title={emailUnconfirmed ? 'Waiting for the applicant to confirm their email address' : undefined}
-        className="inline-flex items-center gap-1.5 bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
-      >
-        <CheckCircle2 className="h-4 w-4" />
-        Approve
-      </button>
-      <button
-        type="button"
-        onClick={onReject}
-        disabled={acting}
-        className="inline-flex items-center gap-1.5 border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
-      >
-        <XCircle className="h-4 w-4" />
-        Reject
-      </button>
-    </div>
-  );
+  isOpen: boolean;
+  email: string;
+  phone: string;
+  submittedAt: string;
+  emailUnconfirmed: boolean;
+  lastEmail?: { status: string; sentAt: string };
+  reviewNote?: string;
+  details: DetailItem[];
+  /** Longer free text, shown below the details. */
+  notes?: string;
+  reviewHref?: string;
 }
 
-function MetaLine({ icon: Icon, children }: { icon: React.ComponentType<{ className?: string }>; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-gray-500">
-      <Icon className="h-3.5 w-3.5" />
-      {children}
-    </span>
-  );
+const isOpenStatus = (status: ApplicationStatus) => status === 'submitted' || status === 'under-review';
+
+function studentRow(app: StudentApplication & { emailUnconfirmed?: boolean }): ApplicantRow {
+  return {
+    lane: 'students', id: app.id, name: `${app.firstName} ${app.lastName}`, roleLabel: 'Student',
+    status: app.status, isOpen: isOpenStatus(app.status), email: app.email, phone: app.phone,
+    submittedAt: app.submittedAt, emailUnconfirmed: !!app.emailUnconfirmed, lastEmail: app.lastEmail, reviewNote: app.reviewNote,
+    details: [
+      { label: 'Email', value: app.email, mono: true },
+      { label: 'Phone', value: app.phone, mono: true },
+      { label: 'Institution', value: app.polytech },
+      { label: 'Programme', value: app.fieldOfStudy },
+      { label: 'Student ID', value: app.studentIdNumber, mono: true },
+      { label: 'Enrolment Year', value: app.enrolmentYear, mono: true },
+      ...(app.idDocumentName ? [{ label: 'ID Document', value: app.idDocumentName, mono: true }] : []),
+    ],
+  };
 }
 
-function StudentRow({
-  app,
-  acting,
-  onApprove,
-  onReject,
-}: {
-  app: StudentApplication;
-  acting: boolean;
-  onApprove: () => void;
-  onReject: () => void;
-}) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2 min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-gray-900">
-              {app.firstName} {app.lastName}
-            </span>
-            <StatusBadge status={app.status} />
-            {app.emailUnconfirmed && <EmailUnconfirmedBadge />}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <MetaLine icon={Mail}>{app.email}</MetaLine>
-            <MetaLine icon={Phone}>{app.phone}</MetaLine>
-            <MetaLine icon={GraduationCap}>
-              {app.polytech} • {app.fieldOfStudy}
-            </MetaLine>
-          </div>
-          <p className="text-xs text-gray-500">
-            Student ID {app.studentIdNumber} • Enrolment year {app.enrolmentYear}
-            {app.idDocumentName ? ` • ${app.idDocumentName}` : ''}
-          </p>
-          <Submitted at={app.submittedAt} status={app.status} />
-          <ApplicationDocuments entityType="student_application" entityId={app.id} />
-          {app.reviewNote && app.status === 'rejected' && (
-            <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-              <span className="font-semibold">Reason:</span> {app.reviewNote}
-            </div>
-          )}
-        </div>
-        <ActionRow status={app.status} acting={acting} emailUnconfirmed={app.emailUnconfirmed} onApprove={onApprove} onReject={onReject} />
-      </div>
-    </div>
-  );
+function technicianRow(app: TechnicianApplication & { emailUnconfirmed?: boolean }): ApplicantRow {
+  return {
+    lane: 'technicians', id: app.id, name: app.name, roleLabel: `Technician · ${app.specialization}`,
+    status: app.status, isOpen: isOpenStatus(app.status), email: app.email, phone: app.contactNumber,
+    submittedAt: app.submittedAt, emailUnconfirmed: !!app.emailUnconfirmed, lastEmail: app.lastEmail, reviewNote: app.reviewNote,
+    reviewHref: `/admin/applicants/${app.id}`,
+    details: [
+      { label: 'Email', value: app.email, mono: true },
+      { label: 'Phone', value: app.contactNumber, mono: true },
+      { label: 'Registration Number', value: app.registrationNumber, mono: true },
+      { label: 'Sub-Sector', value: app.specialization },
+      { label: 'Province', value: app.province },
+      { label: 'District', value: app.district },
+      { label: 'Employment', value: `${app.employmentStatus}${app.employer ? ` at ${app.employer}` : ''}` },
+      { label: 'Experience', value: `${app.yearsExperience} years`, mono: true },
+      { label: 'Refrigerants Handled', value: app.refrigerantsHandled.join(', ') || '—' },
+      { label: 'Certifications Attached', value: app.certifications.length, mono: true },
+    ],
+  };
 }
 
-function TechnicianRow({
-  app,
-  acting,
-  onApprove,
-  onReject,
-}: {
-  app: TechnicianApplication;
-  acting: boolean;
-  onApprove: () => void;
-  onReject: () => void;
-}) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2 min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-gray-900">{app.name}</span>
-            <span className="text-xs font-semibold text-blue-700">{app.specialization}</span>
-            <StatusBadge status={app.status} />
-            {app.emailUnconfirmed && <EmailUnconfirmedBadge />}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <MetaLine icon={Mail}>{app.email}</MetaLine>
-            <MetaLine icon={Phone}>{app.contactNumber}</MetaLine>
-            <MetaLine icon={ShieldCheck}>{app.registrationNumber}</MetaLine>
-            <Link href={`/admin/applicants/${app.id}`} className="text-xs font-semibold text-blue-700 hover:underline">
-              Full Review Page
-            </Link>
-          </div>
-          <p className="text-xs text-gray-500">
-            {app.province} • {app.district} • {app.employmentStatus}
-            {app.employer ? ` @ ${app.employer}` : ''} • {app.yearsExperience} yrs
-          </p>
-          {app.refrigerantsHandled.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {app.refrigerantsHandled.map((r) => (
-                <span
-                  key={r}
-                  className="inline-flex rounded border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] font-medium text-gray-700"
-                >
-                  {r}
-                </span>
-              ))}
-            </div>
-          )}
-          {app.certifications.length > 0 && (
-            <p className="text-[11px] text-gray-500">
-              {app.certifications.length} certification{app.certifications.length !== 1 ? 's' : ''}{' '}
-              attached
-            </p>
-          )}
-          <Submitted at={app.submittedAt} status={app.status} />
-          <ApplicationDocuments entityType="technician_application" entityId={app.id} />
-          {app.reviewNote && app.status === 'rejected' && (
-            <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-              <span className="font-semibold">Reason:</span> {app.reviewNote}
-            </div>
-          )}
-        </div>
-        <ActionRow status={app.status} acting={acting} emailUnconfirmed={app.emailUnconfirmed} onApprove={onApprove} onReject={onReject} />
-      </div>
-    </div>
-  );
+function supplierRow(app: SupplierApplicationRecord): ApplicantRow {
+  return {
+    lane: 'suppliers', id: app.id, name: app.companyName, roleLabel: `Supplier · ${app.supplierType}`,
+    status: app.status, isOpen: isOpenStatus(app.status), email: app.email, phone: app.phone,
+    submittedAt: app.submittedAt, emailUnconfirmed: !!app.emailUnconfirmed, lastEmail: app.lastEmail, reviewNote: app.reviewNote,
+    details: [
+      { label: 'Contact Person', value: app.contactName },
+      { label: 'Email', value: app.email, mono: true },
+      { label: 'Phone', value: app.phone, mono: true },
+      { label: 'Registration Number', value: app.registrationNumber, mono: true },
+      { label: 'Province', value: app.province },
+      { label: 'City', value: app.city },
+      { label: 'Refrigerants Supplied', value: app.refrigerantsSupplied.join(', ') || '—' },
+    ],
+  };
 }
 
-function SupplierRow({
-  app,
-  acting,
-  onApprove,
-  onReject,
-}: {
-  app: SupplierApplicationRecord;
-  acting: boolean;
-  onApprove: () => void;
-  onReject: () => void;
-}) {
-  return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2 min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-gray-900">{app.companyName}</span>
-            <span className="text-xs font-semibold text-amber-700">{app.supplierType}</span>
-            <StatusBadge status={app.status} />
-            {app.emailUnconfirmed && <EmailUnconfirmedBadge />}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <MetaLine icon={Mail}>{app.email}</MetaLine>
-            <MetaLine icon={Phone}>{app.phone}</MetaLine>
-            <MetaLine icon={ClockAlert}>{app.registrationNumber}</MetaLine>
-          </div>
-          <p className="text-xs text-gray-500">
-            {app.province} • {app.city} • Contact: {app.contactName}
-          </p>
-          {app.refrigerantsSupplied.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {app.refrigerantsSupplied.map((r) => (
-                <span
-                  key={r}
-                  className="inline-flex rounded border border-gray-200 bg-gray-50 px-2 py-0.5 text-[11px] font-medium text-gray-700"
-                >
-                  {r}
-                </span>
-              ))}
-            </div>
-          )}
-          <Submitted at={app.submittedAt} status={app.status} />
-          <ApplicationDocuments entityType="supplier_application" entityId={app.id} />
-          {app.reviewNote && app.status === 'rejected' && (
-            <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-              <span className="font-semibold">Reason:</span> {app.reviewNote}
-            </div>
-          )}
-        </div>
-        <ActionRow status={app.status} acting={acting} emailUnconfirmed={app.emailUnconfirmed} onApprove={onApprove} onReject={onReject} />
-      </div>
-    </div>
-  );
-}
-
-function ProfessionalRow({
-  app,
-  acting,
-  onApprove,
-  onReject,
-}: {
-  app: RegistrationApplication;
-  acting: boolean;
-  onApprove: () => void;
-  onReject: () => void;
-}) {
+function professionalRow(app: RegistrationApplication): ApplicantRow {
   const details = app.details ?? {};
   const services = Array.isArray(details.servicesOffered) ? (details.servicesOffered as string[]) : [];
+  const extra: DetailItem[] = app.role === 'contractor'
+    ? [
+        { label: 'Trade', value: String(details.tradeSpecialization ?? '—') },
+        { label: 'Years In Operation', value: String(details.yearsInOperation ?? '—'), mono: true },
+        { label: 'Team Size', value: String(details.teamSize ?? '—'), mono: true },
+        { label: 'Safety Certification', value: String(details.hasSafetyCertification ?? '—') },
+        { label: 'Services', value: services.join(', ') || '—' },
+      ]
+    : [];
+  return {
+    lane: 'professionals', id: app.id, name: `${app.firstName} ${app.lastName}`, roleLabel: APPLICANT_ROLES[app.role].label,
+    status: app.status, isOpen: isOpenStatus(app.status), email: app.email, phone: app.phone,
+    submittedAt: app.submittedAt, emailUnconfirmed: !!app.emailUnconfirmed, lastEmail: app.lastEmail, reviewNote: app.reviewNote,
+    notes: app.experienceSummary,
+    details: [
+      { label: 'Email', value: app.email, mono: true },
+      { label: 'Phone', value: app.phone, mono: true },
+      { label: 'Organisation', value: app.organisation || '—' },
+      { label: 'Region', value: app.region },
+      ...extra,
+    ],
+  };
+}
+
+const REVIEW_STEPS = [
+  { id: 'details', label: 'Check Details' },
+  { id: 'documents', label: 'Check Documents' },
+  { id: 'decide', label: 'Decide' },
+] as const;
+
+function ApplicantDrawer({
+  row,
+  acting,
+  onClose,
+  onApprove,
+  onReject,
+  onResend,
+}: {
+  row: ApplicantRow | null;
+  acting: boolean;
+  onClose: () => void;
+  onApprove: (row: ApplicantRow) => void;
+  onReject: (row: ApplicantRow) => void;
+  onResend: (row: ApplicantRow) => Promise<void>;
+}) {
+  // Start at step one for each applicant.
+  const [step, setStep] = useState(0);
+  const [stepFor, setStepFor] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  if ((row?.id ?? null) !== stepFor) {
+    setStepFor(row?.id ?? null);
+    setStep(0);
+  }
+
+  const blocked = !!row && row.isOpen && row.emailUnconfirmed;
+  const note = row ? lastEmailNote(row.lastEmail) : null;
+
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2 min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-gray-900">
-              {app.firstName} {app.lastName}
-            </span>
-            <span className="text-xs font-semibold text-violet-700">{APPLICANT_ROLES[app.role].label}</span>
-            <StatusBadge status={app.status} />
-            {app.emailUnconfirmed && <EmailUnconfirmedBadge />}
-          </div>
-          <div className="flex flex-wrap gap-x-4 gap-y-1">
-            <MetaLine icon={Mail}>{app.email}</MetaLine>
-            <MetaLine icon={Phone}>{app.phone}</MetaLine>
-            {app.organisation && <MetaLine icon={Building2}>{app.organisation}</MetaLine>}
-          </div>
-          <p className="text-xs text-gray-500">{app.region}</p>
-          <p className="whitespace-pre-line text-sm leading-6 text-gray-700">{app.experienceSummary}</p>
-          {app.role === 'contractor' && (
-            <p className="text-xs text-gray-500">
-              {String(details.tradeSpecialization ?? '')} • {String(details.yearsInOperation ?? '')} • Team {String(details.teamSize ?? '')} • Safety certification: {String(details.hasSafetyCertification ?? '')}
-              {services.length > 0 ? ` • Services: ${services.join(', ')}` : ''}
-            </p>
+    <Drawer
+      open={row !== null}
+      onClose={onClose}
+      size="lg"
+      title={row?.name ?? ''}
+      description={row && (
+        <span className="flex flex-wrap items-center gap-2">
+          <span>{row.roleLabel}</span>
+          <StatusBadge status={row.status} />
+        </span>
+      )}
+      footer={row && row.isOpen && (
+        <div className="space-y-2">
+          {blocked && (
+            <p className="text-xs font-medium text-[#B45309]" id="approve-blocked">{BLOCKED_REASON}.</p>
           )}
-          <Submitted at={app.submittedAt} status={app.status} />
-          <ApplicationDocuments entityType="registration_application" entityId={app.id} />
-          {app.reviewNote && app.status === 'rejected' && (
-            <div className="mt-1 border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
-              <span className="font-semibold">Reason:</span> {app.reviewNote}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => onApprove(row)}
+              disabled={acting || blocked}
+              aria-describedby={blocked ? 'approve-blocked' : undefined}
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#1C1917] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#44403C] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              Approve
+            </button>
+            <button
+              type="button"
+              onClick={() => onReject(row)}
+              disabled={acting}
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#E5E0DB] bg-white px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-[#FAFAF9] disabled:opacity-50"
+            >
+              <XCircle className="h-4 w-4" />
+              Reject
+            </button>
+            {blocked && (
+              <button
+                type="button"
+                disabled={acting || sending}
+                onClick={async () => {
+                  setSending(true);
+                  try { await onResend(row); } finally { setSending(false); }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-md border border-[#1C1917] bg-white px-4 py-2 text-sm font-medium text-[#1C1917] transition hover:bg-[#F5F5F4] disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" />
+                {sending ? 'Sending…' : 'Resend Confirmation Email'}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    >
+      {row && (
+        <div className="space-y-6">
+          <Steps steps={REVIEW_STEPS} current={step} onStepClick={setStep} />
+
+          {step === 0 && (
+            <div className="space-y-5">
+              <DetailList items={row.details} columns={2} />
+              {row.notes && (
+                <div>
+                  <p className="text-xs font-medium text-[#78716C]">Experience Summary</p>
+                  <p className="mt-1 whitespace-pre-line text-sm leading-6 text-[#44403C]">{row.notes}</p>
+                </div>
+              )}
+              <DetailList
+                columns={2}
+                items={[
+                  { label: 'Submitted', value: formatDateTime(row.submittedAt), mono: true },
+                  { label: 'Email', value: row.emailUnconfirmed ? 'Not confirmed yet' : 'Confirmed' },
+                ]}
+              />
+              {note && (
+                <p className={`text-sm ${note.problem ? 'font-medium text-[#B45309]' : 'text-[#57534E]'}`}>
+                  {note.text}.
+                </p>
+              )}
+              {row.reviewHref && (
+                <Link href={row.reviewHref} className="inline-block text-sm font-medium text-[#1C1917] underline underline-offset-2">
+                  Open Full Review Page
+                </Link>
+              )}
             </div>
           )}
+
+          {step === 1 && (
+            <div className="space-y-2">
+              <p className="text-sm text-[#57534E]">Open each file to confirm it matches the details you checked.</p>
+              <ApplicationDocuments entityType={LANE_ENTITY[row.lane]} entityId={row.id} defaultOpen />
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4 text-sm text-[#44403C]">
+              {row.status === 'approved' && <p>This application was approved.</p>}
+              {row.status === 'rejected' && (
+                <div className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2">
+                  <span className="font-medium">Reason:</span> {row.reviewNote || 'No reason recorded.'}
+                </div>
+              )}
+              {row.isOpen && !blocked && <p>Approve or reject this application using the buttons below. The applicant is emailed the decision.</p>}
+              {blocked && (
+                <div className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2.5 leading-6">
+                  <p className="font-medium text-[#B45309]">{BLOCKED_REASON}.</p>
+                  <p className="text-[#57534E]">
+                    Approval opens once they click the link we emailed to <Meta>{row.email}</Meta>. Resend it if they say it never arrived.
+                  </p>
+                  {note && <p className={note.problem ? 'font-medium text-[#B45309]' : 'text-[#57534E]'}>{note.text}.</p>}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex justify-between border-t border-[#E5E0DB] pt-4">
+            <button
+              type="button"
+              disabled={step === 0}
+              onClick={() => setStep(step - 1)}
+              className="rounded-md border border-[#E5E0DB] px-3 py-1.5 text-sm font-medium text-[#57534E] hover:bg-[#FAFAF9] disabled:opacity-40"
+            >
+              Back
+            </button>
+            {step < REVIEW_STEPS.length - 1 && (
+              <button
+                type="button"
+                onClick={() => setStep(step + 1)}
+                className="rounded-md border border-[#1C1917] px-3 py-1.5 text-sm font-medium text-[#1C1917] hover:bg-[#F5F5F4]"
+              >
+                Next: {REVIEW_STEPS[step + 1].label}
+              </button>
+            )}
+          </div>
         </div>
-        <ActionRow status={app.status} acting={acting} emailUnconfirmed={app.emailUnconfirmed} onApprove={onApprove} onReject={onReject} />
-      </div>
-    </div>
+      )}
+    </Drawer>
   );
 }

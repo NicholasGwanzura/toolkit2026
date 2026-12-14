@@ -903,7 +903,7 @@ export interface AdminActionItem {
 
 /** Everything waiting on an administrator. Refreshes every minute. */
 export function useAdminActionQueue(enabled = true) {
-  return useSWR<{ items: AdminActionItem[]; total: number }>(enabled ? '/api/admin/action-queue' : null, fetcher, { refreshInterval: 60_000 });
+  return useSWR<{ items: AdminActionItem[]; total: number; email?: { problems: number; href: string } }>(enabled ? '/api/admin/action-queue' : null, fetcher, { refreshInterval: 60_000 });
 }
 
 /** Live count of applications waiting for an admin; refreshes every minute. */
@@ -936,6 +936,19 @@ export async function rejectRegistrationApplication(id: string, notes?: Rejectio
 /** Asks for a fresh confirmation email. The server always answers the same way. */
 export async function resendApplicationVerification(email: string): Promise<void> {
   await post('/api/applications/resend-verification', { email });
+}
+
+/** Admin: sends an unconfirmed applicant a fresh confirmation link. */
+export async function adminResendConfirmation(
+  entityType: 'technician_application' | 'student_application' | 'supplier_application' | 'registration_application',
+  entityId: string,
+): Promise<{ ok: true; email: string }> {
+  const result = await post<{ ok: true; email: string }>('/api/admin/applications/resend-confirmation', { entityType, entityId });
+  await revalidateList('/api/student-applications');
+  await revalidateList('/api/technician-applications');
+  await revalidateList('/api/supplier-applications');
+  await revalidateList('/api/registration-applications');
+  return result;
 }
 
 // ---------------------------------------------------------------------------
@@ -1544,13 +1557,13 @@ export interface AuditLogPage {
 }
 
 /** One page of the audit trail, filtered in the database. */
-export function useAuditLogPage(filters: { entityType?: string; q?: string; from?: string; to?: string; page?: number } = {}) {
+export function useAuditLogPage(filters: { entityType?: string; q?: string; from?: string; to?: string; page?: number } = {}, enabled = true) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
     if (value !== undefined && value !== '' && !(key === 'page' && value === 1)) params.set(key, String(value));
   }
   const qs = params.toString();
-  return useSWR<AuditLogPage>(`/api/audit-log${qs ? `?${qs}` : ''}`, fetcher, { keepPreviousData: true });
+  return useSWR<AuditLogPage>(enabled ? `/api/audit-log${qs ? `?${qs}` : ''}` : null, fetcher, { keepPreviousData: true });
 }
 
 /** Report totals counted in the database for one range. Refreshes every 2 minutes. */

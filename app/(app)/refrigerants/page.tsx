@@ -6,6 +6,7 @@ import { Search, FlaskConical, Loader2 } from 'lucide-react';
 import { useRefrigerantsInfinite } from '@/lib/api';
 import { refrigerantLabel } from '@/components/RefrigerantAutocomplete';
 import { asSafetyClass, SAFETY_BADGE_STYLES } from '@/lib/common-refrigerants';
+import { controlClass } from '@/components/ui/field-styles';
 
 type FilterKey = 'isHFC' | 'isHCFC' | 'isCFC' | 'highGwp' | 'isODP' | 'kigali' | 'montreal';
 
@@ -47,8 +48,8 @@ export default function RefrigerantCataloguePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Refrigerant Catalogue</h1>
-        <p className="mt-1 text-gray-500">
+        <h1 className="text-2xl font-bold text-[#1C1917]">Refrigerant Catalogue</h1>
+        <p className="mt-1 text-[#78716C]">
           Synced from UNEP OzonAction WhatGas — the single source of truth for refrigerant reference data.
         </p>
         <Link href="/whatgas" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#b45309] underline underline-offset-2">
@@ -56,9 +57,9 @@ export default function RefrigerantCataloguePage() {
         </Link>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
         <div className="relative mb-4">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
           <input
             type="text"
             value={searchTerm}
@@ -67,7 +68,7 @@ export default function RefrigerantCataloguePage() {
               setSize(1);
             }}
             placeholder="Search by name, ASHRAE code, formula, CAS number, or trade name — e.g. R22, Freon 22, HCFC-22"
-            className="w-full border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-300 focus:bg-white"
+            className={controlClass('input', { className: 'pl-10 pr-4' })}
           />
         </div>
         <div className="flex flex-wrap gap-2">
@@ -76,7 +77,7 @@ export default function RefrigerantCataloguePage() {
               key={chip.key}
               onClick={() => toggleFilter(chip.key)}
               className={`px-3 py-1.5 text-xs font-semibold border transition-colors ${
-                filters[chip.key] ? 'border-[#D97706] bg-[#D97706]/10 text-[#D97706]' : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                filters[chip.key] ? 'border-[#D97706] bg-[#D97706]/10 text-[#D97706]' : 'border-[#E5E0DB] text-[#57534E] hover:border-[#D6D3D1]'
               }`}
             >
               {chip.label}
@@ -86,15 +87,15 @@ export default function RefrigerantCataloguePage() {
       </div>
 
       {isLoading && size === 1 && (
-        <div className="flex items-center justify-center gap-2 py-16 text-gray-400">
+        <div className="flex items-center justify-center gap-2 py-16 text-[#78716C]">
           <Loader2 className="h-5 w-5 animate-spin" /> Loading refrigerants…
         </div>
       )}
 
       {!isLoading && refrigerants.length === 0 && (
-        <div className="border border-dashed border-gray-200 bg-white p-12 text-center">
-          <FlaskConical className="mx-auto mb-3 h-8 w-8 text-gray-200" />
-          <p className="text-sm font-semibold text-gray-400">No refrigerants match your search</p>
+        <div className="border border-dashed border-[#E5E0DB] bg-white p-12 text-center">
+          <FlaskConical className="mx-auto mb-3 h-8 w-8 text-[#E7E5E4]" />
+          <p className="text-sm font-semibold text-[#78716C]">No refrigerants match your search</p>
         </div>
       )}
 
@@ -103,34 +104,34 @@ export default function RefrigerantCataloguePage() {
           <Link
             key={r.id}
             href={`/refrigerants/${r.id}`}
-            className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm transition-all hover:border-gray-300 hover:shadow-md"
+            className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm transition-all hover:border-[#D6D3D1] "
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-bold text-gray-900 truncate">{refrigerantLabel(r)}</p>
-                <p className="text-xs text-gray-500 truncate">{r.odsName}</p>
+                <p className="font-bold text-[#1C1917] truncate">{refrigerantLabel(r)}</p>
+                <p className="text-xs text-[#78716C] truncate">{r.odsName}</p>
               </div>
               {r.ashraeSafetyGroup && (
-                <span className={`shrink-0 px-2 py-0.5 text-[11px] font-bold ${SAFETY_BADGE_STYLES[asSafetyClass(r.ashraeSafetyGroup) as keyof typeof SAFETY_BADGE_STYLES] ?? 'bg-gray-100 text-gray-700'}`}>
+                <span className={`shrink-0 px-2 py-0.5 text-[11px] font-bold ${SAFETY_BADGE_STYLES[asSafetyClass(r.ashraeSafetyGroup) as keyof typeof SAFETY_BADGE_STYLES] ?? 'bg-[#F5F5F4] text-[#44403C]'}`}>
                   {r.ashraeSafetyGroup}
                 </span>
               )}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-gray-100 pt-3 text-xs">
+            <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[#E5E0DB] pt-3 text-xs">
               <div>
-                <p className="font-semibold uppercase tracking-wide text-gray-400">GWP</p>
-                <p className="mt-1 font-medium text-gray-900">{r.gwp || '—'}</p>
+                <p className="font-semibold text-[#78716C]">GWP</p>
+                <p className="mt-1 font-medium text-[#1C1917]">{r.gwp || '—'}</p>
               </div>
               <div>
-                <p className="font-semibold uppercase tracking-wide text-gray-400">ODP</p>
-                <p className="mt-1 font-medium text-gray-900">{r.odp || '—'}</p>
+                <p className="font-semibold text-[#78716C]">ODP</p>
+                <p className="mt-1 font-medium text-[#1C1917]">{r.odp || '—'}</p>
               </div>
             </div>
             <div className="mt-3 flex flex-wrap gap-1">
-              {r.isHFC && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700">HFC</span>}
-              {r.isHCFC && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-purple-50 text-purple-700">HCFC</span>}
-              {r.isCFC && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-rose-50 text-rose-700">CFC</span>}
-              {!r.isSingle && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-gray-100 text-gray-600">Blend</span>}
+              {r.isHFC && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#F5F5F4] text-[#44403C]">HFC</span>}
+              {r.isHCFC && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#F5F5F4] text-[#44403C]">HCFC</span>}
+              {r.isCFC && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-red-50 text-red-700">CFC</span>}
+              {!r.isSingle && <span className="px-1.5 py-0.5 text-[10px] font-semibold bg-[#F5F5F4] text-[#57534E]">Blend</span>}
             </div>
           </Link>
         ))}
@@ -141,7 +142,7 @@ export default function RefrigerantCataloguePage() {
           <button
             onClick={() => setSize((s) => s + 1)}
             disabled={isLoading}
-            className="rounded-lg inline-flex items-center gap-2 border border-gray-200 bg-white px-6 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            className="rounded-lg inline-flex items-center gap-2 border border-[#E5E0DB] bg-white px-6 py-2.5 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] disabled:opacity-50"
           >
             {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             Load More ({refrigerants.length} of {total})

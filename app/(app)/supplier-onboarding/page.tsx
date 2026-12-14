@@ -2,14 +2,24 @@
 
 import { useAuth } from '@/lib/auth';
 import SupplierRegistrationForm from '@/components/SupplierRegistrationForm';
+import { DashboardHeader, Notice, PanelLoading } from '@/components/dashboard/DashboardCard';
 
 export default function SupplierOnboardingPage() {
   const { user, isLoading } = useAuth();
-  if (isLoading) return <div className="p-8 text-sm text-gray-500">Loading supplier onboarding…</div>;
-  if (!user || user.role !== 'vendor') return <div className="p-8 text-sm text-gray-600">A supplier invitation is required to access this page.</div>;
+  if (isLoading) return <main className="mx-auto max-w-3xl p-4 py-10 sm:p-8"><PanelLoading label="Loading supplier onboarding" className="h-40" /></main>;
+  if (!user || user.role !== 'vendor') {
+    return (
+      <main className="mx-auto max-w-3xl p-4 py-10 sm:p-8">
+        <Notice tone="warning" role="alert">A supplier invitation is required to access this page.</Notice>
+      </main>
+    );
+  }
   return (
-    <main className="mx-auto max-w-3xl p-4 py-10 sm:p-8">
-      <div className="mb-7"><p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Supplier onboarding</p><h1 className="mt-2 text-3xl font-bold text-gray-900">Complete Your Supplier Profile</h1><p className="mt-2 text-gray-600">Provide the same company, refrigerant, and compliance details required for supplier registration.</p></div>
+    <main className="mx-auto max-w-3xl space-y-6 p-4 py-10 sm:p-8">
+      <DashboardHeader
+        title="Complete Your Supplier Profile"
+        subtitle="Provide the same company, refrigerant and compliance details required for supplier registration."
+      />
       <SupplierRegistrationForm inviteOnly invitedEmail={user.email} />
     </main>
   );

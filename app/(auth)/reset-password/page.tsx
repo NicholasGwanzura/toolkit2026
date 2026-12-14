@@ -1,12 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { Input } from '@/components/ui/Field';
 import { ButtonLink, Button } from '@/components/marketing/Button';
 import { FormEvent, Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, Lock } from 'lucide-react';
 
-const inputClass = 'block w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#B45309] focus:outline-none focus:ring-1 focus:ring-[#B45309]';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -58,7 +58,7 @@ function ResetPasswordForm() {
         <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Choose a New Password</h1>
         {success ? (
           <div className="mt-4 space-y-4">
-            <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <p role="status" className="rounded border border-[#5A7D5A]/30 bg-[#EEF3EE] px-3 py-2 text-sm text-[#2F4A2F]">
               Your password was changed. You&apos;ve been signed out elsewhere, so sign in again.
             </p>
             <ButtonLink href="/login">
@@ -69,13 +69,8 @@ function ResetPasswordForm() {
           <>
             <p className="mt-2 text-sm leading-6 text-[#78716C]">The link expires after 30 minutes and can only be used once. Use at least 8 characters.</p>
             <form onSubmit={submit} noValidate className="mt-6 space-y-4">
-              <label htmlFor="new-password" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">New password</label>
-              <div className="relative">
-                <Lock aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
-                <input id="new-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={error && password.length < 8 ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} className={`${inputClass} pl-9`} />
-              </div>
-              <label htmlFor="confirm-password" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">Confirm new password</label>
-              <input id="confirm-password" type="password" autoComplete="new-password" minLength={8} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-invalid={error && password !== confirmPassword ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} className={inputClass} />
+              <Input id="new-password" type="password" label="New Password" icon={<Lock />} autoComplete="new-password" minLength={8} maxLength={72} required value={password} onChange={(event) => setPassword(event.target.value)} aria-invalid={error && password.length < 8 ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} />
+              <Input id="confirm-password" type="password" label="Confirm New Password" autoComplete="new-password" minLength={8} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} aria-invalid={error && password !== confirmPassword ? true : undefined} aria-describedby={error ? 'reset-error' : undefined} />
               {error && <p id="reset-error" role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
               <Button type="submit" disabled={submitting || !token} fullWidth>
                 {submitting ? 'Updating…' : 'Update Password'}

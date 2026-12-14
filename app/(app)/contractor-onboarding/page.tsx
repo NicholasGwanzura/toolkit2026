@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
 import { submitContractorOnboarding } from '@/lib/api';
 import { contractorFormErrors, type ContractorForm } from '@/lib/contractor-onboarding';
+import { controlClass } from '@/components/ui/field-styles';
 
 const TRADE_SPECIALIZATIONS = [
   'Installation',
@@ -35,7 +36,7 @@ const SERVICE_OPTIONS = [
 function Field({ name, label, error, children }: { name: keyof ContractorForm; label: string; error?: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={`contractor-${name}`} className="mb-1 block text-sm font-medium text-gray-700">{label}</label>
+      <label htmlFor={`contractor-${name}`} className="mb-1 block text-sm font-medium text-[#44403C]">{label}</label>
       {children}
       {error && <p id={`contractor-${name}-error`} className="mt-1 text-sm text-red-700">{error}</p>}
     </div>
@@ -77,7 +78,7 @@ export default function ContractorOnboardingPage() {
     required: true,
     'aria-invalid': Boolean(errors[name]),
     'aria-describedby': errors[name] ? `contractor-${name}-error` : undefined,
-    className: 'w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-amber-500 aria-[invalid=true]:border-red-600',
+    className: 'w-full rounded-lg border border-[#D6D3D1] px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-amber-500 aria-[invalid=true]:border-red-600',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -103,20 +104,19 @@ export default function ContractorOnboardingPage() {
     }
   };
 
-  if (isLoading) return <div className="p-8 text-sm text-gray-500">Loading…</div>;
+  if (isLoading) return <div className="p-8 text-sm text-[#78716C]">Loading…</div>;
   if (!user || user.role !== 'contractor') {
-    return <div className="p-8 text-sm text-gray-600">A contractor invitation is required to access this page.</div>;
+    return <div className="p-8 text-sm text-[#57534E]">A contractor invitation is required to access this page.</div>;
   }
 
   return (
     <main className="mx-auto max-w-3xl p-4 py-10 sm:p-8">
       <div className="mb-7">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Contractor onboarding</p>
-        <h1 className="mt-2 text-3xl font-bold text-gray-900">Complete Your Contractor Profile</h1>
-        <p className="mt-2 text-gray-600">Tell us about your business and the work you do, so HEVACRAZ and NOU can match you to the right opportunities.</p>
+        <h1 className="mt-2 text-3xl font-bold text-[#1C1917]">Complete Your Contractor Profile</h1>
+        <p className="mt-2 text-[#57534E]">Tell us about your business and the work you do, so HEVACRAZ and NOU can match you to the right opportunities.</p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <form onSubmit={handleSubmit} noValidate className="space-y-6 rounded-xl border border-[#E5E0DB] bg-white p-6 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Field name="companyName" label="Company Name *" error={errors.companyName}>
             <input type="text" {...control('companyName')} value={form.companyName} onChange={(e) => set('companyName', e.target.value)} autoComplete="organization" />
@@ -154,11 +154,11 @@ export default function ContractorOnboardingPage() {
         </div>
 
         <fieldset id="contractor-servicesOffered" tabIndex={-1} aria-describedby={errors.servicesOffered ? 'contractor-servicesOffered-error' : undefined}>
-          <legend className="mb-2 block text-sm font-medium text-gray-700">Services Offered * (Select All That Apply)</legend>
+          <legend className="mb-2 block text-sm font-medium text-[#44403C]">Services Offered * (Select All That Apply)</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {SERVICE_OPTIONS.map((service) => (
-              <label key={service} className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
-                <input type="checkbox" checked={servicesOffered.includes(service)} onChange={() => toggleService(service)} className="rounded border-gray-300 text-amber-600 focus:ring-amber-500" />
+              <label key={service} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] px-3 py-2 text-sm text-[#44403C] hover:bg-[#FAFAF9]">
+                <input type="checkbox" checked={servicesOffered.includes(service)} onChange={() => toggleService(service)} className="rounded border-[#D6D3D1]" />
                 {service}
               </label>
             ))}
@@ -167,8 +167,8 @@ export default function ContractorOnboardingPage() {
         </fieldset>
 
         <div>
-          <label htmlFor="contractor-biggestChallenge" className="mb-1 block text-sm font-medium text-gray-700">Biggest challenge in your work</label>
-          <textarea id="contractor-biggestChallenge" rows={3} value={form.biggestChallenge} onChange={(e) => set('biggestChallenge', e.target.value)} placeholder="e.g. access to spare parts, load shedding, finding trained staff" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-amber-500" />
+          <label htmlFor="contractor-biggestChallenge" className="block text-sm font-medium text-[#1C1917] mb-1.5">Biggest challenge in your work</label>
+          <textarea id="contractor-biggestChallenge" rows={3} value={form.biggestChallenge} onChange={(e) => set('biggestChallenge', e.target.value)} placeholder="e.g. access to spare parts, load shedding, finding trained staff" className={controlClass('textarea')} />
         </div>
 
         {Object.keys(errors).length > 0 && <p role="alert" className="text-sm font-medium text-red-700">Your profile was not sent. Fix the highlighted fields.</p>}

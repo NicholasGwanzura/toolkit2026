@@ -12,15 +12,15 @@ export interface ApplicationCount {
   awaitingEmail: number;
 }
 
-const OPEN = ['submitted', 'under-review'];
+import { matchesStatusFilter } from '@/lib/application-list-query';
 
 export function countOpenApplications(applications: OpenApplication[], unconfirmedIds: ReadonlySet<string>): ApplicationCount {
   let awaitingReview = 0;
   let awaitingEmail = 0;
   for (const application of applications) {
-    if (!OPEN.includes(application.status)) continue;
-    if (unconfirmedIds.has(application.id)) awaitingEmail += 1;
-    else awaitingReview += 1;
+    const unconfirmed = unconfirmedIds.has(application.id);
+    if (matchesStatusFilter('open', application.status, unconfirmed)) awaitingReview += 1;
+    else if (matchesStatusFilter('awaiting-email', application.status, unconfirmed)) awaitingEmail += 1;
   }
   return { awaitingReview, awaitingEmail };
 }

@@ -19,30 +19,30 @@ interface Props {
   sel: EquipmentSelection | null;
 }
 
-const controlClass = 'block h-11 w-full border border-[#E5E0DB] bg-white px-3 text-base text-gray-900 outline-none focus:border-[#5A7D5A] focus:ring-2 focus:ring-[#B45309] sm:text-sm';
+const controlClass = 'block h-11 w-full border border-[#E5E0DB] bg-white px-3 text-base text-[#1C1917] outline-none focus:border-[#5A7D5A] focus:ring-2 focus:ring-[#B45309] sm:text-sm';
 
 // Label, control and hint in fixed rows so every field lines up, whatever the hint length.
 const Field = ({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) => (
   <label className="flex min-w-0 flex-col gap-1">
-    <span className="text-xs font-semibold text-gray-800">{label}</span>
+    <span className="text-xs font-semibold text-[#1C1917]">{label}</span>
     {children}
-    <span className="text-xs leading-4 text-gray-600">{hint}</span>
+    <span className="text-xs leading-4 text-[#57534E]">{hint}</span>
   </label>
 );
 
 const Row = ({ label, value, note }: { label: string; value: string; note?: string }) => (
   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-b border-[#E5E0DB] py-2 last:border-b-0">
-    <dt className="text-xs font-semibold text-gray-700">{label}</dt>
-    <dd className="text-right text-sm font-semibold text-gray-900">
+    <dt className="text-xs font-semibold text-[#44403C]">{label}</dt>
+    <dd className="text-right text-sm font-semibold text-[#1C1917]">
       {value}
-      {note && <span className="block text-xs font-normal text-gray-600">{note}</span>}
+      {note && <span className="block text-xs font-normal text-[#57534E]">{note}</span>}
     </dd>
   </div>
 );
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="border border-[#E5E0DB] bg-white p-3">
-    <h4 className="text-xs font-bold uppercase tracking-wide text-[#1C1917]">{title}</h4>
+    <h4 className="text-xs font-bold text-[#1C1917]">{title}</h4>
     <dl className="mt-1">{children}</dl>
   </section>
 );

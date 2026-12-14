@@ -1,509 +1,493 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import {
-  MapPin,
-  Clock,
-  Users,
-  ArrowRight,
-  CalendarDays,
-  User,
-  DollarSign,
-  Filter,
-  X,
-} from 'lucide-react';
+import { CalendarRange, ChevronLeft, ChevronRight, List, MapPin, X } from 'lucide-react';
 import { useTrainingSessions } from '@/lib/api';
 import type { TrainingSession } from '@/types/index';
+import { Drawer } from '@/components/ui/Drawer';
+import { DetailList, type DetailItem } from '@/components/ui/DetailList';
+import { controlClass } from '@/components/ui/field-styles';
+import { cn } from '@/lib/utils';
+import {
+  addDays,
+  dayKeyOf,
+  dayMonthLabel,
+  keyFromUtc,
+  longDayLabel,
+  monthLabel,
+  parseKey,
+  sessionDateRange,
+  sessionDayKeys,
+  sessionTimeRange,
+  shortDayLabel,
+  dayTimeLabel,
+  topicColour,
+  topicFromTitle,
+} from './session-utils';
 
-const MONTH_LABELS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const MAX_CHIPS = 2;
+const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1';
+const PILL_SELECT = controlClass('select', { size: 'sm', className: '!w-auto !rounded-full' });
 
-function monthKey(d: Date) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+type View = 'month' | 'agenda';
+
+interface Cell {
+  key: string;
+  inMonth: boolean;
+  weekend: boolean;
 }
 
-function topicFromTitle(title: string): string {
-  const t = title.toLowerCase();
-  if (t.includes('co2') || t.includes('r-744')) return 'R-744 / CO2';
-  if (t.includes('hydrocarbon') || t.includes('r-290') || t.includes('r-600')) return 'Hydrocarbons';
-  if (t.includes('ammonia') || t.includes('r-717')) return 'Ammonia';
-  if (t.includes('heat pump')) return 'Heat pump';
-  if (t.includes('cold room')) return 'Cold chain';
-  if (t.includes('recovery') || t.includes('reclaim')) return 'Recovery';
-  if (t.includes('low gwp')) return 'Low-GWP';
-  if (t.includes('coc')) return 'COC issuance';
-  if (t.includes('student') || t.includes('apprentice')) return 'Student track';
-  return 'General';
-}
-
-function fmtDate(d: Date, opts: Intl.DateTimeFormatOptions) {
-  return new Intl.DateTimeFormat('en-ZW', opts).format(d);
-}
-
-function dateRangeLabel(start: Date, end: Date) {
-  const sameDay =
-    start.getFullYear() === end.getFullYear() &&
-    start.getMonth() === end.getMonth() &&
-    start.getDate() === end.getDate();
-  if (sameDay) {
-    return `${fmtDate(start, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`;
-  }
-  const sameMonth =
-    start.getFullYear() === end.getFullYear() && start.getMonth() === end.getMonth();
-  if (sameMonth) {
-    return `${fmtDate(start, { day: 'numeric' })} to ${fmtDate(end, { day: 'numeric', month: 'long', year: 'numeric' })}`;
-  }
-  return `${fmtDate(start, { day: 'numeric', month: 'short' })} to ${fmtDate(end, { day: 'numeric', month: 'short', year: 'numeric' })}`;
-}
-
-function timeLabel(start: Date, end: Date) {
-  const s = fmtDate(start, { hour: '2-digit', minute: '2-digit', hour12: false });
-  const e = fmtDate(end, { hour: '2-digit', minute: '2-digit', hour12: false });
-  return `${s} – ${e}`.replace('–', 'to');
-}
-
-function getCalendarGrid(year: number, month: number) {
-  const first = new Date(year, month, 1);
-  const firstDay = first.getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const cells: Array<{ date: Date; inMonth: boolean }> = [];
-  for (let i = 0; i < firstDay; i++) {
-    const d = new Date(year, month, -(firstDay - 1 - i));
-    cells.push({ date: d, inMonth: false });
-  }
-  for (let i = 1; i <= daysInMonth; i++) {
-    cells.push({ date: new Date(year, month, i), inMonth: true });
-  }
-  while (cells.length % 7 !== 0) {
-    const last = cells[cells.length - 1].date;
-    const next = new Date(last);
-    next.setDate(last.getDate() + 1);
-    cells.push({ date: next, inMonth: false });
-  }
-  return cells;
+/** Monday-first grid of whole weeks covering the month. Pure date-key arithmetic, so it never depends on the device timezone. */
+function buildGrid(y: number, m: number): Cell[] {
+  const first = new Date(Date.UTC(y, m, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const weeks = Math.ceil((lead + daysInMonth) / 7);
+  const start = addDays(keyFromUtc(first), -lead);
+  return Array.from({ length: weeks * 7 }, (_, i) => {
+    const key = addDays(start, i);
+    const p = parseKey(key);
+    return { key, inMonth: p.y === y && p.m === m, weekend: i % 7 >= 5 };
+  });
 }
 
 interface TrainingCalendarProps {
   /** Where the seat CTA should point. Pass null to hide the CTA (e.g. inside the app shell). */
   reserveHref?: string | null;
-  /** Shorter month grid, so the session list is on the first screen. */
-  compact?: boolean;
 }
 
-export default function TrainingCalendar({ reserveHref = '/contact', compact = false }: TrainingCalendarProps) {
+export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingCalendarProps) {
   const [referenceTime] = useState(() => Date.now());
-  const [provinceFilter, setProvinceFilter] = useState<string>('all');
-  const [topicFilter, setTopicFilter] = useState<string>('all');
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [calendarMonthOffset, setCalendarMonthOffset] = useState(0);
+  const today = dayKeyOf(referenceTime);
+  const [view, setView] = useState<View>('month');
+  const [month, setMonth] = useState(() => {
+    const p = parseKey(dayKeyOf(Date.now()));
+    return { y: p.y, m: p.m };
+  });
+  const [selected, setSelected] = useState<string>(today);
+  const [cursor, setCursor] = useState<string>(today);
+  const [provinceFilter, setProvinceFilter] = useState('all');
+  const [topicFilter, setTopicFilter] = useState('all');
+  const [openId, setOpenId] = useState<string | null>(null);
+  const moveFocus = useRef(false);
 
-  const { data: storedSessionsData } = useTrainingSessions();
-  const storedSessions = storedSessionsData ?? [];
-
-  const upcomingSessions = useMemo(
-    () =>
-      [...storedSessions]
-        .filter((s) => new Date(s.startDate).getTime() >= referenceTime - 86_400_000)
-        .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()),
-    [storedSessions, referenceTime]
+  const { data } = useTrainingSessions();
+  const allSessions = useMemo(
+    () => [...(data ?? [])].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()),
+    [data],
   );
 
-  const provinces = useMemo(() => {
-    const set = new Set(upcomingSessions.map((s) => s.province));
-    return Array.from(set).sort();
-  }, [upcomingSessions]);
+  const provinces = useMemo(() => Array.from(new Set(allSessions.map((s) => s.province))).sort(), [allSessions]);
+  const topics = useMemo(() => Array.from(new Set(allSessions.map((s) => topicFromTitle(s.title)))).sort(), [allSessions]);
 
-  const topics = useMemo(() => {
-    const set = new Set(upcomingSessions.map((s) => topicFromTitle(s.title)));
-    return Array.from(set).sort();
-  }, [upcomingSessions]);
+  const filtered = useMemo(
+    () =>
+      allSessions.filter(
+        (s) => (provinceFilter === 'all' || s.province === provinceFilter) && (topicFilter === 'all' || topicFromTitle(s.title) === topicFilter),
+      ),
+    [allSessions, provinceFilter, topicFilter],
+  );
+  const filtersActive = provinceFilter !== 'all' || topicFilter !== 'all';
+  const clearFilters = () => {
+    setProvinceFilter('all');
+    setTopicFilter('all');
+  };
 
-  const filteredSessions = useMemo(() => {
-    return upcomingSessions.filter((s) => {
-      if (provinceFilter !== 'all' && s.province !== provinceFilter) return false;
-      if (topicFilter !== 'all' && topicFromTitle(s.title) !== topicFilter) return false;
-      if (selectedDate) {
-        const d = new Date(s.startDate);
-        const dKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (dKey !== selectedDate) return false;
-      }
-      return true;
-    });
-  }, [upcomingSessions, provinceFilter, topicFilter, selectedDate]);
-
-  const sessionsByDay = useMemo(() => {
+  const byDay = useMemo(() => {
     const map = new Map<string, TrainingSession[]>();
-    upcomingSessions.forEach((s) => {
-      const start = new Date(s.startDate);
-      const end = new Date(s.endDate);
-      const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
-      const last = new Date(end.getFullYear(), end.getMonth(), end.getDate());
-      while (cursor <= last) {
-        const k = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+    for (const s of filtered) {
+      for (const k of sessionDayKeys(s)) {
         const arr = map.get(k) ?? [];
         arr.push(s);
         map.set(k, arr);
-        cursor.setDate(cursor.getDate() + 1);
       }
-    });
+    }
     return map;
-  }, [upcomingSessions]);
+  }, [filtered]);
 
-  const now = new Date();
-  const calMonth = new Date(now.getFullYear(), now.getMonth() + calendarMonthOffset, 1);
-  const calGrid = getCalendarGrid(calMonth.getFullYear(), calMonth.getMonth());
+  const upcoming = useMemo(() => filtered.filter((s) => new Date(s.endDate).getTime() >= referenceTime), [filtered, referenceTime]);
 
-  const groupedByMonth = useMemo(() => {
+  const grid = useMemo(() => buildGrid(month.y, month.m), [month]);
+  const monthCount = useMemo(
+    () => filtered.filter((s) => sessionDayKeys(s).some((k) => { const p = parseKey(k); return p.y === month.y && p.m === month.m; })).length,
+    [filtered, month],
+  );
+  const activeKey = grid.some((c) => c.key === cursor) ? cursor : grid.find((c) => c.inMonth)!.key;
+
+  const agendaGroups = useMemo(() => {
     const map = new Map<string, TrainingSession[]>();
-    filteredSessions.forEach((s) => {
-      const k = monthKey(new Date(s.startDate));
+    for (const s of upcoming) {
+      const k = dayKeyOf(s.startDate) < today ? today : dayKeyOf(s.startDate);
       const arr = map.get(k) ?? [];
       arr.push(s);
       map.set(k, arr);
-    });
+    }
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [filteredSessions]);
+  }, [upcoming, today]);
 
-  const hasActiveFilters =
-    provinceFilter !== 'all' || topicFilter !== 'all' || selectedDate !== null;
+  const openSession = allSessions.find((s) => s.id === openId) ?? null;
+
+  const goTo = useCallback((key: string, focus = false) => {
+    const p = parseKey(key);
+    setMonth({ y: p.y, m: p.m });
+    setSelected(key);
+    setCursor(key);
+    moveFocus.current = focus;
+  }, []);
+
+  const shiftMonth = (delta: number) => setMonth(({ y, m }) => {
+    const d = new Date(Date.UTC(y, m + delta, 1));
+    return { y: d.getUTCFullYear(), m: d.getUTCMonth() };
+  });
+
+  useEffect(() => {
+    if (!moveFocus.current) return;
+    moveFocus.current = false;
+    document.getElementById(`cal-day-${cursor}`)?.focus();
+  }, [cursor, month]);
+
+  const onCellKey = (e: KeyboardEvent<HTMLDivElement>, key: string) => {
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    if (e.key in step) {
+      e.preventDefault();
+      const next = addDays(key, step[e.key]);
+      const p = parseKey(next);
+      setMonth({ y: p.y, m: p.m });
+      setCursor(next);
+      moveFocus.current = true;
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const idx = grid.findIndex((c) => c.key === key);
+      const next = grid[e.key === 'Home' ? idx - (idx % 7) : idx - (idx % 7) + 6].key;
+      setCursor(next);
+      moveFocus.current = true;
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (e.target !== e.currentTarget) return;
+      e.preventDefault();
+      setSelected(key);
+    }
+  };
+
+  const nextAfterSelected = useMemo(() => {
+    const keys = Array.from(byDay.keys()).filter((k) => k > selected).sort();
+    return keys.length ? { key: keys[0], session: byDay.get(keys[0])![0] } : null;
+  }, [byDay, selected]);
+
+  const selectedSessions = byDay.get(selected) ?? [];
+  const count = view === 'month' ? monthCount : upcoming.length;
 
   return (
-    <div className="space-y-6 pb-20 sm:pb-24">
-      {/* Calendar */}
-      <div className="bg-white border shadow-sm" style={{ borderColor: '#E5E0DB' }}>
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b" style={{ borderColor: '#E5E0DB' }}>
-          <div className="flex items-center gap-2">
-            <CalendarDays className="h-5 w-5" style={{ color: '#5A7D5A' }} />
-            <h2 className="text-lg sm:text-xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
-              {MONTH_LABELS[calMonth.getMonth()]} {calMonth.getFullYear()}
-            </h2>
-          </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setCalendarMonthOffset((v) => v - 1)}
-              className="min-h-11 min-w-11 px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
-              style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
-              aria-label="Previous month"
-            >
-              ‹
+    <div className="space-y-4 pb-16">
+      {/* Header row */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <h2 className="mr-auto min-w-[10rem] text-xl font-bold text-[#1C1917] sm:text-2xl">
+          {view === 'month' ? monthLabel(month.y, month.m) : 'Upcoming Sessions'}
+        </h2>
+
+        {view === 'month' && (
+          <div role="group" aria-label="Change month" className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white p-1">
+            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous Month" className={cn('flex h-9 w-9 items-center justify-center rounded-full text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button
-              onClick={() => setCalendarMonthOffset(0)}
-              className="min-h-11 min-w-11 px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
-              style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
-            >
+            <button type="button" onClick={() => goTo(today)} className={cn('h-9 rounded-full px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
               Today
             </button>
-            <button
-              onClick={() => setCalendarMonthOffset((v) => v + 1)}
-              className="min-h-11 min-w-11 px-3 py-1.5 text-sm border transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706]"
-              style={{ borderColor: '#E5E0DB', color: '#1C1917' }}
-              aria-label="Next month"
-            >
-              ›
+            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next Month" className={cn('flex h-9 w-9 items-center justify-center rounded-full text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-        </div>
+        )}
 
-        <div className="grid grid-cols-7 text-center text-[11px] sm:text-xs font-semibold uppercase tracking-widest border-b" style={{ borderColor: '#E5E0DB', color: '#1C1917' }}>
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
-            <div key={d} className="py-2.5 text-gray-500">
-              {d}
-            </div>
+        <div role="group" aria-label="Calendar View" className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white p-1">
+          {([['month', 'Month', CalendarRange], ['agenda', 'Agenda', List]] as const).map(([id, label, Icon]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+              className={cn(
+                'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors',
+                FOCUS,
+                view === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
+              )}
+            >
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              {label}
+            </button>
           ))}
-        </div>
-
-        <div className="grid grid-cols-7">
-          {calGrid.map((cell, i) => {
-            const k = `${cell.date.getFullYear()}-${String(cell.date.getMonth() + 1).padStart(2, '0')}-${String(cell.date.getDate()).padStart(2, '0')}`;
-            const sessions = sessionsByDay.get(k) ?? [];
-            const isToday =
-              cell.date.getFullYear() === now.getFullYear() &&
-              cell.date.getMonth() === now.getMonth() &&
-              cell.date.getDate() === now.getDate();
-            const isSelected = selectedDate === k;
-            const hasSession = sessions.length > 0;
-
-            return (
-              <button
-                key={i}
-                onClick={() => {
-                  if (!hasSession && !isSelected) return;
-                  setSelectedDate((cur) => (cur === k ? null : k));
-                  const list = document.getElementById('sessions-list');
-                  if (list) list.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                disabled={!hasSession && !isSelected}
-                className={`relative ${compact ? 'min-h-11 sm:min-h-14' : 'min-h-[72px] sm:min-h-[88px]'} p-1.5 sm:p-2 text-left border-t border-l first:border-l-0 transition-colors ${
-                  isSelected ? 'bg-[#D97706]/10' : hasSession ? 'hover:bg-[#FAFAF9]' : ''
-                } ${!cell.inMonth ? 'opacity-35' : ''} ${!hasSession && !isSelected ? 'cursor-default' : 'cursor-pointer'}`}
-                style={{ borderColor: '#E5E0DB' }}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`inline-flex items-center justify-center text-xs sm:text-sm font-semibold ${
-                      isToday ? 'w-6 h-6 text-white' : ''
-                    }`}
-                    style={{
-                      color: isToday ? 'white' : '#1C1917',
-                      backgroundColor: isToday ? '#D97706' : undefined,
-                    }}
-                  >
-                    {cell.date.getDate()}
-                  </span>
-                  {hasSession && (
-                    <span
-                      className="hidden sm:inline-block text-[10px] font-semibold px-1.5"
-                      style={{ backgroundColor: 'rgba(90,125,90,0.15)', color: '#5A7D5A' }}
-                    >
-                      {sessions.length}
-                    </span>
-                  )}
-                </div>
-                <div className="mt-1 space-y-0.5">
-                  {sessions.slice(0, compact ? 1 : 2).map((s) => (
-                    <span
-                      key={s.id}
-                      className="block text-[10px] sm:text-[11px] leading-tight truncate px-1 py-0.5 text-white"
-                      style={{ backgroundColor: '#D97706' }}
-                      title={s.title}
-                    >
-                      {s.title}
-                    </span>
-                  ))}
-                  {sessions.length > (compact ? 1 : 2) && (
-                    <span className="block text-[10px] text-gray-600">+{sessions.length - (compact ? 1 : 2)} more</span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
         </div>
       </div>
 
-      {/* Filters */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="inline-flex items-center gap-2 text-sm font-semibold" style={{ color: '#1C1917' }}>
-          <Filter className="h-4 w-4" />
-          Filter
-        </div>
-
-        <select
-          value={provinceFilter}
-          onChange={(e) => setProvinceFilter(e.target.value)}
-          className="px-3 py-2 text-sm border bg-white focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent"
-          style={{ borderColor: '#E5E0DB' }}
-          aria-label="Filter by province"
-        >
-          <option value="all">All provinces</option>
-          {provinces.map((p) => (
-            <option key={p} value={p}>
-              {p}
-            </option>
-          ))}
+        <select value={provinceFilter} onChange={(e) => setProvinceFilter(e.target.value)} className={PILL_SELECT} aria-label="Province">
+          <option value="all">All Provinces</option>
+          {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
-
-        <select
-          value={topicFilter}
-          onChange={(e) => setTopicFilter(e.target.value)}
-          className="px-3 py-2 text-sm border bg-white focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent"
-          style={{ borderColor: '#E5E0DB' }}
-          aria-label="Filter by topic"
-        >
-          <option value="all">All topics</option>
-          {topics.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
+        <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} className={PILL_SELECT} aria-label="Topic">
+          <option value="all">All Topics</option>
+          {topics.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
-
-        {selectedDate && (
-          <span
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-sm border"
-            style={{ borderColor: '#E5E0DB', color: '#1C1917', backgroundColor: 'white' }}
-          >
-            <CalendarDays className="h-3.5 w-3.5" style={{ color: '#D97706' }} />
-            {new Intl.DateTimeFormat('en-ZW', {
-              weekday: 'short',
-              day: 'numeric',
-              month: 'short',
-            }).format(new Date(selectedDate))}
-            <button
-              onClick={() => setSelectedDate(null)}
-              className="ml-1 hover:bg-[#FAFAF9] rounded"
-              aria-label="Clear selected date"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </span>
-        )}
-
-        {hasActiveFilters && (
-          <button
-            onClick={() => {
-              setProvinceFilter('all');
-              setTopicFilter('all');
-              setSelectedDate(null);
-            }}
-            className="text-sm font-medium underline underline-offset-2"
-            style={{ color: '#D97706' }}
-          >
-            Clear All
+        {filtersActive && (
+          <button type="button" onClick={clearFilters} className={cn('inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold text-[#B45309] hover:bg-[#FAFAF9]', FOCUS)}>
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            Clear Filters
           </button>
         )}
-
-        <span className="ml-auto text-sm text-gray-500">
-          {filteredSessions.length} session{filteredSessions.length !== 1 ? 's' : ''}
-        </span>
+        <p className="ml-auto text-sm text-[#57534E]" aria-live="polite">
+          <span className="font-mono text-[13px] text-[#1C1917]">{count}</span> {count === 1 ? 'Session' : 'Sessions'}
+          {view === 'month' ? ' This Month' : ''}
+        </p>
       </div>
 
-      {/* Sessions list */}
-      <section id="sessions-list">
-        {filteredSessions.length === 0 ? (
-          <div className="text-center py-20 border bg-white" style={{ borderColor: '#E5E0DB' }}>
-            <p className="text-lg font-semibold" style={{ color: '#1C1917' }}>
-              No sessions match your filters.
-            </p>
-            <p className="mt-2 text-sm text-gray-500">Try clearing the filters or pick a different month.</p>
-          </div>
-        ) : (
-          <div className="space-y-10 sm:space-y-12">
-            {groupedByMonth.map(([mKey, items]) => {
-              const [y, m] = mKey.split('-').map(Number);
-              return (
-                <div key={mKey}>
-                  <h3
-                    className="text-sm font-semibold uppercase tracking-[0.2em] mb-5 pb-2 border-b"
-                    style={{ color: '#1C1917', borderColor: '#E5E0DB' }}
-                  >
-                    {MONTH_LABELS[m - 1]} {y}
-                    <span className="ml-2 text-gray-400 normal-case tracking-normal text-xs">
-                      {items.length} session{items.length !== 1 ? 's' : ''}
-                    </span>
-                  </h3>
-                  <div className="grid gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    {items.map((session) => {
-                      const start = new Date(session.startDate);
-                      const end = new Date(session.endDate);
-                      const nearlyFull = session.seatsRemaining <= 5 && session.seatsRemaining > 0;
-                      const isFull = session.seatsRemaining === 0;
-                      const isFree = session.feeUsd === 0;
-                      const topic = topicFromTitle(session.title);
-
+      {view === 'month' ? (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="overflow-hidden rounded-lg border border-[#E5E0DB] bg-white">
+            <div role="grid" aria-label={`Training sessions, ${monthLabel(month.y, month.m)}`}>
+              <div role="row" className="grid grid-cols-7 border-b border-[#E5E0DB] bg-white">
+                {WEEKDAYS.map((d) => (
+                  <div key={d} role="columnheader" className="py-2 text-center text-xs font-medium text-[#78716C]">{d}</div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7 gap-px bg-[#E5E0DB]">
+                {Array.from({ length: grid.length / 7 }, (_, w) => (
+                  <div key={w} role="row" className="contents">
+                    {grid.slice(w * 7, w * 7 + 7).map((cell) => {
+                      const sessions = byDay.get(cell.key) ?? [];
+                      const p = parseKey(cell.key);
+                      const isToday = cell.key === today;
+                      const isSelected = cell.key === selected;
+                      const label = `${longDayLabel(cell.key)}, ${sessions.length === 0 ? 'no sessions' : `${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`}`;
                       return (
-                        <article
-                          key={session.id}
-                          className="group relative flex flex-col border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#D97706]/40"
-                          style={{ borderColor: '#E5E0DB' }}
+                        <div
+                          key={cell.key}
+                          id={`cal-day-${cell.key}`}
+                          role="gridcell"
+                          tabIndex={cell.key === activeKey ? 0 : -1}
+                          aria-label={label}
+                          aria-selected={isSelected}
+                          onClick={() => { setSelected(cell.key); setCursor(cell.key); }}
+                          onKeyDown={(e) => onCellKey(e, cell.key)}
+                          className={cn(
+                            'relative h-[3.75rem] cursor-pointer overflow-hidden p-1 text-left transition-colors hover:bg-[#F5F5F4] sm:h-[7.25rem] sm:p-1.5',
+                            cell.weekend ? 'bg-[#FAFAF9]' : 'bg-white',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917]',
+                            isSelected && 'ring-2 ring-inset ring-[#1C1917]',
+                          )}
                         >
-                          <div className="flex items-start justify-between gap-3">
-                            <div
-                              className="inline-flex flex-col items-center justify-center px-3 py-2 leading-none"
-                              style={{ backgroundColor: '#1C1917', color: 'white' }}
-                            >
-                              <span className="text-[9px] uppercase tracking-[0.22em] text-white/60">
-                                {fmtDate(start, { month: 'short' })}
-                              </span>
-                              <span className="mt-0.5 text-2xl font-bold">{start.getDate()}</span>
-                            </div>
+                          <div className={cn(!cell.inMonth && 'opacity-40')}>
                             <span
-                              className="px-3 py-1 text-xs font-semibold tracking-tight text-white"
-                              style={{ backgroundColor: isFree ? '#5A7D5A' : '#D97706' }}
+                              className={cn(
+                                'flex h-6 w-6 items-center justify-center rounded-full font-mono text-xs sm:h-7 sm:w-7 sm:text-[13px]',
+                                isToday ? 'bg-[#1C1917] text-white' : cell.inMonth ? 'text-[#1C1917]' : 'text-[#78716C]',
+                              )}
                             >
-                              {isFree ? 'Free' : `$${session.feeUsd}`}
+                              {p.d}
                             </span>
-                          </div>
-
-                          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.18em]" style={{ color: '#D97706' }}>
-                            {topic}
-                          </p>
-                          <h4 className="mt-1 text-lg sm:text-xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
-                            {session.title}
-                          </h4>
-                          <p className="mt-2 text-sm leading-6 text-gray-600 flex-1">{session.summary}</p>
-
-                          <dl className="mt-5 pt-4 border-t grid grid-cols-1 gap-2.5 text-sm text-gray-600" style={{ borderColor: '#F1F0EE' }}>
-                            <div className="flex items-center gap-2">
-                              <CalendarDays className="h-4 w-4 text-gray-400 shrink-0" />
-                              <dd className="truncate">{dateRangeLabel(start, end)}</dd>
+                            <div className="mt-1 hidden space-y-0.5 sm:block">
+                              {sessions.slice(0, MAX_CHIPS).map((s) => (
+                                <button
+                                  key={s.id}
+                                  type="button"
+                                  tabIndex={-1}
+                                  onClick={(e) => { e.stopPropagation(); setSelected(cell.key); setCursor(cell.key); setOpenId(s.id); }}
+                                  title={s.title}
+                                  style={{ borderLeftColor: topicColour(topicFromTitle(s.title)) }}
+                                  className="flex w-full items-center gap-1 truncate rounded-sm border-l-[3px] bg-white py-0.5 pl-1 pr-1 text-left text-[11px] leading-4 text-[#1C1917] shadow-[inset_0_0_0_1px_#E5E0DB] hover:bg-[#FAFAF9]"
+                                >
+                                  <span className="font-mono text-[10px] text-[#57534E]">{dayTimeLabel(s, cell.key)}</span>
+                                  <span className="truncate">{s.title}</span>
+                                </button>
+                              ))}
+                              {sessions.length > MAX_CHIPS && (
+                                <span className="block pl-1 text-[11px] font-medium text-[#57534E]">+{sessions.length - MAX_CHIPS} more</span>
+                              )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-gray-400 shrink-0" />
-                              <dd>{timeLabel(start, end)} CAT</dd>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <MapPin className="h-4 w-4 text-gray-400 shrink-0" />
-                              <dd className="truncate">
-                                {session.venue}, <span className="text-gray-500">{session.province}</span>
-                              </dd>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-gray-400 shrink-0" />
-                              <dd className="truncate">Led by {session.trainerName}</dd>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Users className="h-4 w-4 text-gray-400 shrink-0" />
-                              <dd
-                                className={
-                                  isFull
-                                    ? 'font-semibold text-gray-400'
-                                    : nearlyFull
-                                    ? 'font-semibold text-[#D97706]'
-                                    : ''
-                                }
-                              >
-                                {isFull
-                                  ? 'Waitlist only'
-                                  : `${session.seatsRemaining} of ${session.seats} seats left`}
-                                {nearlyFull && !isFull && (
-                                  <span className="ml-2 text-[10px] uppercase tracking-wider">Almost Full</span>
-                                )}
-                              </dd>
-                            </div>
-                            {!isFree && (
-                              <div className="flex items-center gap-2">
-                                <DollarSign className="h-4 w-4 text-gray-400 shrink-0" />
-                                <dd>${session.feeUsd} USD per seat</dd>
+                            {sessions.length > 0 && (
+                              <div className="mt-1 flex gap-0.5 sm:hidden" aria-hidden="true">
+                                {sessions.slice(0, 3).map((s) => (
+                                  <span key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: topicColour(topicFromTitle(s.title)) }} />
+                                ))}
                               </div>
                             )}
-                          </dl>
-
-                          {reserveHref && (
-                            <Link
-                              href={reserveHref.startsWith('mailto:')
-                                ? `${reserveHref}?subject=${encodeURIComponent(`${isFull ? 'Waitlist' : 'Reserve a seat'}: ${session.title}, ${dateRangeLabel(start, end)}`)}`
-                                : reserveHref}
-                              className="group/btn mt-6 inline-flex items-center justify-center gap-2 w-full py-3 text-sm font-semibold text-white transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md"
-                              style={{ backgroundColor: isFull ? '#4B5563' : '#B45309' }}
-                            >
-                              {isFull ? 'Ask About the Waitlist' : reserveHref.startsWith('mailto:') ? 'Email Us to Reserve' : 'Contact Us to Reserve'}
-                              <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-1" />
-                            </Link>
-                          )}
-                        </article>
+                          </div>
+                        </div>
                       );
                     })}
                   </div>
-                </div>
-              );
-            })}
+                ))}
+              </div>
+            </div>
           </div>
-        )}
-      </section>
+
+          {/* Selected day */}
+          <aside aria-label="Selected day" className="rounded-lg border border-[#E5E0DB] bg-white">
+            <div className="flex items-baseline justify-between gap-3 border-b border-[#E5E0DB] px-4 py-3">
+              <h3 className="font-mono text-sm font-semibold text-[#1C1917]">{shortDayLabel(selected)}</h3>
+              <span className="font-mono text-xs text-[#78716C]">{selectedSessions.length} {selectedSessions.length === 1 ? 'session' : 'sessions'}</span>
+            </div>
+            {selectedSessions.length > 0 ? (
+              <ul className="divide-y divide-[#E5E0DB]">
+                {selectedSessions.map((s) => (
+                  <li key={s.id}><SessionRow session={s} dayKey={selected} onOpen={() => setOpenId(s.id)} /></li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyDay
+                message={`No sessions on ${dayMonthLabel(selected)}`}
+                next={nextAfterSelected}
+                onJump={(k) => goTo(k)}
+                filtersActive={filtersActive}
+                onClear={clearFilters}
+              />
+            )}
+          </aside>
+        </div>
+      ) : (
+        <div className="rounded-lg border border-[#E5E0DB] bg-white">
+          {agendaGroups.length === 0 ? (
+            <EmptyDay message="No upcoming sessions" next={null} onJump={() => {}} filtersActive={filtersActive} onClear={clearFilters} />
+          ) : (
+            agendaGroups.map(([key, items]) => (
+              <section key={key} aria-label={longDayLabel(key)} className="border-b border-[#E5E0DB] last:border-b-0">
+                <h3 className="bg-[#FAFAF9] px-4 py-2 font-mono text-sm font-semibold text-[#1C1917]">
+                  {shortDayLabel(key)}{key === today && <span className="ml-2 text-xs font-medium text-[#5A7D5A]">Today</span>}
+                </h3>
+                <ul className="divide-y divide-[#E5E0DB]">
+                  {items.map((s) => (
+                    <li key={s.id}><SessionRow session={s} dayKey={key} onOpen={() => setOpenId(s.id)} wide /></li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          )}
+        </div>
+      )}
+
+      <SessionDrawer session={openSession} onClose={() => setOpenId(null)} reserveHref={reserveHref} />
     </div>
   );
 }
+
+function TopicTag({ topic }: { topic: string }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#57534E]">
+      <span className="h-2 w-2 rounded-full" style={{ backgroundColor: topicColour(topic) }} aria-hidden="true" />
+      {topic}
+    </span>
+  );
+}
+
+function SessionRow({ session, dayKey, onOpen, wide = false }: { session: TrainingSession; dayKey: string; onOpen: () => void; wide?: boolean }) {
+  const topic = topicFromTitle(session.title);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FAFAF9]', FOCUS)}
+    >
+      <span className="w-12 shrink-0 pt-0.5 font-mono text-[13px] text-[#1C1917]">{dayTimeLabel(session, dayKey)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-[#1C1917]">{session.title}</span>
+        <span className={cn('mt-1 flex flex-wrap items-center gap-x-3 gap-y-1', wide ? '' : 'text-xs')}>
+          <span className="inline-flex items-center gap-1 text-xs text-[#57534E]">
+            <MapPin className="h-3 w-3 shrink-0 text-[#78716C]" aria-hidden="true" />
+            {session.venue}, {session.province}
+          </span>
+          <TopicTag topic={topic} />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function EmptyDay({
+  message,
+  next,
+  onJump,
+  filtersActive,
+  onClear,
+}: {
+  message: string;
+  next: { key: string; session: TrainingSession } | null;
+  onJump: (key: string) => void;
+  filtersActive: boolean;
+  onClear: () => void;
+}) {
+  return (
+    <div className="space-y-3 px-4 py-5">
+      <p className="text-sm font-medium text-[#1C1917]">{message}</p>
+      {next && (
+        <button
+          type="button"
+          onClick={() => onJump(next.key)}
+          className={cn('block text-left text-sm text-[#57534E] underline-offset-2 hover:underline', FOCUS)}
+        >
+          Next session: <span className="font-mono text-[13px] text-[#1C1917]">{dayMonthLabel(next.key)}</span>, {next.session.title}
+        </button>
+      )}
+      {filtersActive && (
+        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center rounded-full border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
+          Clear Filters
+        </button>
+      )}
+    </div>
+  );
+}
+
+function SessionDrawer({ session, onClose, reserveHref }: { session: TrainingSession | null; onClose: () => void; reserveHref?: string | null }) {
+  if (!session) return null;
+  const s = session;
+
+  const isFull = s.seatsRemaining === 0;
+  const topic = topicFromTitle(s.title);
+  const items: DetailItem[] = [
+    { label: 'Date', value: sessionDateRange(s), mono: true },
+    { label: 'Time', value: sessionTimeRange(s), mono: true },
+    { label: 'Venue', value: s.venue },
+    { label: 'Province', value: s.province },
+    {
+      label: 'Trainer',
+      value: s.trainerEmail ? <a className="underline underline-offset-2" href={`mailto:${s.trainerEmail}`}>{s.trainerName}</a> : s.trainerName,
+    },
+    { label: 'Fee', value: s.feeUsd === 0 ? 'Free' : `$${s.feeUsd}`, mono: true },
+    { label: 'Capacity', value: `${s.seats} seats`, mono: true },
+    { label: 'Seats Left', value: isFull ? 'Waitlist only' : String(s.seatsRemaining), mono: true },
+  ];
+  const mailto = reserveHref?.startsWith('mailto:');
+  const href = reserveHref
+    ? mailto
+      ? `${reserveHref}?subject=${encodeURIComponent(`${isFull ? 'Waitlist' : 'Reserve a seat'}: ${s.title}, ${sessionDateRange(s)}`)}`
+      : reserveHref
+    : null;
+
+  return (
+    <Drawer
+      open
+      onClose={onClose}
+      title={s.title}
+      size="md"
+      description={<TopicTag topic={topic} />}
+      footer={
+        href ? (
+          <Link
+            href={href}
+            className={cn('inline-flex h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold text-white', FOCUS, isFull ? 'bg-[#57534E]' : 'bg-[#B45309] hover:bg-[#9A4608]')}
+          >
+            {isFull ? 'Ask About the Waitlist' : mailto ? 'Email Us to Reserve' : 'Contact Us to Reserve'}
+          </Link>
+        ) : undefined
+      }
+    >
+      <div className="space-y-6">
+        <DetailList items={items} columns={2} />
+        <div>
+          <h3 className="text-xs font-medium text-[#78716C]">Description</h3>
+          <p className="mt-1 text-sm leading-6 text-[#57534E]">{s.summary}</p>
+        </div>
+      </div>
+    </Drawer>
+  );
+}
+

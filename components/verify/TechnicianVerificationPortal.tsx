@@ -22,6 +22,7 @@ import {
   type PublicTechnicianRecord,
 } from '@/lib/verification-status';
 import type { CertificateRecord } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 type SearchMode = 'registration' | 'name' | 'certificate';
 
@@ -104,8 +105,7 @@ const NOT_FOUND_COPY: Record<SearchMode, string> = {
   certificate: 'Not found. Check the certificate number and token, or this certificate may not exist.',
 };
 
-const INPUT =
-  'w-full rounded-md border border-[#D6D3D1] bg-white py-3 text-base text-[#1C1917] focus:border-transparent focus:outline-none focus:ring-2 focus:ring-[#B45309]';
+const INPUT = controlClass('input');
 
 interface TechnicianVerificationPortalProps {
   /** "public" is the standalone page inside the site layout; "embedded" renders inside the app shell. */
@@ -254,7 +254,7 @@ export default function TechnicianVerificationPortal({
                 </div>
 
                 <div>
-                  <label htmlFor="verify-query" className="mb-2 block text-sm font-medium text-[#1C1917]">{queryLabel}</label>
+                  <label htmlFor="verify-query" className="block text-sm font-medium text-[#1C1917] mb-1.5">{queryLabel}</label>
                   <div className="relative">
                     <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
                     <input
@@ -280,7 +280,7 @@ export default function TechnicianVerificationPortal({
 
                 {searchMode === 'certificate' && (
                   <div>
-                    <label htmlFor="verify-token" className="mb-2 block text-sm font-medium text-[#1C1917]">Verification Token</label>
+                    <label htmlFor="verify-token" className="block text-sm font-medium text-[#1C1917] mb-1.5">Verification Token</label>
                     <input
                       id="verify-token"
                       type="text"
@@ -381,7 +381,7 @@ export default function TechnicianVerificationPortal({
                 ]}
               />
               <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-[#57534E]">Licence Classes Held</h3>
+                <h3 className="text-sm font-semibold text-[#57534E]">Licence Classes Held</h3>
                 {technician.licenceClasses.length > 0 ? (
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {technician.licenceClasses.map((name) => (
@@ -421,7 +421,7 @@ export default function TechnicianVerificationPortal({
               />
               {certificate.licenceClasses && certificate.licenceClasses.length > 0 && (
                 <div>
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-[#57534E]">Licence Classes</h3>
+                  <h3 className="text-sm font-semibold text-[#57534E]">Licence Classes</h3>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {certificate.licenceClasses.map((name) => (
                       <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>

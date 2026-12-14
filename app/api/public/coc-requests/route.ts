@@ -5,7 +5,7 @@ import { db } from '@/db/client';
 import { cocRequests, technicians } from '@/db/schema/index';
 import { normaliseRegistrationNumber } from '@/lib/registration-number';
 
-// Public COC verification lookup — only ever returns approved certificates, and only the
+// Public CoC verification lookup — only ever returns approved certificates, and only the
 // fields relevant to confirming legitimacy (no internal review notes).
 export async function GET(req: Request) {
   const limited = await publicLookupLimit(req, 'coc');

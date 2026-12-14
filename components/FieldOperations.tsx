@@ -17,6 +17,7 @@ import JobActions from '@/components/JobActions';
 import JobPlanner, { isoDate } from '@/components/JobPlanner';
 import { JobTypeLabels, type Installation, type PlannerJob, type RefrigerantLog } from '@/types/index';
 import { cn } from '@/lib/utils';
+import { controlClass } from '@/components/ui/field-styles';
 
 type FieldOpsTab = 'schedule' | 'planner' | 'logs';
 
@@ -59,26 +60,26 @@ function StatusPill({ status }: { status: string }) {
             case 'completed':
             case 'approved':
             case 'Charge':
-                return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+                return 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]';
             case 'in-progress':
             case 'pending':
             case 'pending-review':
             case 'Recovery':
-                return 'border-blue-200 bg-blue-50 text-blue-700';
+                return 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]';
             case 'scheduled':
             case 'submitted':
-                return 'border-slate-200 bg-slate-50 text-slate-700';
+                return 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]';
             case 'rejected':
             case 'cancelled':
             case 'Leak Repair':
-                return 'border-rose-200 bg-rose-50 text-rose-700';
+                return 'border-red-200 bg-red-50 text-red-700';
             default:
                 return 'border-amber-200 bg-amber-50 text-amber-700';
         }
     })();
 
     return (
-        <span className={cn('inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide', className)}>
+        <span className={cn('inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold', className)}>
             {status}
         </span>
     );
@@ -178,16 +179,16 @@ function JobsAndLogsPanel() {
                 <SummaryCard label="Refrigerant Logs" value={logs.length} />
             </div>}
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-5 py-4">
-                    <h2 className="text-lg font-bold text-gray-900">Jobs & Logs</h2>
-                    <p className="text-sm text-gray-500">
+            <div className="overflow-hidden rounded-xl border border-[#E5E0DB] bg-white shadow-sm">
+                <div className="border-b border-[#E5E0DB] px-5 py-4">
+                    <h2 className="text-lg font-bold text-[#1C1917]">Jobs & Logs</h2>
+                    <p className="text-sm text-[#78716C]">
                         One register for scheduled jobs, installations, charge/recovery logs, and completed-work follow-up.
                     </p>
                     {records.length > 0 && (
                         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-                            <input aria-label="Search jobs and logs" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search client, site or detail" className="min-h-11 flex-1 rounded-lg border border-gray-200 px-3 text-sm outline-none focus:ring-2 focus:ring-orange-400" />
-                            <select aria-label="Filter by record type" value={typeFilter} onChange={event => setTypeFilter(event.target.value)} className="min-h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm">
+                            <input aria-label="Search jobs and logs" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search client, site or detail" className={controlClass('input', { className: 'flex-1' })} />
+                            <select aria-label="Filter by record type" value={typeFilter} onChange={event => setTypeFilter(event.target.value)} className={controlClass('select')}>
                                 <option value="">All records</option>
                                 {RECORD_TYPES.map(type => <option key={type} value={type}>{type}</option>)}
                             </select>
@@ -195,37 +196,37 @@ function JobsAndLogsPanel() {
                     )}
                 </div>
 
-                <div className="divide-y divide-gray-100">
+                <div className="divide-y divide-[#E5E0DB]">
                     {shown.length === 0 ? (
                         <div className="px-6 py-12 text-center">
-                            <ClipboardList className="mx-auto h-10 w-10 text-gray-300" />
-                            <p className="mt-3 text-sm text-gray-500">{records.length === 0 ? 'No jobs or field records yet.' : 'No records match this search.'}</p>
+                            <ClipboardList className="mx-auto h-10 w-10 text-[#A8A29E]" />
+                            <p className="mt-3 text-sm text-[#78716C]">{records.length === 0 ? 'No jobs or field records yet.' : 'No records match this search.'}</p>
                         </div>
                     ) : (
                         shown.map(record => (
                             <div key={`${record.type}-${record.id}`} className="grid gap-4 px-5 py-4 text-sm lg:grid-cols-[0.8fr_1.2fr_1fr_1fr_1.2fr_auto] lg:items-center">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Type</p>
-                                    <p className="mt-1 font-semibold text-gray-900">{record.type}</p>
+                                    <p className="text-xs font-semibold text-[#78716C]">Type</p>
+                                    <p className="mt-1 font-semibold text-[#1C1917]">{record.type}</p>
                                 </div>
                                 <div>
-                                    <p className="font-semibold text-gray-900">{record.clientName}</p>
-                                    <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
+                                    <p className="font-semibold text-[#1C1917]">{record.clientName}</p>
+                                    <p className="mt-1 flex items-center gap-1 text-xs text-[#78716C]">
                                         <MapPin className="h-3 w-3" />
                                         {record.location}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Technician</p>
-                                    <p className="mt-1 text-gray-700">{record.technicianName}</p>
+                                    <p className="text-xs font-semibold text-[#78716C]">Technician</p>
+                                    <p className="mt-1 text-[#44403C]">{record.technicianName}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Date</p>
-                                    <p className="mt-1 text-gray-700">{readableDate(record.date)}</p>
+                                    <p className="text-xs font-semibold text-[#78716C]">Date</p>
+                                    <p className="mt-1 text-[#44403C]">{readableDate(record.date)}</p>
                                 </div>
                                 <div className="space-y-2">
                                     <StatusPill status={record.status} />
-                                    <p className="text-xs text-gray-500">{record.detail}</p>
+                                    <p className="text-xs text-[#78716C]">{record.detail}</p>
                                 </div>
                                 {record.job && record.job.status !== 'completed' && (
                                     <div className="lg:col-span-full">
@@ -236,10 +237,10 @@ function JobsAndLogsPanel() {
                                     <button
                                         type="button"
                                         onClick={() => router.push(`/jobs/request-coc?jobId=${record.job?.id}`)}
-                                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E0DB] bg-[#F5F5F4] px-3 py-2 text-xs font-semibold text-[#44403C] transition hover:bg-[#F5F5F4]"
                                     >
                                         <FileText className="h-3.5 w-3.5" />
-                                        Request COC
+                                        Request CoC
                                     </button>
                                 )}
                             </div>
@@ -254,13 +255,13 @@ function JobsAndLogsPanel() {
 function SummaryCard({ label, value, onClick }: { label: string; value: number; onClick?: () => void }) {
     const content = (
         <>
-            <p className="text-sm font-semibold text-gray-500">{label}</p>
-            <p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
+            <p className="text-sm font-semibold text-[#78716C]">{label}</p>
+            <p className="mt-2 text-3xl font-bold text-[#1C1917]">{value}</p>
         </>
     );
-    if (!onClick) return <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">{content}</div>;
+    if (!onClick) return <div className="rounded-xl border border-[#E5E0DB] bg-white p-5 shadow-sm">{content}</div>;
     return (
-        <button type="button" onClick={onClick} className="rounded-xl border border-gray-200 bg-white p-5 text-left shadow-sm transition hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-orange-400">
+        <button type="button" onClick={onClick} className="rounded-xl border border-[#E5E0DB] bg-white p-5 text-left shadow-sm transition hover:border-[#D6D3D1] hover:bg-[#FAFAF9] focus:outline-none focus:ring-2 focus:ring-[#1C1917]">
             {content}
         </button>
     );
@@ -275,18 +276,18 @@ export default function FieldOperations() {
     const { data: jobs = [] } = usePlannerJobs();
     const openJobs = jobs.filter(job => job.status !== 'completed' && job.status !== 'cancelled').length;
 
-    if (sessionLoading) return <p className="p-4 text-sm text-gray-500">Loading…</p>;
+    if (sessionLoading) return <p className="p-4 text-sm text-[#78716C]">Loading…</p>;
 
     if (!session || !['technician', 'contractor', 'org_admin'].includes(session.role)) {
         return (
-            <div className="mx-auto max-w-3xl rounded-xl border border-gray-200 bg-white p-8 shadow-sm">
+            <div className="mx-auto max-w-3xl rounded-xl border border-[#E5E0DB] bg-white p-8 shadow-sm">
                 <div className="flex items-start gap-4">
                     <div className="bg-red-50 p-3 text-red-600">
                         <ShieldCheck className="h-6 w-6" />
                     </div>
                     <div className="space-y-2">
-                        <h1 className="text-2xl font-bold text-gray-900">Field Job Planner Access Required</h1>
-                        <p className="text-sm text-gray-600">
+                        <h1 className="text-2xl font-bold text-[#1C1917]">Field Job Planner Access Required</h1>
+                        <p className="text-sm text-[#57534E]">
                             This workspace is available to technicians and organisation admins only.
                         </p>
                     </div>
@@ -298,8 +299,8 @@ export default function FieldOperations() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">Field Job Planner</h1>
-                <p className="mt-1 text-sm text-gray-600">
+                <h1 className="text-2xl font-bold text-[#1C1917]">Field Job Planner</h1>
+                <p className="mt-1 text-sm text-[#57534E]">
                     {equipment.length} piece{equipment.length === 1 ? '' : 's'} of equipment · {jobs.length} job{jobs.length === 1 ? '' : 's'} · {openJobs} open
                 </p>
             </div>
@@ -314,27 +315,27 @@ export default function FieldOperations() {
                             type="button"
                             onClick={() => router.push(`/field-operations?tab=${tab.id}`)}
                             className={cn(
-                                'rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-orange-400',
+                                'rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-[#1C1917]',
                                 isActive
-                                    ? 'border-orange-200 bg-orange-50 shadow-sm'
-                                    : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50',
+                                    ? 'border-[#B45309]/30 bg-[#FEF3C7] shadow-sm'
+                                    : 'border-[#E5E0DB] bg-white hover:border-[#D6D3D1] hover:bg-[#FAFAF9]',
                             )}
                         >
                             <div className="flex items-center gap-3">
-                                <span className={cn('rounded-lg p-2', isActive ? 'bg-orange-100 text-orange-700' : 'bg-gray-100 text-gray-500')}>
+                                <span className={cn('rounded-lg p-2', isActive ? 'bg-[#FEF3C7] text-[#92400E]' : 'bg-[#F5F5F4] text-[#78716C]')}>
                                     <Icon className="h-4 w-4" />
                                 </span>
-                                <span className="font-bold text-gray-900">{tab.label}</span>
+                                <span className="font-bold text-[#1C1917]">{tab.label}</span>
                             </div>
-                            <p className="mt-2 text-sm leading-5 text-gray-600">{tab.description}</p>
+                            <p className="mt-2 text-sm leading-5 text-[#57534E]">{tab.description}</p>
                         </button>
                     );
                 })}
             </div>
 
             {activeTab === 'schedule' && openJobs > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 px-5 py-4">
-                    <p className="text-sm font-semibold text-blue-900">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E0DB] bg-[#F5F5F4] px-5 py-4">
+                    <p className="text-sm font-semibold text-[#44403C]">
                         You have {openJobs} open {openJobs === 1 ? 'job' : 'jobs'} to start or complete.
                     </p>
                     <button

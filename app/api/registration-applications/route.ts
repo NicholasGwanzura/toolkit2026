@@ -1,7 +1,7 @@
 import { ACCOUNT_EXISTS_MESSAGE, accountExistsFor } from '@/lib/server/applicant-lookup';
 import { parseApplicationListQuery } from '@/lib/application-list-query';
 import { pagedBody } from '@/lib/paging';
-import { applicationListWhere } from '@/lib/server/application-list';
+import { applicationListWhere, lastConfirmationEmails } from '@/lib/server/application-list';
 import { MAX_LIST_ROWS, capRows } from '@/lib/server/list-limits';
 import { NextResponse } from 'next/server';
 import { and, count, desc, eq, or } from 'drizzle-orm';
@@ -29,10 +29,11 @@ export async function GET(req: Request) {
   const query = parseApplicationListQuery(new URL(req.url).searchParams);
   const where = applicationListWhere(query, registrationApplications.status, [
     registrationApplications.firstName, registrationApplications.lastName, registrationApplications.email,
-  ]);
+  ], { entityType: 'registration_application', idColumn: registrationApplications.id });
   const toBody = async (rows: Array<typeof registrationApplications.$inferSelect>) => {
     const unconfirmed = await pendingVerificationIds('registration_application', rows.map((row) => row.id));
-    return rows.map((row) => toRegistrationApplication(row, unconfirmed.has(row.id)));
+    const lastEmail = await lastConfirmationEmails('registration_application', [...unconfirmed]);
+    return rows.map((row) => ({ ...toRegistrationApplication(row, unconfirmed.has(row.id)), lastEmail: lastEmail.get(row.id) }));
   };
 
   if (query.paging) {

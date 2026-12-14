@@ -25,7 +25,7 @@ const PLATFORMS = [
     icon: <Award />,
     name: 'CertifyZim',
     sub: 'Digital certification',
-    body: 'QR-verified, tamper-proof certificates and COCs aligned with UNEP and NOU submission formats.',
+    body: 'QR-verified, tamper-proof certificates and CoCs aligned with UNEP and NOU submission formats.',
   },
 ];
 
@@ -45,7 +45,7 @@ export function PlatformOverview() {
               <Card key={p.name}>
                 <CardIcon>{p.icon}</CardIcon>
                 <CardTitle>{p.name}</CardTitle>
-                <p className="mt-1 text-xs font-semibold uppercase tracking-wider text-[#5A7D5A]">{p.sub}</p>
+                <p className="mt-1 text-xs font-semiboldr text-[#5A7D5A]">{p.sub}</p>
                 <CardBody>{p.body}</CardBody>
               </Card>
             ))}
@@ -66,7 +66,7 @@ export function PlatformOverview() {
             {STATS.map((s) => (
               <div key={s.l}>
                 <p className="text-4xl sm:text-5xl font-bold text-white tracking-tight">{s.v}</p>
-                <p className="mt-3 text-xs text-white/70 uppercase tracking-[0.18em] leading-relaxed">{s.l}</p>
+                <p className="mt-3 text-xs text-white/70 leading-relaxed">{s.l}</p>
               </div>
             ))}
           </div>

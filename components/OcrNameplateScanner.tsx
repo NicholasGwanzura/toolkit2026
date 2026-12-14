@@ -363,7 +363,6 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
         <section className="space-y-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-stone-400">OCR nameplate scanning</p>
                     <h2 className="mt-1.5 text-xl font-bold text-stone-900">Scan a Nameplate</h2>
                     <p className="mt-1 max-w-2xl text-sm leading-6 text-stone-600">
                         Read the model, serial, refrigerant and factory charge from a photo. Recognition runs on this device.
@@ -388,13 +387,13 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                         ? 'border-stone-900 bg-stone-900 text-white'
                                         : active
                                             ? 'border-[#D97706] bg-amber-50 text-[#b45309]'
-                                            : 'border-stone-200 bg-white text-stone-400'
+                                            : 'border-stone-200 bg-white text-[#78716C]'
                                 }`}
                                 aria-hidden="true"
                             >
                                 {done ? <Check className="h-3.5 w-3.5" /> : index + 1}
                             </span>
-                            <span className={done || active ? 'text-stone-800' : 'text-stone-400'}>{label}</span>
+                            <span className={done || active ? 'text-stone-800' : 'text-[#78716C]'}>{label}</span>
                             {index < 2 && <span className="h-px w-6 bg-stone-200" aria-hidden="true" />}
                         </li>
                     );
@@ -465,7 +464,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
 
                 <div className="space-y-4">
                     {error && (
-                        <div role="alert" className="border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">
+                        <div role="alert" className="border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
                             {error}
                         </div>
                     )}
@@ -510,7 +509,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
 
                                     {result.chargeKg !== undefined && (
                                         <div className="flex items-center justify-between gap-3 border border-stone-200 bg-stone-50 px-3 py-2.5">
-                                            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Factory Charge</span>
+                                            <span className="text-[11px] font-semibold text-[#78716C]">Factory Charge</span>
                                             <span className="text-sm font-semibold text-stone-900">{result.chargeKg} kg <span className="font-normal text-stone-500">· fills the gas register</span></span>
                                         </div>
                                     )}
@@ -525,7 +524,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
 
                                     <div className="border border-amber-200 bg-amber-50/50">
                                         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-amber-100 px-3 py-2.5">
-                                            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-amber-800">
+                                            <div className="flex items-center gap-2 text-xs font-semibold text-amber-800">
                                                 <Lightbulb className="h-4 w-4" />
                                                 Suggestions
                                                 {suggestionCount > 0 && (
@@ -555,7 +554,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                                     ))}
                                                 </div>
                                             )}
-                                            {serialNote && <p className="text-emerald-700">{serialNote}</p>}
+                                            {serialNote && <p className="text-[#2F4A2F]">{serialNote}</p>}
                                             {serialSuggestions.length > 0 && (
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <span className="text-stone-600">Barcodes found:</span>
@@ -567,7 +566,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                                 </div>
                                             )}
 
-                                            {aiError && <p role="alert" className="font-medium text-rose-700">{aiError}</p>}
+                                            {aiError && <p role="alert" className="font-medium text-red-700">{aiError}</p>}
                                             {aiSuggestion && (
                                                 <div className="space-y-2">
                                                     {aiChanges.length > 0 ? (
@@ -576,7 +575,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                                                 {aiChanges.map((change) => (
                                                                     <li key={change.field} className="text-stone-700">
                                                                         <span className="font-semibold text-stone-500">{change.label}:</span>{' '}
-                                                                        <span className="text-stone-400 line-through">{change.from}</span>{' '}
+                                                                        <span className="text-[#78716C] line-through">{change.from}</span>{' '}
                                                                         <span className="font-semibold text-stone-900">→ {change.to}</span>
                                                                     </li>
                                                                 ))}
@@ -607,7 +606,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                     </div>
 
                                     {confirmed && (
-                                        <div className="flex items-center gap-2 border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-sm font-medium text-emerald-800">
+                                        <div className="flex items-center gap-2 border border-[#5A7D5A]/30 bg-[#EEF3EE] px-3 py-2.5 text-sm font-medium text-[#2F4A2F]">
                                             <CheckCircle2 className="h-4 w-4" />
                                             Saved to scan history.
                                         </div>
@@ -643,9 +642,9 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                         Upload a photo, crop to the plate, then scan. The scanner looks for the manufacturer, model, serial, refrigerant code and factory charge.
                                     </p>
                                     <ul className="space-y-1.5 text-xs text-stone-500">
-                                        <li className="flex items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> Two image passes to cope with glare and colour</li>
-                                        <li className="flex items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> Barcode read for a reliable serial</li>
-                                        <li className="flex items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" /> Instant ASHRAE safety class for the refrigerant</li>
+                                        <li className="flex items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5A7D5A]" /> Two image passes to cope with glare and colour</li>
+                                        <li className="flex items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5A7D5A]" /> Barcode read for a reliable serial</li>
+                                        <li className="flex items-start gap-2"><Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#5A7D5A]" /> Instant ASHRAE safety class for the refrigerant</li>
                                     </ul>
                                 </div>
                             )}
@@ -656,7 +655,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                         <div className="border border-stone-200 bg-white p-4">
                             <div className="flex items-start justify-between gap-3">
                                 <div>
-                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">Matched refrigerant</p>
+                                    <p className="text-[11px] font-semibold text-[#78716C]">Matched refrigerant</p>
                                     <p className="mt-1 text-base font-bold text-stone-900">{result.whatGasMatch.code}</p>
                                     <p className="text-sm text-stone-600">{result.whatGasMatch.commonName}</p>
                                 </div>
@@ -675,7 +674,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                             <Clock className="h-4 w-4 text-stone-400" />
                             Recent scans
                         </p>
-                        <span className="text-xs text-stone-400">{history.length} saved</span>
+                        <span className="text-xs text-[#78716C]">{history.length} saved</span>
                     </div>
                     <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                         {history.map((scan) => (
@@ -684,12 +683,12 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                     <p className="truncate text-sm font-medium text-stone-900">
                                         {scan.manufacturer || 'Unknown manufacturer'}{scan.model ? ` · ${scan.model}` : ''}
                                     </p>
-                                    <p className="text-xs text-stone-400">{formatScanDate(scan.createdAt)}</p>
+                                    <p className="text-xs text-[#78716C]">{formatScanDate(scan.createdAt)}</p>
                                 </div>
                                 {scan.refrigerantCode ? (
                                     <span className="shrink-0 border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900">{scan.refrigerantCode}</span>
                                 ) : (
-                                    <span className="shrink-0 text-xs text-stone-400">No Refrigerant</span>
+                                    <span className="shrink-0 text-xs text-[#78716C]">No Refrigerant</span>
                                 )}
                             </li>
                         ))}
@@ -704,10 +703,10 @@ function ReadQuality({ value }: { value?: number }) {
     if (typeof value !== 'number') return null;
     const percent = Math.round(value * 100);
     const tone = percent >= 75
-        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+        ? 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'
         : percent >= 45
             ? 'border-amber-200 bg-amber-50 text-amber-800'
-            : 'border-rose-200 bg-rose-50 text-rose-700';
+            : 'border-red-200 bg-red-50 text-red-700';
     return <span className={`border px-2 py-1 text-[11px] font-semibold ${tone}`}>{percent}% read quality</span>;
 }
 
@@ -719,14 +718,14 @@ function EditableDetail({ label, value, confidence, onChange }: { label: string;
         : confidence === undefined || confidence < LOW_CONFIDENCE
             ? { label: 'Check', tone: 'bg-amber-100 text-amber-800' }
             : confidence >= 85
-                ? { label: 'High', tone: 'bg-emerald-100 text-emerald-700' }
+                ? { label: 'High', tone: 'bg-[#EEF3EE] text-[#2F4A2F]' }
                 : { label: 'Medium', tone: 'bg-stone-100 text-stone-600' };
 
     return (
         <label className={`block border px-3 py-2 ${unsure ? 'border-amber-300 bg-amber-50/60' : 'border-stone-200 bg-white'}`}>
             <span className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">{label}</span>
-                {chip && <span className={`px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${chip.tone}`}>{chip.label}</span>}
+                <span className="text-[11px] font-semibold text-[#78716C]">{label}</span>
+                {chip && <span className={`px-1.5 py-0.5 text-[10px] font-bold ${chip.tone}`}>{chip.label}</span>}
             </span>
             <input
                 value={value}

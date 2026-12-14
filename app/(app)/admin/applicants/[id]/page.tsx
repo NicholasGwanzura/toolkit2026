@@ -13,10 +13,13 @@ import {
   MapPin,
   Award,
   MailWarning,
+  Send,
   User as UserIcon,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { useTechnicianApplications, useMemberships, approveTechnicianApplication, rejectTechnicianApplication } from '@/lib/api';
+import { formatDateTime } from '@/lib/format-date';
+import { lastEmailNote } from '@/lib/application-email-note';
+import { useTechnicianApplications, useMemberships, approveTechnicianApplication, rejectTechnicianApplication, adminResendConfirmation } from '@/lib/api';
 import { RegistryMatchPrompt, registryMatchFrom, type RegistryMatch } from '@/components/admin/RegistryMatchPrompt';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
 import { useToast } from '@/components/ui/Toast';
@@ -41,8 +44,8 @@ const SECTIONS = [
 
 function Section({ id, children }: { id: (typeof SECTIONS)[number][0]; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-40 rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 id={`${id}-heading`} className="mb-4 text-base font-semibold text-gray-900">
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-40 rounded-lg border border-[#E5E0DB] bg-white p-6">
+      <h2 id={`${id}-heading`} className="mb-4 text-base font-semibold text-[#1C1917]">
         {SECTIONS.find(([key]) => key === id)?.[1]}
       </h2>
       {children}
@@ -51,22 +54,22 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number][0]; children:
 }
 
 const STATUS_BADGE: Record<ApplicationStatus, string> = {
-  submitted: 'bg-amber-50 text-amber-800 border-amber-200',
-  'under-review': 'bg-blue-50 text-blue-800 border-blue-200',
-  approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  rejected: 'bg-rose-50 text-rose-800 border-rose-200',
+  submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
 
 function formatDate(iso?: string) {
   if (!iso) return '—';
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return formatDateTime(iso);
 }
 
-function Field({ label, value }: { label: string; value?: string | number | null }) {
+function Field({ label, value, mono }: { label: string; value?: string | number | null; mono?: boolean }) {
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-1 text-sm text-gray-900">{value || value === 0 ? String(value) : '—'}</p>
+      <p className="text-xs font-semibold text-[#78716C]">{label}</p>
+      <p className={`mt-1 text-sm text-[#1C1917] ${mono ? 'font-mono text-[13px]' : ''}`}>{value || value === 0 ? String(value) : '—'}</p>
     </div>
   );
 }
@@ -97,30 +100,30 @@ export default function ApplicantDrilldownPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
+        <div className="h-8 w-8 border-2 border-[#D6D3D1] border-t-[#1C1917] rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!user || user.role !== 'org_admin') {
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">
         Access restricted. This page is for HEVACRAZ admins only.
       </div>
     );
   }
 
   if (!applications) {
-    return <div className="p-8 text-center text-sm text-gray-500">Loading…</div>;
+    return <div className="p-8 text-center text-sm text-[#78716C]">Loading…</div>;
   }
 
   if (!app) {
     return (
       <div className="space-y-4">
-        <Link href="/admin/applicants" className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
+        <Link href="/admin/applicants" className="inline-flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917]">
           <ArrowLeft className="h-4 w-4" /> Back to Applicants
         </Link>
-        <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">Applicant not found.</div>
+        <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">Applicant not found.</div>
       </div>
     );
   }
@@ -164,23 +167,23 @@ export default function ApplicantDrilldownPage() {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-4 border-b border-gray-200 bg-gray-50/95 px-2 py-3 backdrop-blur sm:flex-row sm:items-start sm:justify-between">
+      <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-4 border-b border-[#E5E0DB] bg-[#FAFAF9]/95 px-2 py-3 backdrop-blur sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <button onClick={() => router.push('/admin/applicants')} className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900">
+          <button onClick={() => router.push('/admin/applicants')} className="inline-flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917]">
             <ArrowLeft className="h-4 w-4" /> Back to Applicants
           </button>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-gray-900">{app.name}</h1>
-            <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${STATUS_BADGE[app.status]}`}>
-              {app.status.replace('-', ' ')}
+            <h1 className="text-2xl font-bold text-[#1C1917]">{app.name}</h1>
+            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}>
+              {app.status === 'under-review' ? 'Under review' : app.status.charAt(0).toUpperCase() + app.status.slice(1)}
             </span>
             {app.emailUnconfirmed && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B45309]">
                 <MailWarning className="h-3 w-3" aria-hidden="true" /> Email not confirmed
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-gray-500">{app.specialization} · {app.province} · Submitted {formatDate(app.submittedAt)}</p>
+          <p className="mt-1 text-sm text-[#78716C]">{app.specialization} · {app.province} · Submitted <span className="font-mono text-[13px]">{formatDate(app.submittedAt)}</span></p>
         </div>
 
         {canReview && (
@@ -189,26 +192,46 @@ export default function ApplicantDrilldownPage() {
             <button
               onClick={() => setShowApprove(true)}
               disabled={acting || app.emailUnconfirmed}
-              className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md bg-[#1C1917] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#44403C] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <CheckCircle2 className="h-4 w-4" /> Approve Application
             </button>
             <button
               onClick={() => setShowReject(true)}
               disabled={acting}
-              className="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-5 py-2.5 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 py-2.5 text-sm font-medium text-red-700 transition hover:bg-[#FAFAF9] disabled:opacity-50"
             >
               <XCircle className="h-4 w-4" /> Reject Application
             </button>
           </div>
-          {app.emailUnconfirmed && <p className="text-xs text-amber-800">Approval opens once the applicant confirms their email.</p>}
+          {app.emailUnconfirmed && (
+            <div className="max-w-xs text-right text-xs leading-5">
+              <p className="font-medium text-[#B45309]">Waiting for the applicant to confirm their email.</p>
+              {lastEmailNote(app.lastEmail) && <p className="text-[#57534E]">{lastEmailNote(app.lastEmail)!.text}.</p>}
+              <button
+                type="button"
+                disabled={acting}
+                onClick={async () => {
+                  try {
+                    await adminResendConfirmation('technician_application', app.id);
+                    success(`Confirmation email sent to ${app.email}.`);
+                  } catch (err) {
+                    toastError(err instanceof Error ? err.message : 'Could not send the confirmation email.');
+                  }
+                }}
+                className="mt-1.5 inline-flex items-center gap-1.5 rounded-md border border-[#1C1917] bg-white px-3 py-1.5 text-xs font-medium text-[#1C1917] hover:bg-[#F5F5F4] disabled:opacity-50"
+              >
+                <Send className="h-3.5 w-3.5" /> Resend Confirmation Email
+              </button>
+            </div>
+          )}
           </div>
         )}
       </div>
 
       <nav aria-label="Application sections" className="flex flex-wrap gap-x-4 gap-y-1">
         {SECTIONS.map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="text-sm font-semibold text-blue-700 hover:underline">{label}</a>
+          <a key={id} href={`#${id}`} className="text-sm font-medium text-[#1C1917] underline-offset-2 hover:underline">{label}</a>
         ))}
       </nav>
 
@@ -217,16 +240,16 @@ export default function ApplicantDrilldownPage() {
             <Field label="Full Name" value={app.name} />
             <Field label="RAC Sub-Sector" value={app.specialization} />
             {SHOW_TECHNICIAN_SKILLS && <Field label="Technician Skills" value={technicianSkillsLabel(app.technicianSkills)} />}
-            <Field label="Registration Number" value={app.registrationNumber} />
+            <Field label="Registration Number" value={app.registrationNumber} mono />
             <Field label="Employment Status" value={app.employmentStatus} />
-            <Field label="Years of Experience" value={app.yearsExperience} />
+            <Field label="Years of Experience" value={app.yearsExperience} mono />
             <Field label="Certifications Attached" value={app.certifications.length} />
             <Field label="Reviewed By" value={app.reviewedBy} />
-            <Field label="Reviewed At" value={formatDate(app.reviewedAt)} />
+            <Field label="Reviewed At" value={formatDate(app.reviewedAt)} mono />
             {app.reviewNote && (
               <div className="sm:col-span-2 lg:col-span-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Internal review note</p>
-                <div className="mt-1 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">{app.reviewNote}</div>
+                <p className="text-xs font-semibold text-[#78716C]">Internal review note</p>
+                <div className="mt-1 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">{app.reviewNote}</div>
               </div>
             )}
           </div>
@@ -249,9 +272,9 @@ export default function ApplicantDrilldownPage() {
 
       <Section id="contact">
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 text-gray-400" /><Field label="Email" value={app.email} /></div>
-            <div className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 text-gray-400" /><Field label="Phone" value={app.contactNumber} /></div>
-            <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-gray-400" /><Field label="Province" value={app.province} /></div>
+            <div className="flex items-start gap-2"><Mail className="mt-0.5 h-4 w-4 text-[#A8A29E]" /><Field label="Email" value={app.email} mono /></div>
+            <div className="flex items-start gap-2"><Phone className="mt-0.5 h-4 w-4 text-[#A8A29E]" /><Field label="Phone" value={app.contactNumber} mono /></div>
+            <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 text-[#A8A29E]" /><Field label="Province" value={app.province} /></div>
             <Field label="District" value={app.district} />
             <Field label="Region" value={app.region} />
             <Field label="Employer" value={app.employer} />
@@ -261,33 +284,33 @@ export default function ApplicantDrilldownPage() {
       <Section id="skills">
           <div className="space-y-6">
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">RAC Sub-sector</p>
-              <span className="inline-flex rounded-full bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">{app.specialization}</span>
+              <p className="mb-2 text-xs font-semibold text-[#78716C]">RAC Sub-sector</p>
+              <span className="inline-flex rounded-full bg-[#F5F5F4] px-3 py-1 text-sm font-semibold text-[#44403C]">{app.specialization}</span>
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Refrigerants handled</p>
+              <p className="mb-2 text-xs font-semibold text-[#78716C]">Refrigerants handled</p>
               {app.refrigerantsHandled.length === 0 ? (
-                <p className="text-sm text-gray-500">None specified.</p>
+                <p className="text-sm text-[#78716C]">None specified.</p>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {app.refrigerantsHandled.map((r) => (
-                    <span key={r} className="rounded border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-700">{r}</span>
+                    <span key={r} className="rounded border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-1 text-xs font-medium text-[#44403C]">{r}</span>
                   ))}
                 </div>
               )}
             </div>
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Certifications ({app.certifications.length})</p>
+              <p className="mb-2 text-xs font-semibold text-[#78716C]">Certifications ({app.certifications.length})</p>
               {app.certifications.length === 0 ? (
-                <p className="text-sm text-gray-500">None attached.</p>
+                <p className="text-sm text-[#78716C]">None attached.</p>
               ) : (
                 <div className="space-y-2">
                   {app.certifications.map((c, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm">
+                    <div key={i} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm">
                       <Award className="h-4 w-4 text-amber-600" />
-                      <span className="font-semibold text-gray-900">{c.name}</span>
-                      <span className="text-gray-500">· {c.issuingBody}</span>
-                      {c.certificateNumber && <span className="text-gray-500">· #{c.certificateNumber}</span>}
+                      <span className="font-semibold text-[#1C1917]">{c.name}</span>
+                      <span className="text-[#78716C]">· {c.issuingBody}</span>
+                      {c.certificateNumber && <span className="text-[#78716C]">· #{c.certificateNumber}</span>}
                     </div>
                   ))}
                 </div>
@@ -298,7 +321,7 @@ export default function ApplicantDrilldownPage() {
 
       <Section id="survey">
         {surveyEntries.length === 0 ? (
-            <p className="text-sm text-gray-500">This applicant did not answer the optional sector survey.</p>
+            <p className="text-sm text-[#78716C]">This applicant did not answer the optional sector survey.</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {surveyEntries.map(([key, value]) => (
@@ -318,12 +341,12 @@ export default function ApplicantDrilldownPage() {
               <Field label="Start Date" value={membership.startDate} />
               <Field label="Expiry Date" value={membership.expiryDate} />
               <Field label="Approved By" value={membership.approvedBy} />
-              <Field label="Approved At" value={formatDate(membership.approvedAt)} />
+              <Field label="Approved At" value={formatDate(membership.approvedAt)} mono />
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-8 text-center">
-              <UserIcon className="mx-auto mb-2 h-6 w-6 text-gray-300" />
-              <p className="text-sm text-gray-500">
+            <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-8 text-center">
+              <UserIcon className="mx-auto mb-2 h-6 w-6 text-[#A8A29E]" />
+              <p className="text-sm text-[#78716C]">
                 {app.status === 'approved' ? 'No membership record found for this application.' : 'A membership is created automatically when this application is approved.'}
               </p>
             </div>
@@ -333,12 +356,12 @@ export default function ApplicantDrilldownPage() {
       <Section id="audit">
           <div className="space-y-6">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Application history</p>
+              <p className="mb-3 text-xs font-semibold text-[#78716C]">Application history</p>
               <AuditTrail entityType="technician_application" entityId={app.id} />
             </div>
             {membership && (
               <div>
-                <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-gray-500">Membership history</p>
+                <p className="mb-3 text-xs font-semibold text-[#78716C]">Membership history</p>
                 <AuditTrail entityType="membership" entityId={membership.id} />
               </div>
             )}

@@ -5,6 +5,7 @@ import { CheckCircle2, FileBadge2, Send, ShieldCheck } from 'lucide-react';
 import { useSupplierComplianceApplications, createSupplierComplianceApplication } from '@/lib/api';
 import type { SupplierComplianceApplication, SupplierRegistration } from '@/types/index';
 import type { UserSession } from '@/lib/auth';
+import { controlClass } from '@/components/ui/field-styles';
 
 const SUBMITTED_NOTE = 'Submitted from supplier compliance module.';
 
@@ -103,16 +104,16 @@ export default function SupplierComplianceHub({
 
     return (
         <div className="space-y-6">
-            <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+            <section className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div className="max-w-3xl">
-                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
+                        <p className="text-xs font-semibold text-[#78716C]">
                             Supplier compliance
                         </p>
-                        <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+                        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1C1917] sm:text-3xl">
                             Apply for a Supplier Certificate of Compliance
                         </h1>
-                        <p className="mt-2 text-sm leading-6 text-gray-600">
+                        <p className="mt-2 text-sm leading-6 text-[#57534E]">
                             Submit your monthly distribution evidence, reporting notes, and site coverage
                             so the compliance team can review and issue your supplier certificate.
                         </p>
@@ -127,14 +128,14 @@ export default function SupplierComplianceHub({
             </section>
 
             <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-                <form onSubmit={submitApplication} className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+                <form onSubmit={submitApplication} className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
                     <div className="grid gap-4 md:grid-cols-2">
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Certificate Type</span>
+                            <span className="font-semibold text-[#44403C]">Certificate Type</span>
                             <select
                                 value={form.certificateType}
                                 onChange={(event) => setForm((current) => ({ ...current, certificateType: event.target.value as SupplierComplianceApplication['certificateType'] }))}
-                                className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                                className={controlClass('select')}
                             >
                                 <option value="distribution-compliance">Distribution compliance</option>
                                 <option value="nou-reporting">NOU reporting</option>
@@ -142,37 +143,37 @@ export default function SupplierComplianceHub({
                             </select>
                         </label>
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Coverage Month</span>
+                            <span className="font-semibold text-[#44403C]">Coverage Month</span>
                             <input
                                 type="month"
                                 value={form.monthCoverage}
                                 onChange={(event) => setForm((current) => ({ ...current, monthCoverage: event.target.value }))}
-                                className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                                className={controlClass('input')}
                             />
                         </label>
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Sites Covered</span>
+                            <span className="font-semibold text-[#44403C]">Sites Covered</span>
                             <input
                                 type="number"
                                 min="1"
                                 value={form.sitesCovered}
                                 onChange={(event) => setForm((current) => ({ ...current, sitesCovered: event.target.value }))}
-                                className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                                className={controlClass('input')}
                             />
                         </label>
-                        <div className="border border-gray-200 bg-gray-50 p-4">
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">Applicant</p>
-                            <p className="mt-2 text-sm font-semibold text-gray-900">{supplierName}</p>
-                            <p className="mt-1 text-xs text-gray-500">{application?.contactName ?? session.name}</p>
+                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                            <p className="text-xs font-semibold text-[#78716C]">Applicant</p>
+                            <p className="mt-2 text-sm font-semibold text-[#1C1917]">{supplierName}</p>
+                            <p className="mt-1 text-xs text-[#78716C]">{application?.contactName ?? session.name}</p>
                         </div>
                         <label className="space-y-2 text-sm md:col-span-2">
-                            <span className="font-semibold text-gray-700">Supporting Summary</span>
+                            <span className="font-semibold text-[#44403C]">Supporting Summary</span>
                             <textarea
                                 rows={5}
                                 value={form.supportingSummary}
                                 onChange={(event) => setForm((current) => ({ ...current, supportingSummary: event.target.value }))}
                                 placeholder="Summarize distribution controls, linked technician deliveries, NOU filing completion, and any discrepancies resolved."
-                                className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+                                className={controlClass('textarea')}
                             />
                         </label>
                     </div>
@@ -189,43 +190,43 @@ export default function SupplierComplianceHub({
                     {notice && (
                         <div
                             role={notice.kind === 'error' ? 'alert' : 'status'}
-                            className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800'}`}
+                            className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'}`}
                         >
                             {notice.text}
                         </div>
                     )}
                 </form>
 
-                <aside className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                    <h2 className="text-lg font-semibold text-gray-900">Recent Supplier Applications</h2>
-                    <p className="mt-1 text-sm text-gray-500">Your latest certificate requests and review status.</p>
+                <aside className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
+                    <h2 className="text-lg font-semibold text-[#1C1917]">Recent Supplier Applications</h2>
+                    <p className="mt-1 text-sm text-[#78716C]">Your latest certificate requests and review status.</p>
 
                     <div className="mt-4 space-y-3">
                         {supplierApplications.length === 0 ? (
-                            <div className="border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
+                            <div className="border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#57534E]">
                                 No certificate requests have been submitted yet.
                             </div>
                         ) : (
                             supplierApplications.map((entry) => (
-                                <div key={entry.id} className="border border-gray-200 bg-gray-50 p-4">
+                                <div key={entry.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
-                                            <p className="font-semibold text-gray-900">{CERTIFICATE_TYPE_LABELS[entry.certificateType]}</p>
-                                            <p className="mt-1 text-sm text-gray-500">
+                                            <p className="font-semibold text-[#1C1917]">{CERTIFICATE_TYPE_LABELS[entry.certificateType]}</p>
+                                            <p className="mt-1 text-sm text-[#78716C]">
                                                 {entry.monthCoverage} · {entry.sitesCovered} site{entry.sitesCovered === 1 ? '' : 's'}
                                             </p>
                                         </div>
-                                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-gray-700">
+                                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#44403C]">
                                             {STATUS_LABELS[entry.status]}
                                         </span>
                                     </div>
-                                    <p className="mt-3 text-sm text-gray-600">{entry.supportingSummary}</p>
+                                    <p className="mt-3 text-sm text-[#57534E]">{entry.supportingSummary}</p>
                                     {entry.status === 'rejected' && entry.notes && entry.notes !== SUBMITTED_NOTE && (
-                                        <p className="mt-3 border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                                        <p className="mt-3 border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                                             <span className="font-semibold">Reviewer&apos;s note:</span> {entry.notes}
                                         </p>
                                     )}
-                                    <p className="mt-3 text-xs uppercase tracking-[0.18em] text-gray-400">
+                                    <p className="mt-3 text-xs text-[#78716C]">
                                         Submitted {formatDate(entry.submittedAt)}
                                     </p>
                                 </div>
@@ -248,13 +249,13 @@ function SummaryCard({
     icon: typeof ShieldCheck;
 }) {
     return (
-        <article className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+        <article className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
                 <div>
-                    <p className="text-sm text-gray-500">{label}</p>
-                    <p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
+                    <p className="text-sm text-[#78716C]">{label}</p>
+                    <p className="mt-2 text-3xl font-bold text-[#1C1917]">{value}</p>
                 </div>
-                <div className="bg-slate-50 p-3 text-slate-700">
+                <div className="bg-[#F5F5F4] p-3 text-[#44403C]">
                     <Icon className="h-5 w-5" />
                 </div>
             </div>

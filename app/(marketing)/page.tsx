@@ -78,7 +78,7 @@ const FEATURES = [
   {
     icon: <Wrench />,
     title: 'Field Toolkit',
-    body: 'Installation records, COC generation and refrigerant tracking for each job.',
+    body: 'Installation records, CoC generation and refrigerant tracking for each job.',
   },
   {
     icon: <Mic />,
@@ -169,7 +169,7 @@ export default function HomePage() {
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 sm:py-36 md:py-40">
           <div className="max-w-5xl">
-            <p className="text-[#D97706] text-xs sm:text-sm font-semibold tracking-[0.18em] uppercase mb-5">
+            <p className="text-[#D97706] text-xs sm:text-sm font-semibold mb-5">
               National Ozone Unit Platform
             </p>
 
@@ -212,7 +212,7 @@ export default function HomePage() {
         {/* Institutional trust bar */}
         <div className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10 bg-black/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] sm:text-xs font-medium text-white/70 uppercase tracking-[0.18em]">
+            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] sm:text-xs font-medium text-white/70">
               {HERO_TAGS.map((tag) => (
                 <span key={tag} className="inline-flex items-center gap-2">
                   <CheckCircle className="h-4 w-4 text-[#D97706] shrink-0" />
@@ -290,7 +290,7 @@ export default function HomePage() {
             ))}
           </div>
 
-          <p className="mt-8 text-center text-xs sm:text-sm text-gray-500 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-8 text-center text-xs sm:text-sm text-[#78716C] max-w-2xl mx-auto leading-relaxed">
             The platform supports Zimbabwe’s commitments under the Montreal Protocol and the Kigali
             Amendment.
           </p>
@@ -302,7 +302,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
             <div>
-              <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-4">
+              <p className="text-[#D97706] text-xs font-semibold mb-4">
                 Institutional attribution
               </p>
               <p className="text-base sm:text-lg text-white/75 leading-relaxed max-w-xl">
@@ -314,7 +314,7 @@ export default function HomePage() {
             </div>
 
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-white/50 mb-5">
+              <p className="text-[11px] font-semibold text-white/50 mb-5">
                 Institutional links
               </p>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">

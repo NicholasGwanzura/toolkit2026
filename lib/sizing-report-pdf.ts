@@ -43,7 +43,6 @@ export interface SizingReportData {
   siteText: string;
   equipment: EquipmentSelection | null;
   equipmentSettings: EquipmentSettings;
-  aiAdvice: string;
   sources: Array<{ name: string; description: string }>;
   referenceNote: string;
   jobLabel: string;
@@ -220,11 +219,6 @@ export async function downloadSizingReport(data: SizingReportData): Promise<void
   heading('References');
   data.sources.forEach((source, index) => paragraph(`${index + 1}. ${source.name} — ${source.description}`, 8.5, MUTED));
   paragraph(data.referenceNote, 8.5, MUTED);
-
-  if (data.aiAdvice) {
-    heading('AI Technical Advice');
-    data.aiAdvice.split('\n').filter((line) => line.trim()).forEach((line) => paragraph(line, 9.5));
-  }
 
   // Page numbers and the rule on every page
   const pages = doc.getNumberOfPages();

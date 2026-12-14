@@ -35,9 +35,10 @@ export function NotificationBell() {
         onClick={() => setOpen((value) => !value)}
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-expanded={open}
-        className="relative p-2 text-[#78716C] hover:text-[#1C1917] hover:bg-[#F5F5F4] transition-colors"
+        aria-haspopup="true"
+        className="relative flex h-11 w-11 items-center justify-center rounded-md text-[#57534E] transition-colors hover:bg-[#F5F5F4] hover:text-[#1C1917] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
       >
-        <Bell className="h-4 w-4" />
+        <Bell className="h-4 w-4" aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#B45309] px-1 text-[10px] font-bold text-white">
             {unread > 9 ? '9+' : unread}
@@ -48,14 +49,14 @@ export function NotificationBell() {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-50 mt-1 w-80 max-w-[90vw] rounded-lg border border-[#E7E5E4] bg-white shadow-lg">
+          <div className="absolute right-0 z-50 mt-1 w-80 max-w-[90vw] rounded-lg border border-[#E7E5E4] bg-white shadow-sm">
             <div className="flex items-center justify-between border-b border-[#E7E5E4] px-4 py-3">
               <p className="text-sm font-semibold text-[#1C1917]">Notifications</p>
               {unread > 0 && (
                 <button
                   type="button"
                   onClick={() => void markNotificationsRead({ all: true })}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F4A2F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
                 >
                   <CheckCheck className="h-3.5 w-3.5" /> Mark All Read
                 </button>
@@ -79,7 +80,7 @@ export function NotificationBell() {
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold text-[#1C1917]">{entry.title}</span>
                         <span className="mt-0.5 block text-xs leading-5 text-[#57534E]">{entry.body}</span>
-                        <span className="mt-1 block text-[11px] text-[#A8A29E]">{timeAgo(entry.createdAt)}</span>
+                        <span className="mt-1 block text-[11px] text-[#78716C]">{timeAgo(entry.createdAt)}</span>
                       </span>
                     </span>
                   </button>

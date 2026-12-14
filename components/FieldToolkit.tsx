@@ -25,7 +25,7 @@ type ToolkitTab = 'scan' | 'checklist' | 'installations' | 'register' | 'photos'
 const TABS: Array<{ id: ToolkitTab; label: string; hint: string; icon: LucideIcon }> = [
   { id: 'scan', label: 'Scan', hint: 'Read a nameplate', icon: ScanText },
   { id: 'checklist', label: 'Checklist', hint: 'Verify the work', icon: CheckSquare },
-  { id: 'installations', label: 'Installations', hint: 'Jobs and COCs', icon: ClipboardCheck },
+  { id: 'installations', label: 'Installations', hint: 'Jobs and CoCs', icon: ClipboardCheck },
   { id: 'register', label: 'Gas Register', hint: 'Refrigerant logs', icon: FileText },
   { id: 'photos', label: 'Photo Notes', hint: 'Annotate evidence', icon: Camera },
 ];
@@ -121,7 +121,7 @@ export default function FieldToolkit() {
           </span>
           <div>
             <h1 className="text-sm font-semibold tracking-tight">Field Toolkit</h1>
-            <p className="text-xs text-[#A8A29E]">Refrigerant work, checklists and site records</p>
+            <p className="text-xs text-[#78716C]">Refrigerant work, checklists and site records</p>
           </div>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#E7E5E4]">

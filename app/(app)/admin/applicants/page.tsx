@@ -18,12 +18,13 @@ import { useTechnicianApplications, useTechnicians, useMemberships } from '@/lib
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { daysSince, formatDay as formatDate } from '@/lib/format-date';
 import type { ApplicationStatus, TechnicianApplication } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const STATUS_BADGE: Record<ApplicationStatus, string> = {
-  submitted: 'bg-amber-50 text-amber-800 border-amber-200',
-  'under-review': 'bg-blue-50 text-blue-800 border-blue-200',
-  approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  rejected: 'bg-rose-50 text-rose-800 border-rose-200',
+  submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
 
 const PAGE_SIZE = 15;
@@ -31,7 +32,7 @@ const PAGE_SIZE = 15;
 function SortHeader({ label, active, dir, onSort }: { label: string; active: boolean; dir: 'asc' | 'desc'; onSort: () => void }) {
   return (
     <th scope="col" className="px-5 py-3" aria-sort={active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'}>
-      <button type="button" onClick={onSort} className="font-semibold uppercase tracking-wide hover:text-gray-900">
+      <button type="button" onClick={onSort} className="font-semibold hover:text-[#1C1917]">
         {label}{active ? (dir === 'asc' ? ' ▲' : ' ▼') : ''}
       </button>
     </th>
@@ -40,19 +41,19 @@ function SortHeader({ label, active, dir, onSort }: { label: string; active: boo
 
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${STATUS_BADGE[status]}`}>
-      {status.replace('-', ' ')}
+    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[status]}`}>
+      {status === 'under-review' ? 'Under review' : status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );
 }
 
 function KpiCard({ label, value, icon: Icon, accent }: { label: string; value: number; icon: typeof Users; accent: string }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+    <div className="rounded-lg border border-[#E5E0DB] bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm text-gray-500">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-gray-900">{value}</p>
+          <p className="text-sm text-[#78716C]">{label}</p>
+          <p className="mt-2 text-3xl font-semibold text-[#1C1917]">{value}</p>
         </div>
         <div className={`rounded-lg p-2.5 ${accent}`}>
           <Icon className="h-5 w-5" />
@@ -153,14 +154,14 @@ export default function ApplicantsAdminPage() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
+        <div className="h-8 w-8 border-2 border-[#D6D3D1] border-t-[#1C1917] rounded-full animate-spin" />
       </div>
     );
   }
 
   if (!user || user.role !== 'org_admin') {
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">
         Access restricted. This page is for HEVACRAZ admins only.
       </div>
     );
@@ -169,35 +170,33 @@ export default function ApplicantsAdminPage() {
   return (
     <div className="space-y-8">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">HEVACRAZ admin</p>
-        <h1 className="mt-2 text-2xl font-bold text-gray-900">Technician Applicants</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-gray-600">
-          Every technician application, searchable and sortable. Students, suppliers and other roles are
-          reviewed in{' '}
-          <Link href="/admin/applications" className="font-semibold text-blue-700 hover:underline">Applications</Link>.
+        <h1 className="text-2xl font-bold text-[#1C1917]">Technician Applicants</h1>
+        <p className="mt-1 max-w-2xl text-sm leading-6 text-[#57534E]">
+          Every technician application. Other roles are reviewed in{' '}
+          <Link href="/admin/applications" className="font-medium text-[#1C1917] underline underline-offset-2">Registration Applications</Link>.
         </p>
       </div>
 
       {/* Applicants table */}
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-col gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-sm font-semibold text-gray-900">All Applicants</h2>
+      <div className="rounded-lg border border-[#E5E0DB] bg-white">
+        <div className="flex flex-col gap-3 border-b border-[#E5E0DB] p-5 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-sm font-semibold text-[#1C1917]">All Applicants</h2>
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
               <input
                 value={searchTerm}
                 onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
                 aria-label="Search applicants"
                 placeholder="Search name, email, phone, reg. number"
-                className="rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-3 text-sm outline-none focus:border-blue-300 focus:bg-white"
+                className={controlClass('input', { className: 'pl-9 pr-3' })}
               />
             </div>
             <select
               value={statusFilter}
               onChange={(e) => { setStatusFilter(e.target.value as ApplicationStatus | ''); setPage(1); }}
               aria-label="Filter by status"
-              className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white"
+              className={controlClass('select')}
             >
               <option value="">All statuses</option>
               <option value="submitted">Submitted</option>
@@ -209,7 +208,7 @@ export default function ApplicantsAdminPage() {
               value={provinceFilter}
               onChange={(e) => { setProvinceFilter(e.target.value); setPage(1); }}
               aria-label="Filter by province"
-              className="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-blue-300 focus:bg-white"
+              className={controlClass('select')}
             >
               <option value="">All provinces</option>
               {ZIMBABWE_PROVINCES.map((p) => (
@@ -217,7 +216,7 @@ export default function ApplicantsAdminPage() {
               ))}
             </select>
             {(searchTerm || statusFilter || provinceFilter) && (
-              <button onClick={resetFilters} className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-50">
+              <button onClick={resetFilters} className="rounded-lg border border-[#E5E0DB] px-3 py-2 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">
                 Clear Filters
               </button>
             )}
@@ -225,15 +224,15 @@ export default function ApplicantsAdminPage() {
         </div>
 
         {!applications ? (
-          <p className="p-8 text-center text-sm text-gray-500">Loading…</p>
+          <p className="p-8 text-center text-sm text-[#78716C]">Loading…</p>
         ) : pageItems.length === 0 ? (
-          <p className="p-8 text-center text-sm text-gray-500">No applicants match your filters.</p>
+          <p className="p-8 text-center text-sm text-[#78716C]">No applicants match your filters.</p>
         ) : (
           <>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#78716C]">
                     <SortHeader label="Name" active={sortKey === 'name'} dir={sortDir} onSort={() => toggleSort('name')} />
                     <th className="px-5 py-3">Type</th>
                     <SortHeader label="Province" active={sortKey === 'province'} dir={sortDir} onSort={() => toggleSort('province')} />
@@ -243,22 +242,22 @@ export default function ApplicantsAdminPage() {
                     <th className="px-5 py-3" />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-[#E5E0DB]">
                   {pageItems.map((app: TechnicianApplication) => (
-                    <tr key={app.id} className="hover:bg-gray-50">
-                      <td className="px-5 py-3 font-medium text-gray-900">{app.name}</td>
-                      <td className="px-5 py-3 text-gray-500">Technician</td>
-                      <td className="px-5 py-3 text-gray-500">{app.province}</td>
-                      <td className="px-5 py-3 text-gray-600">
+                    <tr key={app.id} className="hover:bg-[#FAFAF9]">
+                      <td className="px-5 py-3 font-medium text-[#1C1917]">{app.name}</td>
+                      <td className="px-5 py-3 text-[#78716C]">Technician</td>
+                      <td className="px-5 py-3 text-[#78716C]">{app.province}</td>
+                      <td className="px-5 py-3 text-[#57534E]">
                         {formatDate(app.submittedAt)}
                         {(app.status === 'submitted' || app.status === 'under-review') && (
-                          <span className="block text-xs text-gray-500">waiting {daysSince(app.submittedAt)} d</span>
+                          <span className="block text-xs text-[#78716C]">waiting {daysSince(app.submittedAt)} d</span>
                         )}
                       </td>
                       <td className="px-5 py-3"><StatusBadge status={app.status} /></td>
-                      <td className="px-5 py-3 font-mono text-xs text-gray-500">{app.registrationNumber}</td>
+                      <td className="px-5 py-3 font-mono text-xs text-[#78716C]">{app.registrationNumber}</td>
                       <td className="px-5 py-3 text-right">
-                        <Link href={`/admin/applicants/${app.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:underline">
+                        <Link href={`/admin/applicants/${app.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#B45309] hover:underline">
                           Review <ChevronRight className="h-3 w-3" />
                         </Link>
                       </td>
@@ -268,20 +267,20 @@ export default function ApplicantsAdminPage() {
               </table>
             </div>
 
-            <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3 text-xs text-gray-500">
+            <div className="flex items-center justify-between border-t border-[#E5E0DB] px-5 py-3 text-xs text-[#78716C]">
               <span>Page {page} of {totalPages} · {filteredSorted.length} total</span>
               <div className="flex gap-2">
                 <button
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
-                  className="rounded-lg border border-gray-200 px-3 py-1.5 font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-[#E5E0DB] px-3 py-1.5 font-semibold disabled:opacity-40"
                 >
                   Previous
                 </button>
                 <button
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
-                  className="rounded-lg border border-gray-200 px-3 py-1.5 font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-[#E5E0DB] px-3 py-1.5 font-semibold disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -293,30 +292,30 @@ export default function ApplicantsAdminPage() {
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
-        <KpiCard label="Total Applicants" value={stats.total} icon={Users} accent="bg-slate-50 text-slate-700" />
-        <KpiCard label="Pending" value={stats.pending} icon={Clock} accent="bg-amber-50 text-amber-700" />
-        <KpiCard label="Approved" value={stats.approved} icon={CheckCircle2} accent="bg-emerald-50 text-emerald-700" />
-        <KpiCard label="Rejected" value={stats.rejected} icon={XCircle} accent="bg-rose-50 text-rose-700" />
-        <KpiCard label="Total Technicians" value={stats.totalTechnicians} icon={Wrench} accent="bg-blue-50 text-blue-700" />
-        <KpiCard label="Active Memberships" value={stats.activeMemberships} icon={Award} accent="bg-purple-50 text-purple-700" />
+        <KpiCard label="Total Applicants" value={stats.total} icon={Users} accent="bg-[#F5F5F4] text-[#44403C]" />
+        <KpiCard label="Pending" value={stats.pending} icon={Clock} accent="bg-[#F5F5F4] text-[#B45309]" />
+        <KpiCard label="Approved" value={stats.approved} icon={CheckCircle2} accent="bg-[#EEF3EE] text-[#2F4A2F]" />
+        <KpiCard label="Rejected" value={stats.rejected} icon={XCircle} accent="bg-[#F5F5F4] text-[#57534E]" />
+        <KpiCard label="Total Technicians" value={stats.totalTechnicians} icon={Wrench} accent="bg-[#F5F5F4] text-[#44403C]" />
+        <KpiCard label="Active Memberships" value={stats.activeMemberships} icon={Award} accent="bg-[#F5F5F4] text-[#44403C]" />
       </div>
 
       {/* Province stats */}
-      <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
-        <h2 className="mb-4 text-sm font-semibold text-gray-900">Applications by Province</h2>
+      <div className="rounded-lg border border-[#E5E0DB] bg-white p-5">
+        <h2 className="mb-4 text-sm font-semibold text-[#1C1917]">Applications by Province</h2>
         {provinceStats.length === 0 ? (
-          <p className="text-sm text-gray-400">No data yet.</p>
+          <p className="text-sm text-[#78716C]">No data yet.</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {provinceStats.map((p) => (
               <button
                 key={p.province}
                 onClick={() => { setProvinceFilter(p.province); setPage(1); }}
-                className={`rounded-lg border p-3 text-left transition-colors ${provinceFilter === p.province ? 'border-blue-400 bg-blue-50' : 'border-gray-200 hover:border-gray-300'}`}
+                className={`rounded-lg border p-3 text-left transition-colors ${provinceFilter === p.province ? 'border-[#E5E0DB] bg-[#F5F5F4]' : 'border-[#E5E0DB] hover:border-[#D6D3D1]'}`}
               >
-                <p className="flex items-center gap-1 text-xs font-semibold text-gray-600"><MapPin className="h-3 w-3" />{p.province}</p>
-                <p className="mt-1 text-xl font-bold text-gray-900">{p.total}</p>
-                {p.pending > 0 && <p className="text-[11px] text-amber-700">{p.pending} pending</p>}
+                <p className="flex items-center gap-1 text-xs font-semibold text-[#57534E]"><MapPin className="h-3 w-3" />{p.province}</p>
+                <p className="mt-1 text-xl font-bold text-[#1C1917]">{p.total}</p>
+                {p.pending > 0 && <p className="text-xs text-[#B45309]">{p.pending} pending</p>}
               </button>
             ))}
           </div>

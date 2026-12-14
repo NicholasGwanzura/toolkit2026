@@ -15,7 +15,7 @@ export default function WhatGasPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#1C1917]">WhatGas</h1>
-        <p className="mt-1 max-w-2xl text-sm text-gray-600">
+        <p className="mt-1 max-w-2xl text-sm text-[#57534E]">
           Safety class and pre-job controls for a refrigerant. For full records and filters, see the{' '}
           <Link href="/refrigerants" className="font-semibold text-[#b45309] underline underline-offset-2">Refrigerant Catalogue</Link>.
         </p>
@@ -23,7 +23,7 @@ export default function WhatGasPage() {
 
       {/* Quick lookup chips */}
       <div className="rounded-lg border border-[#E5E0DB] bg-white p-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+        <p className="text-xs font-semibold text-[#78716C] mb-3">
           Quick lookups
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -44,8 +44,8 @@ export default function WhatGasPage() {
               className="border border-[#E5E0DB] bg-white px-3 py-2.5 text-left text-sm hover:border-[#D97706] hover:bg-[#FFF7ED] transition-colors"
             >
               <p className="font-semibold" style={{ color: '#1C1917' }}>{r.code}</p>
-              <p className="mt-0.5 text-xs text-gray-600">{r.label}</p>
-              <p className="mt-1 text-xs text-gray-600">{r.safety}</p>
+              <p className="mt-0.5 text-xs text-[#57534E]">{r.label}</p>
+              <p className="mt-1 text-xs text-[#57534E]">{r.safety}</p>
             </a>
           ))}
         </div>

@@ -9,8 +9,7 @@ import { Lock, Mail } from 'lucide-react';
 import { Button } from '@/components/marketing/Button';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import { loginDestination } from '@/lib/login-destination';
-
-const inputCls = 'block w-full min-h-11 px-3 py-2.5 rounded-lg bg-white border border-[#E7E5E4] text-[#1C1917] placeholder:text-[#78716C] focus:outline-none focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/20 text-sm transition-colors';
+import { Field, Input } from '@/components/ui/Field';
 
 function LoginPageContent() {
   const searchParams = useSearchParams();
@@ -51,9 +50,9 @@ function LoginPageContent() {
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" aria-hidden="true" />
+        <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
         <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f5b66b]">National Ozone Unit platform</p>
+          <p className="text-xs font-semibold text-[#f5b66b]">National Ozone Unit platform</p>
           <p className="mt-2 max-w-md text-lg font-semibold leading-snug text-white sm:text-2xl">
             Operated by the National Ozone Unit. Supported by HEVACRAZ.
           </p>
@@ -94,41 +93,27 @@ function LoginPageContent() {
               )}
 
               <form onSubmit={handleNormalLogin} className="space-y-4" noValidate>
-                <div className="space-y-1.5">
-                  <label htmlFor="email" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">
-                    Work or company email
-                  </label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
-                    <input
-                      id="email" type="email" autoComplete="email" required value={email}
-                      aria-invalid={fieldErrors.email ? true : undefined}
-                      aria-describedby={fieldErrors.email ? 'email-error' : undefined}
-                      onChange={e => { setEmail(e.target.value); setFieldErrors(p => ({ ...p, email: '' })); }}
-                      placeholder="name@company.com"
-                      className={`${inputCls} pl-9 ${fieldErrors.email ? 'border-red-400' : ''}`}
-                    />
-                  </div>
-                  {fieldErrors.email && <p id="email-error" className="text-xs text-red-700">{fieldErrors.email}</p>}
-                </div>
+                <Input
+                  id="email" type="email" autoComplete="email" required value={email}
+                  label="Work or Company Email"
+                  icon={<Mail />}
+                  error={fieldErrors.email || undefined}
+                  onChange={e => { setEmail(e.target.value); setFieldErrors(p => ({ ...p, email: '' })); }}
+                  placeholder="name@company.com"
+                />
 
-                <div className="space-y-1.5">
+                <div className="flex flex-col gap-1.5">
                   <div className="flex items-center justify-between">
-                    <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">Password</label>
-                    <Link href="/forgot-password" className="text-xs font-medium text-[#B45309] hover:text-[#92400E]">Forgot?</Link>
+                    <label htmlFor="password" className="block text-sm font-medium text-[#1C1917] leading-5">Password</label>
+                    <Link href="/forgot-password" className="text-[13px] font-medium text-[#B45309] hover:text-[#92400E]">Forgot?</Link>
                   </div>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
-                    <input
-                      id="password" type="password" autoComplete="current-password" required value={password}
-                      aria-invalid={fieldErrors.password ? true : undefined}
-                      aria-describedby={fieldErrors.password ? 'password-error' : undefined}
-                      onChange={e => { setPassword(e.target.value); setFieldErrors(p => ({ ...p, password: '' })); }}
-                      placeholder="••••••••"
-                      className={`${inputCls} pl-9 ${fieldErrors.password ? 'border-red-400' : ''}`}
-                    />
-                  </div>
-                  {fieldErrors.password && <p id="password-error" className="text-xs text-red-700">{fieldErrors.password}</p>}
+                  <Input
+                    id="password" type="password" autoComplete="current-password" required value={password}
+                    icon={<Lock />}
+                    error={fieldErrors.password || undefined}
+                    onChange={e => { setPassword(e.target.value); setFieldErrors(p => ({ ...p, password: '' })); }}
+                    placeholder="••••••••"
+                  />
                 </div>
 
                 <Button type="submit" disabled={isLoading} fullWidth>

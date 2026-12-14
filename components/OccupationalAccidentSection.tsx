@@ -26,6 +26,7 @@ import { useAuth } from '@/lib/auth';
 import { MIN_INCIDENT_DESCRIPTION, useIncidentQueue } from '@/lib/incident-queue';
 import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import { useToast } from '@/components/ui/Toast';
+import { controlClass } from '@/components/ui/field-styles';
 
 type InvestigationStatus = 'Open' | 'Under Investigation' | 'Closed';
 
@@ -52,14 +53,14 @@ const severityOrder: Record<OccupationalAccident['severity'], number> = {
 const statusStyles: Record<InvestigationStatus, string> = {
     Open: 'border-red-200 bg-red-50 text-red-700',
     'Under Investigation': 'border-amber-200 bg-amber-50 text-amber-700',
-    Closed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    Closed: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
 };
 
 const severityStyles: Record<OccupationalAccident['severity'], string> = {
     Critical: 'border-red-200 bg-red-50 text-red-700',
-    High: 'border-orange-200 bg-orange-50 text-orange-700',
+    High: 'border-[#B45309]/30 bg-[#FEF3C7] text-[#92400E]',
     Medium: 'border-amber-200 bg-amber-50 text-amber-700',
-    Low: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    Low: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
 };
 
 function emptyInvestigation(): InvestigationData {
@@ -282,7 +283,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                             <FileWarning className="h-5 w-5" />
                         </div>
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-400">
+                            <p className="text-xs font-semibold text-[#78716C]">
                                 {isAdmin ? 'Incident command desk' : 'Field incident log'}
                             </p>
                             <h2 className="mt-1 text-xl font-semibold">
@@ -339,14 +340,14 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                     </div>
                     <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
                         <label className="space-y-1">
-                            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">Search</span>
+                            <span className="text-xs font-semibold text-stone-500">Search</span>
                             <span className="relative block">
                                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
                                 <input
                                     value={searchTerm}
                                     onChange={event => setSearchTerm(event.target.value)}
                                     placeholder="Site, client, technician, refrigerant..."
-                                    className="min-h-11 w-full rounded-lg border border-stone-200 bg-white py-2 pl-10 pr-3 text-sm outline-none transition focus:border-stone-500 focus:ring-2 focus:ring-stone-200"
+                                    className={controlClass('input', { className: 'pl-10 pr-3' })}
                                 />
                             </span>
                         </label>
@@ -424,7 +425,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                     {isAdmin ? (
                         <div className="mt-3 space-y-2">
                             {newestOpen.length === 0 ? (
-                                <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+                                <p className="rounded-lg border border-[#5A7D5A]/30 bg-[#EEF3EE] p-3 text-sm text-[#2F4A2F]">
                                     No open investigations in this view.
                                 </p>
                             ) : (
@@ -488,14 +489,14 @@ function SummaryTile({
         stone: 'bg-stone-100 text-stone-700',
         red: 'bg-red-100 text-red-700',
         amber: 'bg-amber-100 text-amber-700',
-        blue: 'bg-blue-100 text-blue-700',
-        emerald: 'bg-emerald-100 text-emerald-700',
+        blue: 'bg-[#F5F5F4] text-[#44403C]',
+        emerald: 'bg-[#EEF3EE] text-[#2F4A2F]',
     };
 
     return (
         <div className="rounded-lg border border-stone-200 bg-white p-4">
             <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</p>
+                <p className="text-xs font-semibold text-stone-500">{label}</p>
                 <span className={`rounded-lg p-2 ${tones[tone]}`}>
                     <Icon className="h-4 w-4" />
                 </span>
@@ -518,11 +519,11 @@ function FilterSelect({
 }) {
     return (
         <label className="space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-500">{label}</span>
+            <span className="text-xs font-semibold text-stone-500">{label}</span>
             <select
                 value={value}
                 onChange={event => onChange(event.target.value)}
-                className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-stone-500 focus:ring-2 focus:ring-stone-200"
+                className={controlClass('select')}
             >
                 {options.map(option => (
                     <option key={option} value={option}>
@@ -581,14 +582,14 @@ function IncidentForm({
                         required
                         value={formData.date}
                         onChange={event => setFormData(current => ({ ...current, date: event.target.value }))}
-                        className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        className={controlClass('input')}
                     />
                 </Field>
                 <Field label="Severity" hint={SeverityCategories[formData.severity]?.description}>
                     <select
                         value={formData.severity}
                         onChange={event => setFormData(current => ({ ...current, severity: event.target.value as OccupationalAccident['severity'] }))}
-                        className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        className={controlClass('select')}
                     >
                         {Object.keys(SeverityCategories).map(key => (
                             <option key={key} value={key}>{key}</option>
@@ -601,7 +602,7 @@ function IncidentForm({
                         value={formData.jobSite}
                         onChange={event => setFormData(current => ({ ...current, jobSite: event.target.value }))}
                         placeholder="Harare cold-room site"
-                        className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        className={controlClass('input')}
                     />
                 </Field>
                 <Field label="Client / Site Owner">
@@ -610,7 +611,7 @@ function IncidentForm({
                         value={formData.clientName}
                         onChange={event => setFormData(current => ({ ...current, clientName: event.target.value }))}
                         placeholder="Client name"
-                        className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        className={controlClass('input')}
                     />
                 </Field>
             </div>
@@ -624,7 +625,7 @@ function IncidentForm({
                         value={formData.description}
                         onChange={event => setFormData(current => ({ ...current, description: event.target.value }))}
                         placeholder="What happened, who was affected, what equipment/refrigerant was involved, and what immediate action was taken?"
-                        className="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                        className={controlClass('textarea')}
                     />
                 </Field>
                 <div className="space-y-4">
@@ -633,7 +634,7 @@ function IncidentForm({
                             value={formData.refrigerantInvolved}
                             onChange={event => setFormData(current => ({ ...current, refrigerantInvolved: event.target.value }))}
                             placeholder="R-32, R-290..."
-                            className="min-h-11 w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+                            className={controlClass('input')}
                         />
                     </Field>
                     <label className="flex min-h-11 items-center gap-3 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700">
@@ -671,7 +672,7 @@ function IncidentForm({
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
     return (
         <label className="block space-y-1">
-            <span className="text-xs font-semibold uppercase tracking-wide text-stone-600">{label}</span>
+            <span className="text-xs font-semibold text-stone-600">{label}</span>
             {children}
             {hint && <span className="block text-xs leading-5 text-stone-600">{hint}</span>}
         </label>
@@ -702,12 +703,12 @@ function AccidentRow({
                             {status}
                         </span>
                         {accident.nearMissFlag && (
-                            <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+                            <span className="inline-flex rounded-full border border-[#E5E0DB] bg-[#F5F5F4] px-2.5 py-1 text-xs font-semibold text-[#44403C]">
                                 Near miss
                             </span>
                         )}
                         {accident.nouNotified && (
-                            <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                            <span className="inline-flex rounded-full border border-[#5A7D5A]/30 bg-[#EEF3EE] px-2.5 py-1 text-xs font-semibold text-[#2F4A2F]">
                                 NOU notified
                             </span>
                         )}
@@ -737,7 +738,7 @@ function AccidentRow({
                     <button
                         type="button"
                         onClick={onInvestigate}
-                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-[#1C1917] hover:bg-[#F5F5F4] hover:text-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#E5E0DB]"
                     >
                         {status === 'Closed' ? <Eye className="h-4 w-4" /> : <ClipboardCheck className="h-4 w-4" />}
                         {status === 'Closed' ? 'Review' : 'Investigate'}
@@ -765,11 +766,11 @@ function InvestigationModal({
 }) {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4">
-            <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white shadow-2xl">
+            <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-lg bg-white shadow-sm">
                 <div className="sticky top-0 z-10 border-b border-stone-200 bg-white px-5 py-4">
                     <div className="flex items-start justify-between gap-4">
                         <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-stone-500">Investigation file</p>
+                            <p className="text-xs font-semibold text-stone-500">Investigation file</p>
                             <h3 className="mt-1 text-lg font-semibold text-stone-950">{accident.jobSite}</h3>
                             <p className="mt-1 text-sm text-stone-500">
                                 {formatDate(accident.date)} · {accident.clientName} · {accident.severity}
@@ -798,14 +799,14 @@ function InvestigationModal({
                                 type="date"
                                 value={data.investigationDate}
                                 onChange={event => setData(current => ({ ...current, investigationDate: event.target.value }))}
-                                className="min-h-11 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className={controlClass('input')}
                             />
                         </Field>
                         <Field label="Status">
                             <select
                                 value={data.status}
                                 onChange={event => setData(current => ({ ...current, status: event.target.value as InvestigationStatus }))}
-                                className="min-h-11 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className={controlClass('select')}
                             >
                                 <option value="Open">Open</option>
                                 <option value="Under Investigation">Under Investigation</option>
@@ -819,21 +820,21 @@ function InvestigationModal({
                             value={data.investigatorName}
                             onChange={event => setData(current => ({ ...current, investigatorName: event.target.value }))}
                             placeholder="Safety officer or reviewer"
-                            className="min-h-11 w-full rounded-lg border border-stone-200 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={controlClass('input')}
                         />
                     </Field>
 
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-stone-600">Root Cause</p>
+                        <p className="text-xs font-semibold text-stone-600">Root Cause</p>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
                             {Object.entries(RootCauseCategories).map(([key, category]) => (
                                 <button
                                     key={key}
                                     type="button"
                                     onClick={() => setData(current => ({ ...current, rootCause: key as keyof typeof RootCauseCategories }))}
-                                    className={`min-h-11 rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-blue-100 ${
+                                    className={`min-h-11 rounded-lg border p-3 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-[#E5E0DB] ${
                                         data.rootCause === key
-                                            ? 'border-blue-300 bg-blue-50'
+                                            ? 'border-[#E5E0DB] bg-[#F5F5F4]'
                                             : 'border-stone-200 bg-white hover:border-stone-300'
                                     }`}
                                 >
@@ -852,7 +853,7 @@ function InvestigationModal({
                             value={data.correctiveActions}
                             onChange={event => setData(current => ({ ...current, correctiveActions: event.target.value }))}
                             placeholder="Immediate controls, repairs, medical response, isolation, or retraining already done."
-                            className="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={controlClass('textarea')}
                         />
                     </Field>
 
@@ -862,7 +863,7 @@ function InvestigationModal({
                             value={data.preventiveMeasures}
                             onChange={event => setData(current => ({ ...current, preventiveMeasures: event.target.value }))}
                             placeholder="Longer-term process, training, PPE, equipment, or supervision changes."
-                            className="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className={controlClass('textarea')}
                         />
                     </Field>
 
@@ -877,7 +878,7 @@ function InvestigationModal({
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1C1917] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#44403C] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <ClipboardCheck className="h-4 w-4" />
                             {isSubmitting ? 'Saving...' : 'Save Investigation'}

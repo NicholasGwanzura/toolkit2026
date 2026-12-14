@@ -10,6 +10,7 @@ import { useConfirm } from '@/components/admin/useConfirm';
 import { useToast } from '@/components/ui/Toast';
 import { formatDay as formatDate } from '@/lib/format-date';
 import { roleChangeWarning, roleOptions } from '@/lib/user-role-options';
+import { controlClass } from '@/components/ui/field-styles';
 
 const PAGE_SIZE = 25;
 
@@ -21,9 +22,9 @@ const STATUSES = [
 ];
 
 const STATUS_STYLES: Record<string, string> = {
-  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  inactive: 'bg-gray-100 text-gray-500 border-gray-200',
-  suspended: 'bg-rose-50 text-rose-700 border-rose-200',
+  active: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  inactive: 'bg-[#F5F5F4] text-[#78716C] border-[#E5E0DB]',
+  suspended: 'bg-red-50 text-red-700 border-red-200',
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
 };
 
@@ -113,31 +114,31 @@ function UserRow({
         disabled={!selectable}
         onChange={() => onToggle(user.id)}
         aria-label={`Select ${user.name}`}
-        className="mt-1 h-4 w-4 shrink-0 accent-[#D97706] disabled:opacity-30"
+        className="mt-1 h-4 w-4 shrink-0 disabled:opacity-30"
       />
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-semibold text-gray-900">{user.name}</p>
+              <p className="truncate text-sm font-semibold text-[#1C1917]">{user.name}</p>
               {isSelf && (
-                <span className="shrink-0 border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-blue-700">
+                <span className="shrink-0 border border-[#E5E0DB] bg-[#F5F5F4] px-1.5 py-0.5 text-[10px] font-bold text-[#44403C]">
                   You
                 </span>
               )}
               {user.role === 'org_admin' && (
-                <span className="shrink-0 border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gray-600">
+                <span className="shrink-0 border border-[#E5E0DB] bg-[#FAFAF9] px-1.5 py-0.5 text-[10px] font-bold text-[#57534E]">
                   Admin
                 </span>
               )}
             </div>
-            <p className="mt-0.5 truncate text-xs text-gray-500">{user.email}</p>
-            <p className="mt-0.5 text-xs text-gray-600">
+            <p className="mt-0.5 truncate text-xs text-[#78716C]">{user.email}</p>
+            <p className="mt-0.5 text-xs text-[#57534E]">
               {user.region} · Joined {formatDate(user.createdAt)} ·{' '}
               {user.lastLoginAt ? `Last sign-in ${formatDate(user.lastLoginAt)}` : 'No sign-in yet'}
             </p>
-            {error && <p className="mt-1 text-[11px] text-rose-600">{error}</p>}
+            {error && <p className="mt-1 text-[11px] text-red-600">{error}</p>}
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-2">
@@ -146,7 +147,7 @@ function UserRow({
               disabled={savingField === 'role'}
               onChange={(e) => void handleRoleChange(e.target.value as UserRole)}
               aria-label={`Role for ${user.name}`}
-              className="rounded border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 outline-none focus:border-blue-300 disabled:opacity-50"
+              className={controlClass('select', { size: 'sm' })}
             >
               {roleOptions(user.role as UserRole).map((r) => (
                 <option key={r.value} value={r.value} disabled={r.disabled}>
@@ -160,7 +161,7 @@ function UserRow({
               disabled={savingField === 'status'}
               onChange={(e) => void handleStatusChange(e.target.value)}
               aria-label={`Status for ${user.name}`}
-              className={`border px-2 py-1.5 text-xs font-bold uppercase tracking-wide outline-none disabled:opacity-50 ${STATUS_STYLES[user.status] ?? 'border-gray-200 text-gray-600'}`}
+              className={controlClass('select', { size: 'sm', className: `${STATUS_STYLES[user.status] ?? 'border-[#E5E0DB] text-[#57534E]'}` })}
             >
               {STATUSES.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -172,7 +173,7 @@ function UserRow({
             <button
               type="button"
               onClick={() => setResetOpen((o) => !o)}
-              className="inline-flex items-center gap-1.5 border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition-colors hover:border-gray-300 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition-colors hover:border-[#D6D3D1] hover:bg-[#FAFAF9]"
             >
               {resetOpen ? <X className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
               Reset Password
@@ -189,15 +190,15 @@ function UserRow({
               type="button"
               onClick={() => void handlePasswordReset()}
               disabled={savingReset}
-              className="rounded bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+              className="rounded bg-[#1C1917] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#44403C] disabled:opacity-50"
             >
               {savingReset ? 'Sending…' : 'Send Reset Link'}
             </button>
-            {resetError && <p className="w-full text-[11px] text-rose-600">{resetError}</p>}
-            {resetNotice && <p className="w-full text-[11px] text-emerald-700">{resetNotice}</p>}
+            {resetError && <p className="w-full text-[11px] text-red-600">{resetError}</p>}
+            {resetNotice && <p className="w-full text-[11px] text-[#2F4A2F]">{resetNotice}</p>}
           </div>
         )}
-        {resetNotice && !resetOpen && <p className="mt-2 text-[11px] text-emerald-700">{resetNotice}</p>}
+        {resetNotice && !resetOpen && <p className="mt-2 text-[11px] text-[#2F4A2F]">{resetNotice}</p>}
         {dialog}
       </div>
     </div>
@@ -313,8 +314,8 @@ export default function AdminUsersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">System Users</h1>
-          <p className="mt-1 text-gray-500">
+          <h1 className="text-2xl font-bold text-[#1C1917]">System Users</h1>
+          <p className="mt-1 text-[#78716C]">
             Every account on the platform, across every role. Filter by role, page through the list, or
             suspend accounts in bulk. You are asked to confirm before a role or status changes.
           </p>
@@ -328,16 +329,16 @@ export default function AdminUsersPage() {
         </Link>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
             <input
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search by name or email…"
-              className="rounded-lg w-full border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm outline-none focus:border-blue-300 focus:bg-white"
+              className={controlClass('input', { className: 'pl-10 pr-4' })}
             />
           </div>
           <div className="flex gap-1 overflow-x-auto">
@@ -347,8 +348,8 @@ export default function AdminUsersPage() {
                 onClick={() => changeFilter(f.value)}
                 className={`whitespace-nowrap px-3 py-1.5 text-xs font-semibold transition-colors ${
                   roleFilter === f.value
-                    ? 'bg-gray-900 text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    ? 'bg-[#1C1917] text-white'
+                    : 'bg-[#F5F5F4] text-[#57534E] hover:bg-[#F5F5F4]'
                 }`}
               >
                 {f.label}
@@ -360,13 +361,13 @@ export default function AdminUsersPage() {
 
       {selected.size > 0 && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#D97706]/30 bg-[#D97706]/5 px-5 py-3">
-          <p className="text-sm font-semibold text-gray-900">{selected.size} selected</p>
+          <p className="text-sm font-semibold text-[#1C1917]">{selected.size} selected</p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => void handleBulk('suspended')}
               disabled={bulkBusy !== null}
-              className="inline-flex items-center gap-1.5 rounded border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-50 disabled:opacity-50"
             >
               <UserX className="h-3.5 w-3.5" />
               {bulkBusy === 'suspended' ? 'Suspending…' : 'Suspend Selected'}
@@ -375,7 +376,7 @@ export default function AdminUsersPage() {
               type="button"
               onClick={() => void handleBulk('active')}
               disabled={bulkBusy !== null}
-              className="inline-flex items-center gap-1.5 rounded border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded border border-[#5A7D5A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#2F4A2F] transition-colors hover:bg-[#EEF3EE] disabled:opacity-50"
             >
               <UserCheck className="h-3.5 w-3.5" />
               {bulkBusy === 'active' ? 'Reactivating…' : 'Reactivate Selected'}
@@ -384,7 +385,7 @@ export default function AdminUsersPage() {
               type="button"
               onClick={() => setSelected(new Set())}
               disabled={bulkBusy !== null}
-              className="rounded border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-50"
+              className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#FAFAF9] disabled:opacity-50"
             >
               Clear
             </button>
@@ -396,30 +397,30 @@ export default function AdminUsersPage() {
         <p
           className={`rounded-lg border px-4 py-3 text-sm ${
             bulkError
-              ? 'border-rose-200 bg-rose-50 text-rose-700'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              ? 'border-red-200 bg-red-50 text-red-700'
+              : 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'
           }`}
         >
           {bulkError ?? bulkNotice}
         </p>
       )}
 
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
+      <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E0DB] px-5 py-4">
           <div className="flex items-center gap-2">
-            <Users2 className="h-4 w-4 text-gray-400" />
-            <h2 className="text-sm font-semibold text-gray-900">
+            <Users2 className="h-4 w-4 text-[#A8A29E]" />
+            <h2 className="text-sm font-semibold text-[#1C1917]">
               {isLoading ? 'Loading…' : `${total} account${total === 1 ? '' : 's'}`}
             </h2>
-            {isValidating && !isLoading && <span className="text-[11px] text-gray-400">Updating…</span>}
+            {isValidating && !isLoading && <span className="text-[11px] text-[#78716C]">Updating…</span>}
           </div>
           {selectableUsers.length > 0 && (
-            <label className="flex items-center gap-2 text-xs font-semibold text-gray-600">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#57534E]">
               <input
                 type="checkbox"
                 checked={allSelected}
                 onChange={toggleAll}
-                className="h-4 w-4 accent-[#D97706]"
+                className="h-4 w-4"
               />
               Select this page
             </label>
@@ -427,14 +428,14 @@ export default function AdminUsersPage() {
         </div>
 
         {isLoading ? (
-          <div className="p-8 text-center text-sm text-gray-400">Loading…</div>
+          <div className="p-8 text-center text-sm text-[#78716C]">Loading…</div>
         ) : users.length === 0 ? (
-          <div className="p-8 text-center text-sm text-gray-400">
-            <AlertCircle className="mx-auto mb-2 h-6 w-6 text-gray-300" />
+          <div className="p-8 text-center text-sm text-[#78716C]">
+            <AlertCircle className="mx-auto mb-2 h-6 w-6 text-[#A8A29E]" />
             No users match your search or filter.
           </div>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#E5E0DB]">
             {users.map((u) => (
               <UserRow
                 key={u.id}
@@ -448,7 +449,7 @@ export default function AdminUsersPage() {
         )}
 
         {total > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-5 py-3 text-xs text-gray-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E0DB] px-5 py-3 text-xs text-[#78716C]">
             <span>
               Showing {firstRow}–{lastRow} of {total}
             </span>
@@ -457,7 +458,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => changePage(page - 1)}
                 disabled={page <= 1}
-                className="rounded border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-40"
+                className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9] disabled:opacity-40"
               >
                 Previous
               </button>
@@ -468,7 +469,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => changePage(page + 1)}
                 disabled={page >= totalPages}
-                className="rounded border border-gray-200 bg-white px-3 py-1.5 font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-40"
+                className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9] disabled:opacity-40"
               >
                 Next
               </button>
@@ -477,8 +478,8 @@ export default function AdminUsersPage() {
         )}
       </div>
 
-      <div className="flex items-start gap-2 border border-gray-200 bg-gray-50 p-4 text-xs text-gray-500">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" />
+      <div className="flex items-start gap-2 border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-xs text-[#78716C]">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#A8A29E]" />
         You can&apos;t change your own role away from org_admin or deactivate your own account here —
         that guard prevents accidental lockout. Bulk actions skip your own account and other administrators.
       </div>

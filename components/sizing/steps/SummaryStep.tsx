@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Download, ExternalLink, Sparkles } from 'lucide-react';
+import { Download, ExternalLink } from 'lucide-react';
 import type { SizingInputs } from '@/types/index';
 import type { CoolingLoadResults } from '@/lib/sizing-calculations';
 import type { EquipmentSelection, EquipmentSettings } from '@/lib/equipment-selection';
@@ -25,14 +25,10 @@ interface Props {
   equipment: EquipmentSelection | null;
   equipmentSettings: EquipmentSettings;
   onEquipmentSettings: (settings: EquipmentSettings) => void;
-  aiAdvice: string;
-  aiLoading: boolean;
-  onAiReview: () => void;
   onDownload: () => Promise<void>;
 }
 
 const solid = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#1C1917] bg-[#1C1917] px-5 text-sm font-semibold text-white hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
-const outline = 'inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 
 /** Step 3: the answer first, then where it comes from, what to check and what to do with it. */
 export function SummaryStep(props: Props) {
@@ -74,21 +70,8 @@ export function SummaryStep(props: Props) {
           <Download className="h-4 w-4" aria-hidden="true" />
           {pdfBusy ? 'Preparing Report…' : 'Download PDF Report'}
         </button>
-        <button type="button" onClick={props.onAiReview} disabled={props.aiLoading || !valid} className={outline}>
-          <Sparkles className="h-4 w-4" aria-hidden="true" />
-          {props.aiLoading ? 'Reviewing…' : 'Request AI Review'}
-        </button>
       </div>
       {pdfError && <p role="alert" className="text-sm font-medium text-[#B91C1C]">{pdfError}</p>}
-
-      {props.aiAdvice && (
-        <Panel tone="muted" className="space-y-2">
-          <GroupTitle>AI Review</GroupTitle>
-          <div className="space-y-2 text-sm leading-6 text-[#292524]">
-            {props.aiAdvice.split('\n').map((line, i) => line.trim() && <p key={i}>{line}</p>)}
-          </div>
-        </Panel>
-      )}
 
       <Panel tone="muted" className="space-y-3">
         <GroupTitle hint="Indicative compressor, condenser, evaporator and line sizes for the design load. They do not replace manufacturer selection.">Equipment And Line Sizes</GroupTitle>

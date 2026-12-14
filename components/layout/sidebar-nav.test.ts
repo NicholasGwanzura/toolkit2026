@@ -33,6 +33,21 @@ describe('sidebar links', () => {
   });
 });
 
+describe('review badges', () => {
+  const reviews = ADMIN_NAV_SECTIONS.find((section) => section.label === 'Reviews')!;
+  it('keep email delivery problems out of the Reviews group', () => {
+    expect(reviews.items.some((item) => item.badge === 'emailProblems')).toBe(false);
+    expect(reviews.items.length).toBeGreaterThan(1);
+  });
+  it('show the email badge on the Email Log item, flagged as muted', () => {
+    const email = allItems.find((item) => item.href === '/admin/email-log');
+    expect(email).toMatchObject({ badge: 'emailProblems', muted: true });
+  });
+  it('only give work-to-do items a non-muted badge', () => {
+    for (const item of allItems.filter((entry) => entry.badge && entry.badge !== 'emailProblems')) expect(item.muted, item.name).toBeUndefined();
+  });
+});
+
 describe('activeHref', () => {
   const trainer = sectionsForRole('trainer').flatMap((s) => s.items);
   const vendor = sectionsForRole('vendor').flatMap((s) => s.items);

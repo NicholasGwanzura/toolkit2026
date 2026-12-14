@@ -76,7 +76,7 @@ export function RegistryLoginsPanel() {
             type="button"
             onClick={() => send(true)}
             disabled={sending}
-            className="min-h-11 bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 disabled:opacity-50"
+            className="min-h-11 bg-[#1C1917] px-4 py-2 text-sm font-semibold text-white hover:bg-[#44403C] disabled:opacity-50"
           >
             {sending ? 'Sending…' : `Resend the ${data.failedToResend} that failed`}
           </button>
@@ -86,7 +86,7 @@ export function RegistryLoginsPanel() {
             type="button"
             onClick={() => send(false)}
             disabled={sending}
-            className="min-h-11 border border-gray-400 bg-white px-4 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 disabled:opacity-50"
+            className="min-h-11 border border-[#D6D3D1] bg-white px-4 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-50"
           >
             {sending ? 'Sending…' : `Send to the ${(data.waiting - data.failedToResend).toLocaleString()} not yet emailed`}
           </button>

@@ -26,16 +26,16 @@ export function Dialog({ isOpen, onOpenChange, title, description, children, siz
       isDismissable
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
     >
-      <Modal className={cn('flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl outline-none sm:rounded-2xl', size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+      <Modal className={cn('flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-2xl bg-white shadow-lg outline-none sm:rounded-2xl', size === 'lg' ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
         <AriaDialog className="flex min-h-0 flex-1 flex-col outline-none">
           {({ close }) => (
             <>
-              <div className="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4">
+              <div className="flex items-start justify-between gap-4 border-b border-[#E5E0DB] px-5 py-4">
                 <div className="min-w-0">
-                  <Heading slot="title" className="text-lg font-semibold text-gray-900">{title}</Heading>
-                  {description && <p className="mt-1 text-sm text-gray-600">{description}</p>}
+                  <Heading slot="title" className="text-lg font-semibold text-[#1C1917]">{title}</Heading>
+                  {description && <p className="mt-1 text-sm text-[#57534E]">{description}</p>}
                 </div>
-                <button type="button" onClick={close} aria-label="Close" className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100">
+                <button type="button" onClick={close} aria-label="Close" className="rounded-full p-2 text-[#78716C] transition hover:bg-[#F5F5F4]">
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>

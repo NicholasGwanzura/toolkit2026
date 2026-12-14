@@ -12,6 +12,7 @@ import { SignupClosedNotice } from '@/components/marketing/SignupClosedNotice';
 import { ConsentCheckbox, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
 import { confirmPasswordError, emailError, passwordError, required } from '@/lib/form-validation';
 import type { StudentApplication } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const POLYTECHS = [
   'Harare Polytechnic',
@@ -129,7 +130,7 @@ function JoinStudentForm() {
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[#5A7D5A] text-[11px] font-semibold tracking-[0.22em] uppercase mb-2">
+              <p className="text-[#5A7D5A] text-[11px] font-semibold mb-2">
                 Student registration
               </p>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight " style={{ color: '#1C1917' }}>
@@ -160,7 +161,7 @@ function JoinStudentForm() {
               <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
                 <RequiredNote />
                 <fieldset className="space-y-5">
-                  <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+                  <legend className="text-xs font-semibold text-gray-500 mb-3">
                     Your Details
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -170,8 +171,7 @@ function JoinStudentForm() {
                         type="text"
                         value={form.firstName}
                         onChange={(e) => update('firstName', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                     <FormField id="lastName" label="Last Name" required error={fields.errorFor('lastName')}>
@@ -180,8 +180,7 @@ function JoinStudentForm() {
                         type="text"
                         value={form.lastName}
                         onChange={(e) => update('lastName', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                   </div>
@@ -192,8 +191,7 @@ function JoinStudentForm() {
                         type="email"
                         value={form.email}
                         onChange={(e) => update('email', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                     <FormField id="phone" label="Mobile" required error={fields.errorFor('phone')}>
@@ -203,8 +201,7 @@ function JoinStudentForm() {
                         placeholder="+263..."
                         value={form.phone}
                         onChange={(e) => update('phone', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                   </div>
@@ -216,8 +213,7 @@ function JoinStudentForm() {
                         minLength={8}
                         value={form.password}
                         onChange={(e) => update('password', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                     <FormField id="confirmPassword" label="Confirm Password" required error={fields.errorFor('confirmPassword')}>
@@ -227,8 +223,7 @@ function JoinStudentForm() {
                         minLength={8}
                         value={form.confirmPassword}
                         onChange={(e) => update('confirmPassword', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                   </div>
@@ -238,7 +233,7 @@ function JoinStudentForm() {
                 </fieldset>
 
                 <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: '#E5E0DB' }}>
-                  <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+                  <legend className="text-xs font-semibold text-gray-500 mb-3">
                     Enrolment
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -246,8 +241,7 @@ function JoinStudentForm() {
                       <select
                         value={form.polytech}
                         onChange={(e) => update('polytech', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('select')}
                       >
                         <option value="">Select...</option>
                         {POLYTECHS.map((p) => (
@@ -259,8 +253,7 @@ function JoinStudentForm() {
                       <select
                         value={form.fieldOfStudy}
                         onChange={(e) => update('fieldOfStudy', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('select')}
                       >
                         <option value="">Select...</option>
                         {FIELDS_OF_STUDY.map((f) => (
@@ -273,8 +266,7 @@ function JoinStudentForm() {
                     <select
                       value={form.province}
                       onChange={(e) => update('province', e.target.value)}
-                      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                      style={{ borderColor: '#E5E0DB' }}
+                      className={controlClass('select')}
                     >
                       <option value="">Select...</option>
                       {ZIMBABWE_PROVINCES.map((p) => (
@@ -288,8 +280,7 @@ function JoinStudentForm() {
                         type="text"
                         value={form.studentId}
                         onChange={(e) => update('studentId', e.target.value)}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                     <FormField id="enrolmentYear" label="Enrolment Year" required error={fields.errorFor('enrolmentYear')}>
@@ -299,8 +290,7 @@ function JoinStudentForm() {
                         max={new Date().getFullYear() + 1}
                         value={form.enrolmentYear}
                         onChange={(e) => update('enrolmentYear', Number(e.target.value))}
-                        className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-md"
-                        style={{ borderColor: '#E5E0DB' }}
+                        className={controlClass('input')}
                       />
                     </FormField>
                   </div>

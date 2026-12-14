@@ -129,7 +129,7 @@ export function CocPdfButton({ request }: { request: CocRequest }) {
         onClick={() => void handleDownload()}
         disabled={generating || !verificationUrl}
         title={verificationUrl ? 'Download certificate PDF' : 'Certificate not yet approved'}
-        className="inline-flex items-center gap-1.5 border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+        className="inline-flex items-center gap-1.5 border border-[#E5E0DB] px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:opacity-40"
       >
         {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
         PDF

@@ -17,10 +17,10 @@ export function Pager({
   const pages = pageCount(total, pageSize);
   if (pages <= 1) return null;
   return (
-    <div className="flex items-center justify-between border-t border-gray-100 px-4 py-3 text-sm">
-      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className="border border-gray-200 px-3 py-1.5 font-semibold disabled:opacity-40">Previous</button>
-      <span className="text-gray-600">Page {page} of {pages} · {total} total</span>
-      <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)} className="border border-gray-200 px-3 py-1.5 font-semibold disabled:opacity-40">Next</button>
+    <div className="flex items-center justify-between border-t border-[#E5E0DB] px-4 py-3 text-sm">
+      <button type="button" disabled={page <= 1} onClick={() => onPage(page - 1)} className="border border-[#E5E0DB] px-3 py-1.5 font-semibold disabled:opacity-40">Previous</button>
+      <span className="text-[#57534E]">Page {page} of {pages} · {total} total</span>
+      <button type="button" disabled={page >= pages} onClick={() => onPage(page + 1)} className="border border-[#E5E0DB] px-3 py-1.5 font-semibold disabled:opacity-40">Next</button>
     </div>
   );
 }

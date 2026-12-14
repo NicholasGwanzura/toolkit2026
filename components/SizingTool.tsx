@@ -4,7 +4,6 @@ import React, { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import { JobTypeLabels, type SizingInputs } from '@/types/index';
 import { useAuth } from '@/lib/auth';
-import { INSULATION_TYPES } from '@/lib/panel-insulation';
 import { computeSelection, defaultEquipmentSettings, type EquipmentSettings } from '@/lib/equipment-selection';
 import type { PtRefrigerant } from '@/lib/pt-data';
 import { SIZING_RESOURCES } from '@/lib/toolkit-resources';
@@ -42,11 +41,7 @@ const SizingTool: React.FC = () => {
   const [superheatInputs, setSuperheatInputs] = useState<SuperheatInputs>(DEFAULT_SUPERHEAT);
   const [leakInputs, setLeakInputs] = useState({ leakRate: 12, refrigerantCode: 'R-32' });
   const [converter, setConverter] = useState<{ type: ConverterType; value: number; from: string; to: string }>({ type: 'temperature', value: 25, from: 'C', to: 'F' });
-  const [ai, setAi] = useState<{ forInputs: SizingInputs | null; text: string }>({ forInputs: null, text: '' });
   // The review belongs to the inputs it was written for; any edit hides it.
-  const aiAdvice = ai.forInputs === inputs ? ai.text : '';
-  const setAiAdvice = (text: string, forInputs: SizingInputs | null = inputs) => setAi({ forInputs, text });
-  const [aiLoading, setAiLoading] = useState(false);
   const issuesRef = useRef<HTMLDivElement>(null);
   const stepTopRef = useRef<HTMLDivElement>(null);
 
@@ -76,7 +71,6 @@ const SizingTool: React.FC = () => {
     setSite(DEFAULT_SITE);
     setEquipmentSettings(defaultEquipmentSettings(roomTempOf(DEFAULT_SIZING_INPUTS)));
     setAttempted(false);
-    setAiAdvice('', null);
     setStep(1);
   };
 
@@ -108,37 +102,6 @@ const SizingTool: React.FC = () => {
     },
   });
 
-  const handleAiConsult = async () => {
-    if (!validation.valid) return;
-    setAiLoading(true);
-    const prompt = `Review this commercial refrigeration sizing design for a ${jobLabel}:
-    Room: ${inputs.roomWidth}x${inputs.roomLength}x${inputs.roomHeight}m
-    Envelope: ${INSULATION_TYPES[inputs.insulationType].label}, walls ${inputs.wallPanelMm} mm, ceiling ${inputs.ceilingPanelMm} mm, floor insulation ${inputs.floorInsulationMm} mm (estimated U-values ${inputs.wallUValue.toFixed(3)} / ${inputs.ceilingUValue.toFixed(3)} / ${inputs.floorUValue.toFixed(3)} W/m²·K).
-    Product: ${inputs.productMass}kg, ${inputs.productTemp}C entering to ${inputs.productTargetTempC}C, estimated product energy ${results.productEnergyKjKg.toFixed(1)} kJ/kg.
-    Ambient: ${inputs.ambientTemp}C / ${inputs.ambientRH}% RH (${site$.text}); room: ${roomTempC}C / ${inputs.holdRH}% RH; infiltration airflow ${inputs.infiltrationAirflowM3h} m3/h.
-    Calculated preliminary average load: ${results.totalKw.toFixed(2)}kW (subtotal ${results.subtotalKw.toFixed(2)} kW plus explicit ${inputs.designMarginPct}% design margin).
-    Do not select or verify compressor, evaporator, expansion device, or line sizes from this information (the app shows separate indicative sizes). Identify missing design inputs and explain that manufacturer selection at specified evaporating/condensing conditions is required.
-    Please provide:
-    1. Check the arithmetic and assumptions in this preliminary load breakdown.
-    2. List missing data and uncertainty that could materially change the result.
-    3. Provide a short engineer's verification checklist. Do not invent equipment selections or certify code compliance.`;
-
-    try {
-      const res = await fetch('/api/sizing-advice', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
-        credentials: 'include',
-      });
-      const data = await res.json().catch(() => ({}));
-      setAiAdvice(res.ok ? (data.advice ?? '') : (data.error ?? 'Technical assistant unavailable.'));
-    } catch {
-      setAiAdvice('Technical assistant unavailable. Please check your network connection.');
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   const handleDownload = () => downloadSizingReport({
     technicianName: user?.name || 'Technician',
     inputs,
@@ -148,7 +111,6 @@ const SizingTool: React.FC = () => {
     siteText: site$.text,
     equipment,
     equipmentSettings,
-    aiAdvice,
     sources: SIZING_RESOURCES,
     referenceNote: SIZING_REFERENCE_NOTE,
     jobLabel,
@@ -281,9 +243,6 @@ const SizingTool: React.FC = () => {
                     equipment={equipment}
                     equipmentSettings={equipmentSettings}
                     onEquipmentSettings={setEquipmentSettings}
-                    aiAdvice={aiAdvice}
-                    aiLoading={aiLoading}
-                    onAiReview={handleAiConsult}
                     onDownload={handleDownload}
                   />
                 )}

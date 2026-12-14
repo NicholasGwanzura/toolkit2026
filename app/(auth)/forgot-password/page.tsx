@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
+import { Input } from '@/components/ui/Field';
 import { Button } from '@/components/marketing/Button';
 import { FormEvent, useState } from 'react';
 import { ArrowLeft, Mail } from 'lucide-react';
 
-const inputClass = 'block w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2.5 text-sm text-[#1C1917] placeholder:text-[#78716C] focus:border-[#B45309] focus:outline-none focus:ring-1 focus:ring-[#B45309]';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -42,22 +42,19 @@ export default function ForgotPasswordPage() {
           Enter your account email. If it matches an active account, we’ll send a secure, single-use reset link.
         </p>
         <form onSubmit={submit} className="mt-6 space-y-4">
-          <label htmlFor="reset-email" className="block text-xs font-semibold uppercase tracking-wide text-[#78716C]">Work email</label>
-          <div className="relative">
-            <Mail aria-hidden="true" className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" />
-            <input
-              id="reset-email"
-              type="email"
-              autoComplete="email"
-              maxLength={254}
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              className={`${inputClass} pl-9`}
-              placeholder="name@company.com"
-            />
-          </div>
-          {message && <p role="status" className="rounded border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{message}</p>}
+          <Input
+            id="reset-email"
+            type="email"
+            label="Work Email"
+            icon={<Mail />}
+            autoComplete="email"
+            maxLength={254}
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="name@company.com"
+          />
+          {message && <p role="status" className="rounded border border-[#5A7D5A]/30 bg-[#EEF3EE] px-3 py-2 text-sm text-[#2F4A2F]">{message}</p>}
           {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <Button type="submit" disabled={submitting} fullWidth>
             {submitting ? 'Sending…' : 'Send Reset Link'}

@@ -6,6 +6,7 @@ import { ArrowLeft, Mail } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
 import { adminCreateSupplier } from '@/lib/api';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
+import { controlClass } from '@/components/ui/field-styles';
 
 export default function AddSupplierPage() {
   const router = useRouter();
@@ -46,12 +47,12 @@ export default function AddSupplierPage() {
           This link is for a pre-approved business contact. It creates no supplier record until the invited person sets a password and submits the required company, refrigerant, and compliance details.
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Supplier contact email *</label>
-          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="supplier@example.co.zw" className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-amber-500" />
+          <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Supplier contact email *</label>
+          <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="supplier@example.co.zw" className={controlClass('input')} />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-gray-700">Region *</label>
-          <select value={region} onChange={(e) => setRegion(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-amber-500">
+          <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Region *</label>
+          <select value={region} onChange={(e) => setRegion(e.target.value)} className={controlClass('select')}>
             {ZIMBABWE_PROVINCES.map((province) => <option key={province.id} value={province.name}>{province.name}</option>)}
           </select>
         </div>

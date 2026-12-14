@@ -15,7 +15,7 @@ export default function SupplierRegisterPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             href="/join"
-            className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-[#1C1917] transition-colors mb-5"
+            className="inline-flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917] transition-colors mb-5"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Paths
@@ -29,7 +29,7 @@ export default function SupplierRegisterPage() {
             </div>
             <div>
               <p
-                className="text-[11px] font-semibold tracking-[0.22em] uppercase mb-2"
+                className="text-[11px] font-semibold mb-2"
                 style={{ color: '#B45309' }}
               >
                 Supplier Registration
@@ -41,7 +41,7 @@ export default function SupplierRegisterPage() {
                 Register as an Approved
                 <br className="hidden sm:block" /> Refrigerant Supplier
               </h1>
-              <p className="mt-4 text-gray-600 leading-relaxed">
+              <p className="mt-4 text-[#57534E] leading-relaxed">
                 Submit company details and refrigerant categories. Approved suppliers gain access to
                 the verified-buyer flow, reorders approved by HEVACRAZ and then the NOU, and a
                 supplier directory listing.

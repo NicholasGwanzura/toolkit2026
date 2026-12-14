@@ -34,13 +34,13 @@ export default function LibraryPage() {
     <div style={{ backgroundColor: '#ffffff' }}>
       <section className="pt-28 sm:pt-32 pb-10 sm:pb-12 " style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.24em]" style={{ color: '#5A7D5A' }}>
+          <p className="text-xs sm:text-sm font-semibold" style={{ color: '#5A7D5A' }}>
             Resources
           </p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 tracking-tight" style={{ color: '#1C1917' }}>
             Guides and Field References for RAC Practitioners
           </h1>
-          <p className="mt-4 max-w-2xl text-gray-600 leading-relaxed text-base sm:text-lg">
+          <p className="mt-4 max-w-2xl text-[#57534E] leading-relaxed text-base sm:text-lg">
             Free downloadable guidance from the HEVACRAZ, UNEP OzonAction and National Ozone Unit project.
           </p>
         </div>
@@ -67,13 +67,13 @@ export default function LibraryPage() {
               priority
             />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: '#5A7D5A' }}>
+              <p className="text-xs font-semibold" style={{ color: '#5A7D5A' }}>
                 Technician field guide, Zimbabwe
               </p>
               <h2 id="featured-guide" className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
                 Commercial Refrigeration Installation &amp; Local Assembly
               </h2>
-              <p className="mt-3 text-gray-600 leading-relaxed">
+              <p className="mt-3 text-[#57534E] leading-relaxed">
                 A practical sequence for commercial refrigeration installation and assembly: calculate the cooling load, size and select the system, install it, pressure-test, evacuate, charge and commission it, then hand over complete records. Prepared for the HEVACRAZ, UNEP and National Ozone Unit project &lsquo;Strengthening of the Commercial Refrigeration Local Installation, Servicing and Assembly Sector for LVCs&rsquo;.
               </p>
               <ul className="mt-4 flex flex-wrap gap-2">
@@ -83,7 +83,7 @@ export default function LibraryPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-gray-600">
+              <p className="mt-4 text-sm text-[#57534E]">
                 For technicians, trainers, installation and assembly businesses, supervisors and project stakeholders.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -123,21 +123,21 @@ export default function LibraryPage() {
               </Card>
             ))}
           </ol>
-          <p className="mt-5 text-gray-600 leading-relaxed">
+          <p className="mt-5 text-[#57534E] leading-relaxed">
             Also includes practical checklists and hold points, common failures, trainer and assessor guidance, Zimbabwe legal references (SI 49 of 2023), and printable field forms A–D.
           </p>
         </section>
 
         <Card as="aside" tone="muted" className="!h-auto flex-row gap-3">
           <Info className="mt-0.5 h-5 w-5 shrink-0" style={{ color: '#B45309' }} aria-hidden="true" />
-          <p className="text-sm text-gray-700 leading-relaxed">
+          <p className="text-sm text-[#44403C] leading-relaxed">
             Apply this guidance alongside Zimbabwean law (including SI 49 of 2023), applicable standards such as SAZS 1012:2019, manufacturer instructions and NOU direction. Laws and regulations are reviewed from time to time, so verify current requirements before work.
           </p>
         </Card>
 
         <Card as="section" aria-labelledby="members-heading" className="!h-auto">
           <h2 id="members-heading" className="text-lg font-semibold text-[#1C1917]">Members</h2>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-[#57534E]">
             Signed-in technicians can find standards and handbook references on the portal Resources page.{' '}
             <Link href="/login?next=%2Fresources" className={`font-semibold underline rounded ${focusRing}`} style={{ color: '#1C1917' }}>
               Sign In for More References

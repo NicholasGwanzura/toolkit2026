@@ -1,4 +1,5 @@
 import type { TechnicianSurveyData } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const ACCENT = '#1E40AF';
 const ACCENT_TINT = 'rgba(30,64,175,0.10)';
@@ -106,8 +107,7 @@ function Input({ value, onChange, required, placeholder }: { value: string; onCh
       onChange={(e) => onChange(e.target.value)}
       required={required}
       placeholder={placeholder}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('input')}
     />
   );
 }
@@ -118,8 +118,7 @@ function Select({ value, onChange, required, children }: { value: string; onChan
       value={value}
       onChange={(e) => onChange(e.target.value)}
       required={required}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1E40AF] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('select')}
     >
       {children}
     </select>
@@ -132,7 +131,7 @@ function ScaleField({ label, value, onChange, required }: { label: string; value
       <p className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
         {label}
         {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
-        <span className="ml-1 text-xs font-normal text-gray-500">(1 = very low, 5 = very high)</span>
+        <span className="ml-1 text-xs font-normal text-[#78716C]">(1 = very low, 5 = very high)</span>
       </p>
       <div className="grid grid-cols-6 gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -190,10 +189,10 @@ export function SectorSurveyFields({
   return (
     <fieldset className="space-y-5">
       <div>
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+        <legend className="text-xs font-semibold text-[#78716C]">
           Sector Survey {required ? '(required)' : '(optional)'}
         </legend>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-[#78716C]">
           HEVACRAZ periodically surveys the national technician workforce to understand access to
           tools, training, and safety equipment. {required
             ? 'This is required for every technician added to the registry.'

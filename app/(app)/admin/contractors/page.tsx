@@ -9,13 +9,14 @@ import { formatDay } from '@/lib/format-date';
 import type { ContractorApplication } from '@/types/index';
 import { useAuth } from '@/lib/auth';
 import { HardHat, Mail, Phone, Search, UserPlus } from 'lucide-react';
+import { controlClass } from '@/components/ui/field-styles';
 
 const STATUS_BADGE: Record<string, string> = {
-  invited: 'bg-gray-100 text-gray-700 border-gray-200',
+  invited: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   submitted: 'bg-amber-50 text-amber-800 border-amber-200',
-  'under-review': 'bg-blue-50 text-blue-800 border-blue-200',
-  approved: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  rejected: 'bg-rose-50 text-rose-800 border-rose-200',
+  'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  rejected: 'bg-red-50 text-red-800 border-red-200',
 };
 
 export default function ContractorDirectoryPage() {
@@ -70,12 +71,12 @@ export default function ContractorDirectoryPage() {
   }, [contractors, searchTerm, filterStatus]);
 
   if (authLoading || isLoading) {
-    return <div className="p-8 text-sm text-slate-500">Loading…</div>;
+    return <div className="p-8 text-sm text-[#78716C]">Loading…</div>;
   }
 
   if (!user || user.role !== 'org_admin') {
     return (
-      <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">
         Access restricted to org admins only.
       </div>
     );
@@ -90,8 +91,8 @@ export default function ContractorDirectoryPage() {
       {dialog}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Contractor Directory</h1>
-          <p className="mt-1 text-gray-500">Invited contractors and their onboarding status.</p>
+          <h1 className="text-2xl font-bold text-[#1C1917]">Contractor Directory</h1>
+          <p className="mt-1 text-[#78716C]">Invited contractors and their onboarding status.</p>
         </div>
         <Link
           href="/admin/contractors/add"
@@ -109,24 +110,24 @@ export default function ContractorDirectoryPage() {
         <SummaryCard label="Awaiting Onboarding" value={(contractors ?? []).filter((c) => c.status === 'invited').length} />
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+      <div className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Search</label>
+            <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Search</label>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by company, contact, email, trade..."
-                className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-4 focus:border-transparent focus:ring-2 focus:ring-amber-500"
+                className={controlClass('input', { className: 'pl-10 pr-4' })}
               />
             </div>
           </div>
           <div>
-            <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-gray-500">Status</label>
-            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:border-transparent focus:ring-2 focus:ring-amber-500">
+            <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Status</label>
+            <select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)} className={controlClass('select')}>
               <option value="">All statuses</option>
               <option value="invited">Invited</option>
               <option value="submitted">Submitted</option>
@@ -138,26 +139,26 @@ export default function ContractorDirectoryPage() {
         </div>
       </div>
 
-      <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
+      <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
         {filtered.length === 0 ? (
           <div className="p-12 text-center">
-            <HardHat className="mx-auto mb-4 h-10 w-10 text-gray-300" />
-            <h3 className="mb-1 text-lg font-semibold text-gray-900">No Contractors Found</h3>
-            <p className="text-gray-500">Invite a contractor to get started, or adjust your filters.</p>
+            <HardHat className="mx-auto mb-4 h-10 w-10 text-[#A8A29E]" />
+            <h3 className="mb-1 text-lg font-semibold text-[#1C1917]">No Contractors Found</h3>
+            <p className="text-[#78716C]">Invite a contractor to get started, or adjust your filters.</p>
           </div>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-[#E5E0DB]">
             {filtered.map((c) => (
               <div key={c.id} className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-3">
-                      <h3 className="font-semibold text-gray-900">{c.companyName || c.email}</h3>
-                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${STATUS_BADGE[c.status]}`}>
+                      <h3 className="font-semibold text-[#1C1917]">{c.companyName || c.email}</h3>
+                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[c.status]}`}>
                         {c.status}
                       </span>
                     </div>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
+                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#78716C]">
                       <span className="inline-flex items-center gap-1"><Mail className="h-3 w-3" /> {c.email}</span>
                       {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" /> {c.phone}</span>}
                       <span>{c.region}</span>
@@ -186,7 +187,7 @@ export default function ContractorDirectoryPage() {
   );
 }
 
-const ROW_BUTTON = 'rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50';
+const ROW_BUTTON = 'rounded-lg border border-[#D6D3D1] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#FAFAF9]';
 
 function ContractorDetails({ contractor: c }: { contractor: ContractorApplication }) {
   const fields: Array<[string, string | undefined]> = [
@@ -203,11 +204,11 @@ function ContractorDetails({ contractor: c }: { contractor: ContractorApplicatio
     ['Review Note', c.reviewNote],
   ];
   return (
-    <dl className="mt-4 grid gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="mt-4 grid gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
       {fields.map(([label, value]) => (
         <div key={label}>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</dt>
-          <dd className="mt-0.5 text-gray-900">{value || '—'}</dd>
+          <dt className="text-xs font-semibold text-[#78716C]">{label}</dt>
+          <dd className="mt-0.5 text-[#1C1917]">{value || '—'}</dd>
         </div>
       ))}
     </dl>
@@ -216,9 +217,9 @@ function ContractorDetails({ contractor: c }: { contractor: ContractorApplicatio
 
 function SummaryCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{label}</p>
-      <p className="mt-1 text-2xl font-bold text-gray-900">{value}</p>
+    <div className="rounded-lg border border-[#E5E0DB] bg-white p-4 shadow-sm">
+      <p className="text-xs font-semibold text-[#78716C]">{label}</p>
+      <p className="mt-1 text-2xl font-bold text-[#1C1917]">{value}</p>
     </div>
   );
 }

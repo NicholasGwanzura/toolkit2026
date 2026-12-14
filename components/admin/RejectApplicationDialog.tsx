@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { Modal } from '@/components/ui/Modal';
 import type { RejectionNotes } from '@/lib/api';
 
 const TEXTAREA =
-  'mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm font-normal focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500';
+  'mt-2 w-full rounded-lg border border-[#D6D3D1] px-3 py-2.5 text-sm font-normal focus:border-[#E5E0DB] focus:outline-none focus:ring-1 focus:ring-[#1C1917]';
 
 /** The one rejection form for every application: the applicant always gets an explanation. */
 export function RejectApplicationDialog({
@@ -20,55 +21,21 @@ export function RejectApplicationDialog({
 }) {
   const [applicantMessage, setApplicantMessage] = useState('');
   const [internalNotes, setInternalNotes] = useState('');
-  const titleId = useId();
   const messageRef = useRef<HTMLTextAreaElement>(null);
-  const onCancelRef = useRef(onCancel);
-  useEffect(() => { onCancelRef.current = onCancel; });
-
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    messageRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onCancelRef.current(); };
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      previous?.focus();
-    };
-  }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="w-full max-w-md rounded-xl border border-gray-200 bg-white p-6 shadow-xl">
-        <h3 id={titleId} className="text-base font-semibold text-gray-900">Reject: {name}</h3>
-        <label className="mt-4 block text-sm font-semibold text-gray-800">
-          Message to the applicant
-          <span className="ml-1 font-normal text-gray-500">(required, emailed to them)</span>
-          <textarea
-            ref={messageRef}
-            value={applicantMessage}
-            onChange={(e) => setApplicantMessage(e.target.value)}
-            rows={3}
-            placeholder="Explain what was missing or why this was not approved..."
-            className={TEXTAREA}
-          />
-        </label>
-        <label className="mt-4 block text-sm font-semibold text-gray-800">
-          Internal note
-          <span className="ml-1 font-normal text-gray-500">(admins only, never emailed)</span>
-          <textarea
-            value={internalNotes}
-            onChange={(e) => setInternalNotes(e.target.value)}
-            rows={2}
-            placeholder="Optional"
-            className={TEXTAREA}
-          />
-        </label>
-        <div className="mt-4 flex justify-end gap-3">
+    <Modal
+      open
+      onClose={onCancel}
+      size="sm"
+      title={`Reject ${name}`}
+      footer={
+        <div className="flex justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg border border-gray-200 px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+            className="rounded-md border border-[#E5E0DB] px-4 py-2 text-sm font-medium text-[#57534E] transition hover:bg-[#FAFAF9]"
           >
             Cancel
           </button>
@@ -76,12 +43,37 @@ export function RejectApplicationDialog({
             type="button"
             onClick={() => onConfirm({ applicantMessage: applicantMessage.trim(), internalNotes: internalNotes.trim() || undefined })}
             disabled={busy || !applicantMessage.trim()}
-            className="rounded-lg bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? 'Rejecting…' : 'Confirm Rejection'}
           </button>
         </div>
-      </div>
-    </div>
+      }
+    >
+      <label className="block text-sm font-medium text-[#1C1917]">
+        Message to the applicant
+        <span className="ml-1 font-normal text-[#78716C]">(required, emailed to them)</span>
+        <textarea
+          ref={messageRef}
+          autoFocus
+          value={applicantMessage}
+          onChange={(e) => setApplicantMessage(e.target.value)}
+          rows={3}
+          placeholder="Explain what was missing or why this was not approved..."
+          className={TEXTAREA}
+        />
+      </label>
+      <label className="block text-sm font-medium text-[#1C1917]">
+        Internal note
+        <span className="ml-1 font-normal text-[#78716C]">(admins only, never emailed)</span>
+        <textarea
+          value={internalNotes}
+          onChange={(e) => setInternalNotes(e.target.value)}
+          rows={2}
+          placeholder="Optional"
+          className={TEXTAREA}
+        />
+      </label>
+    </Modal>
   );
 }

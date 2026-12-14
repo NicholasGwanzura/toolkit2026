@@ -62,7 +62,7 @@ export function DetailGrid({ items }: { items: Array<[string, ReactNode]> }) {
     <dl className="grid gap-3 sm:grid-cols-2">
       {items.map(([label, value]) => (
         <div key={label} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-          <dt className="text-xs font-semibold uppercase tracking-wider text-[#57534E]">{label}</dt>
+          <dt className="text-xs font-semibold text-[#57534E]">{label}</dt>
           <dd className="mt-1.5 font-semibold text-[#1C1917]">{value}</dd>
         </div>
       ))}

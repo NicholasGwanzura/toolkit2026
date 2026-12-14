@@ -6,8 +6,9 @@ import { Button } from '@/components/marketing/Button';
 import { Card, CardBody, CardIcon, CardTitle } from '@/components/marketing/Card';
 import { FormField, FormProblems, useFieldErrors } from '@/components/marketing/FormField';
 import { emailError, required } from '@/lib/form-validation';
+import { controlClass } from '@/components/ui/field-styles';
 
-const inputClass = 'w-full rounded-md border border-[#D6D3D1] bg-white px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent';
+const inputClass = controlClass('input');
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -53,7 +54,7 @@ export default function ContactPage() {
     <div style={{ backgroundColor: '#ffffff' }}>
       <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 " style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Contact</p>
+          <p className="text-[#B45309] text-xs font-semibold mb-3">Contact</p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
             Contact HEVACRAZ
           </h1>

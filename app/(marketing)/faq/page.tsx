@@ -55,17 +55,17 @@ const FAQS: FAQ[] = [
   },
   {
     category: 'students',
-    question: 'Do I get access to the Certificate of Conformity (COC) tool?',
+    question: 'Do I get access to the Certificate of Conformity (CoC) tool?',
     answer:
-      'Not under the Student plan. COC issuance requires Professional-tier certification so the signing technician carries full legal responsibility. Students can shadow COC work, submit practice entries, and review completed COCs through the Learning Hub.',
+      'Not under the Student plan. CoC issuance requires Professional-tier certification so the signing technician carries full legal responsibility. Students can shadow CoC work, submit practice entries, and review completed CoCs through the Learning Hub.',
   },
 
   // Technicians
   {
     category: 'technicians',
-    question: 'What is a COC and when do I need one?',
+    question: 'What is a CoC and when do I need one?',
     answer:
-      'A Certificate of Conformity (COC) is a mandatory document that verifies your HVAC-R installation meets Zimbabwean safety and quality standards. It is required for all new installations, modifications, and certain maintenance work involving regulated refrigerants.',
+      'A Certificate of Conformity (CoC) is a mandatory document that verifies your HVAC-R installation meets Zimbabwean safety and quality standards. It is required for all new installations, modifications, and certain maintenance work involving regulated refrigerants.',
   },
   {
     category: 'technicians',
@@ -88,7 +88,7 @@ const FAQS: FAQ[] = [
     category: 'technicians',
     question: 'What happens if my certification expires?',
     answer:
-      'You receive reminder emails 60, 30, and 7 days before expiry. Once expired, your public registry listing is marked inactive and you lose access to COC issuance and compliance-gated tools until you renew. Renewal requires CPD credits earned through the Learning Hub.',
+      'You receive reminder emails 60, 30, and 7 days before expiry. Once expired, your public registry listing is marked inactive and you lose access to CoC issuance and compliance-gated tools until you renew. Renewal requires CPD credits earned through the Learning Hub.',
   },
   {
     category: 'technicians',
@@ -163,7 +163,7 @@ const SECTION_META: Record<
     label: 'For Technicians',
     accent: '#B45309',
     icon: <Wrench className="h-4 w-4" />,
-    blurb: 'Certification, COCs, registry, and renewals.',
+    blurb: 'Certification, CoCs, registry, and renewals.',
   },
   suppliers: {
     label: 'For Suppliers',
@@ -186,7 +186,7 @@ export default function FaqPage() {
       {/* Hero */}
       <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 " style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Support</p>
+          <p className="text-[#B45309] text-xs font-semibold mb-3">Support</p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
             Frequently Asked Questions
           </h1>

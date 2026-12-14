@@ -8,7 +8,7 @@ test('an admin invites a user, who sets a password and signs in', async ({ page,
 
   await loginViaApi(page, USERS.orgAdmin.email);
   await page.goto('/admin/invites');
-  await page.getByPlaceholder('name@example.com').fill(email);
+  await page.getByPlaceholder('name@example.com').filter({ visible: true }).fill(email);
   await page.getByLabel('Role', { exact: true }).selectOption('lecturer');
   await page.getByRole('button', { name: 'Create Invite' }).click();
 

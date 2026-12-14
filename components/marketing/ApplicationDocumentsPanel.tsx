@@ -133,7 +133,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
                     type="button"
                     onClick={() => handleRemove(doc.id)}
                     disabled={busy}
-                    className="shrink-0 text-gray-500 transition hover:text-rose-600 disabled:opacity-50"
+                    className="shrink-0 text-gray-500 transition hover:text-red-600 disabled:opacity-50"
                     aria-label={`Remove ${doc.fileName}`}
                   >
                     <Trash2 className="h-4 w-4" />
@@ -164,7 +164,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
       )}
 
       {message && (
-        <p role={message.tone === 'error' ? 'alert' : 'status'} className={`mt-3 text-sm ${message.tone === 'error' ? 'text-rose-600' : 'text-emerald-700'}`}>
+        <p role={message.tone === 'error' ? 'alert' : 'status'} className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#2F4A2F]'}`}>
           {message.text}
         </p>
       )}

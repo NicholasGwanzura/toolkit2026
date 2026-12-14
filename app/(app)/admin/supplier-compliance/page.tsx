@@ -23,6 +23,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Pager } from '@/components/ui/Pager';
 import { useConfirm } from '@/components/admin/useConfirm';
 import { useToast } from '@/components/ui/Toast';
+import { controlClass } from '@/components/ui/field-styles';
 
 const PAGE_SIZE = 20;
 
@@ -31,7 +32,7 @@ const STATUS_STYLE: Record<SupplierComplianceApplication['status'], string> = {
   submitted: 'border-amber-200 bg-amber-50 text-[#B45309]',
   'under-review': 'border-amber-200 bg-amber-50 text-[#B45309]',
   approved: 'border-[#5A7D5A] bg-[#F1F5F1] text-[#3F5A3F]',
-  rejected: 'border-rose-200 bg-rose-50 text-rose-700',
+  rejected: 'border-red-200 bg-red-50 text-red-700',
 };
 
 function formatDate(iso: string) {
@@ -136,7 +137,7 @@ export default function AdminSupplierCompliancePage() {
       </div>
 
       {actionError && !rejecting && (
-        <div role="alert" className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {actionError}
         </div>
       )}
@@ -163,7 +164,7 @@ export default function AdminSupplierCompliancePage() {
         {isLoading ? (
           <p role="status" className="p-8 text-center text-sm text-[#57534E]">Loading requests…</p>
         ) : loadError ? (
-          <div role="alert" className="p-8 text-center text-sm text-rose-700">
+          <div role="alert" className="p-8 text-center text-sm text-red-700">
             Could not load the requests.{' '}
             <button type="button" onClick={() => void mutate()} className={`font-semibold underline ${FOCUS_RING}`}>Try Again</button>
           </div>
@@ -219,7 +220,7 @@ export default function AdminSupplierCompliancePage() {
         {selected && (
           <div className="space-y-4">
             {actionError && (
-              <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{actionError}</p>
+              <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{actionError}</p>
             )}
             <dl className="grid gap-3 text-sm sm:grid-cols-2">
               <Field label="Supplier" value={selected.supplierName} />
@@ -253,7 +254,7 @@ export default function AdminSupplierCompliancePage() {
                   type="button"
                   disabled={busy}
                   onClick={() => openReject(selected)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-rose-200 px-4 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 ${FOCUS_RING}`}
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 ${FOCUS_RING}`}
                 >
                   <X className="h-4 w-4" aria-hidden="true" /> Reject
                 </button>
@@ -277,7 +278,7 @@ export default function AdminSupplierCompliancePage() {
             <p className="text-sm text-[#44403C]">
               {rejecting.supplierName} · {CERTIFICATE_TYPE_LABELS[rejecting.certificateType]} · {rejecting.monthCoverage}
             </p>
-            <label htmlFor="reject-reason" className="block text-sm font-semibold text-[#1C1917]">Reason for Rejection</label>
+            <label htmlFor="reject-reason" className="block text-sm font-medium text-[#1C1917]">Reason for Rejection</label>
             <textarea
               id="reject-reason"
               value={reason}
@@ -285,16 +286,16 @@ export default function AdminSupplierCompliancePage() {
               aria-invalid={reasonError}
               aria-describedby={reasonError ? 'reject-reason-error' : 'reject-reason-help'}
               maxLength={1000}
-              className="min-h-28 w-full rounded-lg border border-[#E5E0DB] px-3 py-2 text-sm outline-none focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/20"
+              className={controlClass('textarea')}
             />
             <p id="reject-reason-help" className="text-xs text-[#57534E]">The supplier sees this reason and can submit the request again.</p>
-            {reasonError && <p id="reject-reason-error" role="alert" className="text-sm text-rose-700">A reason is required.</p>}
-            {actionError && <p role="alert" className="text-sm text-rose-700">{actionError}</p>}
+            {reasonError && <p id="reject-reason-error" role="alert" className="text-sm text-red-700">A reason is required.</p>}
+            {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setRejecting(null)} className={`min-h-11 rounded-lg border border-[#E5E0DB] px-4 text-sm font-semibold text-[#44403C] hover:bg-[#FAFAF9] ${FOCUS_RING}`}>
                 Cancel
               </button>
-              <button type="button" disabled={busy} onClick={() => void reject()} className={`min-h-11 rounded-lg bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-700 disabled:opacity-50 ${FOCUS_RING}`}>
+              <button type="button" disabled={busy} onClick={() => void reject()} className={`min-h-11 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 ${FOCUS_RING}`}>
                 Confirm Rejection
               </button>
             </div>

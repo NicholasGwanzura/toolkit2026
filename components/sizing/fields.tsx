@@ -1,11 +1,11 @@
 'use client';
 
 import { useId, type ReactNode } from 'react';
-import { Info } from 'lucide-react';
+import { AlertCircle, Info } from 'lucide-react';
 import { NumberInput } from '@/components/ui/NumberInput';
+import { controlClass } from '@/components/ui/field-styles';
 
-export const INPUT_BASE =
-  'w-full min-h-12 rounded-md border bg-white px-3 text-base font-medium text-[#1C1917] outline-none transition-colors placeholder:text-[#A8A29E] focus-visible:border-[#1C1917] focus-visible:ring-2 focus-visible:ring-[#B45309]';
+export const INPUT_BASE = controlClass('input', { className: 'font-medium' });
 
 /** Card surface used by every group of fields and results. */
 export function Panel({ children, className = '', tone = 'default' }: { children: ReactNode; className?: string; tone?: 'default' | 'muted' | 'dark' }) {
@@ -62,7 +62,7 @@ export function Field({ label, value, onChange, unit, min, max, step = 'any', hi
   const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold text-[#1C1917]">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium text-[#1C1917]">{label}</label>
       <div className="relative">
         <NumberInput
           id={id}
@@ -75,12 +75,12 @@ export function Field({ label, value, onChange, unit, min, max, step = 'any', hi
           onChange={onChange}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`${INPUT_BASE} ${unit ? 'pr-16' : ''} ${error ? 'border-[#DC2626]' : 'border-[#E5E0DB]'}`}
+          className={`${INPUT_BASE} ${unit ? 'pr-16' : ''}`}
         />
         {unit && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#78716C]">{unit}</span>}
       </div>
       {hint && !error && <p id={`${id}-hint`} className="text-sm leading-5 text-[#78716C]">{hint}</p>}
-      {error && <p id={`${id}-error`} className="text-sm font-medium leading-5 text-[#B91C1C]">{error}</p>}
+      {error && <p id={`${id}-error`} className="flex items-start gap-1.5 text-[13px] font-medium leading-5 text-[#B91C1C]"><AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />{error}</p>}
     </div>
   );
 }
@@ -94,8 +94,8 @@ export function SelectField({ label, value, onChange, options }: {
   const id = useId();
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold text-[#1C1917]">{label}</label>
-      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={`${INPUT_BASE} border-[#E5E0DB]`}>
+      <label htmlFor={id} className="block text-sm font-medium text-[#1C1917]">{label}</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={controlClass('select', { className: 'font-medium' })}>
         {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
       </select>
     </div>

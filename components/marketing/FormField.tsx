@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { cloneElement, useState, type FocusEvent, type ReactElement, type ReactNode } from 'react';
+import { AlertCircle } from 'lucide-react';
 import { firstInvalidField, type FieldErrors } from '@/lib/form-validation';
 
 /**
@@ -48,10 +49,10 @@ export function FormField({
 }) {
   const describedBy = [hint ? `${id}-hint` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
   return (
-    <div>
-      <label htmlFor={id} className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="block text-sm font-medium leading-5 text-[#1C1917]">
         {label}
-        {required ? <span aria-hidden="true" className="ml-1 text-red-600">*</span> : null}
+        {required ? <span aria-hidden="true" className="ml-0.5 text-[#B91C1C]">*</span> : null}
       </label>
       {cloneElement(children, {
         id,
@@ -59,18 +60,23 @@ export function FormField({
         'aria-describedby': describedBy,
         'aria-required': required || undefined,
       })}
-      {hint ? <p id={`${id}-hint`} className="mt-1 text-xs text-gray-500">{hint}</p> : null}
+      {hint ? <p id={`${id}-hint`} className="text-[13px] leading-5 text-[#78716C]">{hint}</p> : null}
       <FieldError id={`${id}-error`} message={error} />
     </div>
   );
 }
 
 export function FieldError({ id, message }: { id: string; message?: string }) {
-  return message ? <p id={id} className="mt-1.5 text-sm text-red-700">{message}</p> : null;
+  return message ? (
+    <p id={id} className="flex items-start gap-1.5 text-[13px] font-medium leading-5 text-[#B91C1C]">
+      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      <span>{message}</span>
+    </p>
+  ) : null;
 }
 
 export function RequiredNote() {
-  return <p className="text-xs text-gray-500">Fields marked <span className="text-red-600">*</span> are required.</p>;
+  return <p className="text-[13px] text-[#78716C]">Fields marked <span className="text-[#B91C1C]">*</span> are required.</p>;
 }
 
 /** The consent tick box, with the documents being agreed to linked right where consent is given. */
@@ -98,7 +104,7 @@ export function ConsentCheckbox({
           onChange={(event) => onChange(event.target.checked)}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-links ${id}-error` : `${id}-links`}
-          className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-gray-300"
+          className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer accent-[#1C1917] outline-none focus-visible:ring-[3px] focus-visible:ring-[rgba(28,25,23,0.25)] focus-visible:ring-offset-1"
         />
         <div className="text-sm text-gray-600 leading-relaxed">
           <label htmlFor={id} className="cursor-pointer">{children}</label>
@@ -117,5 +123,5 @@ export function ConsentCheckbox({
 export function FormProblems({ count, error }: { count: number; error?: string | null }) {
   const message = error ?? (count > 0 ? `Please fix the ${count === 1 ? 'highlighted field' : `${count} highlighted fields`} above.` : null);
   if (!message) return null;
-  return <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">{message}</p>;
+  return <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{message}</p>;
 }

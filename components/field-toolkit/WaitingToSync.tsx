@@ -25,7 +25,7 @@ export function WaitingToSync({ label, items, isOnline, syncing, storageProblem,
   if (items.length === 0 && !storageProblem) return null;
   return (
     <section aria-label={`${label} waiting to sync`} className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-      {storageProblem && <p role="alert" className="text-sm font-medium text-rose-700">{storageProblem}</p>}
+      {storageProblem && <p role="alert" className="text-sm font-medium text-red-700">{storageProblem}</p>}
       {items.length > 0 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -44,14 +44,14 @@ export function WaitingToSync({ label, items, isOnline, syncing, storageProblem,
             {items.map((item) => (
               <li key={item.ref} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2">
                 <div className="min-w-0 text-sm">
-                  <p className="font-semibold text-gray-900">{item.title}</p>
-                  <p className="text-xs text-gray-600">{item.detail}. Saved {new Date(item.savedAt).toLocaleString('en-ZW', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                  {item.problem && <p className="mt-1 text-xs font-medium text-rose-700">Not accepted: {item.problem}</p>}
+                  <p className="font-semibold text-[#1C1917]">{item.title}</p>
+                  <p className="text-xs text-[#57534E]">{item.detail}. Saved {new Date(item.savedAt).toLocaleString('en-ZW', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                  {item.problem && <p className="mt-1 text-xs font-medium text-red-700">Not accepted: {item.problem}</p>}
                 </div>
                 {item.problem && (
                   <div className="flex shrink-0 gap-1">
-                    <button type="button" onClick={() => onRetryItem(item.ref)} className="min-h-11 rounded-lg border border-gray-300 px-3 text-xs font-semibold text-gray-800">Try Again</button>
-                    <button type="button" onClick={() => onDiscard(item.ref)} aria-label={`Discard ${item.title}`} className="min-h-11 rounded-lg border border-gray-300 px-3 text-gray-700"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
+                    <button type="button" onClick={() => onRetryItem(item.ref)} className="min-h-11 rounded-lg border border-[#D6D3D1] px-3 text-xs font-semibold text-[#1C1917]">Try Again</button>
+                    <button type="button" onClick={() => onDiscard(item.ref)} aria-label={`Discard ${item.title}`} className="min-h-11 rounded-lg border border-[#D6D3D1] px-3 text-[#44403C]"><Trash2 className="h-4 w-4" aria-hidden="true" /></button>
                   </div>
                 )}
               </li>

@@ -31,7 +31,7 @@ const PRICING_TIERS = [
     features: [
       'Full registry listing',
       'All portal tools',
-      'COC access',
+      'CoC access',
       'Job logging',
       'Priority support',
       'Training discounts',
@@ -53,7 +53,7 @@ const PRICING_FAQS = [
   },
   {
     question: 'What happens if my certification expires?',
-    answer: 'You will receive reminder emails 60, 30 and 7 days before expiry. Once expired, your public registry listing is marked "inactive" and you lose access to COC issuance and compliance-gated tools until you renew. Renewal requires continuing professional development (CPD) credits earned through the Learning Hub.',
+    answer: 'You will receive reminder emails 60, 30 and 7 days before expiry. Once expired, your public registry listing is marked "inactive" and you lose access to CoC issuance and compliance-gated tools until you renew. Renewal requires continuing professional development (CPD) credits earned through the Learning Hub.',
   },
   {
     question: 'How long does certification approval take?',
@@ -73,7 +73,7 @@ export default function MembershipPage() {
       {/* Page header */}
       <section className="pt-28 sm:pt-32 pb-14 sm:pb-16 " style={{ backgroundColor: '#ffffff' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-[#B45309] text-xs font-semibold tracking-[0.24em] uppercase mb-3">Membership</p>
+          <p className="text-[#B45309] text-xs font-semibold mb-3">Membership</p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
             Membership Options
           </h1>
@@ -101,7 +101,7 @@ export default function MembershipPage() {
                     {tier.name}
                   </h3>
                   {tier.badge && (
-                    <span className="shrink-0 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-[#5A7D5A]">
+                    <span className="shrink-0 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-2 py-0.5 text-xs font-semiboldr text-[#5A7D5A]">
                       {tier.badge}
                     </span>
                   )}

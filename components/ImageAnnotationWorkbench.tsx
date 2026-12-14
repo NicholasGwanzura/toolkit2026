@@ -8,6 +8,7 @@ import { migrateLegacyLocalImages } from '@/lib/legacy-local-migration';
 import { useFieldImageQueue } from '@/lib/field-queues';
 import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import type { ImageRecord } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 type DraftAnnotation = {
     id: string;
@@ -17,7 +18,7 @@ type DraftAnnotation = {
 };
 
 const OTHER_JOB = '__other__';
-const UPLOAD_BUTTON = 'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 focus-within:ring-2 focus-within:ring-[#D97706]';
+const UPLOAD_BUTTON = 'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] focus-within:ring-2 focus-within:ring-[#D97706]';
 
 export function ImageAnnotationWorkbench() {
     const imageRef = useRef<HTMLDivElement>(null);
@@ -145,12 +146,11 @@ export function ImageAnnotationWorkbench() {
     };
 
     return (
-        <section className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
+        <section className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gray-400">Image capture and annotation</p>
-                    <h2 className="mt-2 text-xl font-bold text-gray-900">Annotate Field Images</h2>
-                    <p className="mt-2 max-w-2xl text-sm leading-6 text-gray-600">
+                    <h2 className="mt-2 text-xl font-bold text-[#1C1917]">Annotate Field Images</h2>
+                    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#57534E]">
                         Tag before/after evidence, drop issue markers, and link each image to a job record with optional GPS metadata.
                     </p>
                 </div>
@@ -169,7 +169,7 @@ export function ImageAnnotationWorkbench() {
             </div>
 
             <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-                <div className="self-start border border-gray-200 bg-gray-50">
+                <div className="self-start border border-[#E5E0DB] bg-[#FAFAF9]">
                     {imageDataUrl ? (
                         // The box is exactly the size of the image, so markers stay where they were placed.
                         <div ref={imageRef} onClick={handleCanvasClick} className="relative">
@@ -183,7 +183,7 @@ export function ImageAnnotationWorkbench() {
                                         event.stopPropagation();
                                         document.getElementById(`note-${annotation.id}`)?.focus();
                                     }}
-                                    className="absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#B45309] text-xs font-bold text-white shadow-lg"
+                                    className="absolute flex h-8 w-8 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-[#B45309] text-xs font-bold text-white shadow-sm"
                                     style={{ left: `${annotation.x}%`, top: `${annotation.y}%` }}
                                 >
                                     {index + 1}
@@ -191,7 +191,7 @@ export function ImageAnnotationWorkbench() {
                             ))}
                         </div>
                     ) : (
-                        <div className="flex min-h-[320px] items-center justify-center px-4 text-center text-sm text-gray-600">
+                        <div className="flex min-h-[320px] items-center justify-center px-4 text-center text-sm text-[#57534E]">
                             Take or upload a photo, then tap it to place markers.
                         </div>
                     )}
@@ -201,11 +201,11 @@ export function ImageAnnotationWorkbench() {
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-2 text-sm">
                             <label className="block space-y-2">
-                                <span className="font-semibold text-gray-700">Job</span>
+                                <span className="font-semibold text-[#44403C]">Job</span>
                                 <select
                                     value={jobChoice}
                                     onChange={(event) => setJobChoice(event.target.value)}
-                                    className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-[#D97706]"
+                                    className={controlClass('select')}
                                 >
                                     <option value="">Choose a job</option>
                                     {plannerJobs.filter((job) => job.status !== 'cancelled').map((job) => (
@@ -221,16 +221,16 @@ export function ImageAnnotationWorkbench() {
                                     maxLength={100}
                                     onChange={(event) => setOtherReference(event.target.value)}
                                     placeholder="Job or site reference"
-                                    className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-[#D97706]"
+                                    className={controlClass('input')}
                                 />
                             )}
                         </div>
                         <label className="space-y-2 text-sm">
-                            <span className="font-semibold text-gray-700">Tag</span>
+                            <span className="font-semibold text-[#44403C]">Tag</span>
                             <select
                                 value={beforeAfter}
                                 onChange={(event) => setBeforeAfter(event.target.value as ImageRecord['beforeAfter'])}
-                                className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-[#D97706]"
+                                className={controlClass('select')}
                             >
                                 <option value="before">Before</option>
                                 <option value="after">After</option>
@@ -240,7 +240,7 @@ export function ImageAnnotationWorkbench() {
                     </div>
 
                     <label className="space-y-2 text-sm">
-                        <span className="flex items-center gap-2 font-semibold text-gray-700">
+                        <span className="flex items-center gap-2 font-semibold text-[#44403C]">
                             <MapPin className="h-4 w-4" />
                             GPS tag
                         </span>
@@ -248,20 +248,20 @@ export function ImageAnnotationWorkbench() {
                             value={gpsTag}
                             onChange={(event) => setGpsTag(event.target.value)}
                             placeholder="-17.8292, 31.0522"
-                            className="w-full border border-gray-200 bg-white px-4 py-3 outline-none focus:ring-2 focus:ring-[#D97706]"
+                            className={controlClass('input')}
                         />
                     </label>
-                    <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60">
+                    <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-60">
                         {locating ? 'Finding Location…' : 'Use My Location'}
                     </button>
 
-                    <div className="border border-gray-200 bg-gray-50 p-4">
-                        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-600">Current markers</p>
+                    <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                        <p className="text-xs font-semibold text-[#57534E]">Current markers</p>
                         <div className="mt-3 space-y-2">
                             {annotations.length === 0 ? (
-                                <p className="text-sm text-gray-600">No markers yet.</p>
+                                <p className="text-sm text-[#57534E]">No markers yet.</p>
                             ) : annotations.map((annotation, index) => (
-                                <div key={annotation.id} className="flex items-center gap-2 rounded-lg border border-gray-200 bg-white p-2 text-sm text-gray-700">
+                                <div key={annotation.id} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white p-2 text-sm text-[#44403C]">
                                     <span className="w-6 text-center font-bold">{index + 1}</span>
                                     <input
                                         id={`note-${annotation.id}`}
@@ -269,9 +269,9 @@ export function ImageAnnotationWorkbench() {
                                         value={annotation.label}
                                         maxLength={60}
                                         onChange={(event) => setAnnotations((current) => current.map((item) => item.id === annotation.id ? { ...item, label: event.target.value } : item))}
-                                        className="min-h-11 flex-1 rounded border border-gray-200 px-3 outline-none focus:ring-2 focus:ring-[#D97706]"
+                                        className={controlClass('input', { className: 'flex-1' })}
                                     />
-                                    <button type="button" aria-label={`Remove marker ${index + 1}`} onClick={() => setAnnotations((current) => current.filter((item) => item.id !== annotation.id))} className="flex h-11 w-11 items-center justify-center rounded text-rose-700 hover:bg-rose-50">
+                                    <button type="button" aria-label={`Remove marker ${index + 1}`} onClick={() => setAnnotations((current) => current.filter((item) => item.id !== annotation.id))} className="flex h-11 w-11 items-center justify-center rounded text-red-700 hover:bg-red-50">
                                         <Trash2 className="h-4 w-4" aria-hidden="true" />
                                     </button>
                                 </div>
@@ -295,7 +295,7 @@ export function ImageAnnotationWorkbench() {
                     </button>
 
                     {notice && (
-                        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+                        <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
                             {notice}
                         </div>
                     )}
@@ -313,21 +313,21 @@ export function ImageAnnotationWorkbench() {
                     onDiscard={offline.discard}
                 />
             </div>
-            <div className="mt-6 border-t border-gray-200 pt-5">
-                <h3 className="text-sm font-semibold text-gray-800">Recently Saved Evidence</h3>
+            <div className="mt-6 border-t border-[#E5E0DB] pt-5">
+                <h3 className="text-sm font-semibold text-[#1C1917]">Recently Saved Evidence</h3>
                 {savedRecordsError ? (
-                    <p className="mt-2 text-sm text-rose-700">Could not load saved evidence. Check your connection and refresh.</p>
+                    <p className="mt-2 text-sm text-red-700">Could not load saved evidence. Check your connection and refresh.</p>
                 ) : savedRecords.length === 0 ? (
-                    <p className="mt-2 text-sm text-gray-500">Your saved field images will appear here on any signed-in device.</p>
+                    <p className="mt-2 text-sm text-[#78716C]">Your saved field images will appear here on any signed-in device.</p>
                 ) : (
                     <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         {savedRecords.map((record) => (
-                            <article key={record.id} className="flex gap-3 rounded-lg border border-gray-200 p-2">
+                            <article key={record.id} className="flex gap-3 rounded-lg border border-[#E5E0DB] p-2">
                                 <img src={record.imageDataUrl} alt={`${record.beforeAfter} evidence for ${jobName(record.jobId)}`} className="h-20 w-24 shrink-0 rounded object-cover" />
                                 <div className="min-w-0 py-1 text-sm">
-                                    <p className="truncate font-semibold text-gray-800">{jobName(record.jobId)}</p>
-                                    <p className="capitalize text-gray-600">{record.beforeAfter} · {record.annotationsJson.length} markers</p>
-                                    <p className="mt-1 text-xs text-gray-500">{new Date(record.createdAt).toLocaleDateString()}</p>
+                                    <p className="truncate font-semibold text-[#1C1917]">{jobName(record.jobId)}</p>
+                                    <p className="capitalize text-[#57534E]">{record.beforeAfter} · {record.annotationsJson.length} markers</p>
+                                    <p className="mt-1 text-xs text-[#78716C]">{new Date(record.createdAt).toLocaleDateString()}</p>
                                 </div>
                             </article>
                         ))}

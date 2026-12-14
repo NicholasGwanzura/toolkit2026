@@ -64,7 +64,7 @@ export function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-title"
@@ -77,11 +77,11 @@ export function ConfirmModal({
       />
 
       {/* Panel */}
-      <div ref={panelRef} className="relative bg-white rounded-2xl shadow-xl w-full max-w-md p-6 flex flex-col gap-4">
+      <div ref={panelRef} className="relative bg-white rounded-2xl shadow-lg w-full max-w-md p-6 flex flex-col gap-4">
         <div className="flex items-start gap-3">
           <div className={cn(
             'flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center',
-            variant === 'danger' ? 'bg-red-100' : 'bg-orange-100'
+            variant === 'danger' ? 'bg-red-100' : 'bg-[#FEF3C7]'
           )}>
             <AlertTriangle className={cn(
               'h-5 w-5',
@@ -89,25 +89,25 @@ export function ConfirmModal({
             )} />
           </div>
           <div className="flex-1 min-w-0">
-            <h2 id="confirm-title" className="text-base font-semibold text-gray-900">{title}</h2>
-            <p className="mt-1 text-sm text-gray-500">{description}</p>
+            <h2 id="confirm-title" className="text-base font-semibold text-[#1C1917]">{title}</h2>
+            <p className="mt-1 text-sm text-[#78716C]">{description}</p>
           </div>
           <button
             onClick={onCancel}
-            className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+            className="flex-shrink-0 text-[#78716C] hover:text-[#57534E] transition-colors"
             aria-label="Close dialog"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {children && <div className="text-sm text-gray-600">{children}</div>}
+        {children && <div className="text-sm text-[#57534E]">{children}</div>}
 
         <div className="flex gap-3 justify-end pt-2">
           <button
             ref={cancelRef}
             onClick={onCancel}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-xl transition-colors"
+            className="px-4 py-2 text-sm font-medium text-[#44403C] bg-[#F5F5F4] hover:bg-[#F5F5F4] rounded-xl transition-colors"
           >
             {cancelLabel}
           </button>

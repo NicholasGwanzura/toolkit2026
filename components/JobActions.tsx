@@ -8,6 +8,7 @@ import { isFlammableClass, outstandingChecklist } from '@/lib/planner-lifecycle'
 import { findConflicts, isPastDate } from '@/lib/planner-conflicts';
 import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/RefrigerantAutocomplete';
 import type { PlannerJob, Refrigerant, Technician } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 type Panel = 'none' | 'checklist' | 'complete' | 'follow-up' | 'edit' | 'cancel';
 
@@ -88,42 +89,42 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             {!isDone && <div className="flex gap-2">
                 {job.status === 'scheduled' && (blocked ? (
                     <button type="button" onClick={() => setPanel(panel === 'checklist' ? 'none' : 'checklist')}
-                        className={`${button} min-h-11 border-indigo-100 bg-indigo-50 text-indigo-700 hover:bg-indigo-100`}>
+                        className={`${button} min-h-11 border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C] hover:bg-[#F5F5F4]`}>
                         <ListChecks className="h-3.5 w-3.5" /> Checklist ({outstanding.length} Open)
                     </button>
                 ) : (
                     <button type="button" disabled={busy} onClick={() => run(() => updatePlannerJob(job.id, { status: 'in-progress' }))}
-                        className={`${button} min-h-11 border-indigo-100 bg-indigo-50 text-indigo-700 hover:bg-indigo-100`}>
+                        className={`${button} min-h-11 border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C] hover:bg-[#F5F5F4]`}>
                         <Play className="h-3.5 w-3.5" /> Start Job
                     </button>
                 ))}
                 {!(blocked && job.status === 'scheduled') && <button type="button" onClick={() => setPanel(panel === 'complete' ? 'none' : 'complete')}
-                    className={`${button} min-h-11 border-blue-100 bg-blue-50 text-blue-700 hover:bg-blue-100`}>
+                    className={`${button} min-h-11 border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C] hover:bg-[#F5F5F4]`}>
                     <ClipboardCheck className="h-3.5 w-3.5" /> Complete
                 </button>}
                 <button type="button" onClick={() => setMore(open => !open)} aria-expanded={more}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50">
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#E5E0DB] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#FAFAF9]">
                     More <ChevronDown className={`h-3.5 w-3.5 transition ${more ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
             </div>}
             {(more || isDone) && <div className="flex flex-wrap gap-2">
                 {!isDone && !(blocked && job.status === 'scheduled') && <button type="button" onClick={() => setPanel(panel === 'checklist' ? 'none' : 'checklist')}
-                    className={`${button} min-h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>
+                    className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]`}>
                     Checklist {blocked ? `(${outstanding.length} open)` : '✓'}
                 </button>}
                 <button type="button" onClick={() => setPanel(panel === 'follow-up' ? 'none' : 'follow-up')}
-                    className={`${button} min-h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>
+                    className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]`}>
                     Needs Follow-Up
                 </button>
                 {!isDone && (
                     <button type="button" onClick={() => setPanel(panel === 'edit' ? 'none' : 'edit')}
-                        className={`${button} min-h-11 border-gray-200 bg-white text-gray-700 hover:bg-gray-50`}>
+                        className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]`}>
                         Edit
                     </button>
                 )}
                 {!isDone && (
                     <button type="button" onClick={() => setPanel(panel === 'cancel' ? 'none' : 'cancel')}
-                        className={`${button} min-h-11 border-rose-100 bg-white text-rose-700 hover:bg-rose-50`}>
+                        className={`${button} min-h-11 border-red-100 bg-white text-red-700 hover:bg-red-50`}>
                         Cancel Job
                     </button>
                 )}
@@ -134,15 +135,15 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             )}
 
             {panel === 'checklist' && (
-                <div className="space-y-1.5 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    {checklistItems.length === 0 && <p className="text-xs text-gray-500">No checklist recorded for this job.</p>}
+                <div className="space-y-1.5 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
+                    {checklistItems.length === 0 && <p className="text-xs text-[#78716C]">No checklist recorded for this job.</p>}
                     {checklistItems.map(item => (
-                        <label key={item.id} className="flex items-start gap-2 text-xs text-gray-700">
+                        <label key={item.id} className="flex items-start gap-2 text-xs text-[#44403C]">
                             <input type="checkbox" checked={item.completed} disabled={busy} onChange={event => toggleItem(item.id, event.target.checked)} className="mt-0.5" />
                             <span>
                                 {item.label}
                                 {item.completed && item.completedBy && (
-                                    <span className="block text-[11px] text-gray-400">{item.completedBy}, {item.completedAt?.slice(0, 16).replace('T', ' ')}</span>
+                                    <span className="block text-[11px] text-[#78716C]">{item.completedBy}, {item.completedAt?.slice(0, 16).replace('T', ' ')}</span>
                                 )}
                             </span>
                         </label>
@@ -151,22 +152,22 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             )}
 
             {panel === 'edit' && !isDone && (
-                <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    <label className="block text-xs font-semibold text-gray-600">
+                <div className="space-y-2 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
+                    <label className="block text-sm font-medium text-[#1C1917]">
                         Date
                         <input type="date" value={editDate} onChange={event => setEditDate(event.target.value)}
-                            className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-300" />
+                            className={controlClass('input', { className: 'mt-1' })} />
                     </label>
-                    <label className="block text-xs font-semibold text-gray-600">
+                    <label className="block text-sm font-medium text-[#1C1917]">
                         Site / location
                         <input value={editLocation} onChange={event => setEditLocation(event.target.value)}
-                            className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-300" />
+                            className={controlClass('input', { className: 'mt-1' })} />
                     </label>
                     {technicians && (
-                        <label className="block text-xs font-semibold text-gray-600">
+                        <label className="block text-sm font-medium text-[#1C1917]">
                             Technician
                             <select value={editTechnician} onChange={event => setEditTechnician(event.target.value)}
-                                className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-300">
+                                className={controlClass('select', { className: 'mt-1' })}>
                                 {!technicians.some(t => t.id === job.technicianId) && <option value={job.technicianId}>{job.technicianName}</option>}
                                 {technicians.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                             </select>
@@ -188,33 +189,33 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             )}
 
             {(panel === 'complete' || panel === 'follow-up' || panel === 'cancel') && (
-                <div className="space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3">
-                    <label className="block text-xs font-semibold text-gray-600">
+                <div className="space-y-2 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
+                    <label className="block text-sm font-medium text-[#1C1917]">
                         {panel === 'complete' ? 'What was done? (required)' : panel === 'cancel' ? 'Reason for cancelling (required)' : 'What follow-up is needed? (required)'}
                         <textarea value={note} onChange={event => setNote(event.target.value)} rows={3}
-                            className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-300" />
+                            className={controlClass('textarea', { className: 'mt-1' })} />
                     </label>
                     {panel === 'complete' && !isDone && job.newSystem && (
                         <>
-                            <div className="text-xs font-semibold text-gray-600">
+                            <div className="text-xs font-semibold text-[#57534E]">
                                 <p className="mb-1">Gas used (required)</p>
-                                <p className="mb-2 text-xs font-normal text-gray-500">This is recorded as the system&apos;s first-time charge and reported to the National Ozone Unit.</p>
+                                <p className="mb-2 text-xs font-normal text-[#78716C]">This is recorded as the system&apos;s first-time charge and reported to the National Ozone Unit.</p>
                                 <RefrigerantAutocomplete value={gas} onSelect={setGas}
                                     placeholder={job.refrigerantType ? `Planned: ${job.refrigerantType}. Search to change` : 'Search gas, e.g. R290, R-32'} />
                             </div>
-                            <label className="block text-xs font-semibold text-gray-600">
+                            <label className="block text-sm font-medium text-[#1C1917]">
                                 First-time charge, kg (required)
                                 <input type="number" min="0" step="0.001" value={amount} onChange={event => setAmount(event.target.value)}
                                     placeholder={job.amount ? `Estimated ${job.amount} kg` : 'e.g. 4.5'}
-                                    className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-300" />
+                                    className={controlClass('input', { className: 'mt-1' })} />
                             </label>
                         </>
                     )}
                     {panel === 'complete' && !isDone && !job.newSystem && job.refrigerantType && (
-                        <label className="block text-xs font-semibold text-gray-600">
+                        <label className="block text-sm font-medium text-[#1C1917]">
                             Refrigerant used ({job.refrigerantType}), kg
                             <input type="number" min="0" step="0.001" value={amount} onChange={event => setAmount(event.target.value)}
-                                className="mt-1 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal outline-none focus:border-blue-300" />
+                                className={controlClass('input', { className: 'mt-1' })} />
                         </label>
                     )}
                     <button type="button" disabled={busy || !note.trim() || (panel === 'complete' && newSystemIncomplete)} onClick={() => submitStatus(panel === 'complete' ? 'completed' : panel === 'cancel' ? 'cancelled' : 'follow-up')}
@@ -224,7 +225,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                 </div>
             )}
 
-            {error && <p role="alert" className="text-xs font-medium text-rose-700">{error}</p>}
+            {error && <p role="alert" className="text-xs font-medium text-red-700">{error}</p>}
         </div>
     );
 }

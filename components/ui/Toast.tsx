@@ -31,10 +31,10 @@ const ICONS: Record<ToastType, typeof CheckCircle> = {
 };
 
 const STYLES: Record<ToastType, string> = {
-  success: 'bg-white border-l-4 border-[#5A7D5A] text-gray-800',
-  error:   'bg-white border-l-4 border-red-500 text-gray-800',
-  warning: 'bg-white border-l-4 border-[#FF6B35] text-gray-800',
-  info:    'bg-white border-l-4 border-[#2C2420] text-gray-800',
+  success: 'bg-white border-l-4 border-[#5A7D5A] text-[#1C1917]',
+  error:   'bg-white border-l-4 border-red-500 text-[#1C1917]',
+  warning: 'bg-white border-l-4 border-[#FF6B35] text-[#1C1917]',
+  info:    'bg-white border-l-4 border-[#2C2420] text-[#1C1917]',
 };
 
 const ICON_STYLES: Record<ToastType, string> = {
@@ -55,7 +55,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
   return (
     <div
       className={cn(
-        'flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg min-w-[280px] max-w-sm animate-in slide-in-from-right-5 fade-in duration-200',
+        'flex items-start gap-3 px-4 py-3 rounded-xl shadow-sm min-w-[280px] max-w-sm animate-in slide-in-from-right-5 fade-in duration-200',
         STYLES[toast.type]
       )}
       role="alert"
@@ -64,7 +64,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: string)
       <span className="flex-1 text-sm font-medium">{toast.message}</span>
       <button
         onClick={() => onDismiss(toast.id)}
-        className="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors"
+        className="flex-shrink-0 text-[#78716C] hover:text-[#57534E] transition-colors"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" />

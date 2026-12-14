@@ -1,4 +1,5 @@
 import type { StudentSurveyData } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const ACCENT = '#5A7D5A';
 const ACCENT_TINT = 'rgba(90,125,90,0.12)';
@@ -48,7 +49,7 @@ const CAREER_GOAL_OPTIONS: { value: NonNullable<StudentSurveyData['careerGoal']>
 function Field({ label, required = false, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
+      <label className="block text-sm font-medium text-[#1C1917] mb-1.5" style={{ color: '#1C1917' }}>
         {label}
         {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
       </label>
@@ -65,8 +66,7 @@ function Input({ value, onChange, required, placeholder }: { value: string; onCh
       onChange={(e) => onChange(e.target.value)}
       required={required}
       placeholder={placeholder}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('input')}
     />
   );
 }
@@ -77,8 +77,7 @@ function Select({ value, onChange, required, children }: { value: string; onChan
       value={value}
       onChange={(e) => onChange(e.target.value)}
       required={required}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('select')}
     >
       {children}
     </select>
@@ -88,10 +87,10 @@ function Select({ value, onChange, required, children }: { value: string; onChan
 function ScaleField({ label, value, onChange, required }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; required?: boolean }) {
   return (
     <div>
-      <label className="block text-sm font-medium mb-2" style={{ color: '#1C1917' }}>
+      <label className="block text-sm font-medium text-[#1C1917] mb-1.5" style={{ color: '#1C1917' }}>
         {label}
         {required ? <span className="ml-1" style={{ color: '#DC2626' }}>*</span> : null}
-        <span className="ml-1 text-xs font-normal text-gray-400">(1 = very low, 5 = very high)</span>
+        <span className="ml-1 text-xs font-normal text-[#78716C]">(1 = very low, 5 = very high)</span>
       </label>
       <div className="grid grid-cols-6 gap-1.5">
         {[1, 2, 3, 4, 5].map((n) => (
@@ -157,10 +156,10 @@ export function StudentSurveyFields({
   return (
     <fieldset className="space-y-5">
       <div>
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+        <legend className="text-xs font-semibold text-[#78716C]">
           Sector Survey {required ? '(required)' : '(optional)'}
         </legend>
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-xs text-[#78716C]">
           HEVACRAZ surveys the student pipeline to understand access to training resources and
           career direction. {required
             ? 'This is required for every student added to the network.'

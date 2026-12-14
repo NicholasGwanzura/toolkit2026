@@ -10,6 +10,7 @@ import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/Refriger
 import { SupplierSurveyFields } from '@/components/supplier/SupplierSurveyFields';
 import { ConsentCheckbox, FieldError, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
 import { confirmPasswordError, emailError, missingAnswersError, passwordError, required } from '@/lib/form-validation';
+import { controlClass } from '@/components/ui/field-styles';
 
 const ACCENT = '#B45309';
 const ACCENT_TINT = 'rgba(180,83,9,0.10)';
@@ -161,7 +162,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
       <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
         <RequiredNote />
         <fieldset className="space-y-5">
-          <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+          <legend className="text-xs font-semibold text-[#78716C] mb-3">
             Company Details
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -195,14 +196,14 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
               </Select>
             </FormField>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#78716C]">
             Your HEVACRAZ supplier registration number is issued automatically once your application is
             submitted — you don&apos;t need to supply one.
           </p>
         </fieldset>
 
         <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
-          <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+          <legend className="text-xs font-semibold text-[#78716C] mb-3">
             Contact
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -291,7 +292,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
 
         <fieldset className="space-y-3 pt-5 border-t" style={{ borderColor: BORDER }}>
           <div className="flex items-baseline justify-between gap-2">
-            <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+            <legend className="text-xs font-semibold text-[#78716C]">
               Refrigerants Supplied
             </legend>
             <span className="text-[11px] font-medium" style={{ color: ACCENT }}>
@@ -338,7 +339,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
         </div>
 
         <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
-          <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+          <legend className="text-xs font-semibold text-[#78716C] mb-3">
             Optional
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -374,7 +375,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
           <button
             type="submit"
             disabled={submitting}
-            className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
+            className="group inline-flex items-center justify-center gap-2 font-semibold py-3.5 px-8 text-white text-sm transition-all duration-200 hover:brightness-110 shadow-sm  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 rounded-lg"
             style={{ backgroundColor: ACCENT }}
           >
             {submitting ? (
@@ -389,7 +390,7 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
               </>
             )}
           </button>
-          <p className="inline-flex items-center gap-1.5 text-xs text-gray-500">
+          <p className="inline-flex items-center gap-1.5 text-xs text-[#78716C]">
             <ShieldCheck className="h-4 w-4" style={{ color: ACCENT }} />
             HEVACRAZ verifies all submissions before publication.
           </p>
@@ -414,8 +415,7 @@ function Input({
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('input')}
     />
   );
 }
@@ -434,8 +434,7 @@ function Select({
       {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('select')}
     >
       {children}
     </select>
@@ -457,8 +456,7 @@ function Textarea({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       rows={rows}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('textarea')}
     />
   );
 }

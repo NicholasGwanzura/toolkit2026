@@ -17,6 +17,7 @@ import {
     useCertificateRequests,
     useAdminDashboardSummary,
     useAdminActionQueue,
+    useAuditLogPage,
     useEnrollments,
     useCourseProgress,
     useMyStanding,
@@ -36,33 +37,25 @@ import {
 } from '@/lib/dashboard-stats';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import {
-    ClipboardCheck,
     Award,
     Gift,
-    TrendingUp,
     Users,
-    MapPin,
-    Clock,
-    Wrench,
     ShieldAlert,
-    Building2,
     AlertTriangle,
     Droplets,
-    FileText,
     BookOpen,
-    GraduationCap,
     Package,
     ShieldCheck,
-    Receipt,
     Factory,
-    Sparkles,
+    ChevronDown,
 } from 'lucide-react';
 import Link from 'next/link';
 import type { RefrigerantLog } from '@/types/index';
 import { rangeMsFor, type SimpleDateRange } from '@/lib/dateRange';
 import { Drilldown } from '@/components/ui/Drilldown';
 import { ActionTile, DashboardHeader, FOCUS_RING, Notice, Panel, StatTile } from '@/components/dashboard/DashboardCard';
-import { ActionQueuePanel, AvailableCoursesPanel, CocRequestsPanel, GradingQueuePanel, RefrigerantActivityPanel, TrainerCoursesPanel, TrainingSessionsPanel, UpcomingJobsPanel } from '@/components/dashboard/RolePanels';
+import { RecentActivityPanel, ReviewQueuePanel, SystemHealthPanel } from '@/components/dashboard/AdminPanels';
+import { AvailableCoursesPanel, CocRequestsPanel, GradingQueuePanel, RefrigerantActivityPanel, TrainerCoursesPanel, TrainingSessionsPanel, UpcomingJobsPanel } from '@/components/dashboard/RolePanels';
 import DashboardEventsCalendar from '@/components/dashboard/DashboardEventsCalendar';
 import { DigitalToolkitLauncher } from '@/components/dashboard/DigitalToolkitLauncher';
 import { isFieldWorkerRole } from '@/lib/field-worker';
@@ -91,43 +84,11 @@ const EMPTY_ADMIN_SUMMARY: AdminSummary = {
     reorders: { pendingReviews: 0, volumeKgInPeriod: 0 },
 };
 
-/** Icon for each card, by its label. Every icon uses the same olive tint; only queues that need action turn amber. */
-const STAT_ICON: Record<string, typeof Users> = {
-    'Jobs Completed': ClipboardCheck,
-    'Pending COCs': Clock,
-    'Refrigerant Recovered': Droplets,
-    'First-Time Charges': Sparkles,
-    'COCs on Record': Award,
-    'Pending Reorders': Package,
-    'Approved Volume': Droplets,
-    'Compliance Certificates': ShieldCheck,
-    'Sales Value': Receipt,
-    'Approved Courses': BookOpen,
-    'Needs Your Attention': AlertTriangle,
-    'Pending Grading': ClipboardCheck,
-    'Certificate Requests': Award,
-    'My Courses': BookOpen,
-    'Exams Passed': Award,
-    'Awaiting Grading': Clock,
-    'Available Courses': GraduationCap,
-    'Active Techs': Users,
-    'Total Technicians': Wrench,
-    'Pending Reorder Reviews': Package,
-    'Provinces': MapPin,
-    'Refrigerant Reordered': Droplets,
-};
-
 /** Cards that count work waiting on someone: shown in amber when the number is above zero. */
-const ATTENTION_CARDS = new Set(['Pending COCs', 'Pending Reorders', 'Needs Your Attention', 'Pending Grading', 'Certificate Requests', 'Awaiting Grading', 'Pending Reorder Reviews']);
+const ATTENTION_CARDS = new Set(['Pending CoCs', 'Pending Reorders', 'Needs Your Attention', 'Pending Grading', 'Certificate Requests', 'Awaiting Grading']);
 
 type QuickAction = { href: string; title: string; detail: string; icon: typeof Users };
 
-const ADMIN_ACTIONS: QuickAction[] = [
-    { href: '/nou-dashboard', title: 'NOU Dashboard', detail: 'Reorder reviews, NOU queue, course approvals', icon: Building2 },
-    { href: '/admin/coc-requests', title: 'COC Requests', detail: 'Review submitted conformity certificates', icon: FileText },
-    { href: '/suppliers', title: 'Supplier Management', detail: 'Applications and supplier records', icon: Users },
-    { href: '/admin/accidents', title: 'Safety Oversight', detail: 'Regional accident monitoring and reports', icon: ShieldAlert },
-];
 const VENDOR_ACTIONS: QuickAction[] = [
     { href: '/suppliers/reorder', title: 'Reorder Gas', detail: 'Submit a new refrigerant reorder', icon: Package },
     { href: '/supplier-compliance', title: 'Compliance', detail: 'Distribution and NOU reporting certificates', icon: ShieldCheck },
@@ -177,6 +138,7 @@ export default function DashboardPage() {
 
     const summaryQ = useAdminDashboardSummary(dateRange, regionFilter, isAdmin);
     const queueQ = useAdminActionQueue(isAdmin);
+    const activityQ = useAuditLogPage({}, isAdmin);
     const jobsQ = usePlannerJobs(isTechnician);
     const gasLogsQ = useGasLogs(logsFrom, undefined, 1000, isTechnician && nowMs > 0);
     const cocQ = useCocRequests(isTechnician);
@@ -215,8 +177,8 @@ export default function DashboardPage() {
         : [jobsQ, cocQ, gasLogsQ];
     const cardState = combineStates(cardSources);
     const failedSources = [
-        [summaryQ, 'registry summary'], [queueQ, 'the approvals queue'], [jobsQ, 'planner jobs'], [gasLogsQ, 'refrigerant logs'],
-        [cocQ, 'COC requests'], [reordersQ, 'reorders'], [complianceQ, 'compliance certificates'], [ledgerQ, 'the ledger'],
+        [summaryQ, 'registry summary'], [queueQ, 'the review queue'], [activityQ, 'recent activity'], [jobsQ, 'planner jobs'], [gasLogsQ, 'refrigerant logs'],
+        [cocQ, 'CoC requests'], [reordersQ, 'reorders'], [complianceQ, 'compliance certificates'], [ledgerQ, 'the ledger'],
         [coursesQ, 'courses'], [submissionsQ, 'exam submissions'], [sessionsQ, 'training sessions'],
         [applicationsQ, 'your supplier application'], [certRequestsQ, 'certificate requests'], [enrollmentsQ, 'enrolments'], [progressQ, 'course progress'],
     ].filter(([query]) => (query as { error?: unknown }).error).map(([, name]) => name as string);
@@ -310,14 +272,16 @@ export default function DashboardPage() {
         .slice(0, 5);
     const pendingSubmissions = examSubmissions.filter((s) => s.status === 'pending');
 
-    const quickActions = isAdmin ? ADMIN_ACTIONS
-        : isVendor ? VENDOR_ACTIONS
+    const quickActions = isVendor ? VENDOR_ACTIONS
         : isTrainerOrLecturer ? TRAINER_ACTIONS
         : STUDENT_ACTIONS;
 
+    // The queue panel appears only when something is pending (or while it is still loading).
+    const hasQueue = !queueQ.data || queueQ.data.items.length > 0;
+
     const showStanding = isTechnician && (session.role !== 'contractor' || standingQ.data?.technician || standingQ.data?.membership);
 
-    const quickActionsPanel = !isTechnician && (
+    const quickActionsPanel = !isTechnician && !isAdmin && (
         <Panel id="quick-actions" title="Quick Actions">
             <div className={`grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 ${quickActions.length >= 5 ? 'lg:grid-cols-3 xl:grid-cols-5' : 'lg:grid-cols-4'}`}>
                 {quickActions.map((action) => <ActionTile key={action.href} {...action} />)}
@@ -325,56 +289,68 @@ export default function DashboardPage() {
         </Panel>
     );
 
+    const periodToggle = (
+        <div role="group" aria-label="Reporting period" className="inline-flex items-center gap-0.5 rounded-full border border-[#E5E0DB] bg-white p-0.5">
+            {(['today', 'week', 'month'] as const).map((range) => (
+                <button
+                    key={range}
+                    type="button"
+                    aria-pressed={dateRange === range}
+                    onClick={() => setDateRange(range)}
+                    className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors ${FOCUS_RING} ${
+                        dateRange === range ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F5F5F4]'
+                    }`}
+                >
+                    {range === 'today' ? 'Today' : range === 'week' ? 'This Week' : 'This Month'}
+                </button>
+            ))}
+        </div>
+    );
+
+    const regionSelect = (
+        <div className="relative inline-flex">
+            <label htmlFor="region-filter" className="sr-only">Region</label>
+            <select
+                id="region-filter"
+                value={regionFilter}
+                onChange={(event) => setRegionFilter(event.target.value)}
+                className={`h-10 cursor-pointer appearance-none rounded-full border border-[#E5E0DB] bg-white pl-4 pr-9 text-sm font-medium text-[#1C1917] hover:bg-[#F5F5F4] ${FOCUS_RING}`}
+            >
+                <option value="all">All Regions</option>
+                {ZIMBABWE_PROVINCES.map((province) => (
+                    <option key={province.id} value={province.name}>{province.name}</option>
+                ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
+        </div>
+    );
+
     return (
         <div className="space-y-6">
-            <DashboardHeader
-                title={isAdmin ? 'Admin Dashboard' : 'My Dashboard'}
-                subtitle={`Welcome back, ${session.name}`}
-            >
-                {isTechnician && (
-                    <Link href="/field-toolkit?tab=register" className={`inline-flex min-h-11 items-center rounded-lg bg-[#B45309] px-5 text-sm font-semibold text-white hover:bg-[#92400E] ${FOCUS_RING}`}>
-                        Log Gas
-                    </Link>
-                )}
-                {isTechnician && (
-                    <Link href="/field-operations?tab=planner" className={`inline-flex min-h-11 items-center rounded-lg border border-[#E5E0DB] bg-white px-5 text-sm font-semibold text-[#1C1917] hover:border-[#1C1917] ${FOCUS_RING}`}>
-                        Open Jobs
-                    </Link>
-                )}
-                {!isStudent && !isTrainerOrLecturer && (
-                    <div role="group" aria-label="Reporting period" className="flex items-center divide-x divide-[#E5E0DB] overflow-hidden rounded-lg border border-[#E5E0DB] bg-white">
-                        {(['today', 'week', 'month'] as const).map((range) => (
-                            <button
-                                key={range}
-                                type="button"
-                                aria-pressed={dateRange === range}
-                                onClick={() => setDateRange(range)}
-                                className={`min-h-11 px-3 text-sm font-medium transition-colors ${FOCUS_RING} ${
-                                    dateRange === range ? 'bg-[#1C1917] text-white' : 'text-[#44403C] hover:bg-[#FAFAF9]'
-                                }`}
-                            >
-                                {range === 'today' ? 'Today' : range === 'week' ? 'This Week' : 'This Month'}
-                            </button>
-                        ))}
+            {isAdmin ? (
+                <div className="space-y-2">
+                    <h1 className="text-2xl font-semibold text-[#1C1917]">Admin Dashboard</h1>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <p className="font-mono text-sm text-[#57534E]">{nowMs > 0 ? new Date(nowMs).toLocaleDateString('en-ZW', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '\u00a0'}</p>
+                        {periodToggle}
+                        {regionSelect}
                     </div>
-                )}
-                {isAdmin && (
-                    <>
-                        <label htmlFor="region-filter" className="sr-only">Region</label>
-                        <select
-                            id="region-filter"
-                            value={regionFilter}
-                            onChange={(event) => setRegionFilter(event.target.value)}
-                            className={`min-h-11 rounded-lg border border-[#E5E0DB] bg-white px-3 text-sm font-medium text-[#1C1917] ${FOCUS_RING}`}
-                        >
-                            <option value="all">All Regions</option>
-                            {ZIMBABWE_PROVINCES.map((province) => (
-                                <option key={province.id} value={province.name}>{province.name}</option>
-                            ))}
-                        </select>
-                    </>
-                )}
-            </DashboardHeader>
+                </div>
+            ) : (
+                <DashboardHeader title="My Dashboard" subtitle={`Welcome back, ${session.name}`}>
+                    {isTechnician && (
+                        <Link href="/field-toolkit?tab=register" className={`inline-flex min-h-11 items-center rounded-lg bg-[#1C1917] px-5 text-sm font-semibold text-white hover:bg-[#292524] ${FOCUS_RING}`}>
+                            Log Gas
+                        </Link>
+                    )}
+                    {isTechnician && (
+                        <Link href="/field-operations?tab=planner" className={`inline-flex min-h-11 items-center rounded-lg border border-[#E5E0DB] bg-white px-5 text-sm font-semibold text-[#1C1917] hover:border-[#1C1917] ${FOCUS_RING}`}>
+                            Open Jobs
+                        </Link>
+                    )}
+                    {!isStudent && !isTrainerOrLecturer && periodToggle}
+                </DashboardHeader>
+            )}
 
             {/* Anything the user must act on comes before figures and shortcuts. */}
             {isTechnician && standingQ.data?.contractorOnboarding === 'invited' && <ContractorOnboardingBanner />}
@@ -388,10 +364,23 @@ export default function DashboardPage() {
                 </Notice>
             )}
 
-            {isAdmin && <ActionQueuePanel items={queueQ.data?.items} total={queueQ.data?.total} loading={queueQ.isLoading} failed={Boolean(queueQ.error)} />}
+            {isAdmin && (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                    <div className={hasQueue ? 'lg:col-span-2' : 'hidden'}>
+                        <ReviewQueuePanel items={queueQ.data?.items} total={queueQ.data?.total} loading={queueQ.isLoading} failed={Boolean(queueQ.error)} />
+                    </div>
+                    <div className={`space-y-4 ${hasQueue ? '' : 'lg:col-span-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0'}`}>
+                        <SystemHealthPanel problems={queueQ.data?.email?.problems} loading={queueQ.isLoading && !queueQ.error} />
+                        <RecentActivityPanel page={activityQ.data} loading={activityQ.isLoading} failed={Boolean(activityQ.error)} now={nowMs} />
+                    </div>
+                </div>
+            )}
 
             {/* Technicians and contractors: registration status first, then the tools they use on site. */}
             {showStanding && <StandingPanel standing={standingQ.data} now={statsNow} />}
+            {isTechnician && nowMs > 0 && !jobsQ.isLoading && !cocQ.isLoading && !gasLogsQ.isLoading && (
+                <GettingStartedChecklist items={checklist} storageKey={`coolpro_checklist_${session.id}`} />
+            )}
             {isTechnician && (
                 <section aria-labelledby="quick-tools-title" className="space-y-3">
                     <h2 id="quick-tools-title" className="text-base font-semibold text-[#1C1917]">Quick Tools</h2>
@@ -405,15 +394,22 @@ export default function DashboardPage() {
             {/* Trainers act on the grading queue first. */}
             {isTrainerOrLecturer && <GradingQueuePanel pending={pendingSubmissions} loading={submissionsQ.isLoading} />}
 
-            <section aria-label="Key figures" className="space-y-2">
-                <div className={`grid grid-cols-2 gap-3 sm:gap-4 ${isAdmin || isTechnician ? 'xl:grid-cols-5' : 'lg:grid-cols-4'}`}>
+            <section aria-labelledby="key-figures-title" className="space-y-2">
+                {isAdmin ? (
+                    <div>
+                        <h2 id="key-figures-title" className="text-base font-semibold text-[#1C1917]">Key Figures</h2>
+                        <p className="text-xs text-[#57534E]">The period applies to refrigerant requested only. The region applies to the technician figures only. Each tile says which it follows.</p>
+                    </div>
+                ) : (
+                    <h2 id="key-figures-title" className="sr-only">Key Figures</h2>
+                )}
+                <div className={`grid grid-cols-2 gap-3 ${isAdmin ? 'lg:grid-cols-4' : isTechnician ? 'xl:grid-cols-5' : 'lg:grid-cols-4'}`}>
                     {statCards.map((stat) => (
                         <StatTile
                             key={stat.label}
                             label={stat.label}
                             value={stat.value}
                             note={stat.note}
-                            icon={STAT_ICON[stat.label] ?? TrendingUp}
                             attention={ATTENTION_CARDS.has(stat.label) && Number(stat.value) > 0}
                         />
                     ))}
@@ -429,8 +425,6 @@ export default function DashboardPage() {
                     </dl>
                 </Drilldown>
             </section>
-
-            {isAdmin && quickActionsPanel}
 
             {isVendor && (
                 <>
@@ -462,9 +456,6 @@ export default function DashboardPage() {
 
             {isTechnician && (
                 <>
-                    {nowMs > 0 && !jobsQ.isLoading && !cocQ.isLoading && !gasLogsQ.isLoading && (
-                        <GettingStartedChecklist items={checklist} storageKey={`coolpro_checklist_${session.id}`} />
-                    )}
                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                         <UpcomingJobsPanel jobs={scheduledJobs} loading={jobsQ.isLoading} />
                         <CocRequestsPanel requests={recentCocRequests} awaiting={cocAwaiting} approved={cocApproved} loading={cocQ.isLoading} />

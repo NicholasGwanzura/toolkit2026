@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/marketing/Button';
+import { controlClass } from '@/components/ui/field-styles';
+import { Checkbox } from '@/components/ui/Field';
 import { Loader2 } from 'lucide-react';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { createRegistrationApplication } from '@/lib/api';
@@ -19,7 +21,9 @@ import {
 } from '@/lib/registration-options';
 
 const BORDER = '#E5E0DB';
-const INPUT_CLASS = 'w-full rounded-lg border bg-[#FAFAF9] px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#1C1917]/20';
+const INPUT_CLASS = controlClass('input');
+const SELECT_CLASS = controlClass('select');
+const TEXTAREA_CLASS = controlClass('textarea');
 
 const COPY: Record<RegistrationApplicationRole, { organisationLabel: string; organisationHint: string; summaryLabel: string; summaryHint: string }> = {
   trainer: {
@@ -150,30 +154,27 @@ export function RegistrationApplicationForm({
     }
   }
 
-  const label = 'block text-sm font-medium mb-2';
-  const labelStyle = { color: '#1C1917' };
-  const inputStyle = { borderColor: BORDER };
 
   return (
     <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="bg-white border p-6 sm:p-8 rounded-lg space-y-6" style={{ borderColor: BORDER }}>
       <RequiredNote />
       <fieldset className="space-y-5">
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Your Details</legend>
+        <legend className="mb-3 w-full border-b border-[#E7E5E4] pb-2 text-xs font-semibold text-[#57534E]">Your Details</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <FormField {...field('firstName')} label="First Name">
-            <input autoComplete="given-name" value={form.firstName} onChange={(e) => update('firstName', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input autoComplete="given-name" value={form.firstName} onChange={(e) => update('firstName', e.target.value)} className={INPUT_CLASS} />
           </FormField>
           <FormField {...field('lastName')} label="Last Name">
-            <input autoComplete="family-name" value={form.lastName} onChange={(e) => update('lastName', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input autoComplete="family-name" value={form.lastName} onChange={(e) => update('lastName', e.target.value)} className={INPUT_CLASS} />
           </FormField>
           <FormField {...field('email')} label="Email Address" hint="We will send a confirmation link here.">
-            <input type="email" autoComplete="email" value={form.email} onChange={(e) => update('email', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input type="email" autoComplete="email" value={form.email} onChange={(e) => update('email', e.target.value)} className={INPUT_CLASS} />
           </FormField>
           <FormField {...field('phone')} label="Phone Number">
-            <input type="tel" autoComplete="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={(e) => update('phone', e.target.value)} className={INPUT_CLASS} />
           </FormField>
           <FormField {...field('region')} label="Province">
-            <select value={form.region} onChange={(e) => update('region', e.target.value)} className={INPUT_CLASS} style={inputStyle}>
+            <select value={form.region} onChange={(e) => update('region', e.target.value)} className={SELECT_CLASS}>
               <option value="">Choose a province</option>
               {ZIMBABWE_PROVINCES.map((province) => (
                 <option key={province.name} value={province.name}>{province.name}</option>
@@ -181,48 +182,45 @@ export function RegistrationApplicationForm({
             </select>
           </FormField>
           <FormField {...field('organisation')} label={copy.organisationLabel} hint={copy.organisationHint}>
-            <input value={form.organisation} onChange={(e) => update('organisation', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input value={form.organisation} onChange={(e) => update('organisation', e.target.value)} className={INPUT_CLASS} />
           </FormField>
         </div>
       </fieldset>
 
       {role === 'contractor' && (
         <fieldset className="space-y-5">
-          <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Your Business</legend>
+          <legend className="mb-3 w-full border-b border-[#E7E5E4] pb-2 text-xs font-semibold text-[#57534E]">Your Business</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <FormField {...field('trade')} label="Main Trade">
-              <select value={contractor.tradeSpecialization} onChange={(e) => setContractor((c) => ({ ...c, tradeSpecialization: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
+              <select value={contractor.tradeSpecialization} onChange={(e) => setContractor((c) => ({ ...c, tradeSpecialization: e.target.value }))} className={SELECT_CLASS}>
                 <option value="">Choose a trade</option>
                 {CONTRACTOR_TRADES.map((trade) => <option key={trade} value={trade}>{trade}</option>)}
               </select>
             </FormField>
             <FormField {...field('years')} label="Years in Operation">
-              <select value={contractor.yearsInOperation} onChange={(e) => setContractor((c) => ({ ...c, yearsInOperation: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
+              <select value={contractor.yearsInOperation} onChange={(e) => setContractor((c) => ({ ...c, yearsInOperation: e.target.value }))} className={SELECT_CLASS}>
                 <option value="">Choose</option>
                 {YEARS_IN_OPERATION.map((years) => <option key={years} value={years}>{years}</option>)}
               </select>
             </FormField>
             <FormField {...field('team')} label="Team Size">
-              <select value={contractor.teamSize} onChange={(e) => setContractor((c) => ({ ...c, teamSize: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
+              <select value={contractor.teamSize} onChange={(e) => setContractor((c) => ({ ...c, teamSize: e.target.value }))} className={SELECT_CLASS}>
                 <option value="">Choose</option>
                 {TEAM_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
               </select>
             </FormField>
             <FormField {...field('safety')} label="Do you hold a safety certification?">
-              <select value={contractor.hasSafetyCertification} onChange={(e) => setContractor((c) => ({ ...c, hasSafetyCertification: e.target.value }))} className={INPUT_CLASS} style={inputStyle}>
+              <select value={contractor.hasSafetyCertification} onChange={(e) => setContractor((c) => ({ ...c, hasSafetyCertification: e.target.value }))} className={SELECT_CLASS}>
                 <option value="">Choose</option>
                 {SAFETY_CERTIFICATION_ANSWERS.map((answer) => <option key={answer} value={answer}>{answer}</option>)}
               </select>
             </FormField>
           </div>
           <div>
-            <p className={label} style={labelStyle}>Services you offer</p>
+            <p className="mb-2 text-sm font-medium text-[#1C1917]">Services you offer</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {CONTRACTOR_SERVICES.map((service) => (
-                <label key={service} className="flex items-center gap-2 text-sm text-gray-700">
-                  <input type="checkbox" checked={contractor.servicesOffered.includes(service)} onChange={() => toggleService(service)} className="h-4 w-4" />
-                  {service}
-                </label>
+                <Checkbox key={service} label={service} checked={contractor.servicesOffered.includes(service)} onChange={() => toggleService(service)} />
               ))}
             </div>
           </div>
@@ -234,19 +232,19 @@ export function RegistrationApplicationForm({
           rows={5}
           value={form.experienceSummary}
           onChange={(e) => update('experienceSummary', e.target.value)}
-          className={INPUT_CLASS}
-          style={inputStyle}
+          className={TEXTAREA_CLASS}
+         
         />
       </FormField>
 
       <fieldset className="space-y-5">
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">Choose a Password</legend>
+        <legend className="mb-3 w-full border-b border-[#E7E5E4] pb-2 text-xs font-semibold text-[#57534E]">Choose a Password</legend>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <FormField {...field('password')} label="Password" hint="At least 8 characters. You will use it to log in once approved.">
-            <input type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => update('password', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input type="password" minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => update('password', e.target.value)} className={INPUT_CLASS} />
           </FormField>
           <FormField {...field('confirmPassword')} label="Confirm Password">
-            <input type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(e) => update('confirmPassword', e.target.value)} className={INPUT_CLASS} style={inputStyle} />
+            <input type="password" autoComplete="new-password" value={form.confirmPassword} onChange={(e) => update('confirmPassword', e.target.value)} className={INPUT_CLASS} />
           </FormField>
         </div>
       </fieldset>

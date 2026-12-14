@@ -8,9 +8,10 @@ import { createEquipmentRecord, updateEquipmentRecord } from '@/lib/api';
 import { SAFETY_CLASSES } from '@/lib/equipment-record';
 import { findCommonRefrigerant, safetyClassFor } from '@/lib/common-refrigerants';
 import type { EquipmentRecord, Refrigerant } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
-const field = 'mt-1 min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-normal text-gray-900 outline-none focus:border-[#B45309] focus:ring-2 focus:ring-[#B45309]/20';
-const labelClass = 'block text-sm font-semibold text-gray-700';
+const field = controlClass('input', { className: 'mt-1' });
+const labelClass = 'block text-sm font-semibold text-[#44403C]';
 
 /** Adds equipment to the register, or edits it when given a record. */
 export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: EquipmentRecord; onClose: () => void; onSaved: (equipmentId: string) => void }) {
@@ -75,11 +76,11 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
             <RefrigerantAutocomplete value={refrigerant} onSelect={chooseRefrigerant} placeholder={record ? `Current: ${record.refrigerantType}. Search to change` : 'Search gas, e.g. R290, R-32'} />
           </div>
           <label className={labelClass}>Refrigerant safety class (required)
-            <select required value={safetyClass} onChange={set('ashraeSafetyClass')} disabled={Boolean(gasClass)} className={`${field} disabled:bg-gray-100`}>
+            <select required value={safetyClass} onChange={set('ashraeSafetyClass')} disabled={Boolean(gasClass)} className={`${field} disabled:bg-[#F5F5F4]`}>
               <option value="">Choose a class</option>
               {SAFETY_CLASSES.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-            {gasClass && <span className="mt-1 block text-xs font-normal text-gray-600">Set by the refrigerant.</span>}
+            {gasClass && <span className="mt-1 block text-xs font-normal text-[#57534E]">Set by the refrigerant.</span>}
           </label>
           <label className={labelClass}>Last service (required)<input required type="date" value={form.lastServiceDate} onChange={set('lastServiceDate')} className={field} /></label>
           <label className={labelClass}>Next service due (required)<input required type="date" value={form.nextServiceDue} onChange={set('nextServiceDue')} className={field} /></label>
@@ -87,9 +88,9 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
           <label className={labelClass}>Model<input value={form.model} onChange={set('model')} className={field} /></label>
           <label className={labelClass}>Serial number<input value={form.serialNumber} onChange={set('serialNumber')} className={field} /></label>
         </div>
-        {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
-        <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
-          <button type="button" onClick={onClose} disabled={busy} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">Cancel</button>
+        {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+        <div className="flex justify-end gap-2 border-t border-[#E5E0DB] pt-4">
+          <button type="button" onClick={onClose} disabled={busy} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">Cancel</button>
           <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{busy ? 'Saving…' : record ? 'Save Changes' : 'Add Equipment'}</button>
         </div>
       </form>

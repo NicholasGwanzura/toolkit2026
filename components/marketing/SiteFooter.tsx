@@ -98,7 +98,7 @@ const CONTACTS: {
   },
 ];
 
-const headingClass = 'mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-gray-400';
+const headingClass = 'mb-4 text-xs font-semibold text-gray-400';
 
 export function SiteFooter() {
   const year = new Date().getFullYear();

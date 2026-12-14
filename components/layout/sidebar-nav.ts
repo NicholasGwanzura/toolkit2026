@@ -62,6 +62,8 @@ export interface NavItem {
     exact?: boolean;
     /** Shows a live count pill next to the item, taken from the admin action queue. */
     badge?: BadgeKey;
+    /** The badge is a health signal, not work to do: shown in a quiet style and left out of group totals. */
+    muted?: boolean;
 }
 
 export interface NavSection {
@@ -74,12 +76,12 @@ export const NAV_SECTIONS: NavSection[] = [
     {
         // Always open: the same tools, in the same order, as the toolkit page.
         items: [
-            { name: 'Commercial Refrigeration Digital Technical Toolkit', href: '/dashboard', icon: LayoutDashboard, roles: ['technician', 'contractor'] },
+            { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['technician', 'contractor'] },
             { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['trainer', 'lecturer', 'vendor', 'student'] },
             { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['technician', 'contractor'] },
             { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['technician', 'contractor'] },
             { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
-            { name: 'Commercial Refrigeration Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['technician', 'contractor'] },
+            { name: 'Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['technician', 'contractor'] },
             { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['technician', 'contractor', 'student'] },
             { name: 'Training Sessions', href: '/learn', icon: BookOpen, roles: ['trainer', 'lecturer'] },
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student'] },
@@ -130,18 +132,17 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         ],
     },
     {
-        // Every queue that can have something waiting, in one place at the top.
+        // Every queue that has a person to act on it. Email delivery problems are not here: see Reporting & System.
         label: 'Reviews',
         items: [
             { name: 'Applications', href: '/admin/applications', icon: Inbox, roles: ['org_admin'], badge: 'applications' },
             { name: 'Reorder Approvals', href: '/suppliers/approvals', icon: Stamp, roles: ['org_admin'], badge: 'reorderReviews' },
             { name: 'Compliance Certificates', href: '/admin/supplier-compliance', icon: FileCheck, roles: ['org_admin'], badge: 'supplierCompliance' },
-            { name: 'COC Requests', href: '/admin/coc-requests', icon: FileText, roles: ['org_admin'], badge: 'cocRequests' },
+            { name: 'CoC Requests', href: '/admin/coc-requests', icon: FileText, roles: ['org_admin'], badge: 'cocRequests' },
             { name: 'Certificate Requests', href: '/certifications', icon: Award, roles: ['org_admin'], badge: 'certificateRequests' },
             { name: 'Course Approvals', href: '/learn/approvals', icon: ClipboardCheck, roles: ['org_admin'], badge: 'courseApprovals' },
             { name: 'Accidents', href: '/admin/accidents', icon: AlertTriangle, roles: ['org_admin'], badge: 'openAccidents' },
             { name: 'Reward Requests', href: '/rewards', icon: Gift, roles: ['org_admin'], badge: 'rewardRequests' },
-            { name: 'Email Log', href: '/admin/email-log', icon: Mail, roles: ['org_admin'], badge: 'emailProblems' },
         ],
     },
     {
@@ -180,6 +181,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
             { name: 'Refrigerant Analytics', href: '/admin/refrigerant-analytics', icon: LineChart, roles: ['org_admin'] },
             { name: 'Catalogue Sync', href: '/admin/refrigerants', icon: RefreshCcw, roles: ['org_admin'] },
             { name: 'Audit Trail', href: '/admin/audit-trail', icon: History, roles: ['org_admin'] },
+            { name: 'Email Log', href: '/admin/email-log', icon: Mail, roles: ['org_admin'], badge: 'emailProblems', muted: true },
         ],
     },
     {
@@ -189,7 +191,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
             { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['org_admin'] },
             { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['org_admin'] },
             { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['org_admin'] },
-            { name: 'Commercial Refrigeration Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['org_admin'] },
+            { name: 'Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['org_admin'] },
             { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['org_admin'] },
             { name: 'Manage Courses', href: '/learn/manage', icon: BookMarked, roles: ['org_admin'] },
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['org_admin'] },

@@ -300,6 +300,8 @@ export type ApplicationStatus = 'submitted' | 'under-review' | 'approved' | 'rej
 /** True while a self-registered applicant has not yet confirmed their email address. */
 export interface EmailConfirmationFlag {
   emailUnconfirmed?: boolean;
+  /** Delivery status of the latest confirmation email, only sent for unconfirmed applicants. */
+  lastEmail?: { status: string; sentAt: string };
 }
 
 export interface RegistrationApplication extends EmailConfirmationFlag {

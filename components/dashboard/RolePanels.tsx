@@ -1,45 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { Award, BookOpen, CalendarDays, CheckCircle2, ClipboardCheck, Droplets, GraduationCap } from 'lucide-react';
-import { JobTypeLabels, type PlannerJob, type RefrigerantLog } from '@/types/index';
+import { Award, BookOpen, CalendarDays, ClipboardCheck, Droplets, GraduationCap } from 'lucide-react';
+import { JobTypeLabels, type JobType, type PlannerJob, type RefrigerantLog } from '@/types/index';
 import { COC_STATUS_DISPLAY } from '@/lib/certificates';
-import type { AdminActionItem } from '@/lib/api';
+import { formatDay } from '@/lib/format-date';
 import { ArrowRight } from 'lucide-react';
-import { FOCUS_RING, Notice, Panel, PanelEmpty, PanelLoading, StatusPill, type PillTone } from './DashboardCard';
+import { FOCUS_RING, Panel, PanelEmpty, PanelLoading, StatusPill, type PillTone } from './DashboardCard';
 
 const date = (value: string) => new Date(value).toLocaleDateString('en-ZW');
 const ROW = 'px-5 py-3 sm:px-6';
-
-/** Everything waiting on an administrator, with a link to each. */
-export function ActionQueuePanel({ items, total, loading, failed }: { items?: AdminActionItem[]; total?: number; loading: boolean; failed: boolean }) {
-  if (failed) return null; // the page-level banner already says it could not load
-  if (loading || !items) return <PanelLoading label="Loading items that need your action" className="h-20" />;
-  if (items.length === 0) {
-    return <Notice tone="success" icon={CheckCircle2} role="status">You are all caught up. Nothing is waiting for your action.</Notice>;
-  }
-  return (
-    <section aria-labelledby="needs-action-title" className="rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] p-5">
-      <h2 id="needs-action-title" className="text-base font-semibold text-[#78350F]">
-        Needs Your Action <span className="ml-1 rounded-full bg-[#B45309] px-2 py-0.5 text-xs text-white">{total}</span>
-      </h2>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => (
-          <li key={item.key}>
-            <Link href={item.href} className={`flex min-h-14 items-center gap-3 rounded-lg border border-[#E5E0DB] bg-white px-3 py-2.5 transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}>
-              <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-[#B45309] px-2 text-sm font-bold text-white">{item.count}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium text-[#1C1917]">{item.label}</span>
-                {item.hint && <span className="block text-xs text-[#57534E]">{item.hint}</span>}
-              </span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#57534E]" aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 const JOB_TONE: Record<string, PillTone> = { scheduled: 'neutral', 'in-progress': 'warning', completed: 'ok', 'follow-up': 'danger' };
 
@@ -76,25 +46,34 @@ export function UpcomingJobsPanel({ jobs, loading }: { jobs: PlannerJob[]; loadi
   );
 }
 
+/** "COLD_ROOM" -> "Cold Room", for any type not in the job-type list. */
+const plainLabel = (value: string) => value.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+/** A long reference shortened to its last 8 characters; the full value stays in the title. */
+const shortRef = (value: string) => (value.length > 9 ? `…${value.slice(-8)}` : value);
+
 type CocRow = { id: string; clientName: string; equipmentType: string; status: keyof typeof COC_STATUS_DISPLAY; certificateNumber?: string | null; submittedAt: string };
 
 /** A request is not a certificate until an administrator approves it. */
 export function CocRequestsPanel({ requests, awaiting, approved, loading }: { requests: CocRow[]; awaiting: number; approved: number; loading: boolean }) {
   return (
-    <Panel id="coc-requests" title="COC Requests" subtitle={`${awaiting} awaiting review · ${approved} approved`} action={{ href: '/jobs/request-coc', label: 'Request COC' }}>
-      {loading ? <PanelLoading label="Loading COC requests" className="m-4 h-16" /> : requests.length === 0 ? (
-        <PanelEmpty icon={Award} action={{ href: '/field-toolkit?tab=installations', label: 'Record an Installation' }}>No COC requests yet.</PanelEmpty>
+    <Panel id="coc-requests" title="CoC Requests" subtitle={`${awaiting} awaiting review · ${approved} approved`} action={{ href: '/jobs/request-coc', label: 'Request CoC' }}>
+      {loading ? <PanelLoading label="Loading CoC requests" className="m-4 h-16" /> : requests.length === 0 ? (
+        <PanelEmpty icon={Award} action={{ href: '/field-toolkit?tab=installations', label: 'Record an Installation' }}>No CoC requests yet.</PanelEmpty>
       ) : (
         <ul className="divide-y divide-[#E5E0DB]">
           {requests.map((coc) => (
             <li key={coc.id} className={`${ROW} flex items-center gap-4`}>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-semibold text-[#1C1917]">{coc.clientName}</p>
-                <p className="truncate text-xs text-[#57534E]">{coc.equipmentType}{coc.status === 'approved' && coc.certificateNumber ? ` · ${coc.certificateNumber}` : ''}</p>
+                <p className="truncate text-xs text-[#57534E]">
+                  {JobTypeLabels[coc.equipmentType as JobType] ?? plainLabel(coc.equipmentType)}
+                  {' · '}
+                  <span className="font-mono" title={coc.certificateNumber ?? coc.id}>{shortRef(coc.certificateNumber ?? coc.id)}</span>
+                </p>
               </div>
               <div className="shrink-0 text-right">
                 <span className={`inline-flex rounded px-2 py-0.5 text-xs font-semibold ${COC_STATUS_DISPLAY[coc.status].style}`}>{COC_STATUS_DISPLAY[coc.status].label}</span>
-                <p className="mt-1 text-xs text-[#57534E]">Sent {date(coc.submittedAt)}</p>
+                <p className="mt-1 text-xs text-[#57534E]">Sent <span className="font-mono">{formatDay(coc.submittedAt)}</span></p>
               </div>
             </li>
           ))}

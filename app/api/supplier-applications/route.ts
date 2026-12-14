@@ -1,7 +1,7 @@
 import { toSupplierRegistration } from '@/lib/server/request-serializers';
 import { parseApplicationListQuery } from '@/lib/application-list-query';
 import { pagedBody } from '@/lib/paging';
-import { applicationListWhere } from '@/lib/server/application-list';
+import { applicationListWhere, lastConfirmationEmails } from '@/lib/server/application-list';
 import { MAX_LIST_ROWS, capRows } from '@/lib/server/list-limits';
 import { ACCOUNT_EXISTS_MESSAGE, accountExistsFor } from '@/lib/server/applicant-lookup';
 import { NextResponse } from 'next/server';
@@ -52,10 +52,11 @@ export async function GET(req: Request) {
     const query = parseApplicationListQuery(new URL(req.url).searchParams);
     const where = applicationListWhere(query, supplierApplications.status, [
       supplierApplications.companyName, supplierApplications.contactName, supplierApplications.email,
-    ]);
+    ], { entityType: 'supplier_application', idColumn: supplierApplications.id });
     const toBody = async (rows: Array<typeof supplierApplications.$inferSelect>) => {
       const unconfirmed = await pendingVerificationIds('supplier_application', rows.map((row) => row.id));
-      return rows.map((row) => ({ ...toSupplierRegistration(row), emailUnconfirmed: unconfirmed.has(row.id) }));
+    const lastEmail = await lastConfirmationEmails('supplier_application', [...unconfirmed]);
+      return rows.map((row) => ({ ...toSupplierRegistration(row), emailUnconfirmed: unconfirmed.has(row.id), lastEmail: lastEmail.get(row.id) }));
     };
 
     if (query.paging) {

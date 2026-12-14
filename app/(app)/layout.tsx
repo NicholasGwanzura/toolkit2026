@@ -51,7 +51,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Main content */}
             <div className="lg:ml-64 flex flex-col min-h-screen">
                 <Topbar onMenuClick={() => setSidebarOpen(true)} />
-                <main className="flex-1 p-6 lg:p-8">
+                <main className="flex-1 p-4 pb-24 sm:p-6 sm:pb-24 sm:pr-20 lg:p-8 lg:pb-24 lg:pr-20">
                     <div className="max-w-7xl mx-auto">
                         {children}
                     </div>

@@ -27,13 +27,14 @@ import { CocPdfButton } from '@/components/CocPdfButton';
 import { Modal } from '@/components/ui/Modal';
 import { JobTypeLabels, type CocRequest, type Installation, type InstallationChecklistSnapshot, type JobType } from '@/types/index';
 import { JOB_TYPE_OPTIONS } from './checklists';
+import { controlClass } from '@/components/ui/field-styles';
 
 const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 8 * 1024 * 1024;
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-const inputClass = 'min-h-11 w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20';
+const inputClass = controlClass('input');
 
 type StatusFilter = 'all' | Installation['status'] | 'coc_pending' | 'coc_ready';
 type SortOrder = 'newest' | 'oldest' | 'client';
@@ -43,7 +44,7 @@ const EMPTY_FORM = { clientName: '', location: '', jobDetails: '', floorSpace: '
 function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={htmlFor} className="text-xs font-semibold uppercase tracking-wide text-[#78716C]">{label}</label>
+      <label htmlFor={htmlFor} className="text-xs font-semibold text-[#78716C]">{label}</label>
       {children}
     </div>
   );
@@ -119,7 +120,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
 
   const offline = useInstallationQueue(user?.id);
 
-  // A completed job or the COC page links here to record the installation with its details filled in.
+  // A completed job or the CoC page links here to record the installation with its details filled in.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get('new') !== 'installation') return;
@@ -165,17 +166,17 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
     setNotice({
       kind: 'ok',
       text: navigator.onLine
-        ? 'Installation saved. Request a COC from its card once it has synced and the checklist is complete.'
+        ? 'Installation saved. Request a CoC from its card once it has synced and the checklist is complete.'
         : 'Installation saved on this device. It will sync when you are back online.',
     });
   };
 
   const requestCoc = async (installation: Installation) => {
     setNotice(null);
-    if (!navigator.onLine) return setNotice({ kind: 'error', text: 'A COC request goes straight to an administrator, so it needs a connection. Try again when you are online.' });
+    if (!navigator.onLine) return setNotice({ kind: 'error', text: 'A CoC request goes straight to an administrator, so it needs a connection. Try again when you are online.' });
     const snapshot = installation.checklistSnapshot;
     if (!snapshot || snapshot.completedItems !== snapshot.totalItems || snapshot.items.some(item => !item.checked)) {
-      return setNotice({ kind: 'error', text: 'Complete every checklist item and save the checklist before requesting a COC.' });
+      return setNotice({ kind: 'error', text: 'Complete every checklist item and save the checklist before requesting a CoC.' });
     }
     try {
       await createCocRequest({
@@ -188,9 +189,9 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
         complianceCheck: true,
       });
       await mutate();
-      setNotice({ kind: 'ok', text: 'COC request sent for admin review, with the checklist and photos attached.' });
+      setNotice({ kind: 'ok', text: 'CoC request sent for admin review, with the checklist and photos attached.' });
     } catch (err) {
-      setNotice({ kind: 'error', text: err instanceof Error ? err.message : 'Failed to request the COC.' });
+      setNotice({ kind: 'error', text: err instanceof Error ? err.message : 'Failed to request the CoC.' });
     }
   };
 
@@ -247,15 +248,15 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Metric label="Total" value={summary.total} icon={PackageCheck} hint="All installation records" />
         <Metric label="Pending Review" value={summary.pending} icon={Clock} hint="Waiting for administrator" tone="amber" />
-        <Metric label="COC Pending" value={summary.cocPending} icon={FileCheck} hint="With the review team" tone="blue" />
-        <Metric label="COC Ready" value={summary.cocReady} icon={CheckCircle2} hint="Certificates issued" tone="emerald" />
+        <Metric label="CoC Pending" value={summary.cocPending} icon={FileCheck} hint="With the review team" tone="blue" />
+        <Metric label="CoC Ready" value={summary.cocReady} icon={CheckCircle2} hint="Certificates issued" tone="emerald" />
       </div>
       )}
 
       {!formOpen && notice && (
         <p
           role={notice.kind === 'error' ? 'alert' : 'status'}
-          className={`rounded-xl border px-4 py-3 text-sm font-medium ${notice.kind === 'error' ? 'border-rose-200 bg-rose-50 text-rose-700' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`}
+          className={`rounded-xl border px-4 py-3 text-sm font-medium ${notice.kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'}`}
         >
           {notice.text}
         </p>
@@ -276,8 +277,8 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
               <option value="pending">Pending review</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
-              <option value="coc_pending">COC pending</option>
-              <option value="coc_ready">COC ready</option>
+              <option value="coc_pending">CoC pending</option>
+              <option value="coc_ready">CoC ready</option>
             </select>
           </label>
           <label className="block">
@@ -304,7 +305,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
             <div className="px-6 py-12 text-center">
               <ClipboardCheck className="mx-auto h-9 w-9 text-[#D6D3D1]" aria-hidden="true" />
               <p className="mt-3 text-sm font-semibold text-[#57534E]">{installations.length === 0 ? 'No installations recorded yet.' : 'No installations match this view.'}</p>
-              <p className="mt-1 text-sm text-[#78716C]">{installations.length === 0 ? 'Record your first one to start the COC trail.' : 'Change the search, filter or sort order.'}</p>
+              <p className="mt-1 text-sm text-[#78716C]">{installations.length === 0 ? 'Record your first one to start the CoC trail.' : 'Change the search, filter or sort order.'}</p>
             </div>
           )}
         </div>
@@ -314,11 +315,11 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
         open={formOpen}
         onClose={() => setFormOpen(false)}
         title="Record an Installation"
-        description={user ? `Saving as ${user.name}. Attach the checklist and evidence photos before requesting a COC.` : 'Attach the checklist and evidence photos before requesting a COC.'}
+        description={user ? `Saving as ${user.name}. Attach the checklist and evidence photos before requesting a CoC.` : 'Attach the checklist and evidence photos before requesting a CoC.'}
         icon={<ClipboardCheck className="h-5 w-5" />}
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#57534E]">A COC needs a complete checklist. You can attach one to the card later.</p>
+            <p className="text-xs text-[#57534E]">A CoC needs a complete checklist. You can attach one to the card later.</p>
             <div className="flex gap-2 sm:justify-end">
               <button type="button" onClick={() => setFormOpen(false)} className="min-h-11 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#FAFAF9]">
                 Cancel
@@ -332,12 +333,12 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
         }
       >
         <form id="new-installation" onSubmit={save} noValidate className="space-y-4" aria-label="New installation">
-          <div className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm ${checklist ? (checklistComplete ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800') : 'border-[#E7E5E4] bg-[#FAFAF9] text-[#57534E]'}`}>
+          <div className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm ${checklist ? (checklistComplete ? 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]' : 'border-amber-200 bg-amber-50 text-amber-800') : 'border-[#E7E5E4] bg-[#FAFAF9] text-[#57534E]'}`}>
             <span className="inline-flex items-center gap-2">
               {checklist ? <CheckSquare className="h-4 w-4" aria-hidden="true" /> : <AlertTriangle className="h-4 w-4" aria-hidden="true" />}
               {checklist
-                ? `Checklist attached${checklist.reference ? ` (filled in for ${checklist.reference})` : ''}: ${checklist.completedItems} of ${checklist.totalItems} items${checklistComplete ? '' : '. A COC needs every item answered.'}`
-                : 'No checklist attached yet. Complete one first if you will need a COC.'}
+                ? `Checklist attached${checklist.reference ? ` (filled in for ${checklist.reference})` : ''}: ${checklist.completedItems} of ${checklist.totalItems} items${checklistComplete ? '' : '. A CoC needs every item answered.'}`
+                : 'No checklist attached yet. Complete one first if you will need a CoC.'}
             </span>
             <button type="button" onClick={onGoToChecklist} className="font-semibold text-[#b45309] underline underline-offset-2">{checklist ? 'Review Checklist' : 'Open Checklist'}</button>
           </div>
@@ -345,11 +346,11 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
           <div className="grid gap-4 md:grid-cols-2">
             <Field label="Client Name" htmlFor="inst-client">
               <input id="inst-client" required aria-invalid={Boolean(errors.clientName)} value={form.clientName} onChange={e => { setForm({ ...form, clientName: e.target.value }); setErrors(prev => ({ ...prev, clientName: '' })); }} className={inputClass} placeholder="Shoprite Bulawayo" />
-              {errors.clientName && <p role="alert" className="text-xs text-rose-700">{errors.clientName}</p>}
+              {errors.clientName && <p role="alert" className="text-xs text-red-700">{errors.clientName}</p>}
             </Field>
             <Field label="Site Location" htmlFor="inst-location">
               <input id="inst-location" required aria-invalid={Boolean(errors.location)} value={form.location} onChange={e => { setForm({ ...form, location: e.target.value }); setErrors(prev => ({ ...prev, location: '' })); }} className={inputClass} placeholder="Town or site address" />
-              {errors.location && <p role="alert" className="text-xs text-rose-700">{errors.location}</p>}
+              {errors.location && <p role="alert" className="text-xs text-red-700">{errors.location}</p>}
             </Field>
             <Field label="Job Type" htmlFor="inst-type">
               <select id="inst-type" value={form.jobType} onChange={e => setForm({ ...form, jobType: e.target.value as JobType })} className={inputClass}>
@@ -365,9 +366,9 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
           </div>
 
           <Field label="Job Details" htmlFor="inst-details">
-            <textarea id="inst-details" required aria-invalid={Boolean(errors.jobDetails)} rows={4} value={form.jobDetails} onChange={e => { setForm({ ...form, jobDetails: e.target.value }); setErrors(prev => ({ ...prev, jobDetails: '' })); }} className="w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20" placeholder="Equipment, commissioning notes, pressure and vacuum checks, handover status." />
+            <textarea id="inst-details" required aria-invalid={Boolean(errors.jobDetails)} rows={4} value={form.jobDetails} onChange={e => { setForm({ ...form, jobDetails: e.target.value }); setErrors(prev => ({ ...prev, jobDetails: '' })); }} className={controlClass('textarea')} placeholder="Equipment, commissioning notes, pressure and vacuum checks, handover status." />
           </Field>
-          {errors.jobDetails && <p role="alert" className="text-xs text-rose-700">{errors.jobDetails}</p>}
+          {errors.jobDetails && <p role="alert" className="text-xs text-red-700">{errors.jobDetails}</p>}
 
           <div>
             <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addPhotos} className="hidden" aria-label="Add evidence photos" />
@@ -381,7 +382,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
                   <li key={index} className="relative overflow-hidden rounded-lg border border-[#E7E5E4] bg-[#F5F5F4]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={image} alt={`Evidence photo ${index + 1}`} className="h-20 w-full object-cover" />
-                    <button type="button" onClick={() => setFormPhotos(prev => prev.filter((_, i) => i !== index))} aria-label={`Remove photo ${index + 1}`} className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#1C1917]/80 text-white shadow-sm hover:bg-rose-600">
+                    <button type="button" onClick={() => setFormPhotos(prev => prev.filter((_, i) => i !== index))} aria-label={`Remove photo ${index + 1}`} className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-[#1C1917]/80 text-white shadow-sm hover:bg-red-600">
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </li>
@@ -391,7 +392,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
           </div>
 
           {notice && (
-            <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`text-sm font-medium ${notice.kind === 'error' ? 'text-rose-700' : 'text-emerald-700'}`}>{notice.text}</p>
+            <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`text-sm font-medium ${notice.kind === 'error' ? 'text-red-700' : 'text-[#2F4A2F]'}`}>{notice.text}</p>
           )}
         </form>
       </Modal>
@@ -403,13 +404,13 @@ function Metric({ label, value, icon: Icon, hint, tone = 'stone' }: { label: str
   const tones = {
     stone: 'bg-[#F5F5F4] text-[#57534E]',
     amber: 'bg-amber-100 text-amber-700',
-    blue: 'bg-blue-100 text-blue-700',
-    emerald: 'bg-emerald-100 text-emerald-700',
+    blue: 'bg-[#F5F5F4] text-[#44403C]',
+    emerald: 'bg-[#EEF3EE] text-[#2F4A2F]',
   };
   return (
     <div className="rounded-xl border border-[#E7E5E4] bg-white p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-[#57534E]">{label}</p>
+        <p className="text-xs font-semibold text-[#57534E]">{label}</p>
         <span className={`rounded-lg p-2 ${tones[tone]}`}><Icon className="h-4 w-4" aria-hidden="true" /></span>
       </div>
       <p className="mt-2 text-xl font-bold text-[#1C1917]">{value}</p>
@@ -442,12 +443,12 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
     }
   };
 
-  const statusClass = installation.status === 'approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : installation.status === 'rejected' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700';
+  const statusClass = installation.status === 'approved' ? 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]' : installation.status === 'rejected' ? 'border-red-200 bg-red-50 text-red-700' : 'border-amber-200 bg-amber-50 text-amber-700';
   const coc = installation.cocApproved
-    ? { label: 'COC Ready', className: 'border-emerald-200 bg-emerald-50 text-emerald-700', icon: CheckCircle2 }
+    ? { label: 'CoC Ready', className: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]', icon: CheckCircle2 }
     : installation.cocRequested
-      ? { label: 'COC Pending', className: 'border-blue-200 bg-blue-50 text-blue-700', icon: Clock }
-      : { label: 'COC Not Requested', className: 'border-[#E7E5E4] bg-[#FAFAF9] text-[#57534E]', icon: FileCheck };
+      ? { label: 'CoC Pending', className: 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]', icon: Clock }
+      : { label: 'CoC Not Requested', className: 'border-[#E7E5E4] bg-[#FAFAF9] text-[#57534E]', icon: FileCheck };
   const CocIcon = coc.icon;
   const snapshot = installation.checklistSnapshot;
   const checklistComplete = snapshot ? snapshot.completedItems === snapshot.totalItems : false;
@@ -472,7 +473,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
                 <Camera className="h-3.5 w-3.5" aria-hidden="true" />{photoCount} photo{photoCount === 1 ? '' : 's'}
               </button>
             )}
-            {snapshot && <span className={`inline-flex items-center gap-1.5 ${checklistComplete ? 'text-emerald-700' : 'text-amber-700'}`}><CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />Checklist {snapshot.completedItems}/{snapshot.totalItems}</span>}
+            {snapshot && <span className={`inline-flex items-center gap-1.5 ${checklistComplete ? 'text-[#2F4A2F]' : 'text-amber-700'}`}><CheckSquare className="h-3.5 w-3.5" aria-hidden="true" />Checklist {snapshot.completedItems}/{snapshot.totalItems}</span>}
           </div>
         </div>
 
@@ -495,14 +496,14 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <FileCheck className="h-4 w-4" aria-hidden="true" />
-              {checklistComplete ? 'Request COC' : 'Checklist Incomplete'}
+              {checklistComplete ? 'Request CoC' : 'Checklist Incomplete'}
             </button>
           )}
           {installation.cocRequested && !installation.cocApproved && (
-            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700"><Clock className="h-4 w-4" aria-hidden="true" />Awaiting administrator</span>
+            <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E5E0DB] bg-[#F5F5F4] px-4 py-2 text-sm font-semibold text-[#44403C]"><Clock className="h-4 w-4" aria-hidden="true" />Awaiting administrator</span>
           )}
           {cocRequest?.status === 'approved' && (
-            <div className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-2"><CocPdfButton request={cocRequest} /></div>
+            <div className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#5A7D5A]/30 bg-[#EEF3EE] px-2"><CocPdfButton request={cocRequest} /></div>
           )}
         </div>
       </div>
@@ -542,7 +543,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
           <p className="flex items-center gap-2 text-sm text-[#78716C]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />Loading photos…</p>
         )}
         {photosState === 'error' && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
+          <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             <p className="font-semibold">Could not load the photos.</p>
             <p className="mt-1">Check your connection and try again.</p>
           </div>
@@ -585,7 +586,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
           <dl className="grid gap-2 rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-4 text-sm">
             <div className="flex items-center justify-between gap-3">
               <dt className="text-[#78716C]">Checklist</dt>
-              <dd className="font-semibold text-emerald-700">{snapshot?.completedItems ?? 0} of {snapshot?.totalItems ?? 0} items ticked</dd>
+              <dd className="font-semibold text-[#2F4A2F]">{snapshot?.completedItems ?? 0} of {snapshot?.totalItems ?? 0} items ticked</dd>
             </div>
             <div className="flex items-center justify-between gap-3">
               <dt className="text-[#78716C]">Evidence photos</dt>

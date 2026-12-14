@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { UserSession, useAuth } from '@/lib/auth';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { X, UserCircle, Mail, MapPin, ShieldCheck, KeyRound, Save, LogOut, Pencil } from 'lucide-react';
+import { controlClass } from '@/components/ui/field-styles';
 
 interface UserProfileModalProps {
   user: UserSession | null;
@@ -93,55 +94,55 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-lg bg-white border border-[#E7E5E4] shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <div className="w-full max-w-md rounded-lg bg-white border border-[#E7E5E4] shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between bg-[#1C1917] px-6 py-4">
           <h2 className="text-lg font-semibold text-white">Profile Details</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white transition-colors">
+          <button onClick={onClose} className="text-[#A8A29E] hover:text-white transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="p-6">
-          <div className="flex items-center gap-4 mb-6 pb-6 border-b border-gray-100">
-            <div className="w-16 h-16 flex items-center justify-center bg-gray-100 rounded-full border-2 border-gray-200">
-              <UserCircle className="w-10 h-10 text-gray-400" />
+          <div className="flex items-center gap-4 mb-6 pb-6 border-b border-[#E5E0DB]">
+            <div className="w-16 h-16 flex items-center justify-center bg-[#F5F5F4] rounded-full border-2 border-[#E5E0DB]">
+              <UserCircle className="w-10 h-10 text-[#A8A29E]" />
             </div>
             <div>
-              <p className="text-xl font-bold text-gray-900">{user.name}</p>
-              <p className="text-sm font-medium text-gray-500 capitalize">{user.role.replace('_', ' ')}</p>
+              <p className="text-xl font-bold text-[#1C1917]">{user.name}</p>
+              <p className="text-sm font-medium text-[#78716C] capitalize">{user.role.replace('_', ' ')}</p>
             </div>
           </div>
 
           {editing ? (
-            <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-gray-200 bg-gray-50 p-4">
-              <h3 className="text-sm font-bold text-gray-900">Edit Your Profile</h3>
-              <label className="block text-xs font-semibold uppercase text-gray-500">
+            <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+              <h3 className="text-sm font-bold text-[#1C1917]">Edit Your Profile</h3>
+              <label className="block text-sm font-medium text-[#1C1917]">
                 Full name
-                <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal normal-case text-gray-900 outline-none focus:border-[#B45309]" />
+                <input value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" className={controlClass('input', { className: 'mt-1' })} />
               </label>
-              <label className="block text-xs font-semibold uppercase text-gray-500">
+              <label className="block text-sm font-medium text-[#1C1917]">
                 Region / Province
-                <select value={region} onChange={(e) => setRegion(e.target.value)} required className="mt-1 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-normal normal-case text-gray-900 outline-none focus:border-[#B45309]">
+                <select value={region} onChange={(e) => setRegion(e.target.value)} required className={controlClass('select', { className: 'mt-1' })}>
                   <option value="">Choose your province</option>
                   {ZIMBABWE_PROVINCES.map((province) => <option key={province.id} value={province.name}>{province.name}</option>)}
                 </select>
               </label>
-              <p className="text-xs text-gray-500">To change your email address or role, contact HEVACRAZ.</p>
+              <p className="text-xs text-[#78716C]">To change your email address or role, contact HEVACRAZ.</p>
               {profileMessage?.kind === 'error' && <p role="alert" className="text-xs font-semibold text-red-600">{profileMessage.text}</p>}
               <div className="flex justify-end gap-2">
-                <button type="button" onClick={() => { setEditing(false); setName(user?.name ?? ''); setRegion(user?.region ?? ''); setProfileMessage(null); }} className="min-h-11 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800">Cancel</button>
+                <button type="button" onClick={() => { setEditing(false); setName(user?.name ?? ''); setRegion(user?.region ?? ''); setProfileMessage(null); }} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917]">Cancel</button>
                 <button type="submit" disabled={profileBusy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{profileBusy ? 'Saving…' : 'Save Profile'}</button>
               </div>
             </form>
           ) : (
           <div className="space-y-4 mb-8">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 flex items-center justify-center bg-blue-50 rounded text-blue-600">
+              <div className="w-8 h-8 flex items-center justify-center bg-[#F5F5F4] rounded text-[#5A7D5A]">
                 <Mail className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase">Email Address</p>
-                <p className="text-sm font-medium text-gray-900">{user.email}</p>
+                <p className="text-xs font-semibold text-[#78716C]">Email Address</p>
+                <p className="text-sm font-medium text-[#1C1917]">{user.email}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -149,33 +150,33 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
                 <MapPin className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase">Region / Province</p>
-                <p className="text-sm font-medium text-gray-900">{user.region || 'Not specified'}</p>
+                <p className="text-xs font-semibold text-[#78716C]">Region / Province</p>
+                <p className="text-sm font-medium text-[#1C1917]">{user.region || 'Not specified'}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 flex items-center justify-center bg-emerald-50 rounded text-emerald-600">
+              <div className="w-8 h-8 flex items-center justify-center bg-[#EEF3EE] rounded text-[#5A7D5A]">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-gray-500 uppercase">Account Status</p>
-                <p className="text-sm font-medium text-emerald-700">Active & Verified</p>
+                <p className="text-xs font-semibold text-[#78716C]">Account Status</p>
+                <p className="text-sm font-medium text-[#2F4A2F]">Active & Verified</p>
               </div>
             </div>
-            {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-green-600">{profileMessage.text}</p>}
-            <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+            {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-[#5A7D5A]">{profileMessage.text}</p>}
+            <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
               <Pencil className="h-4 w-4" aria-hidden="true" /> Edit Profile
             </button>
           </div>
           )}
 
-          <form onSubmit={handlePasswordReset} className="space-y-4 p-4 bg-gray-50 border border-gray-200 rounded-md">
-            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-gray-500" />
+          <form onSubmit={handlePasswordReset} className="space-y-4 p-4 bg-[#FAFAF9] border border-[#E5E0DB] rounded-md">
+            <h3 className="text-sm font-bold text-[#1C1917] flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-[#78716C]" />
               Reset Password
             </h3>
             {message && (
-              <p className={`text-xs font-semibold ${messageType === 'success' ? 'text-green-600' : 'text-red-600'}`}>
+              <p className={`text-xs font-semibold ${messageType === 'success' ? 'text-[#5A7D5A]' : 'text-red-600'}`}>
                 {message}
               </p>
             )}
@@ -184,7 +185,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
               placeholder="Current Password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className={controlClass('input')}
               required
             />
             <input
@@ -192,7 +193,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
               placeholder="New Password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className={controlClass('input')}
               required
             />
             <input
@@ -200,20 +201,20 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
               placeholder="Confirm New Password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full border border-gray-300 px-3 py-2 text-sm outline-none focus:border-blue-500"
+              className={controlClass('input')}
               required
             />
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 bg-gray-900 text-white px-4 py-2 text-sm font-semibold hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex w-full items-center justify-center gap-2 bg-[#1C1917] text-white px-4 py-2 text-sm font-semibold hover:bg-[#44403C] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
               {isSubmitting ? 'Updating…' : 'Update Password'}
             </button>
           </form>
 
-          <div className="mt-8 flex items-center justify-end border-t border-gray-100 pt-6">
+          <div className="mt-8 flex items-center justify-end border-t border-[#E5E0DB] pt-6">
             <button
               onClick={onLogout}
               className="px-6 py-2 bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-sm transition-colors border border-red-200"

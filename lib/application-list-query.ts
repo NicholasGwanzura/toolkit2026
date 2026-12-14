@@ -2,7 +2,7 @@ import { parsePaging, type Paging } from '@/lib/paging';
 
 // Filters for the admin application lists (technician, student, supplier, registration).
 
-export const APPLICATION_STATUS_FILTERS = ['open', 'submitted', 'under-review', 'approved', 'rejected', 'all'] as const;
+export const APPLICATION_STATUS_FILTERS = ['open', 'awaiting-email', 'submitted', 'under-review', 'approved', 'rejected', 'all'] as const;
 export type ApplicationStatusFilter = (typeof APPLICATION_STATUS_FILTERS)[number];
 
 export interface ApplicationListQuery {
@@ -10,16 +10,31 @@ export interface ApplicationListQuery {
   paging: Paging | null;
   /** Statuses to include, or undefined for all of them. "open" means submitted and under review. */
   statuses?: Array<'submitted' | 'under-review' | 'approved' | 'rejected'>;
+  /**
+   * Narrows open applications by email confirmation. "open" (Needs Action) is confirmed only and
+   * "awaiting-email" is unconfirmed only, so the two never overlap and always match the counts.
+   */
+  emailState?: 'confirmed' | 'unconfirmed';
   search?: string;
+}
+
+/** The single rule for which list an application belongs in. The counts and the lists both use it. */
+export function matchesStatusFilter(filter: ApplicationStatusFilter, status: string, emailUnconfirmed: boolean): boolean {
+  const isOpen = status === 'submitted' || status === 'under-review';
+  if (filter === 'open') return isOpen && !emailUnconfirmed;
+  if (filter === 'awaiting-email') return isOpen && emailUnconfirmed;
+  if (filter === 'all') return true;
+  return status === filter;
 }
 
 export function parseApplicationListQuery(params: URLSearchParams): ApplicationListQuery {
   const raw = params.get('status')?.trim();
   const filter = APPLICATION_STATUS_FILTERS.find((s) => s === raw);
   const statuses: ApplicationListQuery['statuses'] =
-    filter === 'open' ? ['submitted', 'under-review']
+    filter === 'open' || filter === 'awaiting-email' ? ['submitted', 'under-review']
     : filter && filter !== 'all' ? [filter]
     : undefined;
   const search = params.get('q')?.trim().slice(0, 100) || undefined;
-  return { paging: parsePaging(params), statuses, search };
+  const emailState = filter === 'open' ? 'confirmed' : filter === 'awaiting-email' ? 'unconfirmed' : undefined;
+  return { paging: parsePaging(params), statuses, emailState, search };
 }

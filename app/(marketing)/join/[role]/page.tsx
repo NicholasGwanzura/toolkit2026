@@ -69,7 +69,7 @@ export default async function JoinRolePage({ params }: { params: Promise<{ role:
               {page.icon}
             </div>
             <div>
-              <p className="text-[11px] font-semibold tracking-[0.22em] uppercase mb-2" style={{ color: page.accent }}>
+              <p className="text-[11px] font-semibold mb-2" style={{ color: page.accent }}>
                 {page.eyebrow}
               </p>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight " style={{ color: '#1C1917' }}>

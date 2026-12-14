@@ -27,8 +27,8 @@ export function matchShortcut(query: string, language: AppLanguage): string | nu
   const fr = language === 'fr';
   if (/\bcocs?\b/i.test(query)) {
     return fr
-      ? 'Le flux COC reste dans la boite a outils terrain. Confirmez l’installation, joignez les photos, puis soumettez la demande avant emission.'
-      : 'The COC workflow stays in the Field Toolkit. Confirm the installation, attach photos, then submit the request before issuance.';
+      ? 'Le flux CoC reste dans la boite a outils terrain. Confirmez l’installation, joignez les photos, puis soumettez la demande avant emission.'
+      : 'The CoC workflow stays in the Field Toolkit. Confirm the installation, attach photos, then submit the request before issuance.';
   }
   if (/\b(certificates?|certifications?|certificats?)\b/i.test(query)) {
     return fr

@@ -25,7 +25,7 @@ export function RegistryMatchPrompt({ match, busy, onConfirm, onCancel }: { matc
         No second registry record is created, and their registration number stays {match.registrationNumber}.
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={onConfirm} disabled={busy} className="min-h-11 bg-gray-900 px-4 py-2 font-semibold text-white hover:bg-gray-800 disabled:opacity-50">
+        <button type="button" onClick={onConfirm} disabled={busy} className="min-h-11 bg-[#1C1917] px-4 py-2 font-semibold text-white hover:bg-[#44403C] disabled:opacity-50">
           {busy ? 'Approving…' : 'Approve and Link to That Record'}
         </button>
         <button type="button" onClick={onCancel} disabled={busy} className="min-h-11 border border-amber-400 bg-white px-4 py-2 font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50">

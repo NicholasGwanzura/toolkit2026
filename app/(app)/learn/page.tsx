@@ -18,7 +18,7 @@ export default function LearnPage() {
     if (isLoading) {
         return (
             <div className="flex items-center justify-center min-h-[400px]">
-                <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
+                <div className="h-8 w-8 border-2 border-[#D6D3D1] border-t-[#1C1917] rounded-full animate-spin" />
             </div>
         );
     }
@@ -27,15 +27,15 @@ export default function LearnPage() {
         <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">{isTrainer ? 'Training Sessions' : isAdmin ? 'Training Operations' : 'My Learning'}</h1>
-                    <p className="text-gray-500 mt-1">
+                    <h1 className="text-2xl font-bold text-[#1C1917]">{isTrainer ? 'Training Sessions' : isAdmin ? 'Training Operations' : 'My Learning'}</h1>
+                    <p className="text-[#78716C] mt-1">
                         {managesTraining
                             ? 'Schedule in-person sessions with a date, venue and fee'
                             : 'Continue your RAC safety, compliance, and certification courses'}
                     </p>
                     {isTrainer && (
-                        <p className="mt-1 text-sm text-gray-600">
-                            Online courses, with modules and exams, are in <Link href="/learn/manage" className="font-semibold text-blue-700 underline">My Courses</Link>.
+                        <p className="mt-1 text-sm text-[#57534E]">
+                            Online courses, with modules and exams, are in <Link href="/learn/manage" className="font-semibold text-[#B45309] underline">My Courses</Link>.
                         </p>
                     )}
                 </div>

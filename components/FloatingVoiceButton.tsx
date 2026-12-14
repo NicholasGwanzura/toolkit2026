@@ -23,7 +23,8 @@ export function FloatingVoiceButton() {
 
   return (
     <>
-      <div className="fixed bottom-4 right-3 z-50 sm:bottom-5 sm:right-5">
+      {/* Small and tucked into the corner; the app shell leaves bottom padding so it never covers content. */}
+      <div className="fixed bottom-3 right-3 z-30 sm:bottom-4 sm:right-4">
         <button
           ref={buttonRef}
           type="button"
@@ -31,9 +32,9 @@ export function FloatingVoiceButton() {
           aria-label={label}
           aria-haspopup="dialog"
           title={label}
-          className={`flex h-12 w-12 items-center justify-center rounded-full shadow-2xl transition-all duration-300 hover:scale-105 sm:h-16 sm:w-16 ${emergencyMode ? 'bg-gradient-to-br from-red-600 to-red-700' : 'bg-gradient-to-br from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500'}`}
+          className={`flex h-12 w-12 items-center justify-center rounded-full border text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${emergencyMode ? 'border-red-700 bg-red-700 hover:bg-red-800' : 'border-[#1C1917] bg-[#1C1917] hover:bg-[#44403C]'}`}
         >
-          <Mic className="h-6 w-6 text-white" aria-hidden="true" />
+          <Mic className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
       {open && <VoicePanel onClose={close} />}

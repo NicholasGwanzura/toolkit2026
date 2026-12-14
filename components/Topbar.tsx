@@ -17,28 +17,28 @@ export default function Topbar() {
   };
 
   return (
-    <header className="bg-white/80 backdrop-blur-md border-b border-slate-200 py-4 px-6 md:px-10 sticky top-0 z-40 flex justify-between items-center h-20">
+    <header className="bg-white/80 backdrop-blur-md border-b border-[#E5E0DB] py-4 px-6 md:px-10 sticky top-0 z-40 flex justify-between items-center h-20">
       <div>
-        <h2 className="text-xl font-black text-slate-800 tracking-tight">{getTitle()}</h2>
+        <h2 className="text-xl font-black text-[#44403C] tracking-tight">{getTitle()}</h2>
       </div>
 
       <div className="flex items-center gap-4 md:gap-6">
         {/* Network status; queued field logs sync from the Field Toolkit. */}
-        <div className="hidden sm:flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500" title={isOnline ? 'Connected to the internet' : 'Offline. Field logs will sync when you reconnect.'}>
-          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-emerald-500' : 'bg-amber-500'}`} aria-hidden="true" />
+        <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#78716C]" title={isOnline ? 'Connected to the internet' : 'Offline. Field logs will sync when you reconnect.'}>
+          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#5A7D5A]' : 'bg-amber-500'}`} aria-hidden="true" />
           {isOnline ? 'Online' : 'Offline'}
-          <div className="h-4 w-px bg-slate-200"></div>
+          <div className="h-4 w-px bg-[#E5E0DB]"></div>
         </div>
 
         {/* User Actions */}
         <div className="flex items-center gap-4">
           <div className="text-right hidden sm:block">
-            <p className="text-xs font-bold text-slate-900 leading-none">{user?.name}</p>
-            <p className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">{user?.region}</p>
+            <p className="text-xs font-bold text-[#44403C] leading-none">{user?.name}</p>
+            <p className="text-[10px] text-[#78716C] font-bold tracking-tighter">{user?.region}</p>
           </div>
           <button 
             onClick={logout}
-            className="p-2.5 bg-slate-100 text-slate-500 rounded-xl hover:bg-slate-200 hover:text-slate-800 transition-all"
+            className="p-2.5 bg-[#F5F5F4] text-[#78716C] rounded-xl hover:bg-[#E7E5E4] hover:text-[#44403C] transition-all"
             title="Logout"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>

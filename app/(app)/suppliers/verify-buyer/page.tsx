@@ -1,88 +1,93 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { verifyTechnician, type VerifyTechnicianResult } from '@/lib/api';
 import type { VerificationMethod } from '@/lib/platformStore';
 import { refusalReason } from '@/lib/buyer-verification';
 import type { Technician } from '@/types/index';
+import { DashboardHeader, Notice, Panel, PanelLoading, StatusPill, type PillTone } from '@/components/dashboard/DashboardCard';
+import { Tabs } from '@/components/ui/Tabs';
+import { Steps } from '@/components/ui/Steps';
+import { DetailList } from '@/components/ui/DetailList';
+import { DetailGrid, VerificationResult, type BannerKind } from '@/components/verify/VerificationResult';
+import { BTN_PRIMARY, BTN_SECONDARY, HINT, INPUT, LABEL } from '@/components/supplier/styles';
 
 type LookupTab = 'reg_number' | 'name';
 
-function ResultPanel({ data }: { data: VerifyTechnicianResult }) {
-    const { technician: tech, result } = data;
-    const isClear = result === 'valid';
+const STEPS = [
+    { id: 'find', label: 'Find Technician', hint: 'By registration number or name' },
+    { id: 'check', label: 'Check Result', hint: 'Is the registration active?' },
+    { id: 'sale', label: 'Record Sale', hint: 'Log the sale in your ledger' },
+];
 
-    return (
-        <div className="mt-6 space-y-4">
-            {isClear ? (
-                <div role="status" className="rounded-lg border border-emerald-300 bg-emerald-700 px-5 py-4 text-base font-bold text-white">
-                    Registered and active. Sale authorised{tech ? ` for ${tech.name} (${tech.registrationNumber})` : ''}.
-                </div>
-            ) : (
-                <div role="alert" className="rounded-lg border border-rose-300 bg-rose-600 px-5 py-4 text-base font-bold text-white">
-                    DO NOT SELL. {refusalReason(result, tech?.status)}
-                </div>
-            )}
+const TABS: { id: LookupTab; label: string }[] = [
+    { id: 'reg_number', label: 'Registration Number' },
+    { id: 'name', label: 'Name' },
+];
 
-            {tech ? (
-                <div className="rounded-lg rounded-lg border border-gray-200 bg-gray-50 p-5 space-y-4">
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 text-sm">
-                        <InfoRow label="Name" value={tech.name} />
-                        <InfoRow label="Registration No." value={tech.registrationNumber} />
-                        <InfoRow label="Region / Province" value={[...new Set([tech.region, tech.province].filter(Boolean))].join(' / ')} />
-                        <InfoRow label="Registration Status" value={tech.status} />
-                        <InfoRow label="Registered" value={tech.registrationDate} />
-                        <InfoRow label="Expiry" value={tech.expiryDate} />
-                        {tech.employer && <InfoRow label="Employer" value={tech.employer} />}
-                        <InfoRow label="RAC Sub-Sector" value={tech.specialization} />
-                    </div>
+const CERT_TONE: Record<string, PillTone> = { valid: 'ok', expired: 'danger' };
 
-                    {tech.certifications.length > 0 && (
-                        <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400 mb-2">Certifications</p>
-                            <div className="space-y-2">
-                                {tech.certifications.map(cert => (
-                                    <div key={cert.id} className="rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div>
-                                                <p className="font-semibold text-gray-900">{cert.name}</p>
-                                                <p className="text-xs text-gray-500 mt-0.5">{cert.issuingBody} · #{cert.certificateNumber}</p>
-                                            </div>
-                                            <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${
-                                                cert.status === 'valid'
-                                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                                    : cert.status === 'expired'
-                                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                                    : 'bg-amber-50 text-amber-700 border-amber-200'
-                                            }`}>
-                                                {cert.status}
-                                            </span>
-                                        </div>
-                                        <p className="text-xs text-gray-400 mt-1">
-                                            Issued {cert.dateIssued} · Expires {cert.expiryDate}
-                                        </p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            ) : (
-                <div className="border border-dashed border-gray-200 bg-gray-50 p-5 text-sm text-gray-500">
-                    No technician record found.
-                </div>
-            )}
-        </div>
-    );
+function bannerFor(data: VerifyTechnicianResult): BannerKind {
+    switch (data.result) {
+        case 'valid': return 'valid';
+        case 'expired': return 'expired';
+        case 'revoked': return 'suspended';
+        case 'not_found': return 'not-found';
+        default: return 'not-verified';
+    }
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function BuyerResult({ data, query, checkedAt }: { data: VerifyTechnicianResult; query: string; checkedAt: Date }) {
+    const { technician: tech, result } = data;
+    const summary = result === 'valid'
+        ? `Registered and active. Sale authorised${tech ? ` for ${tech.name}` : ''}.`
+        : `Do not sell. ${refusalReason(result, tech?.status)}`;
+
     return (
-        <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-400">{label}</p>
-            <p className="mt-1 text-sm font-semibold text-gray-900 capitalize">{value}</p>
-        </div>
+        <VerificationResult
+            banner={bannerFor(data)}
+            summary={summary}
+            title={tech?.name}
+            reference={tech?.registrationNumber ?? query}
+            checkedAt={checkedAt}
+        >
+            {tech && (
+                <>
+                    <DetailGrid
+                        items={[
+                            ['Registration Status', <span key="s" className="capitalize">{tech.status}</span>],
+                            ['Region / Province', [...new Set([tech.region, tech.province].filter(Boolean))].join(' / ') || 'Not available'],
+                            ['Registered', tech.registrationDate],
+                            ['Expiry', tech.expiryDate],
+                            ...(tech.employer ? [['Employer', tech.employer] as [string, string]] : []),
+                            ['RAC Sub-Sector', <span key="r" className="capitalize">{tech.specialization}</span>],
+                        ]}
+                    />
+                    {tech.certifications.length > 0 && (
+                        <div>
+                            <h3 className="mb-2 text-sm font-semibold text-[#1C1917]">Certifications</h3>
+                            <ul className="space-y-2">
+                                {tech.certifications.map(cert => (
+                                    <li key={cert.id} className="rounded-lg border border-[#E5E0DB] px-4 py-3 text-sm">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <p className="font-semibold text-[#1C1917]">{cert.name}</p>
+                                                <p className="text-xs text-[#57534E]">{cert.issuingBody} · #{cert.certificateNumber}</p>
+                                            </div>
+                                            <StatusPill tone={CERT_TONE[cert.status] ?? 'warning'} className="capitalize">{cert.status}</StatusPill>
+                                        </div>
+                                        <p className="mt-1 text-xs text-[#57534E]">Issued {cert.dateIssued} · Expires {cert.expiryDate}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </>
+            )}
+        </VerificationResult>
     );
 }
 
@@ -93,25 +98,24 @@ export default function VerifyBuyerPage() {
     const [regInput, setRegInput] = useState('');
     const [nameInput, setNameInput] = useState('');
     const [result, setResult] = useState<VerifyTechnicianResult | null>(null);
+    const [resultQuery, setResultQuery] = useState('');
+    const [checkedAt, setCheckedAt] = useState<Date>(() => new Date());
     const [nameResults, setNameResults] = useState<Technician[]>([]);
     // The term of the last search that finished, so "no matches" never shows while someone is typing.
     const [searchedTerm, setSearchedTerm] = useState('');
     const [looking, setLooking] = useState(false);
     const [lookupError, setLookupError] = useState('');
+    const [showSale, setShowSale] = useState(false);
 
     if (isLoading) {
-        return (
-            <div className="flex items-center justify-center min-h-[400px]">
-                <div className="h-8 w-8 border-2 border-gray-300 border-t-blue-500 rounded-full animate-spin" />
-            </div>
-        );
+        return <PanelLoading label="Loading buyer verification" className="h-40" />;
     }
 
     if (!session || (session.role !== 'vendor' && session.role !== 'org_admin')) {
         return (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+            <Notice tone="danger" role="alert">
                 Access restricted. This page is for vendors and admins only.
-            </div>
+            </Notice>
         );
     }
 
@@ -120,8 +124,11 @@ export default function VerifyBuyerPage() {
         setLooking(true);
         setLookupError('');
         setResult(null);
+        setShowSale(false);
         try {
             const res = await verifyTechnician({ method, query, technicianId });
+            setResultQuery(query);
+            setCheckedAt(new Date());
             setResult(res);
         } catch (err) {
             setLookupError((err as Error).message);
@@ -160,126 +167,117 @@ export default function VerifyBuyerPage() {
         await doVerify('name', tech.name, tech.id);
     }
 
-    const TABS: { id: LookupTab; label: string }[] = [
-        { id: 'reg_number', label: 'By Registration Number' },
-        { id: 'name', label: 'By Name Search' },
-    ];
+    const step = showSale && result ? 2 : result ? 1 : 0;
+    const goToStep = (index: number) => {
+        if (index === 0) { setResult(null); setShowSale(false); }
+        else if (index === 1) setShowSale(false);
+    };
+    const regReady = regInput.trim().length > 0;
+    const nameReady = nameInput.trim().length > 0;
 
     return (
-        <div className="space-y-8">
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-gray-400">Vendor workspace</p>
-                    <h1 className="text-2xl font-bold text-gray-900">Verify Technician Before Sale</h1>
-                    <p className="max-w-2xl text-sm leading-6 text-gray-600">
-                        Look up a technician by their registration number or name. Each lookup is logged for audit purposes.
-                    </p>
-                </div>
-            </div>
+        <div className="mx-auto max-w-3xl space-y-6">
+            <DashboardHeader
+                title="Verify a Buyer"
+                subtitle="Check a technician's registration before you sell them refrigerant. Each lookup is logged for audit."
+            />
 
-            <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-                <div role="tablist" aria-label="How to look up the buyer" className="flex border-b border-gray-200">
-                    {TABS.map(tab => (
-                        <button
-                            key={tab.id}
-                            type="button"
-                            role="tab"
-                            id={`tab-${tab.id}`}
-                            aria-selected={activeTab === tab.id}
-                            aria-controls="lookup-panel"
-                            onClick={() => {
-                                setActiveTab(tab.id);
-                                setSearchedTerm('');
-                                setResult(null);
-                                setNameResults([]);
-                                setLookupError('');
-                            }}
-                            className={`px-4 py-3 text-sm font-semibold transition border-b-2 -mb-px ${
-                                activeTab === tab.id
-                                    ? 'border-blue-600 text-blue-600'
-                                    : 'border-transparent text-gray-500 hover:text-gray-700'
-                            }`}
+            <Steps steps={STEPS} current={step} onStepClick={goToStep} />
+
+            {step === 0 && <Panel title="Look Up a Technician" subtitle="Only an active, in-date registration may buy refrigerant.">
+                <div className="px-5 pt-3 sm:px-6">
+                    <Tabs
+                        items={TABS}
+                        value={activeTab}
+                        idPrefix="lookup"
+                        panelId="lookup-panel"
+                        label="How to look up the buyer"
+                        onChange={(id) => {
+                            setActiveTab(id);
+                            setSearchedTerm('');
+                            setResult(null);
+                            setNameResults([]);
+                            setLookupError('');
+                        }}
+                    />
+                </div>
+
+                <div id="lookup-panel" role="tabpanel" aria-labelledby={`lookup-tab-${activeTab}`} className="space-y-4 p-5 sm:p-6">
+                    {activeTab === 'reg_number' ? (
+                        <form
+                            onSubmit={(e) => { e.preventDefault(); if (regReady && !looking) void doVerify('reg_number', regInput.trim()); }}
+                            className="space-y-2"
                         >
-                            {tab.label}
-                        </button>
-                    ))}
-                </div>
-
-                <div id="lookup-panel" role="tabpanel" aria-labelledby={`tab-${activeTab}`} className="mt-6">
-                    {activeTab === 'reg_number' && (
-                        <div className="flex gap-3">
-                            <input
-                                type="text"
-                                aria-label="Registration number"
-                                value={regInput}
-                                onChange={e => setRegInput(e.target.value)}
-                                onKeyDown={e => e.key === 'Enter' && doVerify('reg_number', regInput.trim())}
-                                placeholder="e.g. ZIM/TECH/2026/001"
-                                className="flex-1 border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => doVerify('reg_number', regInput.trim())}
-                                disabled={looking || !regInput.trim()}
-                                className="bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50"
-                            >
-                                {looking ? 'Looking up...' : 'Lookup'}
-                            </button>
-                        </div>
-                    )}
-
-                    {activeTab === 'name' && (
-                        <div className="space-y-4">
-                            <div className="flex gap-3">
+                            <label htmlFor="buyer-reg" className={LABEL}>Registration number</label>
+                            <div className="flex flex-col gap-3 sm:flex-row">
                                 <input
+                                    id="buyer-reg"
                                     type="text"
-                                    aria-label="Technician name or registration number"
-                                    value={nameInput}
-                                    onChange={e => {
-                                        setNameInput(e.target.value);
-                                        setSearchedTerm('');
-                                        if (!e.target.value.trim()) setNameResults([]);
-                                    }}
-                                    onKeyDown={e => e.key === 'Enter' && handleNameSearch()}
-                                    placeholder="Enter part of technician name or reg number"
-                                    className="flex-1 border border-gray-300 px-3 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    value={regInput}
+                                    onChange={e => setRegInput(e.target.value)}
+                                    aria-describedby="buyer-reg-hint"
+                                    autoComplete="off"
+                                    className={INPUT}
                                 />
-                                <button
-                                    type="button"
-                                    onClick={handleNameSearch}
-                                    disabled={looking || !nameInput.trim()}
-                                    className="bg-gray-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50"
-                                >
-                                    Search
+                                <button type="submit" disabled={looking || !regReady} className={`${BTN_PRIMARY} sm:shrink-0`}>
+                                    {looking ? 'Looking Up…' : 'Look Up'}
                                 </button>
                             </div>
+                            <p id="buyer-reg-hint" className={HINT}>
+                                {regReady ? 'Press Look Up to check this number.' : 'Enter the number printed on the technician\'s card, for example ZIM/TECH/2026/001.'}
+                            </p>
+                        </form>
+                    ) : (
+                        <div className="space-y-4">
+                            <form
+                                onSubmit={(e) => { e.preventDefault(); if (nameReady && !looking) void handleNameSearch(); }}
+                                className="space-y-2"
+                            >
+                                <label htmlFor="buyer-name" className={LABEL}>Technician name or registration number</label>
+                                <div className="flex flex-col gap-3 sm:flex-row">
+                                    <input
+                                        id="buyer-name"
+                                        type="text"
+                                        value={nameInput}
+                                        onChange={e => {
+                                            setNameInput(e.target.value);
+                                            setSearchedTerm('');
+                                            if (!e.target.value.trim()) setNameResults([]);
+                                        }}
+                                        aria-describedby="buyer-name-hint"
+                                        autoComplete="off"
+                                        className={INPUT}
+                                    />
+                                    <button type="submit" disabled={looking || !nameReady} className={`${BTN_PRIMARY} sm:shrink-0`}>
+                                        {looking ? 'Searching…' : 'Search'}
+                                    </button>
+                                </div>
+                                <p id="buyer-name-hint" className={HINT}>
+                                    {nameReady ? 'Press Search, then choose the buyer from the matches.' : 'Enter part of the name, for example Moyo. You then choose the right person from the matches.'}
+                                </p>
+                            </form>
 
                             {nameResults.length > 0 && (
-                                <div className="border border-gray-200 divide-y divide-gray-100">
+                                <ul className="divide-y divide-[#E5E0DB] overflow-hidden rounded-lg border border-[#E5E0DB]">
                                     {nameResults.map(tech => (
-                                        <button
-                                            key={tech.id}
-                                            type="button"
-                                            onClick={() => selectFromNameResults(tech)}
-                                            className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm transition hover:bg-gray-50"
-                                        >
-                                            <div>
-                                                <p className="font-semibold text-gray-900">{tech.name}</p>
-                                                <p className="text-xs text-gray-500">{tech.registrationNumber} · {tech.province}</p>
-                                            </div>
-                                            <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] ${
-                                                tech.status === 'active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
-                                                tech.status === 'suspended' ? 'bg-rose-50 text-rose-700 border-rose-200' :
-                                                'bg-gray-50 text-gray-600 border-gray-200'
-                                            }`}>
-                                                {tech.status}
-                                            </span>
-                                        </button>
+                                        <li key={tech.id}>
+                                            <button
+                                                type="button"
+                                                onClick={() => selectFromNameResults(tech)}
+                                                className="flex min-h-11 w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
+                                            >
+                                                <span className="min-w-0">
+                                                    <span className="block font-semibold text-[#1C1917]">{tech.name}</span>
+                                                    <span className="block text-xs text-[#57534E]">{tech.registrationNumber} · {tech.province}</span>
+                                                </span>
+                                                <StatusPill tone={tech.status === 'active' ? 'ok' : tech.status === 'suspended' ? 'danger' : 'neutral'} className="capitalize">{tech.status}</StatusPill>
+                                            </button>
+                                        </li>
                                     ))}
-                                </div>
+                                </ul>
                             )}
 
-                            <p role="status" className="text-sm text-gray-500">
+                            <p role="status" className="text-sm text-[#57534E]">
                                 {searchedTerm && !looking
                                     ? nameResults.length === 0
                                         ? `No matches for "${searchedTerm}". Try a broader term or check the spelling.`
@@ -289,16 +287,54 @@ export default function VerifyBuyerPage() {
                         </div>
                     )}
 
-                    {lookupError && (
-                        <div role="alert" className="mt-4 border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                            {lookupError}
-                        </div>
-                    )}
-
-                    {result && <ResultPanel data={result} />}
+                    {lookupError && <Notice tone="danger" role="alert">{lookupError}</Notice>}
                 </div>
-            </div>
+            </Panel>}
 
+            {looking && !result && step === 0 && <PanelLoading label="Checking the registry" className="h-24" />}
+
+            {result && step === 1 && (
+                <>
+                    <BuyerResult data={result} query={resultQuery} checkedAt={checkedAt} />
+                    <div className="flex flex-wrap justify-end gap-3">
+                        <button type="button" onClick={() => goToStep(0)} className={BTN_SECONDARY}>Check Another Buyer</button>
+                        {result.result === 'valid' && (
+                            <button type="button" onClick={() => setShowSale(true)} className={BTN_PRIMARY}>Continue to Record Sale</button>
+                        )}
+                    </div>
+                    {result.result !== 'valid' && <Notice tone="danger" role="alert">This buyer cannot be sold refrigerant. Do not record a sale.</Notice>}
+                </>
+            )}
+
+            {result && step === 2 && (
+                <Panel title="Record the Sale" subtitle="This buyer is cleared. Log the sale in your ledger so it can be filed to the NOU.">
+                    <div className="space-y-5 p-5 sm:p-6">
+                        <DetailList
+                            items={[
+                                { label: 'Buyer', value: result.technician?.name ?? resultQuery },
+                                { label: 'Registration number', value: result.technician?.registrationNumber ?? resultQuery, mono: true },
+                                { label: 'Registration expires', value: result.technician?.expiryDate ?? 'Not available', mono: true },
+                                { label: 'Checked', value: checkedAt.toLocaleString('en-ZW'), mono: true },
+                            ]}
+                        />
+                        <div className="flex flex-wrap justify-end gap-3">
+                            <button type="button" onClick={() => setShowSale(false)} className={BTN_SECONDARY}>Back to Result</button>
+                            {/* Only the registration number travels in the URL. The ledger looks the buyer up itself. */}
+                            <Link
+                                href={`/suppliers?logSale=1&buyer=${encodeURIComponent(result.technician?.registrationNumber ?? resultQuery)}`}
+                                className={BTN_PRIMARY}
+                            >
+                                Open Ledger and Log a Sale
+                            </Link>
+                        </div>
+                    </div>
+                </Panel>
+            )}
+
+            <p className="flex items-center gap-2 text-xs text-[#57534E]">
+                <ShieldCheck className="h-4 w-4 text-[#5A7D5A]" aria-hidden="true" />
+                Each lookup is logged for audit.
+            </p>
         </div>
     );
 }

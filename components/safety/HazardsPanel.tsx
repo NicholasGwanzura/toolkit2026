@@ -8,6 +8,7 @@ import {
     CalendarDays, MapPin, Search, ChevronDown, ChevronUp, BookOpen,
     Wind, Flame, Skull, AlertTriangle, Gauge, Radio, DoorOpen, Lock, Siren,
 } from 'lucide-react';
+import { controlClass } from '@/components/ui/field-styles';
 
 type CheckCategory = 'ventilation' | 'detection' | 'egress' | 'relief' | 'signage' | 'classification' | 'emergency' | 'ppe';
 
@@ -314,14 +315,14 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-    classification: 'bg-blue-50 text-blue-700 border-blue-200',
-    ventilation: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    flammability: 'bg-orange-50 text-orange-700 border-orange-200',
+    classification: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+    ventilation: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+    flammability: 'bg-[#FEF3C7] text-[#92400E] border-[#B45309]/30',
     toxicity: 'bg-red-50 text-red-700 border-red-200',
     'confined-space': 'bg-amber-50 text-amber-700 border-amber-200',
-    equipment: 'bg-slate-50 text-slate-700 border-slate-200',
-    detection: 'bg-purple-50 text-purple-700 border-purple-200',
-    emergency: 'bg-rose-50 text-rose-700 border-rose-200',
+    equipment: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+    detection: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+    emergency: 'bg-red-50 text-red-700 border-red-200',
 };
 
 const CATEGORY_ICONS: Record<string, typeof ShieldCheck> = {
@@ -336,7 +337,7 @@ const CATEGORY_ICONS: Record<string, typeof ShieldCheck> = {
 };
 
 const FREQUENCY_COLORS: Record<string, string> = {
-    'Annual': 'bg-blue-50 text-blue-700',
+    'Annual': 'bg-[#F5F5F4] text-[#44403C]',
     'Every 6 months': 'bg-amber-50 text-amber-700',
 };
 
@@ -392,52 +393,52 @@ export default function HazardsPanel() {
             <div className="grid gap-6 lg:grid-cols-12">
                 {/* Left Column: Checklist */}
                 <div className="lg:col-span-5 space-y-6">
-                    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-                        <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-                            <div className="bg-rose-50 p-2 text-rose-600">
+                    <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
+                        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E5E0DB]">
+                            <div className="bg-red-50 p-2 text-red-600">
                                 <Stethoscope className="h-5 w-5" />
                             </div>
                             <div className="flex-1">
-                                <h2 className="text-lg font-bold text-gray-900">ASHRAE Safety Compliance Checklist</h2>
-                                <p className="text-sm text-gray-600">Track machinery room inspection dates and locations. Kept on this device only.</p>
-                                {storageProblem && <p role="alert" className="text-sm text-rose-700">This browser could not save your ticks. They will be lost when you leave this page.</p>}
+                                <h2 className="text-lg font-bold text-[#1C1917]">ASHRAE Safety Compliance Checklist</h2>
+                                <p className="text-sm text-[#57534E]">Track machinery room inspection dates and locations. Kept on this device only.</p>
+                                {storageProblem && <p role="alert" className="text-sm text-red-700">This browser could not save your ticks. They will be lost when you leave this page.</p>}
                             </div>
                             <div className="text-right">
-                                <p className="text-2xl font-bold text-gray-900">{completedCount}/{CHECKLIST_ITEMS.length}</p>
-                                <div className="h-1.5 w-20 bg-gray-100 rounded-full overflow-hidden mt-1">
+                                <p className="text-2xl font-bold text-[#1C1917]">{completedCount}/{CHECKLIST_ITEMS.length}</p>
+                                <div className="h-1.5 w-20 bg-[#F5F5F4] rounded-full overflow-hidden mt-1">
                                     <div
-                                        className="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                                        className="h-full bg-[#5A7D5A] rounded-full transition-all duration-500"
                                         style={{ width: `${(completedCount / CHECKLIST_ITEMS.length) * 100}%` }}
                                     />
                                 </div>
                             </div>
                         </div>
 
-                        <div className="divide-y divide-gray-100">
+                        <div className="divide-y divide-[#E5E0DB]">
                             {CHECKLIST_ITEMS.map((item) => {
                                 const record = checklistState[item.id] ?? { completed: false, date: '', place: '' };
                                 const isChecked = record.completed;
                                 const hasDateTime = record.date || record.place;
 
                                 return (
-                                    <div key={item.id} className={`transition-colors ${isChecked ? 'bg-emerald-50/40' : 'hover:bg-gray-50'}`}>
+                                    <div key={item.id} className={`transition-colors ${isChecked ? 'bg-[#EEF3EE]/40' : 'hover:bg-[#FAFAF9]'}`}>
                                         <label className="flex items-start gap-3 px-5 py-3.5 cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={isChecked}
                                                 onChange={(e) => updateChecklist(item.id, { completed: e.target.checked })}
-                                                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-emerald-600"
+                                                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[#5A7D5A]"
                                             />
                                             <span className="block flex-1 min-w-0">
                                                 <span className="flex items-center gap-2 flex-wrap">
-                                                    <span className={`text-sm font-bold ${isChecked ? 'text-emerald-900' : 'text-gray-900'}`}>
+                                                    <span className={`text-sm font-bold ${isChecked ? 'text-[#2F4A2F]' : 'text-[#1C1917]'}`}>
                                                         {item.title}
                                                     </span>
-                                                    <span className={`inline-flex px-1.5 py-0.5 text-[11px] font-semibold ${FREQUENCY_COLORS[item.frequency] ?? 'bg-gray-50 text-gray-600'}`}>
+                                                    <span className={`inline-flex px-1.5 py-0.5 text-[11px] font-semibold ${FREQUENCY_COLORS[item.frequency] ?? 'bg-[#FAFAF9] text-[#57534E]'}`}>
                                                         {item.frequency}
                                                     </span>
                                                 </span>
-                                                <span className={`mt-0.5 block text-xs leading-relaxed ${isChecked ? 'text-emerald-800' : 'text-gray-600'}`}>
+                                                <span className={`mt-0.5 block text-xs leading-relaxed ${isChecked ? 'text-[#2F4A2F]' : 'text-[#57534E]'}`}>
                                                     {item.desc}
                                                 </span>
                                             </span>
@@ -447,30 +448,30 @@ export default function HazardsPanel() {
                                         <div className={`px-5 pb-3.5 pl-14 transition-all ${isChecked ? 'opacity-100' : 'hidden'}`}>
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                                 <div className="relative">
-                                                    <CalendarDays className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
+                                                    <CalendarDays className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A8A29E] pointer-events-none" />
                                                     <input
                                                         type="date"
                                                         value={record.date}
                                                         onChange={(e) => updateChecklist(item.id, { date: e.target.value })}
                                                         aria-label={`Date checked: ${item.title}`}
-                                                        className="w-full pl-8 pr-2.5 py-1.5 text-xs border border-gray-200 bg-white outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-300"
+                                                        className={controlClass('input', { size: 'sm', className: 'pl-8 pr-2.5' })}
                                                         placeholder="Date"
                                                     />
                                                 </div>
                                                 <div className="relative">
-                                                    <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-gray-400 pointer-events-none" />
+                                                    <MapPin className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#A8A29E] pointer-events-none" />
                                                     <input
                                                         type="text"
                                                         value={record.place}
                                                         onChange={(e) => updateChecklist(item.id, { place: e.target.value })}
                                                         aria-label={`Site or room: ${item.title}`}
                                                         placeholder="Site / machinery room..."
-                                                        className="w-full pl-8 pr-2.5 py-1.5 text-xs border border-gray-200 bg-white outline-none focus:border-emerald-300 focus:ring-1 focus:ring-emerald-300"
+                                                        className={controlClass('input', { size: 'sm', className: 'pl-8 pr-2.5' })}
                                                     />
                                                 </div>
                                             </div>
                                             {hasDateTime && (
-                                                <p className="mt-1 text-xs text-emerald-700 font-medium">
+                                                <p className="mt-1 text-xs text-[#2F4A2F] font-medium">
                                                     Saved on this device: {record.date || 'date not set'} · {record.place || 'place not set'}
                                                 </p>
                                             )}
@@ -481,15 +482,15 @@ export default function HazardsPanel() {
                         </div>
 
                         {/* Summary */}
-                        <div className="border-t border-gray-100 px-5 py-3">
+                        <div className="border-t border-[#E5E0DB] px-5 py-3">
                             <div className="flex items-center justify-between text-sm">
-                                <span className="font-semibold text-gray-600">
+                                <span className="font-semibold text-[#57534E]">
                                     {completedCount === CHECKLIST_ITEMS.length
                                         ? '✓ All checks tracked'
                                         : `${CHECKLIST_ITEMS.length - completedCount} remaining`}
                                 </span>
                                 {completedCount > 0 && (
-                                    <span className="text-xs text-gray-400">
+                                    <span className="text-xs text-[#78716C]">
                                         {Object.values(checklistState).filter(r => r.date).length} with dates ·
                                         {Object.values(checklistState).filter(r => r.place).length} with locations
                                     </span>
@@ -501,27 +502,27 @@ export default function HazardsPanel() {
 
                 {/* Right Column: Hazard & Standards Library */}
                 <div className="lg:col-span-7 space-y-6">
-                    <div className="rounded-lg border border-gray-200 bg-white shadow-sm">
-                        <div className="flex items-center gap-3 px-5 py-4 border-b border-gray-100">
-                            <div className="bg-blue-50 p-2 text-blue-600">
+                    <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
+                        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E5E0DB]">
+                            <div className="bg-[#F5F5F4] p-2 text-[#5A7D5A]">
                                 <BookOpen className="h-5 w-5" />
                             </div>
                             <div>
-                                <h2 className="text-lg font-bold text-gray-900">Hazard & Standards Library</h2>
-                                <p className="text-sm text-gray-500">{HAZARD_ARTICLES.length} articles on ASHRAE safety standards</p>
+                                <h2 className="text-lg font-bold text-[#1C1917]">Hazard & Standards Library</h2>
+                                <p className="text-sm text-[#78716C]">{HAZARD_ARTICLES.length} articles on ASHRAE safety standards</p>
                             </div>
                         </div>
 
                         {/* Search & Filter */}
-                        <div className="px-5 py-4 border-b border-gray-100 space-y-3">
+                        <div className="px-5 py-4 border-b border-[#E5E0DB] space-y-3">
                             <div className="relative">
-                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#A8A29E] pointer-events-none" />
                                 <input
                                     type="text"
                                     value={articleSearch}
                                     onChange={(e) => setArticleSearch(e.target.value)}
                                     placeholder="Search articles..."
-                                    className="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 bg-gray-50 outline-none focus:border-blue-300 focus:bg-white transition-colors"
+                                    className={controlClass('input', { className: 'pl-10 pr-4' })}
                                 />
                             </div>
                             <div className="flex flex-wrap gap-1.5">
@@ -529,8 +530,8 @@ export default function HazardsPanel() {
                                     onClick={() => setSelectedCategory('')}
                                     className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors ${
                                         !selectedCategory
-                                            ? 'bg-gray-900 text-white border-gray-900'
-                                            : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                                            ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                                            : 'bg-white text-[#57534E] border-[#E5E0DB] hover:border-[#D6D3D1]'
                                     }`}
                                 >
                                     All
@@ -541,8 +542,8 @@ export default function HazardsPanel() {
                                         onClick={() => setSelectedCategory(key)}
                                         className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors ${
                                             selectedCategory === key
-                                                ? 'bg-gray-900 text-white border-gray-900'
-                                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-400'
+                                                ? 'bg-[#1C1917] text-white border-[#1C1917]'
+                                                : 'bg-white text-[#57534E] border-[#E5E0DB] hover:border-[#D6D3D1]'
                                         }`}
                                     >
                                         {label}
@@ -552,14 +553,14 @@ export default function HazardsPanel() {
                         </div>
 
                         {/* Article Cards */}
-                        <div className="divide-y divide-gray-100">
+                        <div className="divide-y divide-[#E5E0DB]">
                             {filteredArticles.length === 0 ? (
                                 <div className="px-5 py-12 text-center">
-                                    <BookOpen className="h-8 w-8 text-gray-300 mx-auto mb-2" />
-                                    <p className="text-sm text-gray-500">No articles match your search.</p>
+                                    <BookOpen className="h-8 w-8 text-[#A8A29E] mx-auto mb-2" />
+                                    <p className="text-sm text-[#78716C]">No articles match your search.</p>
                                     <button
                                         onClick={() => { setArticleSearch(''); setSelectedCategory(''); }}
-                                        className="mt-2 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                                        className="mt-2 text-xs font-semibold text-[#B45309] hover:text-[#B45309]"
                                     >
                                         Clear Filters
                                     </button>
@@ -570,27 +571,27 @@ export default function HazardsPanel() {
                                     const CatIcon = CATEGORY_ICONS[article.category] ?? BookOpen;
 
                                     return (
-                                        <div key={article.id} className="border-b border-gray-50 last:border-b-0">
+                                        <div key={article.id} className="border-b border-[#F5F5F4] last:border-b-0">
                                             <button
                                                 onClick={() => setExpandedArticle(isExpanded ? null : article.id)}
-                                                className="w-full text-left px-5 py-4 hover:bg-gray-50 transition-colors group"
+                                                className="w-full text-left px-5 py-4 hover:bg-[#FAFAF9] transition-colors group"
                                             >
                                                 <div className="flex items-start gap-4">
-                                                    <div className={`p-2 rounded-lg flex-shrink-0 ${CATEGORY_COLORS[article.category]?.split(' ').slice(0, 2).join(' ') || 'bg-gray-50 text-gray-600'}`}>
+                                                    <div className={`p-2 rounded-lg flex-shrink-0 ${CATEGORY_COLORS[article.category]?.split(' ').slice(0, 2).join(' ') || 'bg-[#FAFAF9] text-[#57534E]'}`}>
                                                         <CatIcon className="h-5 w-5" />
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-center gap-2 flex-wrap">
-                                                            <h3 className="text-sm font-bold text-gray-900">{article.title}</h3>
-                                                            <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full border ${CATEGORY_COLORS[article.category] || 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                                                            <h3 className="text-sm font-bold text-[#1C1917]">{article.title}</h3>
+                                                            <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full border ${CATEGORY_COLORS[article.category] || 'bg-[#FAFAF9] text-[#57534E] border-[#E5E0DB]'}`}>
                                                                 {CATEGORY_LABELS[article.category] || article.category}
                                                             </span>
                                                         </div>
-                                                        <p className="mt-1 text-sm text-gray-600 leading-relaxed">{article.summary}</p>
+                                                        <p className="mt-1 text-sm text-[#57534E] leading-relaxed">{article.summary}</p>
                                                         <div className="flex items-center gap-3 mt-2">
-                                                            <span className="text-xs text-gray-400">{article.readingTime} read</span>
+                                                            <span className="text-xs text-[#78716C]">{article.readingTime} read</span>
                                                             <span className={`flex items-center gap-1 text-xs font-semibold transition-colors ${
-                                                                isExpanded ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-500'
+                                                                isExpanded ? 'text-[#B45309]' : 'text-[#78716C] group-hover:text-[#B45309]'
                                                             }`}>
                                                                 {isExpanded ? (
                                                                     <>Show less <ChevronUp className="h-3 w-3" /></>
@@ -606,11 +607,11 @@ export default function HazardsPanel() {
                                             {/* Expanded content */}
                                             {isExpanded && (
                                                 <div className="px-5 pb-5 pl-16">
-                                                    <div className="border-l-2 border-blue-200 pl-4">
-                                                        <div className="prose prose-sm max-w-none text-gray-700 leading-relaxed whitespace-pre-line text-sm">
+                                                    <div className="border-l-2 border-[#E5E0DB] pl-4">
+                                                        <div className="prose prose-sm max-w-none text-[#44403C] leading-relaxed whitespace-pre-line text-sm">
                                                             {article.content}
                                                         </div>
-                                                        <div className="mt-4 flex items-center gap-2 text-xs text-gray-400">
+                                                        <div className="mt-4 flex items-center gap-2 text-xs text-[#78716C]">
                                                             <BookOpen className="h-3.5 w-3.5" />
                                                             <span>{article.readingTime} · {CATEGORY_LABELS[article.category]}</span>
                                                         </div>

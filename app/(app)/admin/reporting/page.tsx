@@ -75,23 +75,23 @@ interface ActivityEntry {
 // ---------------------------------------------------------------------------
 
 const ACTIVITY_META: Record<ActivityType, { color: string; bg: string; icon: typeof Activity }> = {
-    student_submitted:   { color: 'text-emerald-600', bg: 'bg-emerald-50', icon: UserPlus },
-    student_approved:    { color: 'text-green-600',   bg: 'bg-green-50',   icon: CheckCircle2 },
+    student_submitted:   { color: 'text-[#5A7D5A]', bg: 'bg-[#EEF3EE]', icon: UserPlus },
+    student_approved:    { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
     student_rejected:    { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
-    technician_submitted:{ color: 'text-blue-600',    bg: 'bg-blue-50',    icon: UserPlus },
-    technician_approved: { color: 'text-green-600',   bg: 'bg-green-50',   icon: CheckCircle2 },
+    technician_submitted:{ color: 'text-[#5A7D5A]',    bg: 'bg-[#F5F5F4]',    icon: UserPlus },
+    technician_approved: { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
     technician_rejected: { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
-    course_submitted:    { color: 'text-purple-600',  bg: 'bg-purple-50',  icon: FileText },
-    course_approved:     { color: 'text-green-600',   bg: 'bg-green-50',   icon: CheckCircle2 },
+    course_submitted:    { color: 'text-[#44403C]',  bg: 'bg-[#F5F5F4]',  icon: FileText },
+    course_approved:     { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
     course_rejected:     { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
     supplier_submitted:  { color: 'text-amber-600',   bg: 'bg-amber-50',   icon: Building2 },
-    supplier_approved:   { color: 'text-green-600',   bg: 'bg-green-50',   icon: CheckCircle2 },
+    supplier_approved:   { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
     supplier_rejected:   { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
-    reorder_submitted:   { color: 'text-cyan-600',    bg: 'bg-cyan-50',    icon: ShoppingCart },
-    reorder_approved:    { color: 'text-green-600',   bg: 'bg-green-50',   icon: CheckCircle2 },
+    reorder_submitted:   { color: 'text-[#44403C]',    bg: 'bg-[#F5F5F4]',    icon: ShoppingCart },
+    reorder_approved:    { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
     reorder_rejected:    { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
-    role_submitted:      { color: 'text-indigo-600',  bg: 'bg-indigo-50',  icon: UserPlus },
-    role_approved:       { color: 'text-green-600',   bg: 'bg-green-50',   icon: CheckCircle2 },
+    role_submitted:      { color: 'text-[#44403C]',  bg: 'bg-[#F5F5F4]',  icon: UserPlus },
+    role_approved:       { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
     role_rejected:       { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
 };
 
@@ -310,12 +310,12 @@ export default function ReportingPage() {
     };
 
     if (authLoading) {
-        return <div className="p-8 text-sm text-slate-500">Loading…</div>;
+        return <div className="p-8 text-sm text-[#78716C]">Loading…</div>;
     }
 
     if (!user || user.role !== 'org_admin') {
         return (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+            <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-700">
                 Access restricted to org admins only.
             </div>
         );
@@ -326,13 +326,13 @@ export default function ReportingPage() {
             {/* ── Header ── */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Reporting Panel</h1>
-                    <p className="mt-1 text-gray-500">
+                    <h1 className="text-2xl font-bold text-[#1C1917]">Reporting Panel</h1>
+                    <p className="mt-1 text-[#78716C]">
                         Comprehensive activity reports across all HEVACRAZ operations.
                     </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <div className="rounded-lg flex items-center border border-gray-200 bg-white divide-x divide-gray-200">
+                    <div className="rounded-lg flex items-center border border-[#E5E0DB] bg-white divide-x divide-[#E5E0DB]">
                         {(['all', 'today', 'week', 'month'] as const).map((range) => (
                             <button
                                 key={range}
@@ -340,8 +340,8 @@ export default function ReportingPage() {
                                 aria-pressed={dateFilter === range}
                                 className={`px-3 py-2 text-sm font-medium transition-colors ${
                                     dateFilter === range
-                                        ? 'bg-gray-900 text-white'
-                                        : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'
+                                        ? 'bg-[#1C1917] text-white'
+                                        : 'text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAFAF9]'
                                 }`}
                             >
                                 {range === 'all' ? 'All Time' : range.charAt(0).toUpperCase() + range.slice(1)}
@@ -351,7 +351,7 @@ export default function ReportingPage() {
                     <button
                         onClick={exportCSV}
                         disabled={!summary || !accidents}
-                        className="inline-flex items-center gap-2 bg-gray-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 bg-[#1C1917] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#44403C] disabled:opacity-50"
                     >
                         <Download className="h-4 w-4" />
                         Export CSV
@@ -359,30 +359,30 @@ export default function ReportingPage() {
                 </div>
             </div>
 
-            <p className="-mt-4 text-xs text-gray-500">
+            <p className="-mt-4 text-xs text-[#78716C]">
                 The period applies to the table, the CSV export and the timeline. Registry totals always cover the whole registry.
             </p>
 
             {!summary ? (
                 summaryError ? (
-                    <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+                    <div role="alert" className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
                         <span>The report totals could not be loaded, so no figures are shown. Zero would be misleading.</span>
-                        <button type="button" onClick={() => reloadSummary()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold hover:bg-rose-100">Try Again</button>
+                        <button type="button" onClick={() => reloadSummary()} className="border border-red-300 bg-white px-3 py-1.5 font-semibold hover:bg-red-100">Try Again</button>
                     </div>
                 ) : (
-                    <p className="rounded-lg border border-gray-200 bg-white p-6 text-sm text-gray-500">Loading report totals…</p>
+                    <p className="rounded-lg border border-[#E5E0DB] bg-white p-6 text-sm text-[#78716C]">Loading report totals…</p>
                 )
             ) : (<>
-            <section className="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+            <section className="overflow-x-auto rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
                 <table className="w-full text-sm">
-                    <caption className="px-5 py-4 text-left text-base font-bold text-gray-900">Applications and requests</caption>
+                    <caption className="px-5 py-4 text-left text-base font-bold text-[#1C1917]">Applications and requests</caption>
                     <thead>
-                        <tr className="border-y border-gray-100 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">
+                        <tr className="border-y border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#57534E]">
                             <th scope="col" className="px-5 py-3">Area</th>
                             {['Total', 'Approved', 'Pending', 'Rejected'].map(h => <th key={h} scope="col" className="px-5 py-3 text-right">{h}</th>)}
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-[#E5E0DB]">
                         <PipelineRow label="Student Applications" href="/admin/students" pipeline={reports.students} />
                         <PipelineRow label="Technician Applications" href="/admin/applicants" pipeline={{ ...reports.technicians, total: reports.technicians.totalApps }} />
                         <PipelineRow label="Trainer, Lecturer and Contractor Applications" href="/admin/applications?lane=professionals" pipeline={reports.otherRoles} />
@@ -391,34 +391,34 @@ export default function ReportingPage() {
                         <PipelineRow label="Refrigerant Reorders" href="/suppliers/approvals" pipeline={{ total: reports.reorders.total, pending: reports.reorders.pending }} />
                     </tbody>
                 </table>
-                <p className="border-t border-gray-100 px-5 py-3 text-sm text-gray-600">
-                    <Link href="/technician-registry" className="font-semibold text-blue-700 hover:underline">Technician Registry</Link>
+                <p className="border-t border-[#E5E0DB] px-5 py-3 text-sm text-[#57534E]">
+                    <Link href="/technician-registry" className="font-semibold text-[#B45309] hover:underline">Technician Registry</Link>
                     {' '}(all time): {reports.technicians.registered} registered, {reports.technicians.active} active.
                 </p>
             </section>
 
             </>)}
             {/* ── System-Wide Activity Timeline ── */}
-            <section className="rounded-lg border border-gray-200 bg-white shadow-sm">
-                <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+            <section className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E0DB]">
                     <div className="flex items-center gap-3">
-                        <div className="p-2 bg-gray-100">
-                            <Activity className="h-5 w-5 text-gray-600" />
+                        <div className="p-2 bg-[#F5F5F4]">
+                            <Activity className="h-5 w-5 text-[#57534E]" />
                         </div>
                         <div>
-                            <h2 className="text-base font-bold text-gray-900">System-Wide Activity Timeline</h2>
-                            <p className="text-xs text-gray-500">
+                            <h2 className="text-base font-bold text-[#1C1917]">System-Wide Activity Timeline</h2>
+                            <p className="text-xs text-[#78716C]">
                                 {dateFilter === 'all' ? 'All recorded activity' : `Activity in the last ${dateFilter}`}
                                 {' · '}{activityTimeline.length} events
                             </p>
                         </div>
                     </div>
                 </div>
-                <div className="divide-y divide-gray-50 max-h-[600px] overflow-y-auto">
+                <div className="divide-y divide-[#F5F5F4] max-h-[600px] overflow-y-auto">
                     {activityTimeline.length === 0 ? (
                         <div className="px-6 py-12 text-center">
-                            <Activity className="h-8 w-8 text-gray-200 mx-auto mb-3" />
-                            <p className="text-sm text-gray-400">No activity recorded in this period.</p>
+                            <Activity className="h-8 w-8 text-[#E7E5E4] mx-auto mb-3" />
+                            <p className="text-sm text-[#78716C]">No activity recorded in this period.</p>
                         </div>
                     ) : (
                         activityTimeline.map((entry) => {
@@ -427,28 +427,28 @@ export default function ReportingPage() {
                             return (
                                 <div
                                     key={entry.id}
-                                    className="px-6 py-3.5 flex items-start gap-4 hover:bg-gray-50/50 transition-colors group"
+                                    className="px-6 py-3.5 flex items-start gap-4 hover:bg-[#FAFAF9]/50 transition-colors group"
                                 >
                                     <div className={`p-1.5 rounded-full ${meta.bg} shrink-0 mt-0.5`}>
                                         <Icon className={`h-4 w-4 ${meta.color}`} />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <p className="text-sm font-semibold text-gray-900 truncate">
+                                            <p className="text-sm font-semibold text-[#1C1917] truncate">
                                                 {entry.label}
                                             </p>
-                                            <span className="text-xs text-gray-500 whitespace-nowrap">
+                                            <span className="text-xs text-[#78716C] whitespace-nowrap">
                                                 {formatRelativeTime(entry.timestamp)}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-gray-500 mt-0.5 truncate">
+                                        <p className="text-xs text-[#78716C] mt-0.5 truncate">
                                             {entry.description}
                                         </p>
                                     </div>
                                     {entry.href && (
                                         <Link
                                             href={entry.href}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gray-600 bg-gray-50 border border-gray-100 hover:bg-gray-100 transition-colors shrink-0"
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#57534E] bg-[#FAFAF9] border border-[#E5E0DB] hover:bg-[#F5F5F4] transition-colors shrink-0"
                                         >
                                             <Eye className="h-3 w-3" />
                                             View
@@ -493,10 +493,10 @@ function PipelineRow({ label, href, pipeline }: {
     return (
         <tr>
             <th scope="row" className="px-5 py-3 text-left font-medium">
-                <Link href={href} className="text-blue-700 hover:underline">{label}</Link>
+                <Link href={href} className="text-[#B45309] hover:underline">{label}</Link>
             </th>
             {[pipeline.total, pipeline.approved, pipeline.pending, pipeline.rejected].map((value, i) => (
-                <td key={i} className="px-5 py-3 text-right tabular-nums text-gray-900">{value ?? '—'}</td>
+                <td key={i} className="px-5 py-3 text-right tabular-nums text-[#1C1917]">{value ?? '—'}</td>
             ))}
         </tr>
     );

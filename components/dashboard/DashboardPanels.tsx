@@ -364,7 +364,7 @@ export function VendorReordersPanel({ reorders }: { reorders: ReorderRow[] }) {
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-[#1C1917]">{reorder.gasType} · {reorder.quantityKg.toLocaleString()} kg</p>
                       <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${stage.style}`}>{stage.label}</span>
-                      {reorder.reorderType === 'recovery' && <span className="inline-flex rounded-full border border-sky-200 bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700">Recovery return</span>}
+                      {reorder.reorderType === 'recovery' && <span className="inline-flex rounded-full border border-[#E5E0DB] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#44403C]">Recovery return</span>}
                     </div>
                     <p className="mt-1 text-xs text-[#57534E]">{reorder.purpose}</p>
                   </div>

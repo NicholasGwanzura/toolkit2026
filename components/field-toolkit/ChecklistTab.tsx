@@ -7,6 +7,7 @@ import type { InstallationChecklistSnapshot } from '@/types/index';
 import { downloadChecklistPdf } from '@/lib/checklist-pdf';
 import { Modal } from '@/components/ui/Modal';
 import { CHECKLIST_VERSION, checklistFor, checklistItemId, type ChecklistType } from './checklists';
+import { controlClass } from '@/components/ui/field-styles';
 
 interface ChecklistTabProps {
   saved: InstallationChecklistSnapshot | null;
@@ -155,7 +156,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
       kind: 'ok',
       text: doneItems === totalItems
         ? 'Checklist saved and complete. Download the branded PDF for the site file, and attach it to the matching installation.'
-        : `Checklist saved with ${doneItems} of ${totalItems} items ticked. A COC request needs every item ticked.`,
+        : `Checklist saved with ${doneItems} of ${totalItems} items ticked. A CoC request needs every item ticked.`,
     });
   };
 
@@ -198,7 +199,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               <select
                 value={filter}
                 onChange={event => setFilter(event.target.value as StatusFilter)}
-                className="min-h-10 rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm font-medium text-[#1C1917] outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20"
+                className={controlClass('select', { size: 'sm' })}
               >
                 {FILTER_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
@@ -235,9 +236,9 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
       </div>
 
       <div className="space-y-3 rounded-2xl border border-[#E7E5E4] bg-white p-4">
-        <label className="block text-sm font-semibold text-[#1C1917]">
+        <label className="block text-sm font-medium text-[#1C1917]">
           Client or job this checklist is for
-          <input value={reference} maxLength={200} onChange={event => setReference(event.target.value)} placeholder="e.g. Meikles Hotel cold room" className="mt-1 min-h-11 w-full rounded-lg border border-[#E7E5E4] bg-white px-3 py-2 text-sm font-normal outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20" />
+          <input value={reference} maxLength={200} onChange={event => setReference(event.target.value)} placeholder="e.g. Meikles Hotel cold room" className={controlClass('input', { className: 'mt-1' })} />
         </label>
         <nav aria-label="Checklist sections" className="flex flex-wrap gap-2">
           {visibleRows.map(row => (
@@ -268,7 +269,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
           const categoryComplete = done === row.items.length;
           return (
             <section key={row.category.category} id={sectionId(row.category.category)} aria-label={row.category.category} className="scroll-mt-4 overflow-hidden rounded-2xl border border-[#E7E5E4] bg-white">
-              <h4 className="flex items-center justify-between gap-3 bg-[#FAFAF9] px-4 py-3 text-xs font-bold uppercase tracking-wide text-[#57534E]">
+              <h4 className="flex items-center justify-between gap-3 bg-[#FAFAF9] px-4 py-3 text-xs font-bold text-[#57534E]">
                 <span className="min-w-0">{row.category.category}</span>
                 <span className={`shrink-0 ${categoryComplete ? 'text-[#5A7D5A]' : 'text-[#78716C]'}`}>
                   {categoryComplete
@@ -332,7 +333,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
         <div className="mx-auto flex max-w-5xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
             {notice ? (
-              <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`text-sm font-medium ${notice.kind === 'error' ? 'text-rose-700' : 'text-[#5A7D5A]'}`}>{notice.text}</p>
+              <p role={notice.kind === 'error' ? 'alert' : 'status'} className={`text-sm font-medium ${notice.kind === 'error' ? 'text-red-700' : 'text-[#5A7D5A]'}`}>{notice.text}</p>
             ) : (
               <p className="text-sm text-[#78716C]">{doneItems} of {totalItems} items ticked · {percent}%</p>
             )}
@@ -351,7 +352,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               onClick={downloadPdf}
               disabled={!saved || pdfBusy}
               title={saved ? 'Download the saved checklist as a branded PDF' : 'Save the checklist to unlock the branded PDF'}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#D97706] bg-white px-5 py-2.5 text-sm font-semibold text-[#b45309] transition hover:bg-[#FFF7ED] disabled:cursor-not-allowed disabled:border-[#E7E5E4] disabled:bg-[#FAFAF9] disabled:text-[#A8A29E]"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#1C1917] bg-white px-5 py-2.5 text-sm font-semibold text-[#1C1917] transition hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:border-[#E7E5E4] disabled:bg-[#FAFAF9] disabled:text-[#A8A29E]"
             >
               {pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FileDown className="h-4 w-4" aria-hidden="true" />}
               {pdfBusy ? 'Building PDF…' : 'Branded PDF'}
@@ -419,7 +420,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
             <button
               type="button"
               onClick={confirmReset}
-              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-rose-600 px-4 text-sm font-semibold text-white transition hover:bg-rose-700"
+              className="inline-flex min-h-10 items-center justify-center rounded-lg bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700"
             >
               Clear All Ticks
             </button>

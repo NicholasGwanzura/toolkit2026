@@ -63,7 +63,7 @@ export function technicianCards(input: {
       definition: 'Planner jobs marked completed whose scheduled date falls in the selected period.',
     },
     {
-      label: 'Pending COCs',
+      label: 'Pending CoCs',
       value: String(pending),
       note: `${approved.length} approved so far`,
       definition: 'Certificate of Conformity requests you have submitted that are still waiting for an administrator. Not affected by the period.',
@@ -81,7 +81,7 @@ export function technicianCards(input: {
       definition: 'Refrigerant you charged into newly installed systems in the selected period, kept apart from top-ups and repairs.',
     },
     {
-      label: 'COCs on Record',
+      label: 'CoCs on Record',
       value: String(approved.length),
       note: expiringSoon > 0 ? `${expiringSoon} expiring within 30 days` : 'None expiring within 30 days',
       definition: 'Approved Certificates of Conformity you hold, and how many expire within 30 days. Not affected by the period.',
@@ -256,38 +256,41 @@ export interface AdminSummary {
   reorders: { pendingReviews: number; volumeKgInPeriod: number };
 }
 
+/**
+ * Which figures the filters touch. Region filters the technician figures only; the period filters
+ * refrigerant requested only. Reorders awaiting review is a current, national total and ignores both.
+ *
+ * "Registered" counts every technician in the registry whatever their status. "Active" is the subset
+ * whose status is active (not inactive, suspended or pending), so it is shown as a note on the same
+ * tile instead of a second tile that usually repeats the number.
+ */
 export function adminCards(summary: AdminSummary, range: SimpleDateRange, province: string): StatCard[] {
-  const scope = province === 'all' ? 'all provinces' : province;
+  const scope = province === 'all' ? 'All provinces' : province;
+  const { total, active } = summary.technicians;
   return [
     {
-      label: 'Active Techs',
-      value: String(summary.technicians.active),
-      note: scope,
-      definition: 'Technicians marked active in the registry, in the selected province. Not affected by the period.',
+      label: 'Registered Technicians',
+      value: String(total),
+      note: total === active ? `All active · ${scope}` : `${active} active · ${scope}`,
+      definition: 'Everyone in the technician registry for the selected province, whatever their status. The note counts those whose status is active (not inactive, suspended or pending). Follows the region filter; ignores the period.',
     },
     {
-      label: 'Total Technicians',
-      value: String(summary.technicians.total),
-      note: scope,
-      definition: 'Everyone in the technician registry for the selected province, whatever their status. Not affected by the period.',
-    },
-    {
-      label: 'Pending Reorder Reviews',
-      value: String(summary.reorders.pendingReviews),
-      note: 'All provinces, awaiting HEVACRAZ or NOU',
-      definition: 'Supplier reorders waiting for HEVACRAZ or NOU review. This is a current total across every province and ignores both filters.',
-    },
-    {
-      label: 'Provinces',
+      label: 'Provinces Covered',
       value: String(summary.regionsWithTechnicians),
-      note: province === 'all' ? 'With registered technicians' : 'Selected province',
-      definition: 'Provinces that have at least one registered technician. Not affected by the period.',
+      note: province === 'all' ? 'With registered technicians · current' : `${province} · current`,
+      definition: 'Provinces that have at least one registered technician. Follows the region filter; ignores the period.',
     },
     {
-      label: 'Refrigerant Reordered',
+      label: 'Reorders Awaiting Review',
+      value: String(summary.reorders.pendingReviews),
+      note: 'All provinces · current',
+      definition: 'Supplier reorders waiting for HEVACRAZ or NOU review. A current national total: ignores both the region and the period.',
+    },
+    {
+      label: 'Refrigerant Requested',
       value: kg(summary.reorders.volumeKgInPeriod),
-      note: `Requested ${periodLabel(range)}, all provinces`,
-      definition: 'Quantity on supplier reorders created in the selected period, whatever their status. This is what was requested, not what was used.',
+      note: `All provinces · ${periodLabel(range)}`,
+      definition: 'Quantity on supplier reorders created in the selected period, whatever their status. This is what was requested, not what was used. Follows the period; ignores the region.',
     },
   ];
 }

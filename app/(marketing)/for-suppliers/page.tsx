@@ -51,7 +51,7 @@ export default function ForSuppliersPage() {
       <section className="pt-28 sm:pt-32 pb-16 sm:pb-20" style={{ backgroundColor: '#1C1917' }}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid gap-10 lg:grid-cols-2 lg:gap-14 items-center">
           <div>
-          <p className="text-[#D97706] text-xs font-semibold tracking-[0.24em] uppercase mb-4">
+          <p className="text-[#D97706] text-xs font-semibold mb-4">
             For Suppliers
           </p>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-tight tracking-tight max-w-3xl">

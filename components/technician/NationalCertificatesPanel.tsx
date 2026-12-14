@@ -11,10 +11,10 @@ import { KIND_LABEL, formatLongDate, type NationalCertificateKind } from '@/lib/
 import { describeExpiry } from '@/lib/verification-status';
 
 const STATUS_STYLE: Record<NationalCertificateEntry['status'], string> = {
-  valid: 'bg-green-100 text-green-800',
+  valid: 'bg-[#EEF3EE] text-[#2F4A2F]',
   expired: 'bg-red-100 text-red-800',
   revoked: 'bg-red-100 text-red-800',
-  superseded: 'bg-gray-100 text-gray-700',
+  superseded: 'bg-[#F5F5F4] text-[#44403C]',
 };
 const STATUS_LABEL: Record<NationalCertificateEntry['status'], string> = {
   valid: 'Valid',
@@ -144,10 +144,10 @@ export function NationalCertificatesPanel({
     const { current, history } = group;
     const usable = current && current.status === 'valid' ? current : null;
     return (
-      <div key={kind} className="border border-gray-200 p-4" data-testid={`panel-${kind}`}>
+      <div key={kind} className="border border-[#E5E0DB] p-4" data-testid={`panel-${kind}`}>
         <div className="flex items-start justify-between gap-3">
-          <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">
-            <Icon className="h-4 w-4 text-gray-500" aria-hidden="true" />
+          <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1C1917]">
+            <Icon className="h-4 w-4 text-[#78716C]" aria-hidden="true" />
             {label}
           </h3>
           {current && (
@@ -157,13 +157,13 @@ export function NationalCertificatesPanel({
 
         {current ? (
           <dl className="mt-3 space-y-1.5 text-sm">
-            <div className="flex justify-between gap-3"><dt className="text-gray-500">{kind === 'id_card' ? 'Serial' : 'Number'}</dt><dd className="font-mono text-gray-900">{current.certificateNumber}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-gray-500">Issued</dt><dd className="text-gray-900">{formatLongDate(current.issuedAt)}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-[#78716C]">{kind === 'id_card' ? 'Serial' : 'Number'}</dt><dd className="font-mono text-[#1C1917]">{current.certificateNumber}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-[#78716C]">Issued</dt><dd className="text-[#1C1917]">{formatLongDate(current.issuedAt)}</dd></div>
             <div className="flex justify-between gap-3">
-              <dt className="text-gray-500">Valid Until</dt>
-              <dd className="text-right text-gray-900">
+              <dt className="text-[#78716C]">Valid Until</dt>
+              <dd className="text-right text-[#1C1917]">
                 {formatLongDate(current.expiresAt)}
-                {describeExpiry(current.expiresAt) && <span className="block text-xs text-gray-500">{describeExpiry(current.expiresAt)}</span>}
+                {describeExpiry(current.expiresAt) && <span className="block text-xs text-[#78716C]">{describeExpiry(current.expiresAt)}</span>}
               </dd>
             </div>
             {current.status === 'revoked' && (
@@ -171,7 +171,7 @@ export function NationalCertificatesPanel({
             )}
           </dl>
         ) : (
-          <p className="mt-3 text-sm text-gray-500">None issued yet.</p>
+          <p className="mt-3 text-sm text-[#78716C]">None issued yet.</p>
         )}
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -180,7 +180,7 @@ export function NationalCertificatesPanel({
               type="button"
               disabled={Boolean(blocked) || busy !== null}
               onClick={() => issue(kind, Boolean(current))}
-              className="inline-flex items-center gap-1.5 bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 bg-[#1C1917] px-3 py-2 text-sm font-semibold text-white hover:bg-[#44403C] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy === `issue-${kind}` ? <Loader2 className="h-4 w-4 animate-spin" /> : current ? <RefreshCw className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
               {current ? 'Reissue' : 'Issue'}
@@ -191,7 +191,7 @@ export function NationalCertificatesPanel({
               type="button"
               disabled={Boolean(blocked) || busy !== null}
               onClick={() => download(usable)}
-              className="inline-flex items-center gap-1.5 border border-blue-300 bg-white px-3 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-3 py-2 text-sm font-semibold text-[#5A7D5A] hover:bg-[#F5F5F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy === `download-${kind}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Download
@@ -203,7 +203,7 @@ export function NationalCertificatesPanel({
               disabled={Boolean(blocked) || !hasEmail || busy !== null}
               title={hasEmail ? undefined : 'This technician has no email on file'}
               onClick={() => send(usable)}
-              className="inline-flex items-center gap-1.5 border border-blue-300 bg-white px-3 py-2 text-sm font-semibold text-blue-600 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-3 py-2 text-sm font-semibold text-[#5A7D5A] hover:bg-[#F5F5F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy === 'send' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
               Send
@@ -214,7 +214,7 @@ export function NationalCertificatesPanel({
               type="button"
               disabled={busy !== null}
               onClick={() => { setRevokeError(''); setRevoking(current); }}
-              className="inline-flex items-center gap-1.5 border border-rose-300 bg-white px-3 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-red-300 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
             >
               Revoke
             </button>
@@ -223,12 +223,12 @@ export function NationalCertificatesPanel({
 
         {history.length > 0 && (
           <details className="mt-4 text-sm">
-            <summary className="cursor-pointer text-gray-600">History ({history.length})</summary>
-            <ul className="mt-2 divide-y divide-gray-100">
+            <summary className="cursor-pointer text-[#57534E]">History ({history.length})</summary>
+            <ul className="mt-2 divide-y divide-[#E5E0DB]">
               {history.map((entry) => (
                 <li key={entry.id} className="flex items-center justify-between gap-3 py-1.5">
-                  <span className="font-mono text-xs text-gray-700">{entry.certificateNumber}</span>
-                  <span className="text-xs text-gray-500">{formatLongDate(entry.issuedAt)} · {entry.revokedAt ? 'Revoked' : STATUS_LABEL[entry.status]}</span>
+                  <span className="font-mono text-xs text-[#44403C]">{entry.certificateNumber}</span>
+                  <span className="text-xs text-[#78716C]">{formatLongDate(entry.issuedAt)} · {entry.revokedAt ? 'Revoked' : STATUS_LABEL[entry.status]}</span>
                 </li>
               ))}
             </ul>
@@ -239,17 +239,17 @@ export function NationalCertificatesPanel({
   };
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm p-6" id="certificates-and-id">
+    <div className="bg-white border border-[#E5E0DB] shadow-sm p-6" id="certificates-and-id">
       {dialog}
-      <h2 className="text-lg font-semibold text-gray-900 mb-1">Certificates &amp; ID</h2>
-      <p className="mb-4 text-sm text-gray-500">Each document has its own number and QR code, and stops verifying when it is revoked or replaced.</p>
+      <h2 className="text-lg font-semibold text-[#1C1917] mb-1">Certificates &amp; ID</h2>
+      <p className="mb-4 text-sm text-[#78716C]">Each document has its own number and QR code, and stops verifying when it is revoked or replaced.</p>
       {blocked && (
         <p id="certificate-blocked" role="note" className="mb-4 border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{blocked}</p>
       )}
       {isLoading ? (
-        <p className="text-sm text-gray-400">Loading…</p>
+        <p className="text-sm text-[#78716C]">Loading…</p>
       ) : error ? (
-        <p className="text-sm text-rose-600">Could not load certificates. {error.message}</p>
+        <p className="text-sm text-red-600">Could not load certificates. {error.message}</p>
       ) : data ? (
         <div className="space-y-4">
           {section('certificate', data.certificate)}

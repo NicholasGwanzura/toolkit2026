@@ -30,3 +30,31 @@ describe('sumCounts', () => {
     expect(result.total).toEqual({ awaitingReview: 7, awaitingEmail: 3 });
   });
 });
+
+describe('counts and lists use the same rule', () => {
+  // Regression: the tab count excluded unconfirmed applicants while the list included them, so a tab
+  // said 0 while Needs Action listed one waiting applicant.
+  const apps = [
+    { id: 'mildred', status: 'submitted' },
+    { id: 'tendai', status: 'under-review' },
+    { id: 'old', status: 'approved' },
+  ];
+  const unconfirmed = new Set(['mildred']);
+
+  it('the Needs Action list has exactly awaitingReview rows and the unconfirmed list has awaitingEmail', async () => {
+    const { matchesStatusFilter } = await import('./application-list-query');
+    const listed = (filter: Parameters<typeof matchesStatusFilter>[0]) =>
+      apps.filter((a) => matchesStatusFilter(filter, a.status, unconfirmed.has(a.id))).map((a) => a.id);
+    const counts = countOpenApplications(apps, unconfirmed);
+    expect(listed('open')).toHaveLength(counts.awaitingReview);
+    expect(listed('awaiting-email')).toHaveLength(counts.awaitingEmail);
+    expect(listed('open')).toEqual(['tendai']);
+    expect(listed('awaiting-email')).toEqual(['mildred']);
+  });
+
+  it('an unconfirmed applicant is never in Needs Action', async () => {
+    const { matchesStatusFilter } = await import('./application-list-query');
+    expect(matchesStatusFilter('open', 'submitted', true)).toBe(false);
+    expect(matchesStatusFilter('all', 'submitted', true)).toBe(true);
+  });
+});

@@ -12,6 +12,7 @@ import { gradeExamSubmission, resetExamAttempts, useCourses, useExamSubmissions 
 import { MAX_EXAM_ATTEMPTS, countedAttempts } from '@/lib/exam';
 import type { ExamSubmission } from '@/lib/platformStore';
 import { Dialog } from './Dialog';
+import { controlClass } from '@/components/ui/field-styles';
 
 const PAGE_SIZE = 10;
 type Filter = 'pending' | 'graded' | 'all';
@@ -50,8 +51,8 @@ export function GradingQueue() {
   const current = Math.min(page, pageCount);
   const rows = visible.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
-  if (error) return <p role="alert" className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Could not load exam submissions: {error.message}</p>;
-  if (isLoading || !submissions) return <p className="p-4 text-sm text-gray-500">Loading submissions…</p>;
+  if (error) return <p role="alert" className="border border-red-200 bg-red-50 p-4 text-sm text-red-800">Could not load exam submissions: {error.message}</p>;
+  if (isLoading || !submissions) return <p className="p-4 text-sm text-[#78716C]">Loading submissions…</p>;
 
   return (
     <div className="space-y-4">
@@ -63,19 +64,19 @@ export function GradingQueue() {
         </SegmentedControl>
         <label className="relative block sm:w-64">
           <span className="sr-only">Search by learner or course</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search learner or course" className="min-h-10 w-full rounded-lg border border-gray-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A8A29E]" aria-hidden="true" />
+          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="Search learner or course" className={controlClass('input', { size: 'sm', className: 'pl-9 pr-3' })} />
         </label>
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-6 py-12 text-center">
-          <ClipboardCheck className="mx-auto h-9 w-9 text-gray-300" aria-hidden="true" />
-          <p className="mt-3 font-semibold text-gray-800">{filter === 'pending' && counts.pending === 0 ? 'Nothing is waiting to be graded.' : 'No submissions match.'}</p>
-          <p className="mt-1 text-sm text-gray-600">Learners appear here when they submit an exam for one of your approved courses.</p>
+        <div className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#FAFAF9] px-6 py-12 text-center">
+          <ClipboardCheck className="mx-auto h-9 w-9 text-[#A8A29E]" aria-hidden="true" />
+          <p className="mt-3 font-semibold text-[#1C1917]">{filter === 'pending' && counts.pending === 0 ? 'Nothing is waiting to be graded.' : 'No submissions match.'}</p>
+          <p className="mt-1 text-sm text-[#57534E]">Learners appear here when they submit an exam for one of your approved courses.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+        <div className="overflow-x-auto rounded-lg border border-[#E5E0DB] bg-white">
           <Table aria-label="Exam submissions" onRowAction={(key) => setOpen(rows.find((item) => item.id === String(key)) ?? null)}>
             <TableHeader>
               <TableColumn isRowHeader>Learner</TableColumn>
@@ -86,13 +87,13 @@ export function GradingQueue() {
             </TableHeader>
             <TableBody>
               {rows.map((item) => (
-                <TableRow key={item.id} id={item.id} textValue={`${item.studentName}, ${item.courseTitle}`} className="cursor-pointer hover:bg-gray-50">
-                  <TableCell><span className="font-semibold text-gray-900">{item.studentName}</span></TableCell>
-                  <TableCell><span className="block max-w-xs truncate text-sm text-gray-700">{item.courseTitle}</span></TableCell>
-                  <TableCell><span className="whitespace-nowrap text-xs text-gray-600">{formatDate(item.submittedAt)}</span></TableCell>
+                <TableRow key={item.id} id={item.id} textValue={`${item.studentName}, ${item.courseTitle}`} className="cursor-pointer hover:bg-[#FAFAF9]">
+                  <TableCell><span className="font-semibold text-[#1C1917]">{item.studentName}</span></TableCell>
+                  <TableCell><span className="block max-w-xs truncate text-sm text-[#44403C]">{item.courseTitle}</span></TableCell>
+                  <TableCell><span className="whitespace-nowrap text-xs text-[#57534E]">{formatDate(item.submittedAt)}</span></TableCell>
                   <TableCell>
                     {item.status === 'graded'
-                      ? <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${item.passed ? 'text-emerald-700' : 'text-rose-700'}`}><CheckCircle2 className="h-4 w-4" aria-hidden="true" />{item.score}%, {item.passed ? 'passed' : outOfAttempts(item) ? 'not passed, attempts used' : 'not passed'}</span>
+                      ? <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${item.passed ? 'text-[#2F4A2F]' : 'text-red-700'}`}><CheckCircle2 className="h-4 w-4" aria-hidden="true" />{item.score}%, {item.passed ? 'passed' : outOfAttempts(item) ? 'not passed, attempts used' : 'not passed'}</span>
                       : <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700"><Clock className="h-4 w-4" aria-hidden="true" />Waiting</span>}
                   </TableCell>
                   <TableCell><span className="text-sm font-semibold text-[#B45309]">{item.status === 'graded' ? 'View' : 'Grade'}</span></TableCell>
@@ -100,7 +101,7 @@ export function GradingQueue() {
               ))}
             </TableBody>
           </Table>
-          {pageCount > 1 && <div className="border-t border-gray-200 p-3"><Pagination page={current} totalPages={pageCount} onChange={setPage} aria-label="Submission pages" /></div>}
+          {pageCount > 1 && <div className="border-t border-[#E5E0DB] p-3"><Pagination page={current} totalPages={pageCount} onChange={setPage} aria-label="Submission pages" /></div>}
         </div>
       )}
 
@@ -155,29 +156,29 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
     <Dialog isOpen onOpenChange={(isOpen) => { if (!isOpen) onClose(); }} size="lg" title={submission.studentName} description={`${submission.courseTitle}. Submitted ${formatDate(submission.submittedAt)}.`}>
       <div className="space-y-5">
         <section aria-label="Answers" className="space-y-2">
-          <h3 className="text-sm font-semibold text-gray-900">Answers ({submission.answers.length})</h3>
+          <h3 className="text-sm font-semibold text-[#1C1917]">Answers ({submission.answers.length})</h3>
           {submission.answers.map((entry, index) => (
-            <div key={index} className={`rounded-lg border p-3 ${entry.correct === true ? 'border-emerald-200 bg-emerald-50' : entry.correct === false ? 'border-rose-200 bg-rose-50' : 'border-gray-200 bg-gray-50'}`}>
-              <p className="text-sm font-semibold text-gray-800">{index + 1}. {entry.question}</p>
-              {entry.correct != null && <p className={`text-xs font-semibold ${entry.correct ? 'text-emerald-700' : 'text-rose-700'}`}>{entry.correct ? 'Correct' : 'Incorrect'}</p>}
-              <p className="mt-1 whitespace-pre-line text-sm text-gray-700">{entry.answer}</p>
+            <div key={index} className={`rounded-lg border p-3 ${entry.correct === true ? 'border-[#5A7D5A]/30 bg-[#EEF3EE]' : entry.correct === false ? 'border-red-200 bg-red-50' : 'border-[#E5E0DB] bg-[#FAFAF9]'}`}>
+              <p className="text-sm font-semibold text-[#1C1917]">{index + 1}. {entry.question}</p>
+              {entry.correct != null && <p className={`text-xs font-semibold ${entry.correct ? 'text-[#2F4A2F]' : 'text-red-700'}`}>{entry.correct ? 'Correct' : 'Incorrect'}</p>}
+              <p className="mt-1 whitespace-pre-line text-sm text-[#44403C]">{entry.answer}</p>
             </div>
           ))}
         </section>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <label htmlFor="grade-score" className="text-sm font-medium text-gray-800">Score (0 to 100)</label>
-            <input id="grade-score" type="number" inputMode="decimal" min={0} max={100} value={score} disabled={locked} onChange={(e) => setScore(e.target.value)} className="min-h-11 w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20 disabled:bg-gray-50" />
+            <label htmlFor="grade-score" className="block text-sm font-medium text-[#1C1917]">Score (0 to 100)</label>
+            <input id="grade-score" type="number" inputMode="decimal" min={0} max={100} value={score} disabled={locked} onChange={(e) => setScore(e.target.value)} className={controlClass('input')} />
           </div>
           <div>
-            <p className="text-sm font-medium text-gray-800">Result (pass mark {passMark}%)</p>
-            <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold ${!valid ? 'bg-gray-100 text-gray-500' : passed ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{!valid ? 'Enter a score' : passed ? 'Pass' : 'Not passed'}</p>
+            <p className="text-sm font-medium text-[#1C1917]">Result (pass mark {passMark}%)</p>
+            <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold ${!valid ? 'bg-[#F5F5F4] text-[#78716C]' : passed ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-red-50 text-red-700'}`}>{!valid ? 'Enter a score' : passed ? 'Pass' : 'Not passed'}</p>
           </div>
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="grade-feedback" className="text-sm font-medium text-gray-800">Feedback for the learner</label>
-          <textarea id="grade-feedback" rows={3} value={feedback} disabled={locked} onChange={(e) => setFeedback(e.target.value)} className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20 disabled:bg-gray-50" />
+          <label htmlFor="grade-feedback" className="block text-sm font-medium text-[#1C1917]">Feedback for the learner</label>
+          <textarea id="grade-feedback" rows={3} value={feedback} disabled={locked} onChange={(e) => setFeedback(e.target.value)} className={controlClass('textarea')} />
         </div>
         {canReset && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
@@ -191,13 +192,13 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
             )}
           </div>
         )}
-        {!canGrade && !alreadyGraded && <p className="text-sm text-gray-600">The course&apos;s trainer grades this exam.</p>}
-        {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
-        <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
+        {!canGrade && !alreadyGraded && <p className="text-sm text-[#57534E]">The course&apos;s trainer grades this exam.</p>}
+        {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+        <div className="flex justify-end gap-2 border-t border-[#E5E0DB] pt-4">
           <Button variant="secondary" onClick={onClose}>{locked ? 'Close' : 'Cancel'}</Button>
           {!locked && <Button disabled={!valid || busy} onClick={() => setConfirmGrade(true)}>{busy ? 'Saving…' : 'Save Grade'}</Button>}
         </div>
-        {!locked && <p className="text-xs text-gray-500">The learner is told their score and result. A grade cannot be changed once saved.</p>}
+        {!locked && <p className="text-xs text-[#78716C]">The learner is told their score and result. A grade cannot be changed once saved.</p>}
         <ConfirmModal open={confirmGrade} variant="default" title={`Save ${numeric}% for ${submission.studentName}?`} description={`This is a ${passed ? 'pass' : 'fail'} against the pass mark of ${passMark}%. The learner is told, and the grade cannot be changed afterwards.`} confirmLabel="Save Grade" onConfirm={() => void save()} onCancel={() => setConfirmGrade(false)} />
       </div>
     </Dialog>

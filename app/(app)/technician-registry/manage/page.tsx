@@ -66,10 +66,10 @@ export default function ManageTechniciansPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      active: 'bg-green-100 text-green-800',
-      inactive: 'bg-gray-100 text-gray-800',
+      active: 'bg-[#EEF3EE] text-[#2F4A2F]',
+      inactive: 'bg-[#F5F5F4] text-[#1C1917]',
       suspended: 'bg-red-100 text-red-800',
-      pending: 'bg-yellow-100 text-yellow-800'
+      pending: 'bg-[#FEF3C7] text-[#92400E]'
     };
 
     const labels = {
@@ -170,7 +170,7 @@ export default function ManageTechniciansPage() {
   };
 
   if (techniciansLoading) {
-    return <div className="p-8 text-sm text-slate-500">Loading…</div>;
+    return <div className="p-8 text-sm text-[#78716C]">Loading…</div>;
   }
 
   if (techniciansError) {
@@ -188,20 +188,20 @@ export default function ManageTechniciansPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Program Administration</h1>
-          <p className="text-gray-500 mt-1">Grant memberships, suspend or remove records, and export the national registry. Certificate requests are handled under Certifications.</p>
+          <h1 className="text-2xl font-bold text-[#1C1917]">Program Administration</h1>
+          <p className="text-[#78716C] mt-1">Grant memberships, suspend or remove records, and export the national registry. Certificate requests are handled under Certifications.</p>
         </div>
         <div className="flex gap-2">
           <button
             onClick={() => router.push('/technician-registry/add')}
-            className="px-4 py-2 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 transition-colors flex items-center gap-2 font-semibold"
+            className="px-4 py-2 bg-white text-[#44403C] border border-[#E5E0DB] hover:bg-[#FAFAF9] transition-colors flex items-center gap-2 font-semibold"
           >
             <UserPlus className="h-4 w-4" />
             Direct Entry
           </button>
           <button
             onClick={exportCSV}
-            className="px-4 py-2 bg-[#B45309] text-white hover:bg-[#92400E] transition-colors flex items-center gap-2 font-semibold shadow-lg shadow-orange-500/20"
+            className="px-4 py-2 bg-[#B45309] text-white hover:bg-[#92400E] transition-colors flex items-center gap-2 font-semibold shadow-sm "
           >
             <Download className="h-4 w-4" />
             Export Registry
@@ -210,7 +210,7 @@ export default function ManageTechniciansPage() {
       </div>
 
       <p className="text-sm">
-        <Link href="/certifications" className="font-semibold text-blue-700 hover:underline">Go to Certificate Requests</Link>
+        <Link href="/certifications" className="font-semibold text-[#B45309] hover:underline">Go to Certificate Requests</Link>
       </p>
 
           {/* Province summary */}
@@ -220,26 +220,26 @@ export default function ManageTechniciansPage() {
                 <button
                   key={p.province}
                   onClick={() => setSelectedProvince(selectedProvince === p.province ? '' : p.province)}
-                  className={`p-3 text-left border transition-colors ${selectedProvince === p.province ? 'border-[#5A7D5A] bg-[#5A7D5A]/5' : 'border-gray-200 bg-white hover:border-gray-300'}`}
+                  className={`p-3 text-left border transition-colors ${selectedProvince === p.province ? 'border-[#5A7D5A] bg-[#5A7D5A]/5' : 'border-[#E5E0DB] bg-white hover:border-[#D6D3D1]'}`}
                 >
-                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{p.province}</p>
-                  <p className="mt-1 text-xl font-bold text-gray-900">{p.total}</p>
+                  <p className="text-xs font-semibold text-[#78716C]">{p.province}</p>
+                  <p className="mt-1 text-xl font-bold text-[#1C1917]">{p.total}</p>
                 </button>
               ))}
             </div>
           )}
 
           {/* Search and Filters */}
-          <div className="bg-white border border-gray-200 shadow-sm p-6">
+          <div className="bg-white border border-[#E5E0DB] shadow-sm p-6">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="lg:col-span-2">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[#A8A29E]" />
                   <input
                     type="text"
                     placeholder="Search name, email, phone, reg./membership number..."
                     aria-label="Search technicians by name, email, phone, registration or membership number"
-                    className="w-full pl-10 pr-4 py-2.5 border border-gray-200 focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -248,7 +248,7 @@ export default function ManageTechniciansPage() {
 
               <select
                 aria-label="Filter by province"
-                className="rounded-lg w-full px-3 py-2.5 border border-gray-200 focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
                 value={selectedProvince}
                 onChange={(e) => setSelectedProvince(e.target.value)}
               >
@@ -260,7 +260,7 @@ export default function ManageTechniciansPage() {
 
               <select
                 aria-label="Filter by status"
-                className="rounded-lg w-full px-3 py-2.5 border border-gray-200 focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
               >
@@ -273,7 +273,7 @@ export default function ManageTechniciansPage() {
 
               <select
                 aria-label="Filter by membership status"
-                className="rounded-lg w-full px-3 py-2.5 border border-gray-200 focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
                 value={selectedMembershipStatus}
                 onChange={(e) => setSelectedMembershipStatus(e.target.value)}
               >
@@ -288,37 +288,37 @@ export default function ManageTechniciansPage() {
           </div>
 
           {/* Technician List */}
-          <div className="bg-white border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-white border border-[#E5E0DB] shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-200 bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-600">
+                  <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#57534E]">
                     {['Technician', 'Sub-sector', 'Status', 'Membership', 'Expires', 'Actions'].map((h) => (
                       <th key={h} scope="col" className="px-4 py-3">{h}</th>
                     ))}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-[#E5E0DB]">
                   {filteredTechnicians.map((technician) => {
                     const membership = membershipByTechnicianId.get(technician.id);
                     const busy = busyId === technician.id;
                     return (
-                      <tr key={technician.id} className="hover:bg-gray-50">
+                      <tr key={technician.id} className="hover:bg-[#FAFAF9]">
                         <td className="px-4 py-2.5">
-                          <Link href={`/technician-registry/${technician.id}`} className="font-semibold text-blue-700 hover:underline">{technician.name}</Link>
-                          <span className="block text-xs text-gray-600">{technician.registrationNumber} · {technician.province}</span>
+                          <Link href={`/technician-registry/${technician.id}`} className="font-semibold text-[#B45309] hover:underline">{technician.name}</Link>
+                          <span className="block text-xs text-[#57534E]">{technician.registrationNumber} · {technician.province}</span>
                         </td>
-                        <td className="px-4 py-2.5 text-gray-700">{technician.specialization}</td>
+                        <td className="px-4 py-2.5 text-[#44403C]">{technician.specialization}</td>
                         <td className="px-4 py-2.5"><span className="inline-flex">{getStatusBadge(technician.status)}</span></td>
-                        <td className="px-4 py-2.5 text-gray-700">
-                          {membership ? <><span className="capitalize">{membership.status}</span><span className="block text-xs text-gray-600">{membership.membershipNumber}</span></> : 'None'}
+                        <td className="px-4 py-2.5 text-[#44403C]">
+                          {membership ? <><span className="capitalize">{membership.status}</span><span className="block text-xs text-[#57534E]">{membership.membershipNumber}</span></> : 'None'}
                         </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap text-gray-700">{formatDay(technician.expiryDate)}</td>
+                        <td className="px-4 py-2.5 whitespace-nowrap text-[#44403C]">{formatDay(technician.expiryDate)}</td>
                         <td className="px-4 py-2.5">
                           {canReview && (
                             <div className="flex flex-wrap items-center gap-2">
                               {membership?.status !== 'active' && (
-                                <button type="button" onClick={() => void handleGrantMembership(technician)} disabled={busy} className={`${ROW_ACTION} border-green-300 text-green-800 hover:bg-green-50`}>
+                                <button type="button" onClick={() => void handleGrantMembership(technician)} disabled={busy} className={`${ROW_ACTION} border-[#5A7D5A]/30 text-[#2F4A2F] hover:bg-[#EEF3EE]`}>
                                   Grant Membership
                                 </button>
                               )}
@@ -327,7 +327,7 @@ export default function ManageTechniciansPage() {
                                   Suspend
                                 </button>
                               ) : technician.status !== 'pending' && (
-                                <button type="button" onClick={() => void handleReactivate(technician)} disabled={busy} className={`${ROW_ACTION} border-gray-300 text-gray-800 hover:bg-gray-50`}>
+                                <button type="button" onClick={() => void handleReactivate(technician)} disabled={busy} className={`${ROW_ACTION} border-[#D6D3D1] text-[#1C1917] hover:bg-[#FAFAF9]`}>
                                   Reactivate
                                 </button>
                               )}
@@ -345,9 +345,9 @@ export default function ManageTechniciansPage() {
             </div>
             {filteredTechnicians.length === 0 && (
               <div className="p-12 text-center">
-                <Search className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">No Technicians Found</h3>
-                <p className="text-gray-500">Try adjusting your search or filter criteria</p>
+                <Search className="mx-auto h-12 w-12 text-[#A8A29E] mb-4" />
+                <h3 className="text-lg font-semibold text-[#1C1917] mb-2">No Technicians Found</h3>
+                <p className="text-[#78716C]">Try adjusting your search or filter criteria</p>
               </div>
             )}
             {techniciansPage && (

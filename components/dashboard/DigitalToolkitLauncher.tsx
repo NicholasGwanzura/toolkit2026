@@ -1,12 +1,8 @@
 import { ActionTile } from './DashboardCard';
 import {
-  BookOpen,
   Briefcase,
-  CalendarDays,
   CalendarRange,
   Calculator,
-  Database,
-  LifeBuoy,
   Siren,
   WifiOff,
   type LucideIcon,
@@ -25,17 +21,13 @@ interface Tool {
 export const FIELD_TOOLS: Tool[] = [
   { href: '/field-operations?tab=planner', title: 'Field Job Planner', detail: 'Plan, start and complete jobs', icon: CalendarRange },
   { href: '/field-toolkit', title: 'Field Toolkit', detail: 'Log gas, checklists, installations and evidence', icon: Briefcase },
-  { href: '/refrigerants', title: 'Refrigerant Catalogue', detail: 'Properties, GWP and safety class', icon: Database },
-  { href: '/sizing-tool', title: 'Commercial Refrigeration Sizing Tool', detail: 'Cold room and freezer loads', icon: Calculator },
-  { href: '/learn', title: 'Learning Hub', detail: 'Courses and exams', icon: BookOpen },
-  { href: '/events', title: 'Events Calendar', detail: 'Training sessions and events', icon: CalendarDays },
-  { href: '/safety-center', title: 'Safety Center', detail: 'Checks, incidents and guidance', icon: LifeBuoy },
+  { href: '/sizing-tool', title: 'Sizing Tool', detail: 'Cold room and freezer loads', icon: Calculator },
   { href: '/emergency-mode', title: 'Emergency Mode', detail: 'Safety steps that work offline', icon: Siren, offline: true },
 ]
 
 export function DigitalToolkitLauncher() {
   return (
-    <nav aria-label="Toolkit quick access" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <nav aria-label="Toolkit quick access" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {FIELD_TOOLS.map((tool) => (
         <ActionTile
           key={tool.href}

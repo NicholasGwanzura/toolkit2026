@@ -7,8 +7,9 @@ import { Input } from '@/components/base/input/input';
 import { createCourse } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Dialog } from './Dialog';
+import { controlClass } from '@/components/ui/field-styles';
 
-const textareaClass = 'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-[#D97706] focus:ring-2 focus:ring-[#D97706]/20';
+const textareaClass = controlClass('textarea');
 
 /** Starts a draft from a title and description, with one empty module to fill in, then opens the editor. */
 export function NewCourseDialog({ isOpen, onOpenChange }: { isOpen: boolean; onOpenChange: (open: boolean) => void }) {
@@ -47,19 +48,19 @@ export function NewCourseDialog({ isOpen, onOpenChange }: { isOpen: boolean; onO
       <form onSubmit={(event) => { event.preventDefault(); void create(); }} className="space-y-4">
         <Input label="Course Title" value={title} onChange={setTitle} placeholder="Safe handling of R-290" isRequired />
         <div className="space-y-1.5">
-          <label htmlFor="new-course-description" className="text-sm font-medium text-gray-800">What will learners get from it?</label>
+          <label htmlFor="new-course-description" className="block text-sm font-medium text-[#1C1917]">What will learners get from it?</label>
           <textarea id="new-course-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={textareaClass} />
         </div>
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-sm text-gray-700">
-          <p className="font-semibold text-gray-900">Before an administrator can approve it, the course needs</p>
+        <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">
+          <p className="font-semibold text-[#1C1917]">Before an administrator can approve it, the course needs</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             <li>at least one module with a title, content and a time</li>
             <li>an exam with at least one question, and a pass mark</li>
           </ul>
-          <p className="mt-1 text-xs text-gray-500">You add these in the editor next. Your work saves automatically.</p>
+          <p className="mt-1 text-xs text-[#78716C]">You add these in the editor next. Your work saves automatically.</p>
         </div>
-        {error && <p role="alert" className="text-sm font-medium text-rose-700">{error}</p>}
-        <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
+        {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
+        <div className="flex justify-end gap-2 border-t border-[#E5E0DB] pt-4">
           <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>Cancel</Button>
           <Button type="submit" disabled={!ready || busy}>{busy ? 'Creating…' : 'Create Draft'}</Button>
         </div>

@@ -17,15 +17,15 @@ const xUnit = (value: string) => ({ value, position: 'insideBottom' as const, of
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-lg font-bold text-gray-900">{title}</h2>
+    <div className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
+      <h2 className="mb-4 text-lg font-bold text-[#1C1917]">{title}</h2>
       {children}
     </div>
   );
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="flex h-[280px] items-center justify-center text-center text-sm text-gray-500">{children}</p>;
+  return <p className="flex h-[280px] items-center justify-center text-center text-sm text-[#78716C]">{children}</p>;
 }
 
 export default function RefrigerantAnalyticsPage() {
@@ -33,15 +33,15 @@ export default function RefrigerantAnalyticsPage() {
 
   if (error) {
     return (
-      <div role="alert" className="space-y-3 rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800">
+      <div role="alert" className="space-y-3 rounded-lg border border-red-200 bg-red-50 p-6 text-sm text-red-800">
         <p className="font-semibold">Refrigerant analytics could not be loaded.</p>
         <p>{error instanceof Error ? error.message : 'The server returned an error.'} Nothing on this page should be read as zero until it loads.</p>
-        <button type="button" onClick={() => mutate()} className="border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-800 hover:bg-rose-100">Try Again</button>
+        <button type="button" onClick={() => mutate()} className="border border-red-300 bg-white px-3 py-1.5 font-semibold text-red-800 hover:bg-red-100">Try Again</button>
       </div>
     );
   }
   if (isLoading || !data) {
-    return <div className="p-8 text-sm text-gray-500">Loading analytics…</div>;
+    return <div className="p-8 text-sm text-[#78716C]">Loading analytics…</div>;
   }
   const hasKg = (rows: { totalKg: number }[]) => rows.some((r) => r.totalKg > 0);
   const classes = data.classificationBreakdown.filter((r) => r.totalKg > 0);
@@ -49,10 +49,10 @@ export default function RefrigerantAnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-[#1C1917]">
           <BarChart3 className="h-6 w-6 text-[#D97706]" /> Refrigerant Analytics
         </h1>
-        <p className="mt-1 text-gray-500">Usage, classification, and trend analysis across field gas logs.</p>
+        <p className="mt-1 text-[#78716C]">Usage, classification, and trend analysis across field gas logs.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -75,7 +75,7 @@ export default function RefrigerantAnalyticsPage() {
               <XAxis dataKey="refrigerant" tick={{ fontSize: 11 }} />
               <YAxis tick={{ fontSize: 11 }} allowDecimals={false} label={yUnit('Jobs')} />
               <Tooltip />
-              <Bar dataKey="count" name="Jobs" fill="#2563eb" />
+              <Bar dataKey="count" name="Jobs" fill="#1C1917" />
             </BarChart>
           </ResponsiveContainer>}
         </ChartCard>
@@ -87,20 +87,20 @@ export default function RefrigerantAnalyticsPage() {
               <XAxis type="number" tick={{ fontSize: 11 }} label={xUnit('kg recovered')} />
               <YAxis type="category" dataKey="refrigerant" tick={{ fontSize: 11 }} width={90} />
               <Tooltip />
-              <Bar dataKey="totalKg" name="kg" fill="#059669" />
+              <Bar dataKey="totalKg" name="kg" fill="#5A7D5A" />
             </BarChart>
           </ResponsiveContainer>}
         </ChartCard>
 
         <ChartCard title="Regulatory Classification (kg, Categories Overlap)">
-          <p className="-mt-2 mb-2 text-xs text-gray-500">A gas can be in several categories, so these bars add up to more than the total logged.</p>
+          <p className="-mt-2 mb-2 text-xs text-[#78716C]">A gas can be in several categories, so these bars add up to more than the total logged.</p>
           {classes.length === 0 ? <Empty>No gas has been logged yet.</Empty> : <ResponsiveContainer width="100%" height={280}>
             <BarChart data={classes} layout="vertical" margin={{ left: 40, bottom: 12 }}>
               <CartesianGrid strokeDasharray="3 3" horizontal={false} />
               <XAxis type="number" tick={{ fontSize: 11 }} label={xUnit('kg')} />
               <YAxis type="category" dataKey="category" tick={{ fontSize: 11 }} width={140} />
               <Tooltip />
-              <Bar dataKey="totalKg" name="kg" fill="#7c3aed" />
+              <Bar dataKey="totalKg" name="kg" fill="#B45309" />
             </BarChart>
           </ResponsiveContainer>}
           {(data.unlinked?.length ?? 0) > 0 && (
@@ -114,7 +114,7 @@ export default function RefrigerantAnalyticsPage() {
 
         <div className="lg:col-span-2">
           <ChartCard title="Monthly Usage Trend (Last 6 Months)">
-            <div className="mb-2 flex items-center gap-1.5 text-xs text-gray-500">
+            <div className="mb-2 flex items-center gap-1.5 text-xs text-[#78716C]">
               <TrendingUp className="h-3.5 w-3.5" /> Total kg logged per month across all refrigerants and actions, including recovery
             </div>
             {!hasKg(data.monthlyTrend) ? <Empty>No gas has been logged in the last 6 months.</Empty> : <ResponsiveContainer width="100%" height={280}>

@@ -13,7 +13,7 @@ import {
 } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { loadApplicationCounts } from '@/lib/server/application-counts';
-import { buildActionQueue, totalWaiting, type ActionCounts } from '@/lib/action-queue';
+import { buildActionQueue, emailHealth, totalWaiting, type ActionCounts } from '@/lib/action-queue';
 
 /** Everything currently waiting on an administrator, counted in the database. */
 export async function GET(req: Request) {
@@ -52,5 +52,5 @@ export async function GET(req: Request) {
     rewardRequests: rewards,
   };
   const items = buildActionQueue(counts);
-  return NextResponse.json({ items, total: totalWaiting(items) });
+  return NextResponse.json({ items, total: totalWaiting(items), email: emailHealth(counts) });
 }

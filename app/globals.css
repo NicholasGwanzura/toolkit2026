@@ -3,6 +3,7 @@
 
 @theme inline {
   --font-sans: var(--font-public-sans), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 body {
@@ -43,9 +44,22 @@ html {
 }
 
 /* Focus styles for accessibility brand accent color */
-:focus-visible {
+:focus-visible:not(input):not(select):not(textarea) {
   outline: 2px solid #5A7D5A;
   outline-offset: 2px;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2378716C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
 }
 
 /* Custom scrollbar */
@@ -70,7 +84,7 @@ html {
 /* Checkbox and radio */
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: #D97706;
+  accent-color: #1C1917;
   cursor: pointer;
 }
 
@@ -124,4 +138,66 @@ input[aria-invalid="true"],
 select[aria-invalid="true"],
 textarea[aria-invalid="true"] {
   border-color: #DC2626 !important;
+}
+
+/* ---- Form-field safety net: zero specificity so Tailwind classes and the
+   components in components/ui/Field.tsx always win. ---- */
+@layer base {
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea) {
+    font-family: inherit;
+    color: #1C1917;
+    accent-color: #1C1917;
+    border-radius: 0.5rem;
+    transition: border-color 150ms, box-shadow 150ms;
+  }
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea)::placeholder {
+    color: #A8A29E;
+  }
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea):hover:not(:disabled) {
+    border-color: #A8A29E;
+  }
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea):focus {
+    outline: none;
+    border-color: #1C1917;
+    box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.12);
+  }
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea):disabled {
+    cursor: not-allowed;
+  }
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea)[aria-invalid="true"] {
+    border-color: #B91C1C;
+  }
+  :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],
+    input[type="password"], input[type="search"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], input[type="url"], select, textarea)[aria-invalid="true"]:focus {
+    border-color: #B91C1C;
+    box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.12);
+  }
+  :where(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+    accent-color: #1C1917;
+  }
+}
+
+@layer base {
+  :where(input[type="checkbox"], input[type="radio"]) {
+    width: 1.125rem;
+    height: 1.125rem;
+    cursor: pointer;
+  }
+  :where(input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.25);
+  }
 }

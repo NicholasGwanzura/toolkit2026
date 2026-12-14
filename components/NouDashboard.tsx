@@ -31,6 +31,7 @@ import { quotaUsage, salesForSupplier, type QuotaStatus } from '@/lib/supplier-q
 import { describeUnknownGwp } from '@/lib/gwp-catalogue';
 import { reconcileTechnicians } from '@/lib/nou-reconciliation';
 import type { NOUDiscrepancyAlert, NOUGreyMarketAlert } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -72,7 +73,7 @@ function QuotaEditor({ supplierId, current }: { supplierId: string; current: num
           onChange={(event) => setValue(event.target.value)}
           aria-label="Annual import quota in kilograms"
           placeholder="kg per year"
-          className="w-28 rounded border border-gray-300 px-2 py-1 text-xs"
+          className={controlClass('input', { size: 'sm', className: 'w-28' })}
         />
         <button type="button" onClick={save} disabled={saving} className="rounded bg-[#1C1917] px-2 py-1 text-xs font-semibold text-white disabled:opacity-50">
           {saving ? 'Saving…' : 'Save'}
@@ -757,7 +758,7 @@ export default function NouDashboard() {
                 };
                 return (
                   <div key={event.id} className="flex items-start gap-3 py-3">
-                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${kindStyles[event.kind]}`}>
+                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold capitalize ${kindStyles[event.kind]}`}>
                       {kindLabels[event.kind]}
                     </span>
                     <div className="min-w-0 flex-1">
@@ -1041,7 +1042,7 @@ export default function NouDashboard() {
               <span>Usage</span>
               <span>Status</span>
             </div>
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-[#E5E0DB]">
               {approvedSuppliers.length === 0 ? (
                 <div className="px-4 py-6 text-sm text-[#57534E]">
                   No approved suppliers yet. Approved applications will appear here with quota data.
@@ -1158,7 +1159,7 @@ export default function NouDashboard() {
               <span>Refrigerant</span>
               <span>NOU</span>
             </div>
-            <div className="divide-y divide-gray-200">
+            <div className="divide-y divide-[#E5E0DB]">
               {vendorReportingSummary.technicianLinkedSales.length === 0 ? (
                 <div className="px-4 py-6 text-sm text-[#57534E]">
                   No vendor-linked technician sales have been filed yet.

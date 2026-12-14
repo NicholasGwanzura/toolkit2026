@@ -3,10 +3,10 @@ import type { CourseStatus } from '@/lib/platformStore';
 import { cn } from '@/lib/utils';
 
 export const STATUS_META: Record<CourseStatus, { label: string; hint: string; className: string; icon: typeof Clock }> = {
-  draft: { label: 'Draft', hint: 'Only you can see it. Not yet submitted.', className: 'border-gray-200 bg-gray-100 text-gray-700', icon: FileEdit },
+  draft: { label: 'Draft', hint: 'Only you can see it. Not yet submitted.', className: 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]', icon: FileEdit },
   pending_nou: { label: 'Awaiting Admin Approval', hint: 'An administrator is reviewing it. You cannot edit it meanwhile.', className: 'border-amber-200 bg-amber-50 text-amber-800', icon: Clock },
-  approved: { label: 'Approved', hint: 'Live for learners. Ask an administrator if it needs changing.', className: 'border-emerald-200 bg-emerald-50 text-emerald-800', icon: CheckCircle2 },
-  rejected: { label: 'Needs Changes', hint: 'An administrator sent it back. Fix what they asked for and submit again.', className: 'border-rose-200 bg-rose-50 text-rose-800', icon: RotateCcw },
+  approved: { label: 'Approved', hint: 'Live for learners. Ask an administrator if it needs changing.', className: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]', icon: CheckCircle2 },
+  rejected: { label: 'Needs Changes', hint: 'An administrator sent it back. Fix what they asked for and submit again.', className: 'border-red-200 bg-red-50 text-red-800', icon: RotateCcw },
 };
 
 /** The status as a label with an icon, so it never depends on colour alone. */

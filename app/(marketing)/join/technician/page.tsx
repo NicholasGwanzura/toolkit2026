@@ -21,6 +21,7 @@ import { SectorSurveyFields } from '@/components/technician/SectorSurveyFields';
 import { ConsentCheckbox, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
 import { confirmPasswordError, emailError, passwordError, required } from '@/lib/form-validation';
 import type { TechnicianApplication, TechnicianApplicationCertification, TechnicianSurveyData } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const ACCENT = '#5A7D5A';
 const ACCENT_TINT = 'rgba(90,125,90,0.10)';
@@ -190,7 +191,7 @@ function JoinTechnicianForm() {
             </div>
             <div>
               <p
-                className="text-[11px] font-semibold tracking-[0.22em] uppercase mb-2"
+                className="text-[11px] font-semibold mb-2"
                 style={{ color: ACCENT }}
               >
                 Technician registration
@@ -226,7 +227,7 @@ function JoinTechnicianForm() {
               <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
                 <RequiredNote />
                 <fieldset className="space-y-5">
-                  <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+                  <legend className="text-xs font-semibold text-gray-500 mb-3">
                     Identity
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -268,7 +269,7 @@ function JoinTechnicianForm() {
                   className="space-y-5 pt-5 border-t"
                   style={{ borderColor: BORDER }}
                 >
-                  <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+                  <legend className="text-xs font-semibold text-gray-500 mb-3">
                     Practice
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -399,7 +400,7 @@ function JoinTechnicianForm() {
 
                 <fieldset className="space-y-4 pt-5 border-t" style={{ borderColor: BORDER }}>
                   <div className="flex items-center justify-between">
-                    <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+                    <legend className="text-xs font-semibold text-gray-500">
                       Certifications (Optional)
                     </legend>
                     <button
@@ -447,7 +448,7 @@ function JoinTechnicianForm() {
                             <button
                               type="button"
                               onClick={() => removeCertification(idx)}
-                              className="shrink-0 p-2 border text-rose-600 hover:bg-rose-50 transition-colors rounded-md"
+                              className="shrink-0 p-2 border text-red-600 hover:bg-red-50 transition-colors rounded-md"
                               style={{ borderColor: BORDER }}
                               aria-label="Remove certification"
                             >
@@ -461,7 +462,7 @@ function JoinTechnicianForm() {
                 </fieldset>
 
                 <fieldset className="space-y-5 pt-5 border-t" style={{ borderColor: BORDER }}>
-                  <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500 mb-3">
+                  <legend className="text-xs font-semibold text-gray-500 mb-3">
                     Choose a Password
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -541,8 +542,7 @@ function Input({
       type={type}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent rounded-md"
-      style={{ borderColor: BORDER }}
+      className={controlClass('input')}
     />
   );
 }
@@ -561,8 +561,7 @@ function Select({
       {...rest}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#B45309] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed rounded-md"
-      style={{ borderColor: BORDER }}
+      className={controlClass('select')}
     >
       {children}
     </select>

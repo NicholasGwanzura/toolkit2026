@@ -27,7 +27,7 @@ export function OfflineBanner() {
 
     return (
         <div role="status" className="pointer-events-none fixed bottom-3 left-3 right-20 z-[55] flex justify-center lg:left-[17rem]">
-            <p className="flex items-center gap-2 rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white shadow-lg">
+            <p className="flex items-center gap-2 rounded-xl bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white shadow-sm">
                 <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                     You are offline.{' '}

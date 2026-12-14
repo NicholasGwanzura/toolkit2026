@@ -1,4 +1,5 @@
 import type { SupplierSurveyData } from '@/types/index';
+import { controlClass } from '@/components/ui/field-styles';
 
 const ACCENT = '#D97706';
 const ACCENT_TINT = 'rgba(217,119,6,0.12)';
@@ -62,8 +63,7 @@ function Input({ value, onChange, required, placeholder }: { value: string; onCh
       onChange={(e) => onChange(e.target.value)}
       required={required}
       placeholder={placeholder}
-      className="w-full px-4 py-3 border text-sm focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('input')}
     />
   );
 }
@@ -74,8 +74,7 @@ function Select({ value, onChange, required, children }: { value: string; onChan
       value={value}
       onChange={(e) => onChange(e.target.value)}
       required={required}
-      className="w-full px-4 py-3 border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D97706] focus:border-transparent rounded-lg"
-      style={{ borderColor: BORDER }}
+      className={controlClass('select')}
     >
       {children}
     </select>
@@ -156,7 +155,7 @@ export function SupplierSurveyFields({
   return (
     <fieldset className="space-y-5">
       <div>
-        <legend className="text-xs font-semibold uppercase tracking-[0.18em] text-gray-500">
+        <legend className="text-xs font-semibold text-gray-500">
           Sector Survey {required ? '(required)' : '(optional)'}
         </legend>
         <p className="mt-2 text-xs text-gray-500">

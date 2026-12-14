@@ -51,9 +51,9 @@ describe('technicianCards', () => {
   it('keeps state cards independent of the period', () => {
     for (const range of ['today', 'week', 'month'] as const) {
       const cards = technicianCards({ ...base, range });
-      expect(byLabel(cards, 'Pending COCs').value).toBe('1');
-      expect(byLabel(cards, 'COCs on Record').value).toBe('2');
-      expect(byLabel(cards, 'COCs on Record').note).toBe('1 expiring within 30 days');
+      expect(byLabel(cards, 'Pending CoCs').value).toBe('1');
+      expect(byLabel(cards, 'CoCs on Record').value).toBe('2');
+      expect(byLabel(cards, 'CoCs on Record').note).toBe('1 expiring within 30 days');
     }
   });
 
@@ -186,16 +186,23 @@ describe('adminCards', () => {
 
   it('describes the scope of each figure honestly', () => {
     const all = adminCards(summary, 'week', 'all');
-    expect(byLabel(all, 'Active Techs')).toMatchObject({ value: '98', note: 'all provinces' });
-    expect(byLabel(all, 'Pending Reorder Reviews').note).toBe('All provinces, awaiting HEVACRAZ or NOU');
-    expect(byLabel(all, 'Refrigerant Reordered')).toMatchObject({ value: '1,250.5 kg', note: 'Requested in the last 7 days, all provinces' });
-    expect(byLabel(all, 'Provinces').note).toBe('With registered technicians');
+    expect(all.map((card) => card.label)).toEqual(['Registered Technicians', 'Provinces Covered', 'Reorders Awaiting Review', 'Refrigerant Requested']);
+    expect(byLabel(all, 'Registered Technicians')).toMatchObject({ value: '120', note: '98 active · All provinces' });
+    expect(byLabel(all, 'Reorders Awaiting Review').note).toBe('All provinces · current');
+    expect(byLabel(all, 'Refrigerant Requested')).toMatchObject({ value: '1,250.5 kg', note: 'All provinces · in the last 7 days' });
+    expect(byLabel(all, 'Provinces Covered').note).toBe('With registered technicians · current');
+  });
+
+  it('merges registered and active into one tile, saying so when they match', () => {
+    const same = adminCards({ ...summary, technicians: { total: 365, active: 365 } }, 'month', 'all');
+    expect(same.filter((card) => /Technicians|Techs/.test(card.label))).toHaveLength(1);
+    expect(byLabel(same, 'Registered Technicians').note).toBe('All active · All provinces');
   });
 
   it('names the province when one is chosen', () => {
     const harare = adminCards(summary, 'today', 'Harare');
-    expect(byLabel(harare, 'Total Technicians').note).toBe('Harare');
-    expect(byLabel(harare, 'Provinces').note).toBe('Selected province');
+    expect(byLabel(harare, 'Registered Technicians').note).toBe('98 active · Harare');
+    expect(byLabel(harare, 'Provinces Covered').note).toBe('Harare · current');
   });
 });
 
