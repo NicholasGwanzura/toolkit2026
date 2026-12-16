@@ -405,9 +405,9 @@ export default function HazardsPanel() {
                             </div>
                             <div className="text-right">
                                 <p className="text-2xl font-bold text-[#1C1917]">{completedCount}/{CHECKLIST_ITEMS.length}</p>
-                                <div className="h-1.5 w-20 bg-[#F5F5F4] rounded-full overflow-hidden mt-1">
+                                <div className="h-1.5 w-20 bg-[#F5F5F4]  overflow-hidden mt-1">
                                     <div
-                                        className="h-full bg-[#5A7D5A] rounded-full transition-all duration-500"
+                                        className="h-full bg-[#5A7D5A]  transition-all duration-500"
                                         style={{ width: `${(completedCount / CHECKLIST_ITEMS.length) * 100}%` }}
                                     />
                                 </div>
@@ -528,7 +528,7 @@ export default function HazardsPanel() {
                             <div className="flex flex-wrap gap-1.5">
                                 <button
                                     onClick={() => setSelectedCategory('')}
-                                    className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors ${
+                                    className={`px-3 py-1.5 text-xs font-semibold  border transition-colors ${
                                         !selectedCategory
                                             ? 'bg-[#1C1917] text-white border-[#1C1917]'
                                             : 'bg-white text-[#57534E] border-[#E5E0DB] hover:border-[#D6D3D1]'
@@ -540,7 +540,7 @@ export default function HazardsPanel() {
                                     <button
                                         key={key}
                                         onClick={() => setSelectedCategory(key)}
-                                        className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors ${
+                                        className={`px-3 py-1.5 text-xs font-semibold  border transition-colors ${
                                             selectedCategory === key
                                                 ? 'bg-[#1C1917] text-white border-[#1C1917]'
                                                 : 'bg-white text-[#57534E] border-[#E5E0DB] hover:border-[#D6D3D1]'
@@ -583,7 +583,7 @@ export default function HazardsPanel() {
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-center gap-2 flex-wrap">
                                                             <h3 className="text-sm font-bold text-[#1C1917]">{article.title}</h3>
-                                                            <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full border ${CATEGORY_COLORS[article.category] || 'bg-[#FAFAF9] text-[#57534E] border-[#E5E0DB]'}`}>
+                                                            <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold  border ${CATEGORY_COLORS[article.category] || 'bg-[#FAFAF9] text-[#57534E] border-[#E5E0DB]'}`}>
                                                                 {CATEGORY_LABELS[article.category] || article.category}
                                                             </span>
                                                         </div>

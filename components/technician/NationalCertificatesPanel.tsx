@@ -151,7 +151,7 @@ export function NationalCertificatesPanel({
             {label}
           </h3>
           {current && (
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLE[current.status]}`}>{STATUS_LABEL[current.status]}</span>
+            <span className={` px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLE[current.status]}`}>{STATUS_LABEL[current.status]}</span>
           )}
         </div>
 

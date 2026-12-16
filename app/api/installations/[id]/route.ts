@@ -6,6 +6,12 @@ import { requireRole } from '@/lib/server/auth';
 import type { Installation } from '@/types/index';
 import { isFieldWorkerRole } from '@/lib/field-worker';
 import { checklistSchema } from '@/lib/server/installation-checklist';
+import { isSector, MAX_COC_PHOTOS } from '@/lib/coc-eligibility';
+import { removeStoredImage, storeImage } from '@/lib/server/field-image-storage';
+
+// Photos added after the record was saved (for example from the CoC request). 5 MB each, as for uploads.
+const MAX_ADDED_IMAGE_CHARS = 7_000_000;
+const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 function toInstallation(row: typeof installations.$inferSelect): Installation {
   return {
@@ -19,6 +25,7 @@ function toInstallation(row: typeof installations.$inferSelect): Installation {
     jobType: row.jobType as Installation['jobType'],
     installationDate: row.installationDate.toISOString(),
     equipmentId: row.equipmentId ?? undefined,
+    sector: row.sector ?? null,
     status: row.status as Installation['status'],
     images: row.images,
     imageCount: row.images.length + row.imageKeys.length,
@@ -42,7 +49,7 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const body = await req.json().catch(() => ({})) as Partial<Installation>;
+  const body = await req.json().catch(() => ({})) as Partial<Installation> & { addImages?: unknown };
 
   const [existing] = await db
     .select()
@@ -85,7 +92,36 @@ export async function PATCH(
     }
   }
 
+  if (body.sector !== undefined) {
+    if (!isSector(body.sector)) return NextResponse.json({ error: 'Sector must be domestic, commercial or industrial' }, { status: 400 });
+    if (isFieldWorkerRole(session.role) && existing.cocRequested) {
+      return NextResponse.json({ error: 'The sector is locked once a CoC has been requested.' }, { status: 409 });
+    }
+  }
+  let addImages: string[] = [];
+  if (body.addImages !== undefined) {
+    const list = body.addImages;
+    const held = existing.images.length + existing.imageKeys.length;
+    if (isFieldWorkerRole(session.role) && existing.cocRequested) {
+      return NextResponse.json({ error: 'Photos cannot be added once a CoC has been requested.' }, { status: 409 });
+    }
+    if (!Array.isArray(list) || list.length === 0 || held + list.length > MAX_COC_PHOTOS ||
+      list.some((image) => typeof image !== 'string' || image.length > MAX_ADDED_IMAGE_CHARS || !IMAGE_DATA_URL.test(image))) {
+      return NextResponse.json({ error: `Add JPEG, PNG or WebP photos of 5 MB or less, up to ${MAX_COC_PHOTOS} per installation.` }, { status: 400 });
+    }
+    addImages = list as string[];
+  }
+
   const updateFields: Record<string, unknown> = {};
+  const addedKeys: string[] = [];
+  if (body.sector !== undefined) updateFields.sector = body.sector;
+  if (addImages.length > 0) {
+    const stored = [];
+    for (const image of addImages) stored.push(await storeImage('installation-images', existing.technicianId, image));
+    for (const item of stored) if (item.objectKey) addedKeys.push(item.objectKey);
+    updateFields.images = [...existing.images, ...stored.flatMap((item) => (item.imageDataUrl ? [item.imageDataUrl] : []))];
+    updateFields.imageKeys = [...existing.imageKeys, ...addedKeys];
+  }
   if (session.role === 'org_admin' && body.status) updateFields.status = body.status;
   if (session.role === 'org_admin' && body.cocRequested !== undefined) updateFields.cocRequested = body.cocRequested;
   if (body.checklistSnapshot !== undefined) updateFields.checklistSnapshot = body.checklistSnapshot;
@@ -93,11 +129,17 @@ export async function PATCH(
   if (session.role === 'org_admin' && body.cocApprovalDate !== undefined) updateFields.cocApprovalDate = body.cocApprovalDate ? new Date(body.cocApprovalDate) : null;
   updateFields.updatedAt = new Date();
 
-  const [updated] = await db
-    .update(installations)
-    .set(updateFields)
-    .where(eq(installations.id, id))
-    .returning();
+  let updated;
+  try {
+    [updated] = await db
+      .update(installations)
+      .set(updateFields)
+      .where(eq(installations.id, id))
+      .returning();
+  } catch (err) {
+    await Promise.all(addedKeys.map((key) => removeStoredImage(key).catch(() => undefined)));
+    throw err;
+  }
 
   return NextResponse.json(toInstallation(updated));
 }

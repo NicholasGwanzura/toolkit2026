@@ -89,7 +89,7 @@ export default function ManageTechniciansPage() {
     const Icon = icons[status as keyof typeof icons];
 
     return (
-      <span className={`flex items-center gap-1 px-2 py-1 text-xs font-medium rounded-full ${styles[status as keyof typeof styles]}`}>
+      <span className={`flex items-center gap-1 px-2 py-1 text-xs font-medium  ${styles[status as keyof typeof styles]}`}>
         <Icon className="h-3 w-3" />
         {labels[status as keyof typeof labels]}
       </span>

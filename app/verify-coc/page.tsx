@@ -8,6 +8,7 @@ import { Card } from '@/components/marketing/Card';
 import { DetailGrid, VerificationResult, VerifyPageHeader, bannerKindFor, formatDay } from '@/components/verify/VerificationResult';
 import { cocLookupErrors, cocVerdict } from '@/lib/verification-status';
 import { controlClass } from '@/components/ui/field-styles';
+import { sectorLabel } from '@/lib/coc-eligibility';
 
 const NOT_FOUND = 'No approved certificate matches that reference.';
 
@@ -15,6 +16,10 @@ interface PublicCocVerification {
   certificateNumber: string;
   technicianName: string;
   equipmentType: string;
+  location?: string | null;
+  sector?: string | null;
+  refrigerantCode?: string | null;
+  chargeKg?: number | null;
   installationDate: string;
   status: string;
   issuedDate: string | null;
@@ -174,6 +179,10 @@ function VerifyCocContent() {
               <DetailGrid
                 items={[
                   ['Equipment Type', result.equipmentType],
+                  ['Site Location', result.location ?? 'Not recorded'],
+                  ['Sector', sectorLabel(result.sector)],
+                  ['Refrigerant', result.refrigerantCode ?? 'Not recorded'],
+                  ['Charge', result.chargeKg != null ? `${result.chargeKg.toLocaleString('en-GB')} kg` : 'Not recorded'],
                   ['Installation Date', formatDay(result.installationDate)],
                   ['Issued', formatDay(result.issuedDate)],
                 ]}

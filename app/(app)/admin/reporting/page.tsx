@@ -35,6 +35,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { rangeStart } from '@/lib/reporting-summary';
+import { COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
 
 // ---------------------------------------------------------------------------
 // Types for the activity timeline
@@ -429,7 +430,7 @@ export default function ReportingPage() {
                                     key={entry.id}
                                     className="px-6 py-3.5 flex items-start gap-4 hover:bg-[#FAFAF9]/50 transition-colors group"
                                 >
-                                    <div className={`p-1.5 rounded-full ${meta.bg} shrink-0 mt-0.5`}>
+                                    <div className={`p-1.5  ${meta.bg} shrink-0 mt-0.5`}>
                                         <Icon className={`h-4 w-4 ${meta.color}`} />
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -448,9 +449,9 @@ export default function ReportingPage() {
                                     {entry.href && (
                                         <Link
                                             href={entry.href}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#57534E] bg-[#FAFAF9] border border-[#E5E0DB] hover:bg-[#F5F5F4] transition-colors shrink-0"
+                                            className={COMPACT_BUTTON}
                                         >
-                                            <Eye className="h-3 w-3" />
+                                            <Eye className={COMPACT_ICON} />
                                             View
                                         </Link>
                                     )}

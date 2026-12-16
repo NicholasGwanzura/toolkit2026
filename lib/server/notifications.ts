@@ -21,6 +21,23 @@ export async function notifyUser(userId: string, content: NotificationContent): 
   }
 }
 
+/** Notifies every active account with a role (for example all NOU officers). Never throws. */
+export async function notifyRole(role: typeof users.$inferSelect['role'], content: NotificationContent): Promise<void> {
+  try {
+    const recipients = await db.select({ id: users.id }).from(users).where(and(eq(users.role, role), eq(users.status, 'active')));
+    if (recipients.length === 0) return;
+    await db.insert(notifications).values(recipients.map((user) => ({
+      userId: user.id,
+      kind: content.kind,
+      title: content.title,
+      body: content.body,
+      link: content.link ?? null,
+    })));
+  } catch (err) {
+    console.error('[notifications] could not notify the role:', err instanceof Error ? err.message : err);
+  }
+}
+
 /** For events that only know an email address (an approved application, a registry technician). */
 export async function notifyUserByEmail(email: string, content: NotificationContent): Promise<void> {
   try {

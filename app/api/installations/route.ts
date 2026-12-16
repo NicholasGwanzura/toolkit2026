@@ -9,6 +9,7 @@ import type { Installation } from '@/types/index';
 import { checklistSchema } from '@/lib/server/installation-checklist';
 import { removeStoredImage, storeImage } from '@/lib/server/field-image-storage';
 import { getTableColumns, sql } from 'drizzle-orm';
+import { isSector } from '@/lib/coc-eligibility';
 
 function toInstallation(row: typeof installations.$inferSelect): Installation {
   return {
@@ -22,6 +23,7 @@ function toInstallation(row: typeof installations.$inferSelect): Installation {
     jobType: row.jobType as Installation['jobType'],
     installationDate: row.installationDate.toISOString(),
     equipmentId: row.equipmentId ?? undefined,
+    sector: row.sector ?? null,
     status: row.status as Installation['status'],
     images: row.images,
     imageCount: row.images.length + row.imageKeys.length,
@@ -83,6 +85,9 @@ export async function POST(req: Request) {
   if (body.jobType && !['C40_FREEZER', 'C60_FREEZER', 'C90_FREEZER', 'COLD_ROOM', 'FREEZER_ROOM'].includes(body.jobType)) {
     return NextResponse.json({ error: 'Invalid jobType' }, { status: 400 });
   }
+  if (body.sector !== undefined && body.sector !== null && !isSector(body.sector)) {
+    return NextResponse.json({ error: 'Sector must be domestic, commercial or industrial' }, { status: 400 });
+  }
   const checklistResult = checklistSchema.safeParse(body.checklistSnapshot);
   if (!checklistResult.success) return NextResponse.json({ error: 'Invalid checklist snapshot' }, { status: 400 });
   const images = body.images ?? [];
@@ -120,6 +125,7 @@ export async function POST(req: Request) {
         jobDetails: body.jobDetails.trim(),
         floorSpace: body.floorSpace ?? null,
         jobType: body.jobType ?? 'COLD_ROOM',
+        sector: isSector(body.sector) ? body.sector : null,
         installationDate: recordedTime(body.recordedAt, new Date()),
         status: 'pending',
         images: storedImages.flatMap((image) => (image.imageDataUrl ? [image.imageDataUrl] : [])),

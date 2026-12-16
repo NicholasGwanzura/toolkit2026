@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { AlertCircle, Check, X } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import {
   useSupplierComplianceApplications,
   approveSupplierComplianceApplication,
@@ -12,7 +12,6 @@ import {
   CERTIFICATE_TYPE_LABELS,
   COMPLIANCE_FILTERS,
   COMPLIANCE_STATUS_LABELS,
-  cleanRejectionReason,
   complianceCounts,
   isPendingCompliance,
   matchesComplianceFilter,
@@ -21,9 +20,9 @@ import {
 import { FOCUS_RING, PANEL } from '@/components/dashboard/DashboardCard';
 import { Modal } from '@/components/ui/Modal';
 import { Pager } from '@/components/ui/Pager';
-import { useConfirm } from '@/components/admin/useConfirm';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import { useToast } from '@/components/ui/Toast';
-import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 const PAGE_SIZE = 20;
 
@@ -36,12 +35,12 @@ const STATUS_STYLE: Record<SupplierComplianceApplication['status'], string> = {
 };
 
 function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(iso));
 }
 
 function StatusPill({ status }: { status: SupplierComplianceApplication['status'] }) {
   return (
-    <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[status]}`}>
+    <span className={`${BADGE_SIZE} ${STATUS_STYLE[status]}`}>
       {COMPLIANCE_STATUS_LABELS[status]}
     </span>
   );
@@ -52,14 +51,8 @@ export default function AdminSupplierCompliancePage() {
   const [filter, setFilter] = useState<ComplianceFilter>('pending');
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
-  const [rejecting, setRejecting] = useState<SupplierComplianceApplication | null>(null);
-  const [reason, setReason] = useState('');
-  const [reasonError, setReasonError] = useState(false);
-  const [busy, setBusy] = useState(false);
-  // The confirm dialog is a separate modal, so the detail dialog steps aside while it is open.
-  const [confirming, setConfirming] = useState(false);
+  const [reviewing, setReviewing] = useState<SupplierComplianceApplication | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const { confirm, dialog } = useConfirm();
   const { success } = useToast();
 
   const rows = useMemo(
@@ -73,62 +66,21 @@ export default function AdminSupplierCompliancePage() {
   const visible = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
   const selected = rows.find((r) => r.id === openId) ?? null;
 
-  const approve = async (entry: SupplierComplianceApplication) => {
-    setConfirming(true);
-    const confirmed = await confirm({
-      title: `Approve the ${CERTIFICATE_TYPE_LABELS[entry.certificateType]} certificate for ${entry.supplierName}?`,
-      description: `This approves the request covering ${entry.monthCoverage}. The supplier is told straight away.`,
-      confirmLabel: 'Approve',
-    });
-    setConfirming(false);
-    if (!confirmed) return;
-    setBusy(true);
-    setActionError(null);
-    try {
-      await approveSupplierComplianceApplication(entry.id);
-      await mutate();
+  const decide = async (entry: SupplierComplianceApplication, decision: 'approve' | 'reject', reason: string) => {
+    if (decision === 'approve') {
+      await approveSupplierComplianceApplication(entry.id, reason);
       success('Certificate approved.');
-      setOpenId(null);
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not approve this request.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const reject = async () => {
-    if (!rejecting) return;
-    const clean = cleanRejectionReason(reason);
-    if (!clean) {
-      setReasonError(true);
-      return;
-    }
-    setBusy(true);
-    setActionError(null);
-    try {
-      await rejectSupplierComplianceApplication(rejecting.id, clean);
-      await mutate();
+    } else {
+      await rejectSupplierComplianceApplication(entry.id, reason);
       success('Request rejected.');
-      setRejecting(null);
-      setReason('');
-      setOpenId(null);
-    } catch (err) {
-      setActionError(err instanceof Error ? err.message : 'Could not reject this request.');
-    } finally {
-      setBusy(false);
     }
-  };
-
-  const openReject = (entry: SupplierComplianceApplication) => {
-    setRejecting(entry);
-    setReason('');
-    setReasonError(false);
-    setActionError(null);
+    await mutate();
+    setReviewing(null);
+    setOpenId(null);
   };
 
   return (
     <div className="space-y-6">
-      {dialog}
       <div>
         <h1 className="text-2xl font-bold text-[#1C1917]">Supplier Compliance Certificates</h1>
         <p className="mt-1 text-sm text-[#57534E]">
@@ -136,7 +88,7 @@ export default function AdminSupplierCompliancePage() {
         </p>
       </div>
 
-      {actionError && !rejecting && (
+      {actionError && (
         <div role="alert" className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" /> {actionError}
         </div>
@@ -216,7 +168,7 @@ export default function AdminSupplierCompliancePage() {
         )}
       </section>
 
-      <Modal open={selected !== null && !rejecting && !confirming} onClose={() => setOpenId(null)} title="Compliance Certificate Request" size="lg">
+      <Modal open={selected !== null && !reviewing} onClose={() => setOpenId(null)} title="Compliance Certificate Request" size="lg">
         {selected && (
           <div className="space-y-4">
             {actionError && (
@@ -249,22 +201,13 @@ export default function AdminSupplierCompliancePage() {
             )}
             <p className="text-xs text-[#57534E]">Suppliers do not upload a document with this request, so there is no file to open.</p>
             {isPendingCompliance(selected.status) && (
-              <div className="flex flex-wrap justify-end gap-2 border-t border-[#E5E0DB] pt-4">
+              <div className="flex justify-end border-t border-[#E5E0DB] pt-4">
                 <button
                   type="button"
-                  disabled={busy}
-                  onClick={() => openReject(selected)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-red-200 px-4 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50 ${FOCUS_RING}`}
+                  onClick={() => setReviewing(selected)}
+                  className={`inline-flex min-h-11 items-center bg-[#1C1917] px-4 text-sm font-semibold text-white hover:bg-[#292524] ${FOCUS_RING}`}
                 >
-                  <X className="h-4 w-4" aria-hidden="true" /> Reject
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void approve(selected)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#5A7D5A] px-4 text-sm font-semibold text-white hover:bg-[#4A694A] disabled:opacity-50 ${FOCUS_RING}`}
-                >
-                  <Check className="h-4 w-4" aria-hidden="true" /> Approve
+                  Start Review
                 </button>
               </div>
             )}
@@ -272,36 +215,30 @@ export default function AdminSupplierCompliancePage() {
         )}
       </Modal>
 
-      <Modal open={rejecting !== null} onClose={() => setRejecting(null)} title="Reject Compliance Certificate" size="md">
-        {rejecting && (
-          <div className="space-y-3">
-            <p className="text-sm text-[#44403C]">
-              {rejecting.supplierName} · {CERTIFICATE_TYPE_LABELS[rejecting.certificateType]} · {rejecting.monthCoverage}
-            </p>
-            <label htmlFor="reject-reason" className="block text-sm font-medium text-[#1C1917]">Reason for Rejection</label>
-            <textarea
-              id="reject-reason"
-              value={reason}
-              onChange={(e) => { setReason(e.target.value); setReasonError(false); }}
-              aria-invalid={reasonError}
-              aria-describedby={reasonError ? 'reject-reason-error' : 'reject-reason-help'}
-              maxLength={1000}
-              className={controlClass('textarea')}
-            />
-            <p id="reject-reason-help" className="text-xs text-[#57534E]">The supplier sees this reason and can submit the request again.</p>
-            {reasonError && <p id="reject-reason-error" role="alert" className="text-sm text-red-700">A reason is required.</p>}
-            {actionError && <p role="alert" className="text-sm text-red-700">{actionError}</p>}
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setRejecting(null)} className={`min-h-11 rounded-lg border border-[#E5E0DB] px-4 text-sm font-semibold text-[#44403C] hover:bg-[#FAFAF9] ${FOCUS_RING}`}>
-                Cancel
-              </button>
-              <button type="button" disabled={busy} onClick={() => void reject()} className={`min-h-11 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50 ${FOCUS_RING}`}>
-                Confirm Rejection
-              </button>
-            </div>
-          </div>
-        )}
-      </Modal>
+      {reviewing && (
+        <ReviewModal
+          open
+          onClose={() => setReviewing(null)}
+          title={`${CERTIFICATE_TYPE_LABELS[reviewing.certificateType]} Certificate`}
+          subtitle={`${reviewing.supplierName}, ${reviewing.monthCoverage}`}
+          waitingReason={`Submitted ${formatDate(reviewing.submittedAt)} and ${COMPLIANCE_STATUS_LABELS[reviewing.status].toLowerCase()}, covering ${reviewing.monthCoverage}.`}
+          details={[
+            { label: 'Supplier', value: reviewing.supplierName },
+            { label: 'Supplier Email', value: reviewing.supplierEmail, mono: true },
+            { label: 'Contact Person', value: reviewing.contactPerson || 'Not given' },
+            { label: 'Month Covered', value: reviewing.monthCoverage, mono: true },
+            { label: 'Sites Covered', value: String(reviewing.sitesCovered), mono: true },
+            { label: 'Submitted', value: formatDate(reviewing.submittedAt), mono: true },
+            { label: 'Supporting Summary', value: reviewing.supportingSummary || 'No summary was given.' },
+          ]}
+          checks={[
+            { id: 'type', label: 'The certificate type matches the supplier and the month covered.' },
+            { id: 'summary', label: 'The supporting summary backs up the request.' },
+            { id: 'sites', label: `The number of sites covered (${reviewing.sitesCovered}) is plausible for this supplier.` },
+          ]}
+          onDecision={(decision, reason) => decide(reviewing, decision, reason)}
+        />
+      )}
     </div>
   );
 }

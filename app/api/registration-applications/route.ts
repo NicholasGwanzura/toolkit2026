@@ -20,16 +20,21 @@ const SIGNUP_RATE_LIMIT = 5;
 const SIGNUP_RATE_WINDOW_MS = 15 * 60 * 1000;
 
 export async function GET(req: Request) {
+  let session;
   try {
-    await requireRole(req, ['org_admin']);
+    session = await requireRole(req, ['org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }
 
-  const query = parseApplicationListQuery(new URL(req.url).searchParams);
-  const where = applicationListWhere(query, registrationApplications.status, [
+  const parsed = parseApplicationListQuery(new URL(req.url).searchParams);
+  // The National Ozone Unit only sees contractors that HEVACRAZ has recommended to it.
+  const isNou = session.role === 'nou_officer';
+  const query = isNou ? { ...parsed, statuses: ['pending-nou' as const], emailState: undefined } : parsed;
+  const baseWhere = applicationListWhere(query, registrationApplications.status, [
     registrationApplications.firstName, registrationApplications.lastName, registrationApplications.email,
   ], { entityType: 'registration_application', idColumn: registrationApplications.id });
+  const where = isNou ? and(baseWhere, eq(registrationApplications.role, 'contractor')) : baseWhere;
   const toBody = async (rows: Array<typeof registrationApplications.$inferSelect>) => {
     const unconfirmed = await pendingVerificationIds('registration_application', rows.map((row) => row.id));
     const lastEmail = await lastConfirmationEmails('registration_application', [...unconfirmed]);
@@ -73,7 +78,7 @@ export async function POST(req: Request) {
     .from(registrationApplications)
     .where(and(
       eq(registrationApplications.email, input.email),
-      or(eq(registrationApplications.status, 'submitted'), eq(registrationApplications.status, 'under-review')),
+      or(eq(registrationApplications.status, 'submitted'), eq(registrationApplications.status, 'under-review'), eq(registrationApplications.status, 'pending-nou')),
     ))
     .limit(1);
   if (duplicate) {

@@ -1,138 +1,53 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarDays, MapPin, Pencil, Plus, Save, Ticket, Users, XCircle } from 'lucide-react';
-import {
-  useTrainingSessions,
-  createTrainingSession,
-  updateTrainingSession,
-  cancelTrainingSession,
-} from '@/lib/api';
+import { CalendarDays, MapPin, Pencil, Plus, Ticket, Users, XCircle } from 'lucide-react';
+import { useTrainingSessions, cancelTrainingSession } from '@/lib/api';
 import type { UserSession } from '@/lib/auth';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
-import { controlClass } from '@/components/ui/field-styles';
-
-type SessionFormState = {
-  title: string;
-  summary: string;
-  venue: string;
-  province: string;
-  startDate: string;
-  endDate: string;
-  feeUsd: string;
-  seats: string;
-};
-
-function emptyForm(region: string): SessionFormState {
-  return { title: '', summary: '', venue: '', province: region, startDate: '', endDate: '', feeUsd: '120', seats: '20' };
-}
-
-function toDateTimeInput(value: string) {
-  const date = new Date(value);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
+import { COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
+import { Notice } from '@/components/dashboard/DashboardCard';
+import { PlanTrainingFlow } from '@/components/training/PlanTrainingFlow';
+import { TrainingApprovalBadge } from '@/components/training/TrainingApprovalBadge';
+import { BTN_PRIMARY } from '@/components/supplier/styles';
+import { isApprovedStatus, ownsSession } from '@/lib/training-approval';
+import type { TrainingSession } from '@/types/index';
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-ZW', {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
 }
 
 export default function TrainerLearningHub({ session }: { session: UserSession }) {
   const { data: sessionsData, isLoading: sessionsLoading } = useTrainingSessions();
   const sessions = useMemo(() => sessionsData ?? [], [sessionsData]);
   const [notice, setNotice] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [planning, setPlanning] = useState<{ existing?: TrainingSession } | null>(null);
+  const [toCancel, setToCancel] = useState<TrainingSession | null>(null);
   const [summaryReferenceTime] = useState(() => Date.now());
-  const [form, setForm] = useState<SessionFormState>(() => emptyForm(session.region));
 
   const isAdmin = session.role === 'org_admin';
-  const trainerSessions = useMemo(() => {
-    return isAdmin ? sessions : sessions.filter(entry => entry.trainerEmail === session.email);
-  }, [isAdmin, session.email, sessions]);
+  const mine = useMemo(
+    () => (isAdmin ? sessions : sessions.filter((entry) => ownsSession({ createdBy: undefined, trainerEmail: entry.trainerEmail }, { id: session.id, email: session.email }))),
+    [isAdmin, session.email, session.id, sessions],
+  );
+  // Pending and rejected plans first, so the trainer sees what needs attention.
+  const ordered = useMemo(() => {
+    const rank = (s: TrainingSession) => (s.status === 'rejected' ? 0 : s.status === 'pending_approval' ? 1 : 2);
+    return [...mine].sort((a, b) => rank(a) - rank(b) || new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+  }, [mine]);
 
+  const approved = useMemo(() => mine.filter((entry) => isApprovedStatus(entry.status)), [mine]);
   const summary = useMemo(() => ({
-    upcoming: trainerSessions.filter(entry => new Date(entry.startDate).getTime() >= summaryReferenceTime).length,
-    seatsRemaining: trainerSessions.reduce((sum, entry) => sum + entry.seatsRemaining, 0),
-    expectedRevenue: trainerSessions.reduce((sum, entry) => sum + ((entry.seats - entry.seatsRemaining) * entry.feeUsd), 0),
-    provinces: new Set(trainerSessions.map(entry => entry.province)).size,
-  }), [summaryReferenceTime, trainerSessions]);
+    awaiting: mine.filter((entry) => entry.status === 'pending_approval').length,
+    upcoming: approved.filter((entry) => new Date(entry.startDate).getTime() >= summaryReferenceTime).length,
+    seatsRemaining: approved.reduce((sum, entry) => sum + entry.seatsRemaining, 0),
+    expectedRevenue: approved.reduce((sum, entry) => sum + ((entry.seats - entry.seatsRemaining) * entry.feeUsd), 0),
+  }), [approved, mine, summaryReferenceTime]);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!form.title || !form.venue || !form.summary || !form.startDate || !form.endDate) {
-      setNotice('Complete the title, venue, schedule, and summary before saving the training.');
-      return;
-    }
-
-    const seats = Number(form.seats);
-    const feeUsd = Number(form.feeUsd);
-    if (!Number.isFinite(seats) || seats <= 0 || !Number.isFinite(feeUsd) || feeUsd < 0) {
-      setNotice('Seats must be above zero and fee must be a valid amount.');
-      return;
-    }
-
-    const payload = {
-      title: form.title.trim(),
-      summary: form.summary.trim(),
-      venue: form.venue.trim(),
-      province: form.province.trim(),
-      startDate: new Date(form.startDate).toISOString(),
-      endDate: new Date(form.endDate).toISOString(),
-      feeUsd,
-      seats,
-    };
-
-    setSubmitting(true);
-    try {
-      if (editingId) {
-        const updated = await updateTrainingSession(editingId, payload);
-        setNotice(`${updated.title} updated on the calendar.`);
-      } else {
-        const created = await createTrainingSession(payload);
-        setNotice(`${created.title} added to the training calendar.`);
-      }
-      setEditingId(null);
-      setForm(emptyForm(session.region));
-    } catch (err) {
-      setNotice(err instanceof Error ? err.message : 'Failed to save the training session.');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const startEdit = (entry: (typeof sessions)[number]) => {
-    setEditingId(entry.id);
-    setNotice('');
-    setForm({
-      title: entry.title,
-      summary: entry.summary,
-      venue: entry.venue,
-      province: entry.province,
-      startDate: toDateTimeInput(entry.startDate),
-      endDate: toDateTimeInput(entry.endDate),
-      feeUsd: String(entry.feeUsd),
-      seats: String(entry.seats),
-    });
-  };
-
-  const stopEdit = () => {
-    setEditingId(null);
-    setForm(emptyForm(session.region));
-  };
-
-  const [toCancel, setToCancel] = useState<(typeof sessions)[number] | null>(null);
-
-  const handleCancelTraining = async (entry: (typeof sessions)[number]) => {
+  const handleCancelTraining = async (entry: TrainingSession) => {
     setToCancel(null);
     try {
       await cancelTrainingSession(entry.id);
-      if (editingId === entry.id) stopEdit();
       setNotice(`${entry.title} cancelled.`);
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to cancel the training session.');
@@ -142,211 +57,100 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
   return (
     <div className="space-y-8">
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Upcoming Trainings" value={summary.upcoming} hint="Sessions still ahead on the calendar" icon={CalendarDays} />
-        <MetricCard label="Seats Open" value={summary.seatsRemaining} hint="Remaining trainer-managed seats" icon={Users} />
+        <MetricCard label="Awaiting Approval" value={summary.awaiting} hint="Plans HEVACRAZ has not yet decided" icon={CalendarDays} />
+        <MetricCard label="Upcoming Trainings" value={summary.upcoming} hint="Approved sessions still ahead" icon={CalendarDays} />
+        <MetricCard label="Seats Open" value={summary.seatsRemaining} hint="Remaining seats on approved sessions" icon={Users} />
         <MetricCard label="Expected Revenue" value={`$${summary.expectedRevenue}`} hint="Projected from booked seats" icon={Ticket} />
-        <MetricCard label="Active Provinces" value={summary.provinces} hint="Regions with scheduled trainings" icon={MapPin} />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
-          <div className="mb-4">
-            <p className="text-xs font-semibold text-[#78716C]">Training calendar</p>
-            <h2 className="mt-2 text-2xl font-bold text-[#1C1917]">Upcoming Sessions with Venue and Fees</h2>
-            <p className="mt-2 text-sm leading-6 text-[#57534E]">
-              Anything you add here also appears in the public landing-page training schedule.
+      <article className="border border-[#E5E0DB] bg-white p-6">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="text-xl font-bold text-[#1C1917]">Your Trainings</h2>
+            <p className="mt-1 text-sm leading-6 text-[#57534E]">
+              {isAdmin
+                ? 'Trainings you add go straight onto the calendar. Trainer plans wait in Training Approvals.'
+                : 'Plan a training and send it to HEVACRAZ. It appears on the public calendar once approved.'}
             </p>
           </div>
+          <button type="button" onClick={() => { setNotice(''); setPlanning({}); }} className={BTN_PRIMARY}>
+            <Plus className="h-4 w-4" aria-hidden="true" /> Plan Training
+          </button>
+        </div>
 
-          <div className="space-y-3">
-            {sessionsLoading && <p className="text-sm text-[#78716C]">Loading training sessions…</p>}
-            {!sessionsLoading && trainerSessions.length === 0 && (
-              <p className="text-sm text-[#78716C]">No training sessions scheduled yet.</p>
-            )}
-            {trainerSessions.map((sessionItem) => (
-              <div key={sessionItem.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-                <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-                  <div>
-                    <p className="font-semibold text-[#1C1917]">{sessionItem.title}</p>
-                    <p className="mt-1 text-sm text-[#78716C]">{sessionItem.summary}</p>
-                    <div className="mt-3 flex flex-wrap gap-4 text-sm text-[#57534E]">
-                      <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4" /> {formatDate(sessionItem.startDate)}</span>
-                      <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> {sessionItem.venue}, {sessionItem.province}</span>
-                      <span className="inline-flex items-center gap-2"><Ticket className="h-4 w-4" /> ${sessionItem.feeUsd}</span>
-                    </div>
+        {notice && <div className="mb-4"><Notice tone="info" role="status">{notice}</Notice></div>}
+
+        <div className="space-y-3">
+          {sessionsLoading && <p className="text-sm text-[#78716C]">Loading training sessions…</p>}
+          {!sessionsLoading && ordered.length === 0 && <p className="text-sm text-[#78716C]">No trainings planned yet.</p>}
+          {ordered.map((item) => (
+            <div key={item.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold text-[#1C1917]">{item.title}</p>
+                    <TrainingApprovalBadge status={item.status} />
                   </div>
-                  <div className="flex shrink-0 flex-col gap-2 sm:items-end">
-                    <div className="border border-[#E5E0DB] bg-white px-4 py-3 text-right">
-                      <p className="text-xs text-[#78716C]">Seats</p>
-                      <p className="mt-1 text-lg font-bold text-[#1C1917]">{sessionItem.seatsRemaining}/{sessionItem.seats}</p>
-                    </div>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => startEdit(sessionItem)}
-                        className="inline-flex items-center gap-1.5 border border-[#D6D3D1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition hover:bg-[#FAFAF9]"
-                      >
-                        <Pencil className="h-3.5 w-3.5" /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setToCancel(sessionItem)}
-                        className="inline-flex items-center gap-1.5 border border-red-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
-                      >
-                        <XCircle className="h-3.5 w-3.5" /> Cancel
-                      </button>
-                    </div>
+                  <p className="mt-1 text-sm text-[#57534E]">{item.summary}</p>
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#57534E]">
+                    <span className="inline-flex items-center gap-2 font-mono text-[13px]"><CalendarDays className="h-4 w-4" aria-hidden="true" /> {formatDate(item.startDate)}</span>
+                    <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" aria-hidden="true" /> {item.venue}, {item.province}</span>
+                    <span className="inline-flex items-center gap-2 font-mono text-[13px]"><Ticket className="h-4 w-4" aria-hidden="true" /> ${item.feeUsd}</span>
+                    <span className="inline-flex items-center gap-2 font-mono text-[13px]"><Users className="h-4 w-4" aria-hidden="true" /> {item.seatsRemaining}/{item.seats}</span>
                   </div>
+                  {item.status === 'rejected' && (
+                    <p className="mt-3 border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+                      <span className="font-semibold">HEVACRAZ rejected this plan.</span> {item.reviewNote ?? 'No reason was recorded.'} Edit it and submit it again.
+                    </p>
+                  )}
+                  {item.status === 'pending_approval' && item.editedAfterApproval && (
+                    <p className="mt-3 text-xs text-[#78350F]">Edited after approval. It is hidden from the public calendar until HEVACRAZ approves it again.</p>
+                  )}
+                </div>
+                <div className="flex shrink-0 gap-2">
+                  <button type="button" onClick={() => { setNotice(''); setPlanning({ existing: item }); }} className={COMPACT_BUTTON}>
+                    <Pencil className={COMPACT_ICON} aria-hidden="true" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setToCancel(item)}
+                    className="inline-flex h-7 items-center gap-1.5 border border-red-200 bg-white px-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                  >
+                    <XCircle className={COMPACT_ICON} aria-hidden="true" /> Cancel
+                  </button>
                 </div>
               </div>
-            ))}
-          </div>
-        </article>
-
-        <form onSubmit={handleSubmit} className="rounded-lg border border-[#E5E0DB] bg-white p-6 shadow-sm">
-          <div className="mb-4">
-            <p className="text-xs font-semibold text-[#78716C]">{editingId ? 'Edit session' : 'Add session'}</p>
-            <h2 className="mt-2 text-2xl font-bold text-[#1C1917]">{editingId ? 'Update This Session' : 'Schedule a Session'}</h2>
-            <p className="mt-2 text-sm leading-6 text-[#57534E]">
-              {editingId ? 'Change the details and save; the calendar updates immediately.' : 'Add the details, dates, venue, and fee.'}
-            </p>
-          </div>
-
-          <div className="grid gap-4">
-            <Field label="Session Title">
-              <input
-                value={form.title}
-                onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-                className={INPUT}
-              />
-            </Field>
-            <Field label="Details and Learner Outcomes">
-              <textarea
-                value={form.summary}
-                onChange={(event) => setForm((current) => ({ ...current, summary: event.target.value }))}
-                rows={4}
-                className={INPUT}
-              />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Venue">
-                <input
-                  value={form.venue}
-                  onChange={(event) => setForm((current) => ({ ...current, venue: event.target.value }))}
-                  className={INPUT}
-                />
-              </Field>
-              <Field label="Province">
-                <input
-                  value={form.province}
-                  onChange={(event) => setForm((current) => ({ ...current, province: event.target.value }))}
-                  className={INPUT}
-                />
-              </Field>
-              <Field label="Starts">
-                <input
-                  type="datetime-local"
-                  value={form.startDate}
-                  onChange={(event) => setForm((current) => ({ ...current, startDate: event.target.value }))}
-                  className={INPUT}
-                />
-              </Field>
-              <Field label="Ends">
-                <input
-                  type="datetime-local"
-                  value={form.endDate}
-                  onChange={(event) => setForm((current) => ({ ...current, endDate: event.target.value }))}
-                  className={INPUT}
-                />
-              </Field>
-              <Field label="Fee (USD)">
-                <input
-                  type="number"
-                  min="0"
-                  step="1"
-                  value={form.feeUsd}
-                  onChange={(event) => setForm((current) => ({ ...current, feeUsd: event.target.value }))}
-                  className={INPUT}
-                />
-              </Field>
-              <Field label="Seats">
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={form.seats}
-                  onChange={(event) => setForm((current) => ({ ...current, seats: event.target.value }))}
-                  className={INPUT}
-                />
-              </Field>
+              {!isAdmin && isApprovedStatus(item.status) && (
+                <p className="mt-3 text-xs text-[#78716C]">Editing the title, dates, venue, fee or seats sends an approved training back to HEVACRAZ for approval.</p>
+              )}
             </div>
-          </div>
+          ))}
+        </div>
+      </article>
 
-          <div className="mt-5 flex flex-wrap gap-3">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center gap-2 bg-[#B45309] px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {editingId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              {submitting ? 'Saving…' : editingId ? 'Save Changes' : 'Schedule Session'}
-            </button>
-            {editingId && (
-              <button
-                type="button"
-                onClick={stopEdit}
-                disabled={submitting}
-                className="inline-flex items-center gap-2 border border-[#D6D3D1] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Discard Changes
-              </button>
-            )}
-          </div>
-
-          {notice && (
-            <div role="status" className="mt-4 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
-              {notice}
-            </div>
-          )}
-        </form>
-      </section>
+      {planning && (
+        <PlanTrainingFlow
+          existing={planning.existing}
+          region={session.region}
+          isAdmin={isAdmin}
+          onClose={() => setPlanning(null)}
+          onDone={(message) => { setPlanning(null); setNotice(message); }}
+        />
+      )}
       <ConfirmModal open={toCancel !== null} title={`Cancel "${toCancel?.title ?? ''}"?`} description="It will be removed from the training calendar." confirmLabel="Cancel Session" cancelLabel="Keep Session" onConfirm={() => { if (toCancel) void handleCancelTraining(toCancel); }} onCancel={() => setToCancel(null)} />
     </div>
   );
 }
 
-const INPUT = controlClass('input');
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+function MetricCard({ label, value, hint, icon: Icon }: { label: string; value: number | string; hint: string; icon: typeof CalendarDays }) {
   return (
-    <label className="block text-sm font-medium text-[#1C1917] space-y-1.5">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
-}
-
-function MetricCard({
-  label,
-  value,
-  hint,
-  icon: Icon,
-}: {
-  label: string;
-  value: number | string;
-  hint: string;
-  icon: typeof CalendarDays;
-}) {
-  return (
-    <article className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
+    <article className="border border-[#E5E0DB] bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-sm text-[#78716C]">{label}</p>
-          <p className="mt-2 text-3xl font-bold text-[#1C1917]">{value}</p>
+          <p className="mt-2 font-mono text-3xl font-bold text-[#1C1917]">{value}</p>
         </div>
-        <div className="bg-[#F5F5F4] p-3 text-[#44403C]">
-          <Icon className="h-5 w-5" />
-        </div>
+        <div className="bg-[#F5F5F4] p-3 text-[#44403C]"><Icon className="h-5 w-5" aria-hidden="true" /></div>
       </div>
       <p className="mt-4 text-xs text-[#78716C]">{hint}</p>
     </article>

@@ -1,4 +1,5 @@
-import { pgEnum, pgTable, text, timestamp, uuid, boolean, jsonb, index, uniqueIndex } from 'drizzle-orm/pg-core';
+import { pgEnum, pgTable, text, timestamp, uuid, boolean, jsonb, index, uniqueIndex, integer, numeric } from 'drizzle-orm/pg-core';
+import { installationSectorEnum } from './installations';
 import { sql } from 'drizzle-orm';
 import type { InstallationChecklistSnapshot } from '@/types/index';
 
@@ -22,6 +23,11 @@ export const cocRequests = pgTable('coc_requests', {
   location: text('location').notNull(),
   equipmentType: text('equipment_type').notNull(),
   serialNumber: text('serial_number'),
+  // Null on requests made before sector, refrigerant and charge were required.
+  sector: installationSectorEnum('sector'),
+  refrigerantCode: text('refrigerant_code'),
+  refrigerantId: integer('refrigerant_id'),
+  chargeKg: numeric('charge_kg', { precision: 8, scale: 2 }),
   installationDate: text('installation_date').notNull(),
   details: text('details'),
   checklistSnapshot: jsonb('checklist_snapshot').$type<InstallationChecklistSnapshot | null>(),

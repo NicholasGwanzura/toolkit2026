@@ -26,7 +26,7 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: 'rejected', label: 'Needs Changes' },
 ];
 
-const formatDate = (iso: string) => new Intl.DateTimeFormat('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+const formatDate = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 
 export function CourseList() {
   const { user } = useAuth();

@@ -105,7 +105,7 @@ export default function TechnicianDetailsPage() {
     const Icon = icons[status as keyof typeof icons];
 
     return (
-      <span className={`flex items-center gap-1 px-3 py-1.5 text-sm font-medium rounded-full ${styles[status as keyof typeof styles]}`}>
+      <span className={`flex items-center gap-1 px-3 py-1.5 text-sm font-medium  ${styles[status as keyof typeof styles]}`}>
         <Icon className="h-4 w-4" />
         {labels[status as keyof typeof labels]}
       </span>
@@ -116,7 +116,7 @@ export default function TechnicianDetailsPage() {
     if (!dateString) return 'Not set';
     const date = new Date(dateString);
     if (Number.isNaN(date.getTime())) return 'Not set';
-    return new Intl.DateTimeFormat('en-ZW', {
+    return new Intl.DateTimeFormat('en-GB', {
       day: 'numeric',
       month: 'short',
       year: 'numeric'
@@ -276,7 +276,7 @@ export default function TechnicianDetailsPage() {
                           </div>
                         </div>
                       </div>
-                      <span className={`px-3 py-1 text-xs font-medium rounded-full ${cert.status === 'valid' ? 'bg-[#EEF3EE] text-[#2F4A2F]' :
+                      <span className={`px-3 py-1 text-xs font-medium  ${cert.status === 'valid' ? 'bg-[#EEF3EE] text-[#2F4A2F]' :
                           cert.status === 'expired' ? 'bg-red-100 text-red-800' :
                             'bg-[#FEF3C7] text-[#92400E]'
                         }`}>

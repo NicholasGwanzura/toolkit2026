@@ -12,7 +12,7 @@ import {
     type ManagedCourse,
 } from '@/lib/platformStore';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import { useConfirm } from '@/components/admin/useConfirm';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import { RichText } from '@/components/learn/RichText';
 import { CheckCircle2, Download, FileText } from 'lucide-react';
 import { controlClass } from '@/components/ui/field-styles';
@@ -22,7 +22,7 @@ import { controlClass } from '@/components/ui/field-styles';
 // ---------------------------------------------------------------------------
 
 function formatDate(iso: string) {
-    return new Intl.DateTimeFormat('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+    return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 }
 
 // ---------------------------------------------------------------------------
@@ -42,10 +42,8 @@ function ReviewPanel({
     onApproved: (updated: ManagedCourse) => void;
     onRejected: (updated: ManagedCourse) => void;
 }) {
-    const [rejectReason, setRejectReason] = useState('');
-    const [showRejectForm, setShowRejectForm] = useState(false);
+    const [reviewing, setReviewing] = useState(false);
     const [notice, setNotice] = useState('');
-    const [saving, setSaving] = useState(false);
     const questions = course.examQuestions ?? [];
 
     async function openFile(r2Key: string) {
@@ -56,42 +54,13 @@ function ReviewPanel({
         }
     }
 
-    const { confirm, dialog: confirmDialog } = useConfirm();
-
-    async function handleApprove() {
-        const ok = await confirm({
-            title: 'Approve This Course?',
-            description: `"${course.title}" by ${course.lecturerName} will be published to learners straight away.`,
-            confirmLabel: 'Approve and Publish',
-        });
-        if (!ok) return;
-        setSaving(true);
-        try {
-            const updated = await approveCourse(course.id);
-            onApproved(updated);
-        } catch (err) {
-            setNotice((err as Error).message);
-        } finally {
-            setSaving(false);
-        }
-    }
-
-    async function handleReject() {
-        if (!rejectReason.trim()) { setNotice('A rejection reason is required.'); return; }
-        setSaving(true);
-        try {
-            const updated = await rejectCourse(course.id, rejectReason.trim());
-            onRejected(updated);
-        } catch (err) {
-            setNotice((err as Error).message);
-        } finally {
-            setSaving(false);
-        }
+    async function handleDecision(decision: 'approve' | 'reject', reason: string) {
+        if (decision === 'approve') onApproved(await approveCourse(course.id, reason));
+        else onRejected(await rejectCourse(course.id, reason));
     }
 
     return (
         <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
-            {confirmDialog}
             <div className="flex items-center justify-between gap-4 border-b border-[#E5E0DB] px-6 py-4">
                 <div>
                     <h2 className="mt-1 text-lg font-bold text-[#1C1917]">{course.title}</h2>
@@ -161,61 +130,41 @@ function ReviewPanel({
 
                 {canAct && (
                     <div className="space-y-4 border-t border-[#E5E0DB] pt-5">
-                        {!showRejectForm ? (
-                            <div className="flex flex-wrap gap-3">
-                                <button
-                                    type="button"
-                                    onClick={handleApprove}
-                                    disabled={saving || questions.length === 0}
-                                    className="min-h-11 rounded-lg bg-[#5A7D5A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2F4A2F] disabled:cursor-not-allowed disabled:opacity-60"
-                                >
-                                    Approve
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setShowRejectForm(true)}
-                                    className="min-h-11 rounded-lg border border-red-300 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50"
-                                >
-                                    Reject
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="space-y-3">
-                                <label className="block text-sm font-medium text-[#1C1917]">
-                                    Rejection Reason (required)
-                                </label>
-                                <textarea
-                                    value={rejectReason}
-                                    onChange={e => setRejectReason(e.target.value)}
-                                    rows={3}
-                                    placeholder="Explain why this course is being rejected so the lecturer can revise it."
-                                    className={controlClass('textarea')}
-                                />
-                                <div className="flex flex-wrap gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={handleReject}
-                                        disabled={saving}
-                                        className="min-h-11 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-                                    >
-                                        Confirm Rejection
-                                    </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => { setShowRejectForm(false); setRejectReason(''); }}
-                                        className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#57534E] transition hover:bg-[#FAFAF9]"
-                                    >
-                                        Cancel
-                                    </button>
-                                </div>
-                            </div>
-                        )}
+                        <button
+                            type="button"
+                            onClick={() => setReviewing(true)}
+                            className="min-h-11 bg-[#1C1917] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#292524]"
+                        >
+                            Start Review
+                        </button>
                         {notice && (
                             <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">{notice}</div>
                         )}
                     </div>
                 )}
 
+                <ReviewModal
+                    open={reviewing}
+                    onClose={() => setReviewing(false)}
+                    title={course.title}
+                    subtitle={`By ${course.lecturerName}`}
+                    waitingReason={`Submitted ${formatDate(course.updatedAt)} by ${course.lecturerName}; ${course.modules.length} module${course.modules.length === 1 ? '' : 's'} and ${questions.length} exam question${questions.length === 1 ? '' : 's'} awaiting approval.${questions.length === 0 ? ' It has no exam questions, so it cannot be approved.' : ''}`}
+                    details={[
+                        { label: 'Course', value: course.title },
+                        { label: 'Lecturer', value: course.lecturerName },
+                        { label: 'Submitted', value: formatDate(course.updatedAt), mono: true },
+                        { label: 'Modules', value: String(course.modules.length), mono: true },
+                        { label: 'Exam Questions', value: String(questions.length), mono: true },
+                        { label: 'Pass Mark', value: `${course.passMark}%`, mono: true },
+                    ]}
+                    checks={[
+                        { id: 'content', label: 'The module content is accurate and complete.' },
+                        { id: 'exam', label: 'The exam questions and correct answers are right.' },
+                        { id: 'files', label: 'Any attached files have been opened and checked.' },
+                    ]}
+                    approveLabel="Approve And Publish"
+                    onDecision={handleDecision}
+                />
 
             </div>
         </div>

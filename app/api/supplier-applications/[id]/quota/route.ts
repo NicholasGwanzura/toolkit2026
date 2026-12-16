@@ -23,7 +23,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const [before] = await db.select({ quota: supplierApplications.importQuotaKg, status: supplierApplications.status }).from(supplierApplications).where(eq(supplierApplications.id, id)).limit(1);
   if (!before) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  if (before.status !== 'approved') return NextResponse.json({ error: 'Quotas can only be set for approved suppliers.' }, { status: 409 });
+  if (before.status === 'rejected') return NextResponse.json({ error: 'Quotas cannot be set for rejected suppliers.' }, { status: 409 });
 
   await db.update(supplierApplications).set({ importQuotaKg: parsed.value === null ? null : String(parsed.value) }).where(eq(supplierApplications.id, id));
   await recordAuditEvent({

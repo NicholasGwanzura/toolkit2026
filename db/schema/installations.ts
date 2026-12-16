@@ -15,6 +15,9 @@ export const jobTypeEnum = pgEnum('job_type', [
   'FREEZER_ROOM',
 ]);
 
+// Certificates of Conformity are issued for commercial and industrial installations only.
+export const installationSectorEnum = pgEnum('installation_sector', ['domestic', 'commercial', 'industrial']);
+
 export const installations = pgTable('installations', {
   id: uuid('id').primaryKey().defaultRandom(),
   technicianId: uuid('technician_id').notNull(),
@@ -26,6 +29,8 @@ export const installations = pgTable('installations', {
   jobType: jobTypeEnum('job_type').notNull(),
   installationDate: timestamp('installation_date', { withTimezone: true }).defaultNow().notNull(),
   equipmentId: uuid('equipment_id'),
+  // Null on installations recorded before sectors existed.
+  sector: installationSectorEnum('sector'),
   status: installationStatusEnum('status').notNull().default('pending'),
   images: jsonb('images').notNull().$type<string[]>().default([]),
   // R2 object keys for evidence photos stored outside Postgres; `images` keeps legacy base64 photos.

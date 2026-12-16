@@ -18,6 +18,7 @@ import JobPlanner, { isoDate } from '@/components/JobPlanner';
 import { JobTypeLabels, type Installation, type PlannerJob, type RefrigerantLog } from '@/types/index';
 import { cn } from '@/lib/utils';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE, COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
 
 type FieldOpsTab = 'schedule' | 'planner' | 'logs';
 
@@ -79,7 +80,7 @@ function StatusPill({ status }: { status: string }) {
     })();
 
     return (
-        <span className={cn('inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold', className)}>
+        <span className={cn(BADGE_SIZE, className)}>
             {status}
         </span>
     );
@@ -89,7 +90,7 @@ const RECORD_TYPES = ['Job', 'Installation', 'Refrigerant log'] as const;
 
 function readableDate(value: string) {
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(date);
+    return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(date);
 }
 
 function JobsAndLogsPanel() {
@@ -237,9 +238,9 @@ function JobsAndLogsPanel() {
                                     <button
                                         type="button"
                                         onClick={() => router.push(`/jobs/request-coc?jobId=${record.job?.id}`)}
-                                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#E5E0DB] bg-[#F5F5F4] px-3 py-2 text-xs font-semibold text-[#44403C] transition hover:bg-[#F5F5F4]"
+                                        className={COMPACT_BUTTON}
                                     >
-                                        <FileText className="h-3.5 w-3.5" />
+                                        <FileText className={COMPACT_ICON} />
                                         Request CoC
                                     </button>
                                 )}

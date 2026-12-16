@@ -90,7 +90,7 @@ function SliderBase<T extends SliderValue>({
                   <span
                     aria-hidden
                     className={cx(
-                      "absolute top-1/2 end-0 start-0 h-1.5 -translate-y-1/2 rounded-full",
+                      "absolute top-1/2 end-0 start-0 h-1.5 -translate-y-1/2 ",
                       "bg-background-tertiary-default shadow-[inset_0_1px_1px_rgb(0_0_0/0.06)]",
                       "transition-colors duration-150 ease",
                       isHovered && "bg-background-tertiary-hover",
@@ -99,7 +99,7 @@ function SliderBase<T extends SliderValue>({
                   <span
                     aria-hidden
                     className={cx(
-                      "absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full",
+                      "absolute top-1/2 h-1.5 -translate-y-1/2 ",
                       "bg-[#1C1917]",
                       "shadow-[inset_0_1px_0_rgb(255_255_255/0.24),0_1px_2px_rgb(4_80_226/0.16)]",
                     )}

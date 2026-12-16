@@ -160,7 +160,7 @@ export default function VendorReportingPanel({
         doc.setFontSize(10);
         doc.text(`Region: ${session.region}`, 14, 26);
         doc.text(`Filters: ${rangeLabel} | ${directionFilter === 'all' ? 'All directions' : directionLabel(directionFilter)} | ${refrigerantFilter === 'all' ? 'All refrigerants' : refrigerantFilter}`, 14, 32);
-        doc.text(`Reporting: ${statusFilter.replace('-', ' ')} | Generated: ${new Date().toLocaleString('en-ZW')}`, 14, 38);
+        doc.text(`Reporting: ${statusFilter.replace('-', ' ')} | Generated: ${new Date().toLocaleString('en-GB')}`, 14, 38);
 
         doc.setFontSize(11);
         doc.text(

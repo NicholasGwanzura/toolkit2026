@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { BadgeCheck, Building2, Clock3, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { useSupplierApplications, approveSupplierApplication, markSupplierApplicationUnderReview, rejectSupplierApplication, useApprovedSuppliers } from '@/lib/api';
+import { useSupplierApplications, recommendSupplierApplication, markSupplierApplicationUnderReview, rejectSupplierApplication, useApprovedSuppliers } from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
-import { useConfirm } from '@/components/admin/useConfirm';
+import { SupplierReviewModal } from '@/components/supplier/SupplierReviewModal';
+import { waitingReason } from '@/lib/server/two-step-review';
 import { NEAR_LIMIT_PERCENT } from '@/lib/supplier-quota';
 import VendorReportingPanel from '@/components/VendorReportingPanel';
 import { Notice, PanelLoading, StatTile } from '@/components/dashboard/DashboardCard';
@@ -25,7 +26,7 @@ export default function SupplierManagement() {
     const [provinceFilter, setProvinceFilter] = useState('all');
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const [actingStatus, setActingStatus] = useState<SupplierRegistrationStatus | null>(null);
-    const [reviewNote, setReviewNote] = useState('');
+    const [reviewOpen, setReviewOpen] = useState(false);
     const [drawerOpen, setDrawerOpen] = useState(false);
 
     const isVendor = session?.role === 'vendor';
@@ -68,45 +69,34 @@ export default function SupplierManagement() {
         [selectedId, visibleApplications]
     );
 
-    useEffect(() => {
-        setReviewNote('');
-    }, [selectedApplication?.id]);
-
     const approvedSupplierList = approvedSuppliersData ?? [];
     const provinces = useMemo(() => Array.from(new Set(applications.map(application => application.province))).sort(), [applications]);
     const myApproved = approvedSupplierList.find(supplier => supplier.id === myApplications[0]?.id);
 
-    const { confirm, dialog: confirmDialog } = useConfirm();
-
-    const confirmApproval = async (application: { id: string; companyName: string }) => {
-        const ok = await confirm({
-            title: 'Approve This Supplier?',
-            description: `${application.companyName} will be listed as an approved supplier and their vendor account will be updated.`,
-            confirmLabel: 'Approve Supplier',
-        });
-        if (ok) await updateStatus(application.id, 'approved');
-    };
-
-    const updateStatus = async (id: string, status: SupplierRegistrationStatus) => {
-        if (status === 'rejected' && !reviewNote.trim()) {
-            error('Add a rejection note before rejecting this supplier application.');
-            return;
-        }
-        setActingStatus(status);
+    // HEVACRAZ recommends a supplier to the National Ozone Unit, which gives the final approval.
+    const markUnderReview = async (id: string) => {
+        setActingStatus('under-review');
         try {
-            if (status === 'under-review') {
-                await markSupplierApplicationUnderReview(id);
-                success('Supplier application marked under review.');
-            } else if (status === 'approved') {
-                await approveSupplierApplication(id);
-                success('Supplier application approved and vendor account updated.');
-            } else if (status === 'rejected') {
-                await rejectSupplierApplication(id, { applicantMessage: reviewNote.trim() || undefined });
-                success('Supplier application rejected and email notification queued.');
-            }
-            setReviewNote('');
+            await markSupplierApplicationUnderReview(id);
+            success('Supplier application marked under review.');
         } catch (err) {
             error(err instanceof Error ? err.message : 'Could not update supplier application.');
+        } finally {
+            setActingStatus(null);
+        }
+    };
+
+    const decide = async (id: string, decision: 'approve' | 'reject', reason: string) => {
+        setActingStatus(decision === 'approve' ? 'pending-nou' : 'rejected');
+        try {
+            if (decision === 'approve') {
+                await recommendSupplierApplication(id, reason);
+                success('Supplier recommended to the National Ozone Unit.');
+            } else {
+                await rejectSupplierApplication(id, { applicantMessage: reason });
+                success('Supplier application rejected and email notification queued.');
+            }
+            setReviewOpen(false);
         } finally {
             setActingStatus(null);
         }
@@ -149,8 +139,6 @@ export default function SupplierManagement() {
 
     return (
         <div className="space-y-6">
-            {confirmDialog}
-
             <section aria-label="Supplier figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <StatTile label="Applications" value={applications.length} note="All supplier records" icon={Building2} />
                 <StatTile label="Pending Review" value={pendingCount} note="Waiting on compliance review" icon={Clock3} attention={pendingCount > 0} />
@@ -179,12 +167,38 @@ export default function SupplierManagement() {
                 onClose={() => setDrawerOpen(false)}
                 canReview={canReview}
                 actingStatus={actingStatus}
-                reviewNote={reviewNote}
-                onReviewNote={setReviewNote}
-                onUnderReview={() => selectedApplication && updateStatus(selectedApplication.id, 'under-review')}
-                onApprove={() => selectedApplication && confirmApproval(selectedApplication)}
-                onReject={() => selectedApplication && updateStatus(selectedApplication.id, 'rejected')}
+                onUnderReview={() => selectedApplication && markUnderReview(selectedApplication.id)}
+                onReview={() => setReviewOpen(true)}
             />
+
+            {selectedApplication && (
+                <SupplierReviewModal
+                    applicationId={selectedApplication.id}
+                    open={reviewOpen}
+                    onClose={() => setReviewOpen(false)}
+                    title={selectedApplication.tradingName || selectedApplication.companyName}
+                    subtitle={`Supplier · ${selectedApplication.supplierType}`}
+                    waiting={(siteVisitRecorded) => waitingReason('supplier', { siteVisitRecorded, status: selectedApplication.status, emailUnconfirmed: selectedApplication.emailUnconfirmed, hevacrazRecommendedBy: selectedApplication.hevacrazRecommendedBy, hevacrazRecommendedAt: selectedApplication.hevacrazRecommendedAt, nouReturnNote: selectedApplication.nouReturnNote })}
+                    details={[
+                        { label: 'Contact person', value: selectedApplication.contactName },
+                        { label: 'Email', value: selectedApplication.email, mono: true },
+                        { label: 'Phone', value: selectedApplication.phone, mono: true },
+                        { label: 'Registration number', value: selectedApplication.registrationNumber, mono: true },
+                        { label: 'Location', value: `${selectedApplication.city}, ${selectedApplication.province}` },
+                        { label: 'Refrigerants supplied', value: selectedApplication.refrigerantsSupplied.join(', ') || 'None listed' },
+                        ...(selectedApplication.nouReturnNote ? [{ label: 'Returned by NOU', value: selectedApplication.nouReturnNote }] : []),
+                        { label: 'If you recommend', value: 'The application goes to the National Ozone Unit for final approval. The vendor account is created only when they approve.' },
+                    ]}
+                    checks={[
+                        { id: 'company', label: 'The company registration and tax details are in order' },
+                        { id: 'contact', label: 'The contact person and email look genuine' },
+                        { id: 'refrigerants', label: 'The refrigerants listed fit the supplier type' },
+                    ]}
+                    approveLabel="Recommend to NOU"
+                    busy={actingStatus !== null}
+                    onDecision={(decision, reason) => decide(selectedApplication.id, decision, reason)}
+                />
+            )}
 
             <ApprovedSuppliersPanel suppliers={approvedSupplierList} />
         </div>

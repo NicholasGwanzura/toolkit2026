@@ -42,7 +42,7 @@ const ComplianceDashboard: React.FC = () => {
     doc.setFontSize(18);
     doc.text('HEVACRAZ Compliance Report', 14, 18);
     doc.setFontSize(10);
-    doc.text(`Generated: ${new Date().toLocaleString('en-ZW')}  |  Period: ${PERIOD_LABEL[data.period]}`, 14, 26);
+    doc.text(`Generated: ${new Date().toLocaleString('en-GB')}  |  Period: ${PERIOD_LABEL[data.period]}`, 14, 26);
 
     const { unknownGwp } = data.kpis;
     const section = (head: string[], body: string[][], startY?: number) =>
@@ -209,7 +209,7 @@ const ComplianceDashboard: React.FC = () => {
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
                     <div>
                       <p className="font-semibold text-[#1C1917]">{log.technicianName} · {log.amountKg} kg {log.refrigerantType}</p>
-                      <p className="mt-0.5 text-xs text-[#57534E]">{log.clientName} · {new Date(log.timestamp).toLocaleDateString('en-ZW')}</p>
+                      <p className="mt-0.5 text-xs text-[#57534E]">{log.clientName} · {new Date(log.timestamp).toLocaleDateString('en-GB')}</p>
                     </div>
                   </li>
                 ))}
@@ -232,7 +232,7 @@ const ComplianceDashboard: React.FC = () => {
                       <span className="block truncate text-sm font-semibold text-[#1C1917]">{row.technicianName}</span>
                       <span className="block truncate text-xs text-[#57534E]">{row.certificate}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-bold text-white ${row.daysLeft < 0 ? 'bg-red-700' : 'bg-[#B45309]'}`}>
+                    <span className={`shrink-0  px-2 py-1 text-xs font-bold text-white ${row.daysLeft < 0 ? 'bg-red-700' : 'bg-[#B45309]'}`}>
                       {row.daysLeft < 0 ? `${Math.abs(row.daysLeft)} d overdue` : `${row.daysLeft} d left`}
                     </span>
                   </li>

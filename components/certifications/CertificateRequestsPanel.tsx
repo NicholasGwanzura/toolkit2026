@@ -9,6 +9,8 @@ import { Select, SearchInput } from '@/components/ui/Field';
 import { ViewToggle, useViewMode } from '@/components/ui/ViewToggle';
 import { cn } from '@/lib/utils';
 import { formatDay } from '@/lib/format-date';
+import { ReviewModal } from '@/components/admin/ReviewModal';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 type StatusKey = 'submitted' | 'approved' | 'issued' | 'rejected' | 'revoked';
 type StatusFilter = 'all' | StatusKey;
@@ -39,7 +41,7 @@ export function requestStatus(request: TrainerCertificateRequest): StatusKey {
 
 function Status({ status }: { status: StatusKey }) {
   return (
-    <span className={cn('inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold', STATUS_STYLE[status])}>
+    <span className={cn(BADGE_SIZE, STATUS_STYLE[status])}>
       {STATUS_LABEL[status]}
     </span>
   );
@@ -67,18 +69,19 @@ interface Props {
   provinces: { id: string; name: string }[];
   loading?: boolean;
   error?: string;
-  onApprove: (id: string) => void;
-  onReject: (id: string) => void;
+  /** Resolves when the decision is saved; rejects with the API error so the review modal can show it. */
+  onDecision: (id: string, decision: 'approve' | 'reject', reason: string) => Promise<void>;
   onRevoke: (request: TrainerCertificateRequest) => void;
 }
 
-export function CertificateRequestsPanel({ requests, provinceById, provinces, loading, error, onApprove, onReject, onRevoke }: Props) {
+export function CertificateRequestsPanel({ requests, provinceById, provinces, loading, error, onDecision, onRevoke }: Props) {
   const [view, setView] = useViewMode('certificate-requests-view');
   const [search, setSearch] = useState('');
   const [region, setRegion] = useState('');
   const [month, setMonth] = useState('');
   const [status, setStatus] = useState<StatusFilter>('all');
   const [openId, setOpenId] = useState<string | null>(null);
+  const [reviewId, setReviewId] = useState<string | null>(null);
   const months = useMemo(() => lastMonths(12), []);
 
   // Everything except the status filter, so the tiles show counts for the other filters.
@@ -104,6 +107,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
   }, [scoped]);
 
   const visible = useMemo(() => (status === 'all' ? scoped : scoped.filter((r) => requestStatus(r) === status)), [scoped, status]);
+  const reviewing = reviewId ? requests.find((r) => r.id === reviewId) ?? null : null;
   const open = openId ? requests.find((r) => r.id === openId) ?? null : null;
   const filtered = Boolean(search || region || month || status !== 'all');
   const clearFilters = () => { setSearch(''); setRegion(''); setMonth(''); setStatus('all'); };
@@ -166,7 +170,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
                 aria-pressed={active}
                 onClick={() => setStatus(key)}
                 className={cn(
-                  'rounded-full border px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
+                  ' border px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
                   active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#57534E] hover:border-[#A8A29E]',
                 )}
               >
@@ -271,10 +275,40 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
         onClose={() => setOpenId(null)}
         title={open?.technicianName ?? 'Certificate Request'}
         description={open ? <span className="inline-flex items-center gap-2"><Status status={requestStatus(open)} /><span className="font-mono text-[13px]">{open.technicianRegistrationNumber}</span></span> : undefined}
-        footer={open ? <DrawerActions request={open} onApprove={(id) => { onApprove(id); setOpenId(null); }} onReject={(id) => { onReject(id); setOpenId(null); }} onRevoke={(r) => { setOpenId(null); onRevoke(r); }} /> : undefined}
+        footer={open ? <DrawerActions request={open} onReview={(id) => { setReviewId(id); setOpenId(null); }} onRevoke={(r) => { setOpenId(null); onRevoke(r); }} /> : undefined}
       >
         {open && <RequestDetail request={open} />}
       </Drawer>
+      {reviewing && (
+        <ReviewModal
+          open
+          onClose={() => setReviewId(null)}
+          title={`Certificate For ${reviewing.technicianName}`}
+          subtitle={reviewing.courseTitle}
+          waitingReason={`Submitted ${formatDay(reviewing.submittedAt)} by ${reviewing.trainerName}; overall score ${reviewing.overallScore}% (theory ${reviewing.theoryScore}%, practical ${reviewing.practicalScore}%).`}
+          details={[
+            { label: 'Registration No', value: reviewing.technicianRegistrationNumber, mono: true },
+            { label: 'Employer', value: reviewing.technicianCompany },
+            { label: 'Course', value: reviewing.courseTitle },
+            { label: 'Trainer', value: reviewing.trainerName },
+            { label: 'Exam Date', value: formatDay(reviewing.examDate), mono: true },
+            { label: 'Theory Score', value: `${reviewing.theoryScore}%`, mono: true },
+            { label: 'Practical Score', value: `${reviewing.practicalScore}%`, mono: true },
+            { label: 'Overall Score', value: `${reviewing.overallScore}%`, mono: true },
+            { label: 'Source', value: reviewing.examSubmissionId ? 'Linked to a graded exam' : 'Manual entry' },
+          ]}
+          checks={[
+            { id: 'scores', label: 'The scores meet the pass mark for this course.' },
+            { id: 'identity', label: 'The registration number and employer match the technician.' },
+            { id: 'source', label: reviewing.examSubmissionId ? 'The linked exam result matches the theory score.' : 'The manual entry is backed by the trainer’s records.' },
+          ]}
+          approveLabel="Approve For Issuance"
+          onDecision={async (decision, reason) => {
+            await onDecision(reviewing.id, decision, reason);
+            setReviewId(null);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -324,10 +358,9 @@ function RequestDetail({ request: r }: { request: TrainerCertificateRequest }) {
   );
 }
 
-function DrawerActions({ request: r, onApprove, onReject, onRevoke }: {
+function DrawerActions({ request: r, onReview, onRevoke }: {
   request: TrainerCertificateRequest;
-  onApprove: (id: string) => void;
-  onReject: (id: string) => void;
+  onReview: (id: string) => void;
   onRevoke: (request: TrainerCertificateRequest) => void;
 }) {
   const canRevoke = r.status === 'issued' && Boolean(r.certificateNumber) && !r.revokedAt;
@@ -337,14 +370,9 @@ function DrawerActions({ request: r, onApprove, onReject, onRevoke }: {
   return (
     <div className="flex flex-wrap justify-end gap-2">
       {r.status === 'submitted-for-admin-approval' && (
-        <>
-          <button type="button" onClick={() => onReject(r.id)} className="min-h-11 rounded-lg border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700">
-            Reject
-          </button>
-          <button type="button" onClick={() => onApprove(r.id)} className="min-h-11 rounded-lg bg-[#5A7D5A] px-4 text-sm font-semibold text-white hover:bg-[#2F4A2F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2">
-            Approve for Issuance
-          </button>
-        </>
+        <button type="button" onClick={() => onReview(r.id)} className="min-h-11 bg-[#1C1917] px-4 text-sm font-semibold text-white hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-2">
+          Start Review
+        </button>
       )}
       {canRevoke && (
         <button type="button" onClick={() => onRevoke(r)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-300 bg-white px-4 text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700">

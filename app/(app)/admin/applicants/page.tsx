@@ -17,12 +17,14 @@ import { useAuth } from '@/lib/auth';
 import { useTechnicianApplications, useTechnicians, useMemberships } from '@/lib/api';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { daysSince, formatDay as formatDate } from '@/lib/format-date';
+import { applicationStatusLabel } from '@/lib/application-status-text';
 import type { ApplicationStatus, TechnicianApplication } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
 
 const STATUS_BADGE: Record<ApplicationStatus, string> = {
   submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  'pending-nou': 'bg-amber-50 text-amber-800 border-amber-200',
   approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
   rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
@@ -41,8 +43,8 @@ function SortHeader({ label, active, dir, onSort }: { label: string; active: boo
 
 function StatusBadge({ status }: { status: ApplicationStatus }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[status]}`}>
-      {status === 'under-review' ? 'Under review' : status.charAt(0).toUpperCase() + status.slice(1)}
+    <span className={`inline-flex items-center  border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[status]}`}>
+      {applicationStatusLabel(status)}
     </span>
   );
 }

@@ -25,6 +25,7 @@ function badgeCountsFromQueue(items: AdminActionItem[] | undefined, emailProblem
         cocRequests: count('cocRequests'),
         certificateRequests: count('certificateApprovals') + count('certificatesToIssue'),
         courseApprovals: count('courseApprovals'),
+        trainingApprovals: count('trainingApprovals'),
         reorderReviews: count('reorderReviews'),
         supplierCompliance: count('supplierCompliance'),
         openAccidents: count('openAccidents'),
@@ -69,13 +70,13 @@ function NavLink({
                 isActive ? 'bg-white/10 font-semibold text-white' : 'font-medium text-[#D6D3D1] hover:bg-white/5 hover:text-white'
             )}
         >
-            {isActive && <span className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#A3BFA3]" aria-hidden="true" />}
+            {isActive && <span className="absolute inset-y-1 left-0 w-0.5  bg-[#A3BFA3]" aria-hidden="true" />}
             <item.icon className={cn('h-4 w-4 flex-shrink-0', isActive ? 'text-[#A3BFA3]' : 'text-[#A8A29E] group-hover:text-white')} aria-hidden="true" />
             <span className="line-clamp-2 leading-tight">{item.name}</span>
             {badgeCount > 0 && (
                 <span
                     className={cn(
-                        'ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums',
+                        'ml-auto inline-flex h-5 min-w-5 items-center justify-center  px-1.5 text-[11px] font-semibold tabular-nums',
                         item.muted ? 'border border-white/15 text-[#A8A29E]' : 'bg-white text-[#1C1917]'
                     )}
                     aria-label={item.muted ? `${badgeCount} delivery problems` : `${badgeCount} items waiting for review`}

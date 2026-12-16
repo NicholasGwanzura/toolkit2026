@@ -92,7 +92,7 @@ export default function AuditTrailPage() {
                     <p className="text-sm font-semibold text-[#1C1917]">
                       {labelFor(e.entityType)} <span className="font-normal text-[#78716C]">·</span> <span className="capitalize">{words(e.action)}</span>
                     </p>
-                    <time className="text-xs text-[#78716C]" dateTime={e.createdAt}>{new Date(e.createdAt).toLocaleString('en-ZW', { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                    <time className="text-xs text-[#78716C]" dateTime={e.createdAt}>{new Date(e.createdAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</time>
                   </div>
                   <p className="mt-0.5 text-xs text-[#57534E]">
                     By {e.performedBy}{e.performedByRole ? ` (${words(e.performedByRole)})` : ''}

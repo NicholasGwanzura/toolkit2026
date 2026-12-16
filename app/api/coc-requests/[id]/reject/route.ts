@@ -1,3 +1,4 @@
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { notifyUser } from '@/lib/server/notifications';
 import { notificationTemplates } from '@/lib/notification-templates';
@@ -17,20 +18,23 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
-  const body = await req.json().catch(() => ({})) as { notes?: string };
+  const body = await req.json().catch(() => ({})) as { notes?: string; reason?: unknown };
+  const parsedReason = parseReason(body.reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const rejectNote = (parsedReason.reason ?? body.notes ?? '').trim();
   const [existing] = await db.select().from(cocRequests).where(eq(cocRequests.id, id)).limit(1);
   if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (existing.status !== 'submitted') {
     return NextResponse.json({ error: 'Only submitted CoC requests can be rejected.' }, { status: 409 });
   }
-  if (!body.notes?.trim()) {
+  if (!rejectNote) {
     return NextResponse.json({ error: 'A rejection note is required.' }, { status: 400 });
   }
 
   const updated = await db.transaction(async (tx) => {
     const now = new Date();
     const [request] = await tx.update(cocRequests)
-      .set({ status: 'rejected', reviewedBy: session.name, reviewedAt: now, reviewNote: body.notes!.trim(), issuedDate: null, verificationToken: null })
+      .set({ status: 'rejected', reviewedBy: session.name, reviewedAt: now, reviewNote: rejectNote, issuedDate: null, verificationToken: null })
       .where(and(eq(cocRequests.id, id), eq(cocRequests.status, 'submitted')))
       .returning();
     if (!request) return null;
@@ -52,7 +56,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'rejected',
     performedBy: session.name,
     performedByRole: session.role,
-    notes: body.notes?.trim(),
+    notes: rejectNote,
   });
   return NextResponse.json(toCocRequest(updated));
 }

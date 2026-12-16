@@ -9,9 +9,10 @@ import { EMAIL_STATUSES, isProblem, relatedLink, STATUS_LABEL, typeLabel, type E
 import type { EmailLogEntry } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
 import { SearchInput } from '@/components/ui/Field';
+import { BADGE_SIZE, COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
 
 function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
 const STATUS_STYLE: Record<EmailStatus, string> = {
@@ -26,7 +27,7 @@ const STATUS_STYLE: Record<EmailStatus, string> = {
 function StatusBadge({ status }: { status: EmailStatus }) {
   const Icon = status === 'delivered' ? CheckCircle2 : isProblem(status) ? XCircle : status === 'delayed' ? Clock : Mail;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold ${STATUS_STYLE[status]}`}>
+    <span className={`${BADGE_SIZE} gap-1 ${STATUS_STYLE[status]}`}>
       <Icon className="h-3 w-3" /> {STATUS_LABEL[status]}
     </span>
   );
@@ -235,9 +236,9 @@ export default function EmailLogAdminPage() {
                             type="button"
                             onClick={() => void handleResend(e)}
                             disabled={resending === e.id}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#E5E0DB] px-2.5 py-1.5 text-xs font-semibold text-[#44403C] hover:bg-[#FAFAF9] disabled:opacity-50"
+                            className={COMPACT_BUTTON}
                           >
-                            <RotateCw className={`h-3.5 w-3.5 ${resending === e.id ? 'animate-spin' : ''}`} /> Send Again
+                            <RotateCw className={`${COMPACT_ICON} ${resending === e.id ? 'animate-spin' : ''}`} /> Send Again
                           </button>
                         )}
                       </td>

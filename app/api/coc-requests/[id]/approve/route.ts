@@ -1,3 +1,4 @@
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { notifyUser } from '@/lib/server/notifications';
 import { notificationTemplates } from '@/lib/notification-templates';
@@ -8,6 +9,7 @@ import { db } from '@/db/client';
 import { cocRequests, installations } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { toCocRequest } from '@/lib/server/request-serializers';
+import { COC_SECTOR_MISSING, COC_SECTOR_REFUSAL, isCocEligible } from '@/lib/coc-eligibility';
 
 function generateVerificationToken() {
   return `verify-${randomBytes(32).toString('hex')}`;
@@ -22,6 +24,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
+  const parsedReason = parseReason((await req.json().catch(() => ({})) as { reason?: unknown }).reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const approveReason = parsedReason.reason;
   const [existing] = await db.select().from(cocRequests).where(eq(cocRequests.id, id)).limit(1);
   if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (existing.status !== 'submitted') {
@@ -29,6 +34,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   if (!existing.complianceCheck) {
     return NextResponse.json({ error: 'CoC request is missing the technician compliance confirmation.' }, { status: 400 });
+  }
+  // Defence in depth: a domestic or unclassified installation never receives a certificate.
+  if (!isCocEligible(existing.sector)) {
+    return NextResponse.json({ error: existing.sector ? COC_SECTOR_REFUSAL : COC_SECTOR_MISSING }, { status: 400 });
   }
 
   const updated = await db.transaction(async (tx) => {
@@ -63,6 +72,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'approved',
     performedBy: session.name,
     performedByRole: session.role,
+    notes: approveReason,
   });
   return NextResponse.json(toCocRequest(updated));
 }

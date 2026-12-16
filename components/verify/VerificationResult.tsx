@@ -35,7 +35,7 @@ export function bannerKindFor(verdict: Verdict): BannerKind {
 
 /** "12 December 2026, 14:05 CAT" (Central Africa Time, Zimbabwe). */
 export function formatChecked(date: Date): string {
-  const text = new Intl.DateTimeFormat('en-ZW', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Harare', hour12: false }).format(date);
+  const text = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Harare', hour12: false }).format(date);
   return `${text} CAT`;
 }
 
@@ -43,7 +43,7 @@ export function formatChecked(date: Date): string {
 export function formatDay(value?: string | Date | null): string {
   const date = harareDate(value);
   if (!date) return 'Not available';
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 }
 
 /** Exact expiry date plus how far away (or past) it is. */

@@ -33,7 +33,7 @@ export default function AddContractorPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-4">
-        <button onClick={() => router.push('/admin/contractors')} aria-label="Back to contractors" className="rounded-full p-2 transition-colors hover:bg-[#F5F5F4]">
+        <button onClick={() => router.push('/admin/contractors')} aria-label="Back to contractors" className=" p-2 transition-colors hover:bg-[#F5F5F4]">
           <ArrowLeft className="h-5 w-5 text-[#57534E]" />
         </button>
         <div>

@@ -19,7 +19,7 @@ export const APPLICANT_ROLES: Record<ApplicantRole, ApplicantRoleInfo> = {
   student: {
     label: 'Student',
     withArticle: 'a student',
-    reviewFocus: 'your enrolment details',
+    reviewFocus: 'your student ID and college (HEVACRAZ reviews)',
     reviewTime: 'about 2 working days',
     afterApproval: [
       'Browse approved courses in the Learning Hub and enrol',

@@ -33,6 +33,26 @@ describe('NOU officer role', () => {
     const hrefs = sectionsForRole('nou_officer').flatMap((s) => s.items.map((i) => i.href));
     expect(hrefs).toContain('/nou-dashboard');
     expect(hrefs).toContain('/suppliers/approvals');
+    expect(hrefs).toContain('/nou/applications');
     expect(hrefs).not.toContain('/admin');
+  });
+});
+
+describe('two-step registration approval routes', () => {
+  const appRoute = (dir: string, name: string) =>
+    readFileSync(join(process.cwd(), 'app', 'api', dir, '[id]', name, 'route.ts'), 'utf8');
+
+  it.each(['technician-applications', 'supplier-applications'])('%s: HEVACRAZ recommends, only the NOU approves and returns', (dir) => {
+    expect(appRoute(dir, 'recommend')).toContain("requireRole(req, ['org_admin'])");
+    expect(appRoute(dir, 'approve')).toContain("requireRole(req, ['nou_officer'])");
+    expect(appRoute(dir, 'return')).toContain("requireRole(req, ['nou_officer'])");
+    expect(appRoute(dir, 'approve')).toContain("checkTwoStepAction('nouApprove'");
+  });
+
+  it('registration approval keeps trainers and lecturers with HEVACRAZ', () => {
+    const approve = appRoute('registration-applications', 'approve');
+    expect(approve).toContain('isTwoStepKind');
+    expect(appRoute('registration-applications', 'recommend')).toContain("requireRole(req, ['org_admin'])");
+    expect(appRoute('registration-applications', 'return')).toContain("requireRole(req, ['nou_officer'])");
   });
 });

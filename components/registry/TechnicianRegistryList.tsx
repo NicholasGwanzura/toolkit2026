@@ -34,7 +34,7 @@ export function ViewSwitch({ value, onChange }: { value: RegistryView; onChange:
     { id: 'cards' as const, label: 'Cards', Icon: LayoutGrid },
   ];
   return (
-    <div role="group" aria-label="Registry view" className="hidden items-center gap-1 rounded-full border border-[#E5E0DB] bg-white p-1 sm:inline-flex">
+    <div role="group" aria-label="Registry view" className="hidden items-center gap-1  border border-[#E5E0DB] bg-white p-1 sm:inline-flex">
       {options.map(({ id, label, Icon }) => (
         <button
           key={id}
@@ -42,7 +42,7 @@ export function ViewSwitch({ value, onChange }: { value: RegistryView; onChange:
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
+            'inline-flex items-center gap-1.5  px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
             value === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
           )}
         >
@@ -56,7 +56,7 @@ export function ViewSwitch({ value, onChange }: { value: RegistryView; onChange:
 
 function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-block max-w-full truncate rounded-full border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-0.5 text-xs font-medium text-[#57534E]', className)}>
+    <span className={cn('inline-block max-w-full truncate  border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-0.5 text-xs font-medium text-[#57534E]', className)}>
       {children}
     </span>
   );
@@ -156,7 +156,7 @@ function SkeletonRows() {
           <div className="h-4 w-40 animate-pulse rounded bg-[#F5F5F4]" />
           <div className="h-4 w-32 animate-pulse rounded bg-[#F5F5F4]" />
           <div className="hidden h-4 w-40 animate-pulse rounded bg-[#F5F5F4] sm:block" />
-          <div className="ml-auto h-5 w-16 animate-pulse rounded-full bg-[#F5F5F4]" />
+          <div className="ml-auto h-5 w-16 animate-pulse  bg-[#F5F5F4]" />
         </div>
       ))}
     </div>

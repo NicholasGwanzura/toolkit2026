@@ -35,11 +35,11 @@ export async function loadLogo(): Promise<string | null> {
 }
 
 export function formatWhen(value: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
 export function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 export type AutoTable = typeof import('jspdf-autotable').default;

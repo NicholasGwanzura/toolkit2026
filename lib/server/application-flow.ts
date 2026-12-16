@@ -10,7 +10,7 @@ import { APPLICANT_ROLES, type ApplicantRole } from '@/lib/application-roles';
 import { SITE_URL } from '@/lib/site-url';
 import { professionalDetails, studentDetails, supplierDetails, technicianDetails, type DetailRow } from '@/lib/application-details';
 import { recordAuditEvent } from '@/lib/server/audit';
-import { checkDecisionAllowed, type ReviewAction } from '@/lib/server/application-rules';
+import { checkDecisionAllowed, OPEN_STATUSES, type ReviewAction } from '@/lib/server/application-rules';
 import {
   consumeEmailVerification,
   createEmailVerification,
@@ -24,7 +24,7 @@ import {
   sendVerificationEmail,
 } from '@/lib/server/email';
 import { notifyAdminsOfNewApplication } from '@/lib/server/notify-admins';
-import { notifyUserByEmail } from '@/lib/server/notifications';
+import { notifyRole, notifyUserByEmail } from '@/lib/server/notifications';
 import { notificationTemplates } from '@/lib/notification-templates';
 import { VERIFICATION_TTL_HOURS, type VerificationState } from '@/lib/server/verification-token';
 import { logAndIgnore } from '@/lib/server/log-error';
@@ -164,7 +164,7 @@ export async function completeApplicantVerification(token: string): Promise<Veri
 /** Sends a fresh confirmation link for an application that is still waiting on its email check. */
 export async function resendApplicantVerification(entityType: ApplicationEntityType, entityId: string): Promise<boolean> {
   const identity = await describeApplication(entityType, entityId);
-  if (!identity || !['submitted', 'under-review'].includes(identity.status)) return false;
+  if (!identity || !OPEN_STATUSES.includes(identity.status)) return false;
   if (!(await isVerificationPending(entityType, entityId))) return false;
   await sendConfirmationLink(identity);
   return true;
@@ -177,12 +177,12 @@ export async function reviewBlockedReason(
   status: string,
   action: ReviewAction,
 ): Promise<string | null> {
-  const emailUnconfirmed = action === 'approve' ? await isVerificationPending(entityType, entityId) : false;
+  const emailUnconfirmed = action === 'approve' || action === 'recommend' ? await isVerificationPending(entityType, entityId) : false;
   return checkDecisionAllowed({ status, action, emailUnconfirmed });
 }
 
 /** Emails the applicant and records the decision. Best-effort: never blocks the approval. */
-export async function afterApplicationApproved(identity: ApplicationIdentity, reviewer: { name: string; role: string }, previousStatus: string): Promise<void> {
+export async function afterApplicationApproved(identity: ApplicationIdentity, reviewer: { name: string; role: string }, previousStatus: string, reason?: string): Promise<void> {
   await sendApprovalEmail({ email: identity.email, name: identity.name, role: identity.role, log: logFor(identity) });
   await notifyUserByEmail(identity.email, notificationTemplates.welcome(APPLICANT_ROLES[identity.role].label));
   await recordAuditEvent({
@@ -193,6 +193,7 @@ export async function afterApplicationApproved(identity: ApplicationIdentity, re
     newStatus: 'approved',
     performedBy: reviewer.name,
     performedByRole: reviewer.role,
+    notes: reason,
   }).catch(logAndIgnore('application approved audit'));
 }
 
@@ -223,4 +224,34 @@ export async function afterApplicationRejected(
     performedByRole: reviewer.role,
     notes: notes.internalNote,
   }).catch(logAndIgnore('application rejected audit'));
+}
+
+/** HEVACRAZ recommended an application: tell the NOU officers and record it. Best-effort. */
+export async function afterApplicationRecommended(identity: ApplicationIdentity, reviewer: { name: string; role: string }, previousStatus: string, reason: string): Promise<void> {
+  await notifyRole('nou_officer', notificationTemplates.applicationRecommended(identity.name, APPLICANT_ROLES[identity.role].label, reviewer.name));
+  await recordAuditEvent({
+    entityType: identity.entityType,
+    entityId: identity.entityId,
+    action: 'hevacraz_recommended',
+    previousStatus,
+    newStatus: 'pending-nou',
+    performedBy: reviewer.name,
+    performedByRole: reviewer.role,
+    notes: reason,
+  }).catch(logAndIgnore('application recommended audit'));
+}
+
+/** NOU sent an application back to HEVACRAZ: tell the admins and record it. Best-effort. */
+export async function afterApplicationReturned(identity: ApplicationIdentity, reviewer: { name: string; role: string }, note: string): Promise<void> {
+  await notifyRole('org_admin', notificationTemplates.applicationReturned(identity.name, APPLICANT_ROLES[identity.role].label, note));
+  await recordAuditEvent({
+    entityType: identity.entityType,
+    entityId: identity.entityId,
+    action: 'nou_returned',
+    previousStatus: 'pending-nou',
+    newStatus: 'under-review',
+    performedBy: reviewer.name,
+    performedByRole: reviewer.role,
+    notes: note,
+  }).catch(logAndIgnore('application returned audit'));
 }

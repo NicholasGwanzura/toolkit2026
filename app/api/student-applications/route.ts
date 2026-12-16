@@ -13,6 +13,8 @@ import { checkRateLimit, getClientIp } from '@/lib/server/rate-limit';
 import { startApplicantVerification } from '@/lib/server/application-flow';
 import { pendingVerificationIds } from '@/lib/server/email-verification';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
+import { readStudentSubmission, storeStudentIdFile } from '@/lib/server/student-submission';
+import { safeDocumentName } from '@/lib/application-documents';
 import type { StudentApplication } from '@/types/index';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
@@ -83,7 +85,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Too many applications from this address. Try again later.' }, { status: 429 });
   }
 
-  const body = (await req.json().catch(() => ({}))) as Partial<StudentApplication> & { password?: string; province?: string };
+  // Sent as a form: the details as JSON plus the student ID file. No file, no application.
+  const submission = await readStudentSubmission<Partial<StudentApplication> & { password?: string; province?: string }>(req, { requireFile: true });
+  if (!submission.ok) return submission.response;
+  const { body, file: idFile } = submission;
 
   const required: Array<keyof StudentApplication> = [
     'firstName', 'lastName', 'email', 'phone', 'polytech',
@@ -149,11 +154,13 @@ export async function POST(req: Request) {
       fieldOfStudy: String(body.fieldOfStudy).trim(),
       studentIdNumber: String(body.studentIdNumber).trim(),
       enrolmentYear: Number(body.enrolmentYear),
-      idDocumentName: body.idDocumentName ?? null,
+      idDocumentName: safeDocumentName(idFile!.name),
       surveyData: { province },
       status: 'submitted',
     })
     .returning();
+
+  await storeStudentIdFile(inserted.id, idFile!);
 
   // Ask the applicant to confirm their email. Admins are told once it is confirmed.
   await startApplicantVerification({

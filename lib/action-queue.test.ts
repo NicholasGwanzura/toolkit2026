@@ -3,7 +3,7 @@ import { buildActionQueue, emailHealth, totalWaiting, type ActionCounts } from '
 
 const zero: ActionCounts = {
   applications: 0, applicationsAwaitingEmail: 0, emailProblems: 0, cocRequests: 0, certificateApprovals: 0, certificatesToIssue: 0,
-  courseApprovals: 0, reorderReviews: 0, supplierCompliance: 0, openAccidents: 0, rewardRequests: 0,
+  courseApprovals: 0, trainingApprovals: 0, reorderReviews: 0, supplierCompliance: 0, openAccidents: 0, rewardRequests: 0,
 };
 
 describe('buildActionQueue', () => {

@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { checkDecisionAllowed } from './application-rules';
 
 describe('checkDecisionAllowed', () => {
+  it('treats pending-nou as open and blocks recommending with an unconfirmed email', () => {
+    expect(checkDecisionAllowed({ status: 'pending-nou', action: 'approve', emailUnconfirmed: false })).toBeNull();
+    expect(checkDecisionAllowed({ status: 'submitted', action: 'recommend', emailUnconfirmed: true })).toMatch(/confirmed their email/);
+    expect(checkDecisionAllowed({ status: 'submitted', action: 'recommend', emailUnconfirmed: false })).toBeNull();
+  });
+
   it('lets an open, confirmed application be approved or rejected', () => {
     for (const status of ['submitted', 'under-review']) {
       expect(checkDecisionAllowed({ status, action: 'approve', emailUnconfirmed: false })).toBeNull();

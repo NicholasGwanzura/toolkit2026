@@ -6,6 +6,7 @@ import { readSessionFromRequest } from '@/lib/server/auth';
 import { generateSupplierRegistrationNumber } from '@/lib/server/registration-number';
 import { notifyAdminsOfNewApplication } from '@/lib/server/notify-admins';
 import { supplierDetails } from '@/lib/application-details';
+import { readSupplierSubmission, storeKycFiles } from '@/lib/server/supplier-kyc';
 import { SITE_URL } from '@/lib/site-url';
 import type { SupplierRegistration, SupplierSurveyData } from '@/types/index';
 import { logAndIgnore } from '@/lib/server/log-error';
@@ -30,7 +31,9 @@ export async function POST(req: Request) {
   const session = await readSessionFromRequest(req);
   if (!session || session.role !== 'vendor') return NextResponse.json({ error: 'A supplier invitation is required.' }, { status: 403 });
 
-  const body = await req.json() as Partial<SupplierRegistration>;
+  const parsed = await readSupplierSubmission<Partial<SupplierRegistration>>(req);
+  if (!parsed.ok) return parsed.response;
+  const { body, files: kycFiles } = parsed;
   if (!body.companyName || !body.contactName || !body.phone || !body.province || !body.city || !body.address || !body.refrigerantsSupplied?.length) {
     return NextResponse.json({ error: 'Complete all required company, contact, location, and refrigerant fields.' }, { status: 400 });
   }
@@ -39,7 +42,7 @@ export async function POST(req: Request) {
   }
   const [existing] = await db.select({ id: supplierApplications.id }).from(supplierApplications).where(and(
     eq(supplierApplications.email, session.email),
-    or(eq(supplierApplications.status, 'submitted'), eq(supplierApplications.status, 'under-review'), eq(supplierApplications.status, 'approved')),
+    or(eq(supplierApplications.status, 'submitted'), eq(supplierApplications.status, 'under-review'), eq(supplierApplications.status, 'pending-nou'), eq(supplierApplications.status, 'approved')),
   )).limit(1);
   if (existing) return NextResponse.json({ error: 'This supplier invite has already been completed.' }, { status: 409 });
 
@@ -54,6 +57,7 @@ export async function POST(req: Request) {
     surveyData: body.surveyData ?? null,
     status: 'submitted', submittedAt: new Date(), createdAt: new Date(),
   }).returning();
+  await storeKycFiles(inserted.id, kycFiles);
   notifyAdminsOfNewApplication({
     applicantName: inserted.contactName,
     applicantEmail: inserted.email,

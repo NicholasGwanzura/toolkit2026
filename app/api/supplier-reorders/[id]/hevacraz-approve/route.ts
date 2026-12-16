@@ -1,3 +1,4 @@
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { toSupplierReorder } from '@/lib/server/request-serializers';
 import { notifyUser } from '@/lib/server/notifications';
@@ -17,6 +18,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
+  const parsedReason = parseReason((await req.json().catch(() => ({})) as { reason?: unknown }).reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const approveReason = parsedReason.reason;
   const [updated] = await db
     .update(supplierReorders)
     .set({
@@ -38,6 +42,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'pending_nou',
     performedBy: session.name,
     performedByRole: session.role,
+    notes: approveReason,
   });
   return NextResponse.json(toSupplierReorder(updated));
 }

@@ -15,6 +15,7 @@ export const registrationApplicantRoleEnum = pgEnum('registration_applicant_role
 export const registrationApplicationStatusEnum = pgEnum('registration_application_status', [
   'submitted',
   'under-review',
+  'pending-nou',
   'approved',
   'rejected',
 ]);
@@ -42,6 +43,17 @@ export const registrationApplications = pgTable('registration_applications', {
   reviewNote: text('review_note'),
   reviewedBy: text('reviewed_by'),
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  // Two-step approval: HEVACRAZ recommends, the National Ozone Unit decides.
+  hevacrazRecommendedById: uuid('hevacraz_recommended_by_id'),
+  hevacrazRecommendedBy: text('hevacraz_recommended_by'),
+  hevacrazRecommendedAt: timestamp('hevacraz_recommended_at', { withTimezone: true }),
+  hevacrazReason: text('hevacraz_reason'),
+  nouDecidedById: uuid('nou_decided_by_id'),
+  nouDecidedBy: text('nou_decided_by'),
+  nouDecidedAt: timestamp('nou_decided_at', { withTimezone: true }),
+  nouDecisionReason: text('nou_decision_reason'),
+  nouReturnNote: text('nou_return_note'),
+  nouReturnedAt: timestamp('nou_returned_at', { withTimezone: true }),
   submittedAt: timestamp('submitted_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   index('registration_applications_email_idx').on(table.email),
@@ -76,6 +88,8 @@ export const applicationDocuments = pgTable('application_documents', {
   fileType: text('file_type').notNull(),
   sizeBytes: integer('size_bytes').notNull(),
   data: bytea('data').notNull(),
+  // What the file is, when the application asks for specific documents (supplier KYC, site-visit files).
+  docType: text('doc_type'),
   uploadedAt: timestamp('uploaded_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [
   index('application_documents_entity_idx').on(table.entityType, table.entityId),

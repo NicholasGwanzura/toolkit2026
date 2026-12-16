@@ -43,6 +43,11 @@ export async function GET(req: Request) {
     certificateNumber: row.certificateNumber,
     technicianName: row.technicianName,
     equipmentType: row.equipmentType,
+    // The site is shown so a certificate can be matched to an installation. The client's name is not.
+    location: row.location,
+    sector: row.sector,
+    refrigerantCode: row.refrigerantCode,
+    chargeKg: row.chargeKg === null ? null : Number(row.chargeKg),
     installationDate: row.installationDate,
     status: row.status,
     issuedDate: row.issuedDate,

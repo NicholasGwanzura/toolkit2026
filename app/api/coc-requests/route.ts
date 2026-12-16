@@ -5,6 +5,8 @@ import { db } from '@/db/client';
 import { cocRequests, installations } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { toCocRequest } from '@/lib/server/request-serializers';
+import { withEvidenceUrls } from '@/lib/server/coc-evidence';
+import { validateCocRequest } from '@/lib/coc-eligibility';
 import type { CocRequest } from '@/types/index';
 
 function certificateNumber() {
@@ -28,7 +30,7 @@ export async function GET(req: Request) {
           .where(eq(cocRequests.technicianId, session.id))
           .orderBy(desc(cocRequests.submittedAt));
 
-  return NextResponse.json(rows.map(toCocRequest));
+  return NextResponse.json(await Promise.all(rows.map(withEvidenceUrls)));
 }
 
 export async function POST(req: Request) {
@@ -39,7 +41,7 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  const body = await req.json().catch(() => ({})) as Partial<CocRequest>;
+  const body = await req.json().catch(() => ({})) as Partial<CocRequest> & { chargeKg?: unknown; refrigerantCode?: unknown; refrigerantId?: unknown };
 
   if (!body.installationId) {
     return NextResponse.json({ error: 'A saved installation is required' }, { status: 400 });
@@ -71,6 +73,16 @@ export async function POST(req: Request) {
     linkedInstallation = installation;
   }
 
+  // Sector, refrigerant, charge and photos are checked on the server whatever the form allowed.
+  const checked = validateCocRequest({
+    sector: linkedInstallation.sector,
+    refrigerantCode: body.refrigerantCode,
+    chargeKg: body.chargeKg,
+    photoCount: linkedInstallation.images.length + linkedInstallation.imageKeys.length,
+  });
+  if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: checked.status });
+  const refrigerantId = typeof body.refrigerantId === 'number' && Number.isInteger(body.refrigerantId) && body.refrigerantId > 0 ? body.refrigerantId : null;
+
   let inserted: typeof cocRequests.$inferSelect;
   try {
     inserted = await db.transaction(async (tx) => {
@@ -94,10 +106,15 @@ export async function POST(req: Request) {
       location: linkedInstallation!.location!,
       equipmentType: linkedInstallation!.jobType,
       serialNumber: typeof body.serialNumber === 'string' ? body.serialNumber.trim().slice(0, 100) || null : null,
+      sector: linkedInstallation!.sector,
+      refrigerantCode: checked.refrigerantCode,
+      refrigerantId,
+      chargeKg: checked.chargeKg.toFixed(2),
       installationDate: linkedInstallation!.installationDate.toISOString().slice(0, 10),
       details: linkedInstallation!.jobDetails,
       checklistSnapshot: linkedInstallation!.checklistSnapshot,
-      evidenceImages: linkedInstallation!.images,
+      // R2 photos are kept as object keys and signed when the request is read.
+      evidenceImages: [...linkedInstallation!.imageKeys, ...linkedInstallation!.images],
       complianceCheck: true,
       status: 'submitted',
       }).returning();

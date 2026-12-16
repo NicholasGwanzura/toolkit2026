@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { BADGE_SIZE } from './compact';
 
 type StatusVariant =
   | 'active' | 'inactive' | 'suspended'
@@ -36,7 +37,7 @@ export function StatusBadge({ status, label, className }: StatusBadgeProps) {
   const displayLabel = label ?? status.charAt(0).toUpperCase() + status.slice(1).replace(/-/g, ' ');
 
   return (
-    <span className={cn('inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium', style, className)}>
+    <span className={cn(BADGE_SIZE, style, className)}>
       {displayLabel}
     </span>
   );

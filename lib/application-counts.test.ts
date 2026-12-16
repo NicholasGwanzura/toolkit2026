@@ -18,6 +18,12 @@ describe('countOpenApplications', () => {
     expect(countOpenApplications(apps, new Set(['d', 'e']))).toEqual({ awaitingReview: 3, awaitingEmail: 0 });
   });
 
+  it('does not count applications waiting on the National Ozone Unit', () => {
+    const withNou = [...apps, { id: 'f', status: 'pending-nou' }];
+    expect(countOpenApplications(withNou, new Set(['f']))).toEqual({ awaitingReview: 3, awaitingEmail: 0 });
+    expect(countOpenApplications(withNou, new Set())).toEqual({ awaitingReview: 3, awaitingEmail: 0 });
+  });
+
   it('handles an empty list', () => {
     expect(countOpenApplications([], new Set())).toEqual({ awaitingReview: 0, awaitingEmail: 0 });
   });

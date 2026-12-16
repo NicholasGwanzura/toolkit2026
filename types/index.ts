@@ -207,9 +207,9 @@ export interface ApprovedSupplier {
   region: string;
 }
 
-export type SupplierRegistrationStatus = 'submitted' | 'under-review' | 'approved' | 'rejected';
+export type SupplierRegistrationStatus = ApplicationStatus;
 
-export interface SupplierRegistration extends EmailConfirmationFlag {
+export interface SupplierRegistration extends EmailConfirmationFlag, TwoStepFields {
   id: string;
   companyName: string;
   tradingName?: string;
@@ -295,7 +295,19 @@ export interface SupplierLedgerEntry {
   notes?: string;
 }
 
-export type ApplicationStatus = 'submitted' | 'under-review' | 'approved' | 'rejected';
+export type ApplicationStatus = 'submitted' | 'under-review' | 'pending-nou' | 'approved' | 'rejected';
+
+/** Two-step approval details: HEVACRAZ recommends, the National Ozone Unit decides. */
+export interface TwoStepFields {
+  hevacrazRecommendedBy?: string;
+  hevacrazRecommendedAt?: string;
+  hevacrazReason?: string;
+  nouDecidedBy?: string;
+  nouDecidedAt?: string;
+  nouDecisionReason?: string;
+  nouReturnNote?: string;
+  nouReturnedAt?: string;
+}
 
 /** True while a self-registered applicant has not yet confirmed their email address. */
 export interface EmailConfirmationFlag {
@@ -304,7 +316,7 @@ export interface EmailConfirmationFlag {
   lastEmail?: { status: string; sentAt: string };
 }
 
-export interface RegistrationApplication extends EmailConfirmationFlag {
+export interface RegistrationApplication extends EmailConfirmationFlag, TwoStepFields {
   id: string;
   role: 'trainer' | 'lecturer' | 'contractor';
   firstName: string;
@@ -384,7 +396,7 @@ export interface TechnicianSurveyData {
   preferredLanguage?: 'english' | 'shona' | 'ndebele';
 }
 
-export interface TechnicianApplication extends EmailConfirmationFlag {
+export interface TechnicianApplication extends EmailConfirmationFlag, TwoStepFields {
   id: string;
   name: string;
   nationalId: string;
@@ -565,7 +577,14 @@ export interface TrainingSession {
   seatsRemaining: number;
   trainerName: string;
   trainerEmail: string;
-  status: 'scheduled' | 'open' | 'completed' | 'full';
+  status: 'scheduled' | 'open' | 'completed' | 'full' | 'pending_approval' | 'rejected' | 'cancelled';
+  /** Approval trail: only returned to the owning trainer and to HEVACRAZ. */
+  submittedAt?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewNote?: string;
+  /** True when an approved session was edited and sent back for approval. */
+  editedAfterApproval?: boolean;
 }
 
 export type TrainerCertificateStatus =
@@ -806,6 +825,8 @@ export interface Installation {
   jobType: JobType;
   installationDate: string;
   equipmentId?: string;
+  /** Domestic, commercial or industrial. Missing on installations recorded before it was asked. */
+  sector?: import('@/lib/coc-eligibility').Sector | null;
   ocrScanData?: OcrScanRecord | null;
   nameplateJson?: Record<string, string | number | boolean | null>;
   status: 'pending' | 'approved' | 'rejected';
@@ -1192,6 +1213,10 @@ export interface CocRequest {
   location: string;
   equipmentType: string;
   serialNumber?: string;
+  sector?: import('@/lib/coc-eligibility').Sector | null;
+  refrigerantCode?: string;
+  refrigerantId?: number;
+  chargeKg?: number;
   installationDate: string;
   details?: string;
   checklistSnapshot?: InstallationChecklistSnapshot | null;

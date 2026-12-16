@@ -4,8 +4,10 @@ import { useRef, useState } from 'react';
 import { QRCodeCanvas } from 'qrcode.react';
 import { jsPDF } from 'jspdf';
 import { Download, Loader2 } from 'lucide-react';
+import { COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
 import { loadPdfFont } from '@/lib/pdf-font';
 import { formatLongDate } from '@/lib/national-certificate';
+import { sectorLabel } from '@/lib/coc-eligibility';
 import type { CocRequest } from '@/types/index';
 
 function formatDate(value?: string) {
@@ -52,12 +54,15 @@ export function CocPdfButton({ request }: { request: CocRequest }) {
 
       const rows: [string, string][] = [
         ['Certificate Number', request.certificateNumber],
-        ['Status', request.status.charAt(0).toUpperCase() + request.status.slice(1)],
         ['Client / Project', request.clientName],
         ['Location', request.location],
         ['Technician', request.technicianName],
         ['Equipment Type', request.equipmentType],
-        ['Serial Number', request.serialNumber || 'N/A'],
+        ['Sector', sectorLabel(request.sector)],
+        ['Refrigerant', request.refrigerantCode || 'Not recorded'],
+        ['Charge (kg)', request.chargeKg != null ? request.chargeKg.toLocaleString('en-GB') : 'Not recorded'],
+        // Left out when empty rather than printing a placeholder.
+        ...(request.serialNumber?.trim() ? [['Serial Number', request.serialNumber.trim()] as [string, string]] : []),
         ['Installation Date', formatDate(request.installationDate)],
         ['Issued Date', formatDate(request.issuedDate)],
       ];
@@ -129,9 +134,9 @@ export function CocPdfButton({ request }: { request: CocRequest }) {
         onClick={() => void handleDownload()}
         disabled={generating || !verificationUrl}
         title={verificationUrl ? 'Download certificate PDF' : 'Certificate not yet approved'}
-        className="inline-flex items-center gap-1.5 border border-[#E5E0DB] px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:opacity-40"
+        className={COMPACT_BUTTON}
       >
-        {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+        {generating ? <Loader2 className={`${COMPACT_ICON} animate-spin`} /> : <Download className={COMPACT_ICON} />}
         PDF
       </button>
     </div>

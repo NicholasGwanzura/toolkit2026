@@ -1,4 +1,4 @@
-import { and, asc, count, eq } from 'drizzle-orm';
+import { and, asc, count, eq, isNull } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { applicationDocuments } from '@/db/schema/index';
 import { documentSlotsLeft, safeDocumentName } from '@/lib/application-documents';
@@ -12,6 +12,8 @@ export interface DocumentSummary {
   fileName: string;
   fileType: string;
   sizeBytes: number;
+  /** Set for supplier KYC and site-visit files; null for ordinary proof documents. */
+  docType: string | null;
   uploadedAt: string;
 }
 
@@ -41,14 +43,19 @@ const summaryColumns = {
   fileName: applicationDocuments.fileName,
   fileType: applicationDocuments.fileType,
   sizeBytes: applicationDocuments.sizeBytes,
+  docType: applicationDocuments.docType,
   uploadedAt: applicationDocuments.uploadedAt,
 };
 
-export async function listApplicationDocuments(entityType: string, entityId: string): Promise<DocumentSummary[]> {
+export async function listApplicationDocuments(entityType: string, entityId: string, opts: { ordinaryOnly?: boolean } = {}): Promise<DocumentSummary[]> {
   const rows = await db
     .select(summaryColumns)
     .from(applicationDocuments)
-    .where(and(eq(applicationDocuments.entityType, entityType), eq(applicationDocuments.entityId, entityId)))
+    .where(and(
+      eq(applicationDocuments.entityType, entityType),
+      eq(applicationDocuments.entityId, entityId),
+      opts.ordinaryOnly ? isNull(applicationDocuments.docType) : undefined,
+    ))
     .orderBy(asc(applicationDocuments.uploadedAt));
   return rows.map((row) => ({ ...row, uploadedAt: row.uploadedAt.toISOString() }));
 }
@@ -64,7 +71,7 @@ export async function addApplicationDocument(
   const [{ total }] = await db
     .select({ total: count() })
     .from(applicationDocuments)
-    .where(and(eq(applicationDocuments.entityType, session.entityType), eq(applicationDocuments.entityId, session.entityId)));
+    .where(and(eq(applicationDocuments.entityType, session.entityType), eq(applicationDocuments.entityId, session.entityId), isNull(applicationDocuments.docType)));
   if (documentSlotsLeft(Number(total)) === 0) {
     return { error: 'You have reached the limit of documents for this application. Remove one to add another.', status: 409 };
   }
@@ -89,6 +96,7 @@ export async function removeApplicationDocument(session: UploadSession, document
       eq(applicationDocuments.id, documentId),
       eq(applicationDocuments.entityType, session.entityType),
       eq(applicationDocuments.entityId, session.entityId),
+      isNull(applicationDocuments.docType),
     ))
     .returning({ id: applicationDocuments.id });
   return removed.length > 0;

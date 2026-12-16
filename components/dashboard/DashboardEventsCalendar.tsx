@@ -5,13 +5,14 @@ import Link from 'next/link';
 import { CalendarDays, MapPin } from 'lucide-react';
 import { Panel, PanelEmpty, PanelLoading } from './DashboardCard';
 import { useTrainingSessions } from '@/lib/api';
+import { isApprovedStatus } from '@/lib/training-approval';
 import { dayKeyOf, dayMonthLabel, monthShort, parseKey, timeOf, topicColour, topicFromTitle } from '@/components/events/session-utils';
 
 export default function DashboardEventsCalendar() {
   const { data: sessions, error, isLoading } = useTrainingSessions();
   const [now] = useState(() => Date.now());
   const upcoming = (sessions ?? [])
-    .filter((session) => session.status !== 'completed' && new Date(session.endDate).getTime() >= now)
+    .filter((session) => isApprovedStatus(session.status) && session.status !== 'completed' && new Date(session.endDate).getTime() >= now)
     .slice(0, 4);
 
   return (

@@ -5,6 +5,7 @@ import { memberships } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { recordAuditEvent } from '@/lib/server/audit';
 import type { Membership } from '@/types/index';
+import { parseReason } from '@/lib/review-modal';
 import { logAndIgnore } from '@/lib/server/log-error';
 
 function toMembership(row: typeof memberships.$inferSelect): Membership {
@@ -49,7 +50,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const { id } = await params;
-  const body = await req.json().catch(() => ({})) as { status?: string; renew?: boolean };
+  const body = await req.json().catch(() => ({})) as { status?: string; renew?: boolean; reason?: unknown };
+  const parsedReason = parseReason(body.reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
 
   const [existing] = await db.select().from(memberships).where(eq(memberships.id, id)).limit(1);
   if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -77,6 +80,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       newStatus: 'active',
       performedBy: session.name,
       performedByRole: session.role,
+      notes: parsedReason.reason,
     }).catch(logAndIgnore('membership renewed audit'));
 
     return NextResponse.json(toMembership(updated));
@@ -97,6 +101,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       newStatus: body.status,
       performedBy: session.name,
       performedByRole: session.role,
+      notes: parsedReason.reason,
     }).catch(logAndIgnore('membership status audit'));
 
     return NextResponse.json(toMembership(updated));

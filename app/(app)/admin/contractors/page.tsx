@@ -10,6 +10,7 @@ import type { ContractorApplication } from '@/types/index';
 import { useAuth } from '@/lib/auth';
 import { HardHat, Mail, Phone, Search, UserPlus } from 'lucide-react';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 const STATUS_BADGE: Record<string, string> = {
   invited: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
@@ -154,7 +155,7 @@ export default function ContractorDirectoryPage() {
                   <div>
                     <div className="flex items-center gap-3">
                       <h3 className="font-semibold text-[#1C1917]">{c.companyName || c.email}</h3>
-                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[c.status]}`}>
+                      <span className={`${BADGE_SIZE} capitalize ${STATUS_BADGE[c.status]}`}>
                         {c.status}
                       </span>
                     </div>

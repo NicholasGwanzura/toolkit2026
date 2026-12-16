@@ -1,8 +1,9 @@
-import { CheckCircle2, Clock3, XCircle } from 'lucide-react';
+import { ClipboardCheck, Clock3 } from 'lucide-react';
+import { KycDocumentList, SiteVisitBlock } from '@/components/supplier/SiteVisitAndKyc';
 import { Drawer } from '@/components/ui/Drawer';
 import { DetailList, Meta } from '@/components/ui/DetailList';
 import { ApplicationStatusPill } from '@/components/supplier/applicationStatus';
-import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, HINT, INPUT, LABEL, formatDate } from '@/components/supplier/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, formatDate } from '@/components/supplier/styles';
 import type { SupplierApplicationRecord } from '@/lib/api';
 import type { SupplierRegistrationStatus, SupplierSurveyData } from '@/types/index';
 
@@ -43,36 +44,31 @@ export interface ApplicationReviewProps {
   onClose: () => void;
   canReview: boolean;
   actingStatus: SupplierRegistrationStatus | null;
-  reviewNote: string;
-  onReviewNote: (value: string) => void;
   onUnderReview: () => void;
-  onApprove: () => void;
-  onReject: () => void;
+  /** Opens the shared review modal: HEVACRAZ recommends to the NOU, or rejects. */
+  onReview: () => void;
 }
 
 /** One supplier application in a right-side drawer, with the decision buttons in the sticky footer. */
-export default function ApplicationReview({ application, open, onClose, canReview, actingStatus, reviewNote, onReviewNote, onUnderReview, onApprove, onReject }: ApplicationReviewProps) {
+export default function ApplicationReview({ application, open, onClose, canReview, actingStatus, onUnderReview, onReview }: ApplicationReviewProps) {
   if (!application) return null;
   const name = application.tradingName || application.companyName;
   const decided = application.status === 'approved' || application.status === 'rejected';
   const busy = actingStatus !== null;
+  const awaitingNou = application.status === 'pending-nou';
   const survey = application.surveyData
     ? Object.entries(application.surveyData).filter(([, value]) => value !== undefined && value !== null && value !== '')
     : [];
 
-  const footer = canReview ? (
+  const footer = canReview && !decided && !awaitingNou ? (
     <div className="flex flex-wrap justify-end gap-2">
-      <button type="button" disabled={busy || decided} onClick={onUnderReview} className={BTN_SECONDARY}>
+      <button type="button" disabled={busy || application.status === 'under-review'} onClick={onUnderReview} className={BTN_SECONDARY}>
         <Clock3 className="h-4 w-4" aria-hidden="true" />
         {actingStatus === 'under-review' ? 'Updating…' : 'Mark Under Review'}
       </button>
-      <button type="button" disabled={busy || decided} onClick={onReject} className={BTN_DANGER}>
-        <XCircle className="h-4 w-4" aria-hidden="true" />
-        {actingStatus === 'rejected' ? 'Rejecting…' : 'Reject'}
-      </button>
-      <button type="button" disabled={busy || application.status === 'approved'} onClick={onApprove} className={BTN_PRIMARY}>
-        <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-        {actingStatus === 'approved' ? 'Approving…' : 'Approve'}
+      <button type="button" disabled={busy} onClick={onReview} className={BTN_PRIMARY}>
+        <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+        Review
       </button>
     </div>
   ) : undefined;
@@ -99,7 +95,7 @@ export default function ApplicationReview({ application, open, onClose, canRevie
               { label: 'Registration number', value: application.registrationNumber, mono: true },
               { label: 'Supplier type', value: <span className="capitalize">{application.supplierType.replace('-', ' ')}</span> },
               { label: 'Location', value: `${application.city}, ${application.province}` },
-              ...(application.taxNumber ? [{ label: 'Tax number', value: application.taxNumber, mono: true }] : []),
+              ...(application.taxNumber ? [{ label: 'TIN Number', value: application.taxNumber, mono: true }] : []),
               ...(application.website ? [{ label: 'Website', value: application.website, mono: true }] : []),
               ...(application.address ? [{ label: 'Address', value: application.address }] : []),
               { label: 'Refrigerants supplied', value: application.refrigerantsSupplied.join(', ') || 'None listed' },
@@ -108,20 +104,44 @@ export default function ApplicationReview({ application, open, onClose, canRevie
           />
         </section>
 
-        {!decided && canReview && (
-          <div>
-            <label htmlFor="supplier-review-note" className={LABEL}>Review note</label>
-            <textarea
-              id="supplier-review-note"
-              value={reviewNote}
-              onChange={(event) => onReviewNote(event.target.value)}
-              aria-describedby="supplier-review-note-hint"
-              rows={3}
-              placeholder="Missing documents, questionnaire concerns or compliance corrections"
-              className={`${INPUT} mt-1`}
-            />
-            <p id="supplier-review-note-hint" className={HINT}>Required when rejecting. The note is saved and included in the rejection email.</p>
+        <section aria-labelledby="app-kyc">
+          <h3 id="app-kyc" className="mb-3 text-sm font-semibold text-[#1C1917]">Company Documents (KYC)</h3>
+          <KycDocumentList applicationId={application.id} />
+        </section>
+
+        <SiteVisitBlock applicationId={application.id} canRecord={canReview && !decided} />
+
+        {awaitingNou && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">Awaiting the National Ozone Unit</p>
+            <p className="mt-1">HEVACRAZ has recommended this supplier. Final approval is with the NOU.</p>
           </div>
+        )}
+
+        {application.nouReturnNote && application.status === 'under-review' && (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-semibold">Returned by NOU</p>
+            <p className="mt-1">{application.nouReturnNote}</p>
+          </div>
+        )}
+
+        {(application.hevacrazRecommendedBy || application.nouDecidedBy) && (
+          <section aria-labelledby="app-twostep">
+            <h3 id="app-twostep" className="mb-3 text-sm font-semibold text-[#1C1917]">Approval</h3>
+            <DetailList
+              items={[
+                ...(application.hevacrazRecommendedBy ? [
+                  { label: 'Recommended by', value: application.hevacrazRecommendedBy },
+                  { label: 'Recommended on', value: application.hevacrazRecommendedAt ? formatDate(application.hevacrazRecommendedAt) : '—', mono: true },
+                  { label: 'HEVACRAZ reason', value: application.hevacrazReason || '—' },
+                ] : []),
+                ...(application.nouDecidedBy ? [
+                  { label: application.status === 'approved' ? 'Final approval by' : 'NOU decision by', value: application.nouDecidedBy },
+                  { label: 'NOU reason', value: application.nouDecisionReason || '—' },
+                ] : []),
+              ]}
+            />
+          </section>
         )}
 
         {application.reviewNote && (

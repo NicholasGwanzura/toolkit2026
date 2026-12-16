@@ -292,3 +292,15 @@ describe('every email is recorded in the activity log', () => {
     expect(send.mock.calls.at(-1)?.[0].replyTo).toBe('info@hevacraz.co.zw');
   });
 });
+
+describe('supplier invite email', () => {
+  it('is sent in the National Ozone Unit name and lists the benefits of registering', async () => {
+    const { supplierInviteEmailHtml, SUPPLIER_BENEFITS } = await import('./email');
+    const html = supplierInviteEmailHtml({ inviteUrl: 'https://example.test/accept-invite?token=t', invitedBy: 'Ada Testadmin' });
+    expect(html).toContain('Register as an approved refrigerant supplier');
+    expect(html).toContain('Why Register With the National Ozone Unit');
+    expect(html).toContain('National Ozone Unit, Ministry of Environment, Climate and Wildlife');
+    for (const benefit of SUPPLIER_BENEFITS) expect(html).toContain(`<strong>${benefit.title}.</strong>`);
+    expect(html).not.toContain('&lt;strong&gt;');
+  });
+});

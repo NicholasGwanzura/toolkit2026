@@ -127,7 +127,7 @@ export function VoicePanel({ onClose }: { onClose: () => void }) {
             <h2 id="voice-panel-title" className="text-lg font-semibold text-[#1C1917]">{t('Voice safety desk', 'Assistant vocal securite')}</h2>
             <p className="flex items-center gap-1.5 text-sm text-[#78716C]"><Globe2 className="h-3.5 w-3.5" aria-hidden="true" />{language === 'fr' ? 'Francais' : 'English'} · {t('ask a question or give a command', 'posez une question ou donnez une commande')}</p>
           </div>
-          <button type="button" onClick={close} aria-label={t('Close voice assistant', 'Fermer l’assistant vocal')} className="rounded-full p-2 text-[#78716C] transition-colors hover:bg-[#F5F5F4]">
+          <button type="button" onClick={close} aria-label={t('Close voice assistant', 'Fermer l’assistant vocal')} className=" p-2 text-[#78716C] transition-colors hover:bg-[#F5F5F4]">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
@@ -138,7 +138,7 @@ export function VoicePanel({ onClose }: { onClose: () => void }) {
               {emergencyMode ? <AlertTriangle className="h-5 w-5 text-red-600" aria-hidden="true" /> : <Mic className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />}
               <p className="text-sm font-semibold text-[#1C1917]">{emergencyMode ? t('Emergency mode is on', 'Mode urgence active') : t('Normal mode', 'Mode normal')}</p>
             </div>
-            <button type="button" onClick={toggleEmergencyMode} aria-pressed={emergencyMode} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${emergencyMode ? 'bg-red-600 text-white' : 'bg-white text-[#B45309]'}`}>
+            <button type="button" onClick={toggleEmergencyMode} aria-pressed={emergencyMode} className={` px-3 py-1.5 text-xs font-semibold ${emergencyMode ? 'bg-red-600 text-white' : 'bg-white text-[#B45309]'}`}>
               {emergencyMode ? t('Turn off', 'Desactiver') : t('Turn on emergency mode', 'Activer le mode urgence')}
             </button>
           </div>
@@ -176,7 +176,7 @@ export function VoicePanel({ onClose }: { onClose: () => void }) {
             />
             <div className="flex flex-wrap gap-2">
               {QUICK_PROMPTS[language === 'fr' ? 'fr' : 'en'].map((prompt) => (
-                <button key={prompt} type="button" onClick={() => { setQuery(prompt); submit(prompt); }} className="rounded-full bg-[#F5F5F4] px-3 py-1.5 text-xs font-semibold text-[#44403C] transition hover:bg-[#F5F5F4]">{prompt}</button>
+                <button key={prompt} type="button" onClick={() => { setQuery(prompt); submit(prompt); }} className=" bg-[#F5F5F4] px-3 py-1.5 text-xs font-semibold text-[#44403C] transition hover:bg-[#F5F5F4]">{prompt}</button>
               ))}
             </div>
             <button type="submit" disabled={!query.trim() || assistant.busy} className="flex w-full items-center justify-center gap-2 bg-[#1C1917] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#44403C] disabled:cursor-not-allowed disabled:opacity-50">
@@ -238,7 +238,7 @@ export function VoicePanel({ onClose }: { onClose: () => void }) {
                 <select id="voice-select" value={synthesis.activeVoice?.name ?? ''} onChange={(event) => synthesis.selectVoice(event.target.value)} className={controlClass('select', { className: 'min-w-0 flex-1' })}>
                   {synthesis.voices.map((voice) => <option key={voice.name} value={voice.name}>{voice.name} ({voice.lang})</option>)}
                 </select>
-                <button type="button" onClick={() => synthesis.speak(t('This is how I sound.', 'Voici ma voix.'))} className="rounded-full bg-[#F5F5F4] px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F5F5F4]">{t('Test', 'Tester')}</button>
+                <button type="button" onClick={() => synthesis.speak(t('This is how I sound.', 'Voici ma voix.'))} className=" bg-[#F5F5F4] px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F5F5F4]">{t('Test', 'Tester')}</button>
               </div>
             )}
           </fieldset>
@@ -252,7 +252,7 @@ export function VoicePanel({ onClose }: { onClose: () => void }) {
               {sessions.length === 0 ? <li className="text-sm text-[#78716C]">{t('Nothing saved yet.', 'Rien d’enregistre.')}</li> : sessions.slice(0, 3).map((session) => (
                 <li key={session.id} className="bg-[#FAFAF9] p-3">
                   <button type="button" onClick={() => setQuery(session.query)} className="text-left text-sm font-semibold text-[#1C1917] hover:underline">{session.query}</button>
-                  <p className="mt-1 text-xs text-[#78716C]">{new Date(session.createdAt).toLocaleString('en-ZW')}{session.refrigerantClass ? ` · class ${session.refrigerantClass}` : ''}</p>
+                  <p className="mt-1 text-xs text-[#78716C]">{new Date(session.createdAt).toLocaleString('en-GB')}{session.refrigerantClass ? ` · class ${session.refrigerantClass}` : ''}</p>
                 </li>
               ))}
             </ul>

@@ -210,7 +210,7 @@ export function SiteFooter() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Developer: Spiritus (opens in a new tab)"
-                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3.5 py-1 text-xs text-gray-400 transition-colors hover:border-amber-400/50 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1917]"
+                className="inline-flex min-h-8 cursor-pointer items-center gap-1.5  border border-white/15 bg-white/5 px-3.5 py-1 text-xs text-gray-400 transition-colors hover:border-amber-400/50 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1C1917]"
               >
                 <span>Developer</span>
                 <span aria-hidden="true">·</span>

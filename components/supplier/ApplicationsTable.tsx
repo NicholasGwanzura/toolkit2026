@@ -45,6 +45,7 @@ export default function ApplicationsTable(props: ApplicationsTableProps) {
             <option value="all">All statuses</option>
             <option value="submitted">Submitted</option>
             <option value="under-review">Under review</option>
+            <option value="pending-nou">Awaiting NOU</option>
             <option value="approved">Approved</option>
             <option value="rejected">Rejected</option>
           </select>

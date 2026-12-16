@@ -100,8 +100,8 @@ export function RefrigerantIntelligencePanel({
                         }`}>
                             <RefreshCw className={`h-3 w-3 ${syncIsStale ? '' : ''}`} />
                             {syncIsStale
-                                ? `WhatGas data stale — last synced ${lastSync.toLocaleDateString('en-ZW')}`
-                                : `WhatGas data synced ${lastSync.toLocaleDateString('en-ZW')}`}
+                                ? `WhatGas data stale — last synced ${lastSync.toLocaleDateString('en-GB')}`
+                                : `WhatGas data synced ${lastSync.toLocaleDateString('en-GB')}`}
                         </div>
                     )}
                 </div>

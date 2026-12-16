@@ -222,8 +222,8 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
             <h3 className="text-lg font-semibold text-[#1C1917]">{type === 'installation' ? 'New Installation Verification' : 'Regassing and Service Checklist'}</h3>
             <p className="text-sm font-semibold text-[#1C1917]" aria-live="polite">{doneItems} of {totalItems} · {percent}%</p>
           </div>
-          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[#E7E5E4]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Checklist progress">
-            <div className={`h-2 rounded-full transition-all ${complete ? 'bg-[#5A7D5A]' : 'bg-[#B45309]'}`} style={{ width: `${percent}%` }} />
+          <div className="mt-2 h-2 w-full overflow-hidden  bg-[#E7E5E4]" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Checklist progress">
+            <div className={`h-2  transition-all ${complete ? 'bg-[#5A7D5A]' : 'bg-[#B45309]'}`} style={{ width: `${percent}%` }} />
           </div>
           <p className="mt-2 text-xs text-[#78716C]">
             {complete
@@ -242,7 +242,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
         </label>
         <nav aria-label="Checklist sections" className="flex flex-wrap gap-2">
           {visibleRows.map(row => (
-            <button key={row.category.category} type="button" onClick={() => document.getElementById(sectionId(row.category.category))?.scrollIntoView({ behavior: 'smooth' })} className="min-h-9 rounded-full border border-[#E7E5E4] px-3 text-xs font-semibold text-[#57534E] hover:border-[#D97706]">
+            <button key={row.category.category} type="button" onClick={() => document.getElementById(sectionId(row.category.category))?.scrollIntoView({ behavior: 'smooth' })} className="min-h-9  border border-[#E7E5E4] px-3 text-xs font-semibold text-[#57534E] hover:border-[#D97706]">
               {row.category.category} {row.items.filter(({ id }) => checked.has(id) || notApplicable.has(id)).length}/{row.items.length}
             </button>
           ))}
@@ -338,7 +338,7 @@ export default function ChecklistTab({ saved, onSave, onGoToInstallations }: Che
               <p className="text-sm text-[#78716C]">{doneItems} of {totalItems} items ticked · {percent}%</p>
             )}
             {saved && !notice && (
-              <p className="text-xs text-[#78716C]">Last saved {new Date(saved.completedAt).toLocaleDateString('en-ZW')} at {new Date(saved.completedAt).toLocaleTimeString('en-ZW', { hour: '2-digit', minute: '2-digit' })}.</p>
+              <p className="text-xs text-[#78716C]">Last saved {new Date(saved.completedAt).toLocaleDateString('en-GB')} at {new Date(saved.completedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}.</p>
             )}
           </div>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">

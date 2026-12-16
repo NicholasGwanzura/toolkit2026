@@ -4,7 +4,7 @@ import { History } from 'lucide-react';
 import { useAuditLog } from '@/lib/api';
 
 function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
 function actionLabel(action: string) {

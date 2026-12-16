@@ -53,6 +53,14 @@ export const notificationTemplates = {
       : { kind: 'course_rejected', title: 'Course not approved', body: `"${title}" was not approved.${why}`, link: '/learn/manage' };
   },
 
+  trainingDecision(status: 'approved' | 'rejected', title: string, reason?: string): NotificationContent {
+    if (status === 'approved') {
+      return { kind: 'training_approved', title: 'Training approved', body: `"${title}" is approved and now on the training calendar.`, link: '/learn' };
+    }
+    const why = reason ? ` Reason: ${reason}` : '';
+    return { kind: 'training_rejected', title: 'Training not approved', body: `"${title}" was not approved by HEVACRAZ.${why} You can edit it and submit it again.`, link: '/learn' };
+  },
+
   examAttemptsReset(courseTitle: string): NotificationContent {
     return { kind: 'exam_attempts_reset', title: 'You can retake your exam', body: `You have new attempts at the exam for "${courseTitle}". Review the modules, then try again.`, link: '/learn' };
   },
@@ -81,5 +89,13 @@ export const notificationTemplates = {
     return input.stage === 'hevacraz'
       ? { kind: 'reorder_stage_one', title: 'Reorder passed HEVACRAZ review', body: `Your reorder of ${what} passed HEVACRAZ review and is now with NOU.`, link: '/suppliers/reorder' }
       : { kind: 'reorder_approved', title: 'Reorder approved', body: `Your reorder of ${what} is fully approved.`, link: '/suppliers/reorder' };
+  },
+
+  applicationRecommended(applicantName: string, roleLabel: string, recommender: string): NotificationContent {
+    return { kind: 'application_recommended', title: 'Registration awaiting final approval', body: `${applicantName} (${roleLabel}) was recommended by ${recommender} and needs a decision from the National Ozone Unit.`, link: '/nou/applications' };
+  },
+
+  applicationReturned(applicantName: string, roleLabel: string, note: string): NotificationContent {
+    return { kind: 'application_returned', title: 'Registration returned by NOU', body: `${applicantName} (${roleLabel}) was returned to HEVACRAZ: ${note}`, link: '/admin/applications' };
   },
 } as const;

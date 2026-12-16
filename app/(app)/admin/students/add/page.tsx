@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { StudentIdUpload } from '@/components/StudentIdUpload';
 import { adminCreateStudent } from '@/lib/api';
 import { StudentSurveyFields, isStudentSurveyComplete } from '@/components/student/StudentSurveyFields';
 import type { StudentSurveyData } from '@/types/index';
@@ -45,6 +46,8 @@ export default function AddStudentPage() {
     enrolmentYear: new Date().getFullYear(),
   });
   const [surveyData, setSurveyData] = useState<StudentSurveyData>({});
+  const [idFile, setIdFile] = useState<File | null>(null);
+  const [idError, setIdError] = useState<string | undefined>();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -69,7 +72,7 @@ export default function AddStudentPage() {
 
     setSubmitting(true);
     try {
-      await adminCreateStudent({ ...formData, surveyData });
+      await adminCreateStudent({ ...formData, surveyData }, idFile);
       success(`${formData.firstName} ${formData.lastName} has been added and sent an activation link.`);
       router.push('/admin/students');
     } catch (err) {
@@ -85,7 +88,7 @@ export default function AddStudentPage() {
         <button
           onClick={() => router.push('/admin/students')}
           aria-label="Back to the student directory"
-          className="p-2 rounded-full hover:bg-[#F5F5F4] transition-colors"
+          className="p-2  hover:bg-[#F5F5F4] transition-colors"
         >
           <ArrowLeft className="h-5 w-5 text-[#57534E]" />
         </button>
@@ -122,7 +125,7 @@ export default function AddStudentPage() {
           <h2 className="text-lg font-semibold text-[#1C1917] mb-4">Enrolment</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">Institution *</label>
+              <label className="block text-sm font-medium text-[#1C1917] mb-1.5">College or Polytechnic *</label>
               <select name="polytech" required className={controlClass('select')} value={formData.polytech} onChange={handleChange}>
                 <option value="">Select institution</option>
                 {POLYTECHS.map((p) => <option key={p} value={p}>{p}</option>)}
@@ -151,6 +154,10 @@ export default function AddStudentPage() {
               <input type="number" name="enrolmentYear" required min={2015} max={2035} className={controlClass('input')} value={formData.enrolmentYear} onChange={handleChange} />
             </div>
           </div>
+        </div>
+
+        <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">
+          <StudentIdUpload required={false} file={idFile} error={idError} onChange={(file, err) => { setIdFile(file); setIdError(err); }} />
         </div>
 
         <div className="bg-white border border-[#E5E0DB] rounded-xl shadow-sm p-6">

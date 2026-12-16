@@ -1,5 +1,6 @@
 "use client";
 
+import { STUDENT_ID_FIELD } from '@/lib/student-id';
 import type { ApplicationCounts } from '@/lib/application-counts';
 import type { ReportRange, ReportingSummary } from '@/lib/reporting-summary';
 import type { CompliancePeriod, ComplianceSummary } from '@/lib/compliance-stats';
@@ -8,6 +9,8 @@ import type { Paged } from '@/lib/paging';
 import { handleUnauthorized } from '@/lib/session-expiry';
 import useSWR, { mutate } from 'swr';
 import useSWRInfinite from 'swr/infinite';
+import { KYC_DOC_TYPES, kycFieldName, type KycDocType } from '@/lib/supplier-kyc';
+import type { SiteVisitView } from '@/lib/site-visits';
 import type {
   ManagedCourse,
   CourseAttachment,
@@ -71,7 +74,10 @@ export class ApiError extends Error {
 async function revalidateList(path: string) {
   await mutate((key) => typeof key === 'string' && (key === path || key.startsWith(`${path}?`)));
   // The admin tab badges count open applications, so they change whenever an application does.
-  if (path.endsWith('-applications')) await mutate('/api/admin/application-counts');
+  if (path.endsWith('-applications')) {
+    await mutate('/api/admin/application-counts');
+    await mutate('/api/nou/application-counts');
+  }
 }
 
 async function fetcher<T>(url: string): Promise<T> {
@@ -168,8 +174,8 @@ export async function submitCourse(id: string): Promise<ManagedCourse> {
   return result;
 }
 
-export async function approveCourse(id: string): Promise<ManagedCourse> {
-  const result = await post<ManagedCourse>(`/api/courses/${id}/approve`);
+export async function approveCourse(id: string, reason?: string): Promise<ManagedCourse> {
+  const result = await post<ManagedCourse>(`/api/courses/${id}/approve`, reason ? { reason } : undefined);
   await mutate('/api/courses');
   await mutate(`/api/courses/${id}`);
   return result;
@@ -316,8 +322,8 @@ export async function createReorder(
   return result;
 }
 
-export async function hevacrazApproveReorder(id: string): Promise<SupplierReorder> {
-  const result = await post<SupplierReorder>(`/api/supplier-reorders/${id}/hevacraz-approve`);
+export async function hevacrazApproveReorder(id: string, reason?: string): Promise<SupplierReorder> {
+  const result = await post<SupplierReorder>(`/api/supplier-reorders/${id}/hevacraz-approve`, reason ? { reason } : undefined);
   await mutate('/api/supplier-reorders');
   return result;
 }
@@ -328,8 +334,8 @@ export async function hevacrazRejectReorder(id: string, reason: string): Promise
   return result;
 }
 
-export async function nouApproveReorder(id: string): Promise<SupplierReorder> {
-  const result = await post<SupplierReorder>(`/api/supplier-reorders/${id}/nou-approve`);
+export async function nouApproveReorder(id: string, reason?: string): Promise<SupplierReorder> {
+  const result = await post<SupplierReorder>(`/api/supplier-reorders/${id}/nou-approve`, reason ? { reason } : undefined);
   await mutate('/api/supplier-reorders');
   return result;
 }
@@ -554,20 +560,71 @@ export function useSupplierApplications(enabled = true) {
   return useSWR<SupplierApplicationRecord[]>(enabled ? '/api/supplier-applications' : null, fetcher);
 }
 
+/** Sends a supplier registration as a form: the details as JSON plus one file per KYC document. */
+async function postSupplierForm(url: string, body: unknown, kycFiles: KycFiles): Promise<SupplierApplicationRecord> {
+  const form = new FormData();
+  form.set('payload', JSON.stringify(body));
+  for (const type of KYC_DOC_TYPES) {
+    const file = kycFiles[type];
+    if (file) form.set(kycFieldName(type), file);
+  }
+  const res = await fetch(url, { method: 'POST', credentials: 'include', body: form });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({})) as { error?: string };
+    throw new ApiError(data.error ?? `Request failed: ${res.status}`, res.status, data as Record<string, unknown>);
+  }
+  return res.json() as Promise<SupplierApplicationRecord>;
+}
+
+export type KycFiles = Partial<Record<KycDocType, File>>;
+
 export async function createSupplierApplication(
-  body: Omit<SupplierRegistration, 'id' | 'status' | 'submittedAt' | 'registrationNumber'> & { password: string }
+  body: Omit<SupplierRegistration, 'id' | 'status' | 'submittedAt' | 'registrationNumber'> & { password: string },
+  kycFiles: KycFiles,
 ): Promise<SupplierApplicationRecord> {
-  const result = await post<SupplierApplicationRecord>('/api/supplier-applications', body);
+  const result = await postSupplierForm('/api/supplier-applications', body, kycFiles);
   await revalidateList('/api/supplier-applications');
   return result;
 }
 
 export async function completeInvitedSupplierApplication(
   body: Omit<SupplierRegistration, 'id' | 'status' | 'submittedAt' | 'registrationNumber'>,
+  kycFiles: KycFiles,
 ): Promise<SupplierApplicationRecord> {
-  const result = await post<SupplierApplicationRecord>('/api/supplier-applications/complete-invite', body);
+  const result = await postSupplierForm('/api/supplier-applications/complete-invite', body, kycFiles);
   await revalidateList('/api/supplier-applications');
   return result;
+}
+
+/** HEVACRAZ and NOU: the recorded site visits for a supplier application, latest first. */
+export function useSupplierSiteVisits(id: string | null) {
+  return useSWR<SiteVisitView[]>(id ? `/api/supplier-applications/${id}/site-visits` : null, fetcher);
+}
+
+/** HEVACRAZ: records a site visit. `form` carries visitDate, officerName, outcome, notes and any `files`. */
+export async function recordSupplierSiteVisit(id: string, form: FormData): Promise<SiteVisitView> {
+  const res = await fetch(`/api/supplier-applications/${id}/site-visits`, { method: 'POST', credentials: 'include', body: form });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({})) as { error?: string };
+    throw new ApiError(data.error ?? `Request failed: ${res.status}`, res.status, data as Record<string, unknown>);
+  }
+  const visit = await res.json() as SiteVisitView;
+  await mutate(`/api/supplier-applications/${id}/site-visits`);
+  return visit;
+}
+
+export interface ApplicationDocumentSummary {
+  id: string;
+  fileName: string;
+  fileType: string;
+  sizeBytes: number;
+  docType: string | null;
+  uploadedAt: string;
+}
+
+/** HEVACRAZ and NOU: the documents stored against an application (KYC files carry a docType). */
+export function useApplicationDocumentList(entityType: string, id: string | null) {
+  return useSWR<ApplicationDocumentSummary[]>(id ? `/api/admin/application-documents?entityType=${entityType}&entityId=${id}` : null, fetcher);
 }
 
 export type AdminCreateSupplierInput = { email: string; region: string };
@@ -607,8 +664,23 @@ export async function setSupplierImportQuota(id: string, importQuotaKg: number |
   await revalidateList('/api/supplier-applications');
 }
 
-export async function approveSupplierApplication(id: string): Promise<SupplierApplicationRecord> {
-  const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/approve`);
+/** HEVACRAZ step: recommend a supplier to the National Ozone Unit. A reason is required. */
+export async function recommendSupplierApplication(id: string, reason: string): Promise<SupplierApplicationRecord> {
+  const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/recommend`, { reason });
+  await revalidateList('/api/supplier-applications');
+  return result;
+}
+
+/** NOU step: final approval of a supplier. A reason is required. */
+export async function nouApproveSupplierApplication(id: string, reason: string): Promise<SupplierApplicationRecord> {
+  const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/approve`, { reason });
+  await revalidateList('/api/supplier-applications');
+  return result;
+}
+
+/** NOU step: send a supplier application back to HEVACRAZ with a note. */
+export async function returnSupplierApplication(id: string, reason: string): Promise<SupplierApplicationRecord> {
+  const result = await post<SupplierApplicationRecord>(`/api/supplier-applications/${id}/return`, { reason });
   await revalidateList('/api/supplier-applications');
   return result;
 }
@@ -641,8 +713,8 @@ export async function createSupplierComplianceApplication(
   return result;
 }
 
-export async function approveSupplierComplianceApplication(id: string): Promise<SupplierComplianceApplication> {
-  const result = await post<SupplierComplianceApplication>(`/api/supplier-compliance-applications/${id}/approve`);
+export async function approveSupplierComplianceApplication(id: string, reason?: string): Promise<SupplierComplianceApplication> {
+  const result = await post<SupplierComplianceApplication>(`/api/supplier-compliance-applications/${id}/approve`, reason ? { reason } : undefined);
   await mutate('/api/supplier-compliance-applications');
   return result;
 }
@@ -714,16 +786,31 @@ export function useStudentApplications() {
   return useSWR<StudentApplication[]>('/api/student-applications', fetcher);
 }
 
-export async function createStudentApplication(body: StudentApplicationInput): Promise<StudentApplication> {
-  const result = await post<StudentApplication>('/api/student-applications', body);
+/** Sends the student registration as a form: the details as JSON plus the student ID file. */
+async function postStudentForm<T>(url: string, body: unknown, idFile: File | null | undefined): Promise<T> {
+  const form = new FormData();
+  form.set('payload', JSON.stringify(body));
+  if (idFile) form.set(STUDENT_ID_FIELD, idFile);
+  const res = await fetch(url, { method: 'POST', credentials: 'include', body: form });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({})) as { error?: string };
+    throw new ApiError(data.error ?? `Request failed: ${res.status}`, res.status, data as Record<string, unknown>);
+  }
+  return res.json() as Promise<T>;
+}
+
+export async function createStudentApplication(body: StudentApplicationInput, idFile: File): Promise<StudentApplication> {
+  const result = await postStudentForm<StudentApplication>('/api/student-applications', body, idFile);
   await revalidateList('/api/student-applications');
   return result;
 }
 
 export type AdminCreateStudentInput = Omit<StudentApplication, 'id' | 'status' | 'submittedAt' | 'reviewedAt' | 'reviewedBy' | 'reviewNote'> & { province: string };
 
-export async function adminCreateStudent(body: AdminCreateStudentInput): Promise<{ id: string; status: string }> {
-  const result = await post<{ id: string; status: string }>('/api/student-applications/admin-create', body);
+export async function adminCreateStudent(body: AdminCreateStudentInput, idFile?: File | null): Promise<{ id: string; status: string }> {
+  const result = idFile
+    ? await postStudentForm<{ id: string; status: string }>('/api/student-applications/admin-create', body, idFile)
+    : await post<{ id: string; status: string }>('/api/student-applications/admin-create', body);
   await revalidateList('/api/student-applications');
   return result;
 }
@@ -911,6 +998,29 @@ export function useApplicationCounts(enabled = true) {
   return useSWR<ApplicationCounts>(enabled ? '/api/admin/application-counts' : null, fetcher, { refreshInterval: 60_000 });
 }
 
+export interface NouQueueCounts {
+  technicians: number;
+  contractors: number;
+  suppliers: number;
+  total: number;
+}
+
+/** Applications HEVACRAZ has recommended that wait for the National Ozone Unit. Refreshes every minute. */
+export function useNouQueueCounts(enabled = true) {
+  return useSWR<NouQueueCounts>(enabled ? '/api/nou/application-counts' : null, fetcher, { refreshInterval: 60_000 });
+}
+
+/** The NOU's queue: applications in pending-nou, per kind. */
+export function useNouTechnicianQueue(enabled = true) {
+  return useSWR<TechnicianApplication[]>(enabled ? '/api/technician-applications?status=pending-nou' : null, fetcher);
+}
+export function useNouContractorQueue(enabled = true) {
+  return useSWR<RegistrationApplication[]>(enabled ? '/api/registration-applications?status=pending-nou' : null, fetcher);
+}
+export function useNouSupplierQueue(enabled = true) {
+  return useSWR<SupplierApplicationRecord[]>(enabled ? '/api/supplier-applications?status=pending-nou' : null, fetcher);
+}
+
 export function useRegistrationApplications() {
   return useSWR<RegistrationApplication[]>('/api/registration-applications', fetcher);
 }
@@ -921,8 +1031,30 @@ export async function createRegistrationApplication(
   return post('/api/registration-applications', body);
 }
 
+/** Single-step approval by HEVACRAZ: trainers and lecturers only. Contractors go through recommend + NOU approval. */
 export async function approveRegistrationApplication(id: string): Promise<RegistrationApplication> {
   const result = await post<RegistrationApplication>(`/api/registration-applications/${id}/approve`);
+  await revalidateList('/api/registration-applications');
+  return result;
+}
+
+/** HEVACRAZ step: recommend a contractor to the National Ozone Unit. A reason is required. */
+export async function recommendRegistrationApplication(id: string, reason: string): Promise<RegistrationApplication> {
+  const result = await post<RegistrationApplication>(`/api/registration-applications/${id}/recommend`, { reason });
+  await revalidateList('/api/registration-applications');
+  return result;
+}
+
+/** NOU step: final approval of a contractor. A reason is required. */
+export async function nouApproveRegistrationApplication(id: string, reason: string): Promise<RegistrationApplication> {
+  const result = await post<RegistrationApplication>(`/api/registration-applications/${id}/approve`, { reason });
+  await revalidateList('/api/registration-applications');
+  return result;
+}
+
+/** NOU step: send a contractor application back to HEVACRAZ with a note. */
+export async function returnRegistrationApplication(id: string, reason: string): Promise<RegistrationApplication> {
+  const result = await post<RegistrationApplication>(`/api/registration-applications/${id}/return`, { reason });
   await revalidateList('/api/registration-applications');
   return result;
 }
@@ -972,8 +1104,23 @@ export async function createTechnicianApplication(
   return result;
 }
 
-export async function approveTechnicianApplication(id: string, options?: { linkToExisting?: boolean }): Promise<TechnicianApplication> {
-  const result = await post<TechnicianApplication>(`/api/technician-applications/${id}/approve`, options?.linkToExisting ? { linkToExisting: true } : undefined);
+/** HEVACRAZ step: recommend a technician to the National Ozone Unit. A reason is required. */
+export async function recommendTechnicianApplication(id: string, reason: string, options?: { linkToExisting?: boolean }): Promise<TechnicianApplication> {
+  const result = await post<TechnicianApplication>(`/api/technician-applications/${id}/recommend`, { reason, ...(options?.linkToExisting ? { linkToExisting: true } : {}) });
+  await revalidateList('/api/technician-applications');
+  return result;
+}
+
+/** NOU step: send a technician application back to HEVACRAZ with a note. */
+export async function returnTechnicianApplication(id: string, reason: string): Promise<TechnicianApplication> {
+  const result = await post<TechnicianApplication>(`/api/technician-applications/${id}/return`, { reason });
+  await revalidateList('/api/technician-applications');
+  return result;
+}
+
+/** NOU step: final approval of a technician. A reason is required. */
+export async function nouApproveTechnicianApplication(id: string, reason: string): Promise<TechnicianApplication> {
+  const result = await post<TechnicianApplication>(`/api/technician-applications/${id}/approve`, { reason });
   await revalidateList('/api/technician-applications');
   await revalidateList('/api/technicians');
   await mutate((key) => typeof key === 'string' && key.startsWith('/api/memberships'));
@@ -1127,6 +1274,20 @@ export async function updateTrainingSession(id: string, body: Partial<TrainingSe
   return result;
 }
 
+export async function approveTrainingSession(id: string, reason: string): Promise<TrainingSession> {
+  const result = await post<TrainingSession>(`/api/training-sessions/${id}/approve`, { reason });
+  await mutate('/api/training-sessions');
+  await mutate('/api/admin/action-queue');
+  return result;
+}
+
+export async function rejectTrainingSession(id: string, reason: string): Promise<TrainingSession> {
+  const result = await post<TrainingSession>(`/api/training-sessions/${id}/reject`, { reason });
+  await mutate('/api/training-sessions');
+  await mutate('/api/admin/action-queue');
+  return result;
+}
+
 export async function cancelTrainingSession(id: string): Promise<void> {
   await del<{ deleted: true }>(`/api/training-sessions/${id}`);
   await mutate('/api/training-sessions');
@@ -1154,8 +1315,9 @@ export async function createCertificateRequest(
 export async function reviewCertificateRequest(
   id: string,
   action: 'approve' | 'reject' | 'issue',
+  reason?: string,
 ): Promise<TrainerCertificateRequest> {
-  const result = await post<TrainerCertificateRequest>(`/api/certificate-requests/${id}/${action}`);
+  const result = await post<TrainerCertificateRequest>(`/api/certificate-requests/${id}/${action}`, reason ? { reason } : undefined);
   await mutate('/api/certificate-requests');
   return result;
 }
@@ -1224,6 +1386,11 @@ export function useRefrigerantsInfinite(params: Omit<RefrigerantFilterParams, 'p
 
 export function useRefrigerant(id: number | null | undefined) {
   return useSWR<Refrigerant>(id != null ? `/api/refrigerants/${id}` : null, fetcher);
+}
+
+/** One full WhatGas record by id. */
+export async function getRefrigerantById(id: number): Promise<Refrigerant> {
+  return fetcher<Refrigerant>(`/api/refrigerants/${id}`);
 }
 
 export async function searchRefrigerantsOnce(
@@ -1376,7 +1543,7 @@ export function useCocRequests(enabled = true) {
 
 export async function createCocRequest(
   body: Pick<CocRequest, 'clientName' | 'location' | 'equipmentType' | 'installationDate' | 'complianceCheck'> &
-    Partial<Pick<CocRequest, 'plannerJobId' | 'installationId' | 'serialNumber' | 'details' | 'checklistSnapshot' | 'evidenceImages'>>,
+    Partial<Pick<CocRequest, 'plannerJobId' | 'installationId' | 'serialNumber' | 'details' | 'checklistSnapshot' | 'evidenceImages' | 'refrigerantCode' | 'refrigerantId' | 'chargeKg'>>,
 ): Promise<CocRequest> {
   const result = await post<CocRequest>('/api/coc-requests', body);
   await mutate('/api/coc-requests');
@@ -1385,7 +1552,7 @@ export async function createCocRequest(
 }
 
 export async function reviewCocRequest(id: string, action: 'approve' | 'reject', notes?: string): Promise<CocRequest> {
-  const result = await post<CocRequest>(`/api/coc-requests/${id}/${action}`, notes ? { notes } : undefined);
+  const result = await post<CocRequest>(`/api/coc-requests/${id}/${action}`, notes ? { notes, reason: notes } : undefined);
   await mutate('/api/coc-requests');
   await mutate('/api/installations');
   return result;
@@ -1427,7 +1594,7 @@ export async function createInstallation(
 
 export async function updateInstallation(
   id: string,
-  body: Partial<Pick<Installation, 'status' | 'cocRequested' | 'cocApproved' | 'cocApprovalDate' | 'checklistSnapshot'>>,
+  body: Partial<Pick<Installation, 'status' | 'cocRequested' | 'cocApproved' | 'cocApprovalDate' | 'checklistSnapshot' | 'sector'>> & { addImages?: string[] },
 ): Promise<Installation> {
   const result = await patch<Installation>(`/api/installations/${id}`, body);
   await mutate('/api/installations');
@@ -1455,7 +1622,7 @@ export async function createRewardRedemption(rewardId: string): Promise<RewardRe
 }
 
 export async function reviewRewardRedemption(id: string, action: 'approve' | 'reject', notes?: string): Promise<RewardRedemption> {
-  const result = await post<RewardRedemption>(`/api/rewards/redemptions/${id}/${action}`, notes ? { notes } : undefined);
+  const result = await post<RewardRedemption>(`/api/rewards/redemptions/${id}/${action}`, notes ? { notes, reason: notes } : undefined);
   await mutate('/api/rewards/redemptions');
   await mutate((key) => typeof key === 'string' && key.startsWith('/api/rewards/summary'));
   return result;
@@ -1480,7 +1647,7 @@ export async function createOccupationalAccident(
 
 export async function submitAccidentInvestigation(
   id: string,
-  body: Pick<OccupationalAccident, 'rootCause' | 'investigationDate' | 'investigatorName' | 'correctiveActions' | 'preventiveMeasures' | 'status'>,
+  body: Pick<OccupationalAccident, 'rootCause' | 'investigationDate' | 'investigatorName' | 'correctiveActions' | 'preventiveMeasures' | 'status'> & { reason?: string },
 ): Promise<OccupationalAccident> {
   const result = await post<OccupationalAccident>(`/api/occupational-accidents/${id}/investigate`, body);
   await mutate('/api/occupational-accidents');
@@ -1506,7 +1673,7 @@ export async function createMembership(body: { technicianId: string; membershipT
   return result;
 }
 
-export async function updateMembership(id: string, body: { status?: Membership['status']; renew?: boolean }): Promise<Membership> {
+export async function updateMembership(id: string, body: { status?: Membership['status']; renew?: boolean; reason?: string }): Promise<Membership> {
   const result = await patch<Membership>(`/api/memberships/${id}`, body);
   await mutate((key) => typeof key === 'string' && key.startsWith('/api/memberships'));
   return result;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { jsPDF } from 'jspdf';
@@ -8,6 +8,7 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  ChevronRight,
   BarChart3,
   BookOpen,
   Building2,
@@ -23,10 +24,12 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useToast } from '@/components/ui/Toast';
-import { Drilldown } from '@/components/ui/Drilldown';
-import { FOCUS_RING, StatTile, TextLink } from '@/components/dashboard/DashboardCard';
+import { DetailList } from '@/components/ui/DetailList';
+import { BADGE_SIZE } from '@/components/ui/compact';
+import { formatDay, formatDateTime } from '@/lib/format-date';
+import { FOCUS_RING, TextLink } from '@/components/dashboard/DashboardCard';
 import { FirstChargePanel } from '@/components/dashboard/FirstChargePanel';
-import { useCourses, useReorders, useVerifications, useSupplierApplications, useSupplierLedger, useSupplierComplianceApplications, useTechnicians, useGasLogs, useRecoveryTotals, useAdminDashboardSummary, setSupplierImportQuota } from '@/lib/api';
+import { useCourses, useReorders, useVerifications, useSupplierApplications, useSupplierLedger, useSupplierComplianceApplications, useTechnicians, useGasLogs, useRecoveryTotals, useAdminDashboardSummary, setSupplierImportQuota, useNouQueueCounts } from '@/lib/api';
 import { quotaUsage, salesForSupplier, type QuotaStatus } from '@/lib/supplier-quota';
 import { describeUnknownGwp } from '@/lib/gwp-catalogue';
 import { reconcileTechnicians } from '@/lib/nou-reconciliation';
@@ -162,7 +165,85 @@ function AccessDenied() {
   );
 }
 
+/** A figure tile that is itself the button: tap it to show how the figure is worked out. */
+function KpiTile({ label, value, note, attention = false, children }: { label: string; value: string | number; note?: string; attention?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="w-full self-start border border-[#E5E0DB] bg-white">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(o => !o)}
+        className={`relative block w-full px-4 py-3.5 pr-10 text-left transition-colors hover:bg-[#FAFAF9] ${FOCUS_RING}`}
+      >
+        <span className="block text-sm font-medium text-[#57534E]">{label}</span>
+        <span className={`mt-1 block font-mono text-2xl font-semibold tabular-nums ${attention ? 'text-[#B45309]' : 'text-[#1C1917]'}`} aria-live="polite">{value}</span>
+        {note && <span className="mt-0.5 block text-xs text-[#78716C]">{note}</span>}
+        <ChevronRight className={`absolute right-3 top-4 h-4 w-4 text-[#78716C] transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
+      </button>
+      {open && <div className="break-words border-t border-[#E5E0DB] px-4 py-3 text-sm leading-6 text-[#57534E]">{children}</div>}
+    </div>
+  );
+}
+
+/** A collapsible group of panels. The summary carries the title and, where it means something, a count. */
+function Section({ id, title, count, defaultOpen = false, children }: { id?: string; title: string; count?: number | string; defaultOpen?: boolean; children: ReactNode }) {
+  return (
+    <details id={id} open={defaultOpen || undefined} className="group scroll-mt-20 border border-[#E5E0DB] bg-white">
+      <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden ${FOCUS_RING}`}>
+        <h2 className="text-base font-semibold text-[#1C1917]">{title}</h2>
+        <span className="flex items-center gap-3">
+          {count !== undefined && <span className="font-mono text-[13px] text-[#57534E]">{count}</span>}
+          <ChevronRight className="h-4 w-4 shrink-0 text-[#78716C] transition-transform group-open:rotate-90" aria-hidden="true" />
+        </span>
+      </summary>
+      <div className="space-y-6 border-t border-[#E5E0DB] p-4 sm:p-6">{children}</div>
+    </details>
+  );
+}
+
+function plural(n: number, one: string, many = `${one}s`) {
+  return n === 1 ? one : many;
+}
+
+/**
+ * In-page links (e.g. the Supplier Compliance action card) point at sections that sit inside
+ * closed <details>. Browsers do not open them on a hash jump, so open the target and every
+ * collapsed ancestor, then scroll to it.
+ */
+function useOpenDetailsOnHash() {
+  useEffect(() => {
+    const reveal = (hash: string = window.location.hash) => {
+      const id = decodeURIComponent(hash.replace(/^.*#/, ''));
+      if (!id) return;
+      const target = document.getElementById(id);
+      if (!target) return;
+      for (let el: HTMLElement | null = target; el; el = el.parentElement) {
+        if (el instanceof HTMLDetailsElement) el.open = true;
+      }
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const onHashChange = () => reveal();
+    // Next.js <Link> changes the hash with pushState, which fires no hashchange: catch the click too.
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.('a[href*="#"]');
+      const href = link?.getAttribute('href');
+      if (href && (href.startsWith('#') || href.startsWith(`${window.location.pathname}#`))) {
+        setTimeout(() => reveal(href), 0);
+      }
+    };
+    reveal();
+    window.addEventListener('hashchange', onHashChange);
+    document.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('hashchange', onHashChange);
+      document.removeEventListener('click', onClick);
+    };
+  }, []);
+}
+
 export default function NouDashboard() {
+  useOpenDetailsOnHash();
   const router = useRouter();
   const { user: session, isLoading } = useAuth();
   const { success } = useToast();
@@ -178,6 +259,7 @@ export default function NouDashboard() {
   const { data: recoveryTotals, error: recoveryError } = useRecoveryTotals();
 
   const { data: supplierApplications = [] } = useSupplierApplications();
+  const { data: nouQueue } = useNouQueueCounts();
   const { data: supplierLedger = [], isLoading: ledgerLoading, error: ledgerError } = useSupplierLedger();
   const { data: supplierComplianceApplications = [] } = useSupplierComplianceApplications();
   const { data: gasLogs = [], isLoading: gasLogsLoading, error: gasLogsError } = useGasLogs(undefined, undefined, 500);
@@ -196,7 +278,7 @@ export default function NouDashboard() {
   const supplierReviewQueue = useMemo(
     () =>
       supplierApplications.filter(
-        application => application.status === 'submitted' || application.status === 'under-review'
+        application => application.status === 'submitted' || application.status === 'under-review' || application.status === 'pending-nou'
       ),
     [supplierApplications]
   );
@@ -389,7 +471,7 @@ export default function NouDashboard() {
       events.push({
         id: `reg-${tech.id}`,
         label: `${tech.name} registered`,
-        detail: `${tech.province} · ${tech.specialization}`,
+        detail: `${tech.province}\n${tech.specialization}`,
         at: tech.registrationDate,
         kind: 'registration',
       });
@@ -425,7 +507,7 @@ export default function NouDashboard() {
         events.push({
           id: `verif-${v.id}`,
           label: `Verification flag: ${VERIFICATION_RESULT_LABELS[v.result]} (${VERIFICATION_METHOD_LABELS[v.method]})`,
-          detail: `By ${v.vendorName} query: "${v.query}"`,
+          detail: `By ${v.vendorName}\nQuery: "${v.query}"`,
           at: v.createdAt,
           kind: 'verification',
         });
@@ -522,25 +604,50 @@ export default function NouDashboard() {
     return <AccessDenied />;
   }
 
+  const kpiByLabel = (label: string) => kpis.find(k => k.label === label)!;
+  const purchasedKpi = kpiByLabel('Purchased Kg');
+  const emissionsKpi = kpiByLabel('Emissions Avoided');
+  const recoveredKpi = kpiByLabel('Recovered Kg');
+  const techniciansKpi = kpiByLabel('Registered Technicians');
+  const alertCount = flagsState === 'ready' ? discrepancyAlerts.length + greyMarketAlerts.length : undefined;
+  const panelClass = 'border border-[#E5E0DB] bg-white p-4 sm:p-6';
+  const emptyClass = 'border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]';
+  const quotaDetails = (supplier: (typeof approvedSuppliers)[number]) => {
+    const usage = supplier.usagePercent === null ? null : Math.round(supplier.usagePercent);
+    return (
+      <div className="space-y-1">
+        <p className="font-mono text-[13px] font-semibold text-[#1C1917]">{usage === null ? 'No quota set' : `${usage}%`}</p>
+        <p className="font-mono text-xs text-[#57534E]">
+          {supplier.salesKg.toLocaleString()} kg sold this year
+        </p>
+        {supplier.importQuotaKg !== null && <p className="font-mono text-xs text-[#57534E]">Quota {supplier.importQuotaKg.toLocaleString()} kg</p>}
+        {usage !== null && (
+          <div className="h-2 bg-[#E5E0DB]">
+            <div className="h-2 bg-[#1C1917]" style={{ width: `${Math.min(usage, 100)}%` }} />
+          </div>
+        )}
+        {isAdmin && <QuotaEditor supplierId={supplier.id} current={supplier.importQuotaKg} />}
+      </div>
+    );
+  };
+  const quotaBadge = (supplier: (typeof approvedSuppliers)[number]) => (
+    <span className={`${BADGE_SIZE} border-transparent ${supplierStatusStyles[supplier.quotaStatus]}`}>{QUOTA_STATUS_LABELS[supplier.quotaStatus]}</span>
+  );
+  const visibleMonths = monthlyTrends.filter(p => p.purchasedKg > 0 || p.usedKg > 0);
+  const maxMonthKg = Math.max(1, ...visibleMonths.flatMap(p => [p.purchasedKg, p.usedKg]));
+
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-2">
-            <p className="text-xs font-semibold text-[#57534E]">
-              National Compliance Oversight Unit
-            </p>
-            <h1 className="text-2xl font-semibold text-[#1C1917]">
-              NOU Dashboard
-            </h1>
-            <p className="max-w-2xl text-sm leading-6 text-[#44403C]">
-              Track refrigerant purchases, approved suppliers, recovery volumes, and flagged
-              discrepancies across the national RAC network.
-            </p>
-          </div>
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold text-[#1C1917]">NOU Dashboard</h1>
+          <p className="mt-1 max-w-2xl text-sm leading-6 text-[#44403C]">
+            Purchases, suppliers, recovery volumes and flagged discrepancies across the national RAC network.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap gap-3">
-            <button
+        <div className="flex flex-wrap gap-3">
+          <button
               disabled={!reportReady}
               aria-describedby={reportReady ? undefined : 'unep-report-unavailable'}
               onClick={() => {
@@ -557,7 +664,7 @@ export default function NouDashboard() {
                 doc.setFontSize(9);
                 doc.setFont('', 'normal');
                 doc.setTextColor(156, 163, 175);
-                doc.text(`Republic of Zimbabwe  |  Generated: ${new Date().toLocaleDateString('en-ZW', { day: 'numeric', month: 'long', year: 'numeric' })}`, 148.5, 25, { align: 'center' });
+                doc.text(`Republic of Zimbabwe  |  Generated: ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`, 148.5, 25, { align: 'center' });
 
                 // KPI Section
                 doc.setFontSize(12);
@@ -613,37 +720,39 @@ export default function NouDashboard() {
                 doc.save(`UNEP-compliance-report-${new Date().toISOString().split('T')[0]}.pdf`);
                 success('UNEP compliance report downloaded');
               }}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] transition-colors hover:border-[#1C1917] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
+              className={`inline-flex min-h-11 items-center gap-2 border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] transition-colors hover:border-[#1C1917] disabled:cursor-not-allowed disabled:opacity-50 ${FOCUS_RING}`}
             >
               <FileDown className="h-4 w-4" aria-hidden="true" />
               Generate UNEP Report
             </button>
-            <button
-              onClick={() => {
-                // Go to whichever list has something in it: discrepancies first, else the flagged checks.
-                const attempts = discrepancyAlerts.length === 0 ? document.getElementById('verification-flags') : null;
-                if (attempts instanceof HTMLDetailsElement) attempts.open = true;
-                (attempts ?? document.getElementById('discrepancy-flags'))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#92400E] ${FOCUS_RING}`}
-            >
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              Review Flags
-            </button>
-            {!reportReady && (
-              <p id="unep-report-unavailable" role="status" className="w-full text-xs text-[#44403C]">
-                {reportFailed ? 'The report is unavailable because some data could not be loaded. Reload the page to try again.' : 'The report is available once all data has loaded.'}
-              </p>
-            )}
-          </div>
+          <button
+            onClick={() => {
+              // Go to whichever list has something in it: discrepancies first, else the flagged checks.
+              const attempts = discrepancyAlerts.length === 0 ? document.getElementById('verification-flags') : null;
+              if (attempts instanceof HTMLDetailsElement) attempts.open = true;
+              const target = attempts ?? document.getElementById('discrepancy-flags');
+              const group = target?.parentElement?.closest('details');
+              if (group) group.open = true;
+              target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            className={`inline-flex min-h-11 items-center gap-2 border border-[#1C1917] bg-[#1C1917] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#292524] ${FOCUS_RING}`}
+          >
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            Review Flags
+          </button>
+          {!reportReady && (
+            <p id="unep-report-unavailable" role="status" className="w-full text-xs text-[#44403C]">
+              {reportFailed ? 'The report is unavailable because some data could not be loaded. Reload the page to try again.' : 'The report is available once all data has loaded.'}
+            </p>
+          )}
         </div>
-      </section>
+      </header>
 
-      {/* Pending NOU Actions + Recent Activity */}
-      <section className="grid gap-6 xl:grid-cols-[1fr_1.4fr]">
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
+      {/* Pending NOU Actions */}
+      <section>
+        <article className="border border-[#E5E0DB] bg-white p-4 sm:p-6">
           <div className="mb-5 flex items-center gap-3">
-            <Activity className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
+            <Activity className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
             <div>
               <h2 className="text-base font-semibold text-[#1C1917]">Pending NOU Actions</h2>
               <p className="text-sm text-[#57534E]">Items requiring NOU decision</p>
@@ -657,8 +766,8 @@ export default function NouDashboard() {
               href="/learn/approvals"
               className={`flex w-full items-center justify-between rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
             >
-              <div className="flex items-center gap-3">
-                <BookOpen className="h-5 w-5 text-[#B45309]" aria-hidden="true" />
+              <div className="flex min-w-0 items-center gap-3">
+                <BookOpen className="h-5 w-5 shrink-0 text-[#B45309]" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Course Approvals</p>
                   <p className="text-sm text-[#78350F]">
@@ -666,16 +775,32 @@ export default function NouDashboard() {
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 text-[#B45309]" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
             </Link>
             )}
+
+            <Link
+              href="/nou/applications"
+              className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <ShieldCheck className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold text-[#1C1917]">Registration Approvals</p>
+                  <p className="text-sm text-[#44403C]">
+                    {nouQueue?.total ?? 0} registration{(nouQueue?.total ?? 0) !== 1 ? 's' : ''} recommended by HEVACRAZ awaiting final approval
+                  </p>
+                </div>
+              </div>
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+            </Link>
 
             <Link
               href="/suppliers/approvals"
               className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
             >
-              <div className="flex items-center gap-3">
-                <PackageSearch className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
+              <div className="flex min-w-0 items-center gap-3">
+                <PackageSearch className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Reorder Approvals</p>
                   <p className="text-sm text-[#44403C]">
@@ -683,7 +808,7 @@ export default function NouDashboard() {
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 text-[#5A7D5A]" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
             </Link>
 
             {vendorReportingSummary.certificateQueue > 0 && (
@@ -692,7 +817,7 @@ export default function NouDashboard() {
                 className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
               >
                 <div className="flex items-center gap-3">
-                  <ShieldCheck className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-[#1C1917]">Supplier Compliance Certificates</p>
                     <p className="text-sm text-[#44403C]">
@@ -700,7 +825,7 @@ export default function NouDashboard() {
                     </p>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 text-[#57534E]" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-[#57534E]" aria-hidden="true" />
               </Link>
             )}
 
@@ -720,7 +845,7 @@ export default function NouDashboard() {
                     <li key={v.id} className="px-3 py-2 text-sm">
                       <p className="font-medium text-[#1C1917]">&ldquo;{v.query}&rdquo;: {VERIFICATION_RESULT_LABELS[v.result]}</p>
                       <p className="text-xs text-[#57534E]">
-                        Checked by {v.vendorName} using {VERIFICATION_METHOD_LABELS[v.method]} on {new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(v.createdAt))}
+                        Checked by {v.vendorName} using {VERIFICATION_METHOD_LABELS[v.method]} on {formatDateTime(v.createdAt)}
                       </p>
                     </li>
                   ))}
@@ -729,230 +854,51 @@ export default function NouDashboard() {
             )}
           </div>
         </article>
-
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <Users className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Recent System Activity</h2>
-              <p className="text-sm text-[#57534E]">Last 10 events across the platform</p>
-            </div>
-          </div>
-
-          <div className="divide-y divide-[#E5E0DB]">
-            {recentActivity.length === 0 ? (
-              <p className="py-4 text-sm text-[#57534E]">No recent activity to display.</p>
-            ) : (
-              recentActivity.map(event => {
-                const kindStyles: Record<typeof event.kind, string> = {
-                  registration: 'bg-[#EEF3EE] text-[#2F4A2F]',
-                  course: 'bg-[#FEF3C7] text-[#78350F]',
-                  reorder: 'bg-[#FAFAF9] text-[#44403C]',
-                  verification: 'bg-red-50 text-red-800',
-                };
-                const kindLabels: Record<typeof event.kind, string> = {
-                  registration: 'Reg',
-                  course: 'Course',
-                  reorder: 'Reorder',
-                  verification: 'Verif',
-                };
-                return (
-                  <div key={event.id} className="flex items-start gap-3 py-3">
-                    <span className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold capitalize ${kindStyles[event.kind]}`}>
-                      {kindLabels[event.kind]}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-[#1C1917]">{event.label}</p>
-                      <p className="truncate text-xs text-[#57534E]">{event.detail}</p>
-                    </div>
-                    <span className="shrink-0 text-xs text-[#57534E]">
-                      {new Intl.DateTimeFormat('en-ZW', { dateStyle: 'short' }).format(new Date(event.at))}
-                    </span>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </article>
       </section>
 
-      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        {kpis.map((item) => (
-          <StatTile key={item.label} label={item.label} value={item.value} note={item.hint} icon={item.icon}>
-            <Drilldown label="Metric Details" className="border-t border-[#E5E0DB] pt-1">
-                {item.label === 'Registered Technicians' ? (
-                  <p>Counts every technician in the registry ({liveStats.totalTechnicians}), whatever their status, worked out in the database.</p>
-                ) : item.label === 'Purchased Kg' ? (
-                  <div>
-                    <p>Approved reorders whose type is a purchase of new stock:</p>
-                    <ul className="mt-2 space-y-1">{approvedReordersByGas.map(([gas, kg]) => <li key={gas} className="flex justify-between gap-3"><span>{gas}</span><span className="tabular-nums">{kg.toLocaleString()} kg</span></li>)}</ul>
-                    <p className="mt-2">This breakdown is year-to-date; the headline KPI is based on all approved reorders returned by the API.</p>
-                  </div>
-                ) : item.label === 'Recovered Kg' ? (
-                  <p>Refrigerant recovered in the field (the total of technicians&apos; recovery log entries, all time) plus approved reorders of type recovery return. Both are shown in the card note.</p>
-                ) : (
-                  <p>Recovered kilograms × each gas&apos;s global warming potential, in tonnes of CO₂-equivalent to one decimal place. It counts both field recovery logs and supplier recovery returns, using the refrigerant catalogue. A gas with no known potential is left out of the total and named on the card.</p>
-                )}
-              </Drilldown>
-          </StatTile>
-        ))}
+      <section aria-label="Key figures" className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        <KpiTile label={purchasedKpi.label} value={purchasedKpi.value} note={purchasedKpi.hint}>
+          <p>Approved reorders whose type is a purchase of new stock:</p>
+          <ul className="mt-2 space-y-1">{approvedReordersByGas.map(([gas, kg]) => <li key={gas} className="flex justify-between gap-3"><span>{gas}</span><span className="font-mono tabular-nums">{kg.toLocaleString()} kg</span></li>)}</ul>
+          <p className="mt-2">This breakdown is year-to-date; the headline figure is based on all approved reorders returned by the API.</p>
+        </KpiTile>
+        <KpiTile label={emissionsKpi.label} value={emissionsKpi.value} note={emissionsKpi.hint}>
+          <p>Recovered kilograms × each gas&apos;s global warming potential, in tonnes of CO₂-equivalent to one decimal place. It counts both field recovery logs and supplier recovery returns, using the refrigerant catalogue. A gas with no known potential is left out of the total and named on the card.</p>
+        </KpiTile>
+        <KpiTile label="Active Certifications" value={activeCertifications} note="Valid certificates in the registry">
+          <p>Counts individual technician certification records marked valid. Technicians without a valid certification do not contribute to this count.</p>
+        </KpiTile>
+        <KpiTile label="Verifications This Month" value={verificationsThisMonth} note="Supplier checks run">
+          <p>Counts supplier verification records created in the current calendar month, based on the application’s local month boundary.</p>
+        </KpiTile>
       </section>
 
-      <section aria-label="Registry and queue figures" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatTile label="Active Certifications" value={activeCertifications} note="Valid certificates in the registry" icon={ShieldCheck}>
-          <Drilldown label="Metric Details" className="border-t border-[#E5E0DB] pt-1">
-            <p>Counts individual technician certification records marked valid. Technicians without a valid certification do not contribute to this count.</p>
-          </Drilldown>
-        </StatTile>
-        <StatTile label="Pending Course Approvals" value={pendingCourseApprovals} note="Awaiting admin approval" icon={BookOpen} attention={pendingCourseApprovals > 0}>
-          <Drilldown label="Metric Details" className="border-t border-[#E5E0DB] pt-1">
+      <Section title="More Figures">
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 xl:grid-cols-3">
+          <KpiTile label={techniciansKpi.label} value={techniciansKpi.value} note={techniciansKpi.hint}>
+            <p>Counts every technician in the registry ({liveStats.totalTechnicians}), whatever their status, worked out in the database.</p>
+          </KpiTile>
+          <KpiTile label={recoveredKpi.label} value={recoveredKpi.value} note={recoveredKpi.hint}>
+            <p>Refrigerant recovered in the field (the total of technicians&apos; recovery log entries, all time) plus approved reorders of type recovery return. Both are shown in the card note.</p>
+          </KpiTile>
+          <KpiTile label="Pending Course Approvals" value={pendingCourseApprovals} note="Awaiting admin approval" attention={pendingCourseApprovals > 0}>
             <p>Counts courses whose current status is pending_nou. Drafts and courses awaiting other review stages are not included.</p>
-          </Drilldown>
-        </StatTile>
-        <StatTile label="Reorders Awaiting NOU" value={pendingReorderApprovals} note="Gas reorders pending" icon={PackageSearch} attention={pendingReorderApprovals > 0}>
-          <Drilldown label="Metric Details" className="border-t border-[#E5E0DB] pt-1">
-            <p>Counts reorder records currently in pending_nou status; records awaiting HEVACRAZ review are not included.</p>
-          </Drilldown>
-        </StatTile>
-        <StatTile label="Verifications This Month" value={verificationsThisMonth} note="Vendor checks run" icon={UserCheck}>
-          <Drilldown label="Metric Details" className="border-t border-[#E5E0DB] pt-1">
-            <p>Counts vendor verification records created in the current calendar month, based on the application’s local month boundary.</p>
-          </Drilldown>
-        </StatTile>
-      </section>
+          </KpiTile>
+        </div>
+      </Section>
 
-      <FirstChargePanel />
-
-      {/* Refrigerant volumes approved YTD by gas type */}
-      {approvedReordersByGas.length > 0 && (
-        <section className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <BarChart3 className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Refrigerant Volumes Approved YTD</h2>
-              <p className="text-sm text-[#57534E]">Approved reorders grouped by gas type {now.getFullYear()}</p>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {(() => {
-              const maxKg = Math.max(...approvedReordersByGas.map(([, kg]) => kg), 1);
-              return approvedReordersByGas.map(([gas, kg]) => (
-                <div key={gas} className="space-y-1">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-[#44403C]">{gas}</span>
-                    <span className="font-semibold text-[#1C1917]">{kg.toLocaleString()} kg</span>
-                  </div>
-                  <div className="h-3 rounded-full bg-[#E5E0DB]">
-                    <div
-                      className="h-3 rounded-full bg-[#5A7D5A]"
-                      style={{ width: `${(kg / maxKg) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ));
-            })()}
-          </div>
-        </section>
-      )}
-
-      <section className="grid gap-6 xl:grid-cols-2">
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-5 flex items-center justify-between gap-3">
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Refrigerant Breakdown</h2>
-              <p className="text-sm text-[#57534E]">Purchased kilograms by refrigerant type</p>
-            </div>
-            <span className="rounded-full bg-[#EEF3EE] px-3 py-1 text-xs font-semibold text-[#2F4A2F]">
-              Approved suppliers
-            </span>
-          </div>
-
-          <div className="space-y-4">
-            {refrigerantBreakdown.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
-                No approved refrigerant purchases recorded yet.
-              </div>
-            ) : (
-              refrigerantBreakdown.map(item => (
-                <div key={item.refrigerant} className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-[#44403C]">{item.refrigerant}</span>
-                    <span className="font-semibold text-[#1C1917]">{item.purchasedKg.toLocaleString()} kg</span>
-                  </div>
-                  <div className="h-3 rounded-full bg-[#E5E0DB]">
-                    <div
-                      className="h-3 rounded-full bg-[#1C1917]"
-                      style={{ width: `${Math.min(item.percentage, 100)}%` }}
-                    />
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </article>
-
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-5">
-            <h2 className="text-base font-semibold text-[#1C1917]">Monthly Purchases vs Supplier Sales</h2>
-            <p className="text-sm text-[#57534E]">Last 6 months of approved reorders and vendor sales</p>
-          </div>
-
-          <div className="space-y-4">
-            {(() => {
-              const max = Math.max(
-                1,
-                ...monthlyTrends.flatMap(p => [p.purchasedKg, p.usedKg]),
-              );
-              const hasData = monthlyTrends.some(p => p.purchasedKg > 0 || p.usedKg > 0);
-              if (!hasData) {
-                return (
-                  <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
-                    No approved reorders or vendor sales in the last 6 months.
-                  </div>
-                );
-              }
-              return monthlyTrends.map(point => (
-                <div key={point.month} className="space-y-2">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="font-medium text-[#44403C]">{point.month}</span>
-                    <span className="text-xs text-[#57534E]">
-                      {point.purchasedKg} kg purchased / {point.usedKg} kg sold
-                    </span>
-                  </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <div className="h-3 rounded-full bg-[#E5E0DB]">
-                      <div
-                        className="h-3 rounded-full bg-[#1C1917]"
-                        style={{ width: `${(point.purchasedKg / max) * 100}%` }}
-                      />
-                    </div>
-                    <div className="h-3 rounded-full bg-[#E5E0DB]">
-                      <div
-                        className="h-3 rounded-full bg-[#5A7D5A]"
-                        style={{ width: `${(point.usedKg / max) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-              ));
-            })()}
-          </div>
-        </article>
-      </section>
-
-      <section className="grid gap-6 xl:grid-cols-2">
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <Building2 className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Supplier Review & Network</h2>
+      <Section title="Suppliers" count={supplierReviewQueue.length}>
+        <article className={panelClass}>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <Building2 className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-[#1C1917]">Supplier Review & Network</h3>
               <p className="text-sm text-[#57534E]">Queue intake, quota checks, and approved coverage</p>
             </div>
             {isAdmin && (
               <button
                 onClick={() => router.push('/admin/suppliers/add')}
-                className="ml-auto inline-flex items-center gap-2 border border-[#E5E0DB] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9]"
+                className="inline-flex min-h-11 items-center gap-2 border border-[#E5E0DB] bg-white px-3 text-xs font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9] sm:ml-auto"
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
                 Invite Supplier
@@ -960,73 +906,58 @@ export default function NouDashboard() {
             )}
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
-              <p className="text-xs text-[#57534E]">Submitted</p>
-              <p className="mt-2 text-2xl font-bold text-[#1C1917]">{supplierStatusCounts.submitted}</p>
-            </div>
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
-              <p className="text-xs text-[#57534E]">In review</p>
-              <p className="mt-2 text-2xl font-bold text-[#1C1917]">{supplierStatusCounts.underReview}</p>
-            </div>
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
-              <p className="text-xs text-[#57534E]">Approved</p>
-              <p className="mt-2 text-2xl font-bold text-[#1C1917]">{supplierStatusCounts.approved}</p>
-            </div>
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
-              <p className="text-xs text-[#57534E]">Rejected</p>
-              <p className="mt-2 text-2xl font-bold text-[#1C1917]">{supplierStatusCounts.rejected}</p>
-            </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              ['Submitted', supplierStatusCounts.submitted],
+              ['In Review', supplierStatusCounts.underReview],
+              ['Approved', supplierStatusCounts.approved],
+              ['Rejected', supplierStatusCounts.rejected],
+            ].map(([label, n]) => (
+              <div key={label} className="border border-[#E5E0DB] bg-[#FAFAF9] p-3">
+                <p className="text-xs text-[#57534E]">{label}</p>
+                <p className="mt-2 font-mono text-2xl font-semibold text-[#1C1917]">{n}</p>
+              </div>
+            ))}
           </div>
 
-          <div className="mt-5 rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] p-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-[#78350F]">Applications awaiting review</p>
-                <p className="text-xs text-[#78350F]">
-                  {supplierReviewQueue.length} queued for traceability and compliance checks
-                </p>
-              </div>
-              <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#78350F]">
-                Supplier intake
-              </span>
+          <div className="mt-5 border border-[#B45309]/40 bg-[#FEF3C7] p-4">
+            <div>
+              <p className="text-sm font-semibold text-[#78350F]">Applications Awaiting Review</p>
+              <p className="text-xs text-[#78350F]">
+                <span className="font-mono">{supplierReviewQueue.length}</span> queued for traceability and compliance checks
+              </p>
             </div>
 
             <div className="mt-4 space-y-3">
               {supplierReviewQueue.length === 0 ? (
-                <div className="rounded-lg border border-dashed border-[#B45309]/40 bg-white p-4 text-sm text-[#78350F]">
+                <div className="border border-dashed border-[#B45309]/40 bg-white p-4 text-sm text-[#78350F]">
                   No supplier applications are waiting right now. New submissions from the supplier
                   registration flow will appear here automatically.
                 </div>
               ) : (
                 supplierReviewQueue.slice(0, 3).map((application) => (
-                  <div key={application.id} className="rounded-lg border border-[#E5E0DB] bg-white p-4">
+                  <div key={application.id} className="border border-[#E5E0DB] bg-white p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
+                      <div className="min-w-0">
                         <p className="font-semibold text-[#1C1917]">{application.companyName}</p>
-                        <p className="text-sm text-[#57534E]">
-                          {application.province} · {application.city || 'City pending'}
-                        </p>
+                        <p className="text-sm text-[#57534E]">{application.city || 'City pending'}</p>
+                        {application.province && application.province !== application.city && (
+                          <p className="text-xs text-[#57534E]">{application.province}</p>
+                        )}
                       </div>
-                      <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#78350F]">
-                        {application.status === 'under-review' ? 'Under review' : 'Submitted'}
+                      <span className={`${BADGE_SIZE} border-transparent bg-[#FEF3C7] text-[#78350F]`}>
+                        {application.status === 'pending-nou' ? 'Awaiting NOU' : application.status === 'under-review' ? 'Under review' : 'Submitted'}
                       </span>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {application.refrigerantsSupplied.slice(0, 3).map((refrigerant) => (
-                        <span
-                          key={refrigerant}
-                          className="rounded-full bg-[#E5E0DB] px-3 py-1 text-xs font-medium text-[#44403C]"
-                        >
+                        <span key={refrigerant} className={`${BADGE_SIZE} border-transparent bg-[#E5E0DB] font-mono text-[#44403C]`}>
                           {refrigerant}
                         </span>
                       ))}
                     </div>
                     <p className="mt-3 text-xs text-[#57534E]">
-                      Submitted{' '}
-                      {new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(
-                        new Date(application.submittedAt)
-                      )}
+                      Submitted <span className="font-mono">{formatDay(application.submittedAt)}</span>
                     </p>
                   </div>
                 ))
@@ -1034,191 +965,85 @@ export default function NouDashboard() {
             </div>
           </div>
 
-          <div className="rounded-lg overflow-x-auto border border-[#E5E0DB]">
-           <div className="min-w-[500px]">
-            <div className="grid grid-cols-[1.5fr_1fr_1fr_0.9fr] gap-3 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-xs font-semibold  text-[#57534E]">
-              <span>Supplier</span>
-              <span>Refrigerants</span>
-              <span>Usage</span>
-              <span>Status</span>
-            </div>
-            <div className="divide-y divide-[#E5E0DB]">
-              {approvedSuppliers.length === 0 ? (
-                <div className="px-4 py-6 text-sm text-[#57534E]">
-                  No approved suppliers yet. Approved applications will appear here with quota data.
-                </div>
-              ) : (
-                approvedSuppliers.map((supplier) => {
-                  const usage = supplier.usagePercent === null ? null : Math.round(supplier.usagePercent);
-
-                  return (
-                    <div key={supplier.id} className="grid grid-cols-[1.5fr_1fr_1.2fr_0.9fr] gap-3 px-4 py-4 text-sm">
-                      <div>
-                        <p className="font-semibold text-[#1C1917]">{supplier.name}</p>
-                        <p className="text-xs text-[#57534E]">{supplier.province}</p>
-                      </div>
-                      <div className="text-[#44403C]">{supplier.refrigerants.join(', ')}</div>
-                      <div className="space-y-1">
-                        <p className="font-semibold text-[#1C1917]">
-                          {usage === null ? 'No quota set' : `${usage}%`}
-                          <span className="ml-2 text-xs font-normal text-[#57534E]">
-                            {supplier.salesKg.toLocaleString()} kg sold this year
-                            {supplier.importQuotaKg !== null ? ` of ${supplier.importQuotaKg.toLocaleString()} kg` : ''}
-                          </span>
-                        </p>
-                        {usage !== null && (
-                          <div className="h-2 rounded-full bg-[#E5E0DB]">
-                            <div className="h-2 rounded-full bg-[#1C1917]" style={{ width: `${Math.min(usage, 100)}%` }} />
-                          </div>
-                        )}
-                        {isAdmin && <QuotaEditor supplierId={supplier.id} current={supplier.importQuotaKg} />}
-                      </div>
-                      <div>
-                        <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${supplierStatusStyles[supplier.quotaStatus]}`}>
-                          {QUOTA_STATUS_LABELS[supplier.quotaStatus]}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-           </div>
-          </div>
-        </article>
-
-        <article id="discrepancy-flags" className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <AlertTriangle className="h-5 w-5 text-[#B45309]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Discrepancy Alerts</h2>
-              <p className="text-sm text-[#57534E]">Technicians flagged for follow-up</p>
-              {gasLogs.length >= 500 && (
-                <p className="mt-1 text-xs text-[#78350F]">Logged usage here comes from the latest 500 gas logs only, so older usage is not counted. Check a flagged technician&apos;s own log before acting.</p>
-              )}
-            </div>
-          </div>
-
-          {flagsState !== 'ready' ? (
-            <FlagsUnavailable state={flagsState} />
-          ) : discrepancyAlerts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-6 text-sm text-[#44403C]">
-              No discrepancy alerts detected in the current reporting period.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {discrepancyAlerts.slice(0, 5).map((alert) => (
-                <div key={alert.id} className="rounded-lg border border-[#B45309]/40 bg-[#FEF3C7] p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-[#1C1917]">{alert.technicianName}</p>
-                      <p className="text-xs text-[#57534E]">{alert.province}</p>
-                    </div>
-                    <span className="inline-flex rounded-full bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#78350F]">
-                      {alert.ratio.toFixed(1)}x ratio
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm text-[#44403C]">{alert.flagReason}</p>
-                </div>
-              ))}
-            </div>
-          )}
-        </article>
-      </section>
-
-      <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <FileDown className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Vendor-Linked Refrigerant Logs</h2>
-              <p className="text-sm text-[#57534E]">Supplier sales tied to registered technicians</p>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-              <p className="text-xs text-[#57534E]">Technician-linked sales</p>
-              <p className="mt-2 text-3xl font-bold text-[#1C1917]">{vendorReportingSummary.technicianLinkedSales.length}</p>
-            </div>
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-              <p className="text-xs text-[#57534E]">Reported to NOU</p>
-              <p className="mt-2 text-3xl font-bold text-[#1C1917]">{vendorReportingSummary.totalReportedKg} kg</p>
-            </div>
-            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-              <p className="text-xs text-[#57534E]">Pending vendor filings</p>
-              <p className="mt-2 text-3xl font-bold text-[#1C1917]">{vendorReportingSummary.pendingNou}</p>
-            </div>
-          </div>
-
-          <div className="mt-5 rounded-lg overflow-x-auto border border-[#E5E0DB]">
-           <div className="min-w-[520px]">
-            <div className="grid grid-cols-[1.2fr_1fr_0.8fr_0.8fr] gap-3 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-xs font-semibold  text-[#57534E]">
-              <span>Technician</span>
-              <span>Supplier</span>
-              <span>Refrigerant</span>
-              <span>NOU</span>
-            </div>
-            <div className="divide-y divide-[#E5E0DB]">
-              {vendorReportingSummary.technicianLinkedSales.length === 0 ? (
-                <div className="px-4 py-6 text-sm text-[#57534E]">
-                  No vendor-linked technician sales have been filed yet.
-                </div>
-              ) : (
-                vendorReportingSummary.technicianLinkedSales.slice(0, 5).map((entry) => (
-                  <div key={entry.id} className="grid grid-cols-[1.2fr_1fr_0.8fr_0.8fr] gap-3 px-4 py-4 text-sm">
-                    <div>
-                      <p className="font-semibold text-[#1C1917]">{entry.counterpartyName}</p>
-                      <p className="text-xs text-[#57534E]">
-                        {entry.technicianRegistrationNumber ?? 'Reg. pending'} · {entry.counterpartyCompany ?? 'Company pending'}
-                      </p>
-                    </div>
-                    <div className="text-[#44403C]">{entry.supplierName}</div>
-                    <div className="text-[#44403C]">{entry.refrigerant} · {entry.quantityKg} kg</div>
-                    <div>
-                      <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${entry.reportedToNou ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
-                        {entry.reportedToNou ? 'Filed' : 'Pending'}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-           </div>
-          </div>
-        </article>
-
-        <article id="supplier-compliance" className="scroll-mt-20 rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <ShieldCheck className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
-            <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Supplier Compliance Certificates</h2>
-              <p className="text-sm text-[#57534E]">Vendor certificate requests currently in the compliance pipeline</p>
-            </div>
-            {isAdmin && <TextLink href="/admin/supplier-compliance" className="ml-auto">Review</TextLink>}
-          </div>
-
-          <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-            <p className="text-xs text-[#57534E]">Queue awaiting review</p>
-            <p className="mt-2 text-3xl font-bold text-[#1C1917]">{vendorReportingSummary.certificateQueue}</p>
-          </div>
-
-          <div className="mt-4 space-y-3">
-            {supplierComplianceApplications.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
-                No supplier compliance certificate requests have been submitted yet.
+          <div className="mt-5">
+            {approvedSuppliers.length === 0 ? (
+              <div className="border border-[#E5E0DB] px-4 py-6 text-sm text-[#57534E]">
+                No approved suppliers yet. Approved applications will appear here with quota data.
               </div>
             ) : (
-              supplierComplianceApplications.slice(0, 4).map((entry) => (
-                <div key={entry.id} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-[#1C1917]">{entry.supplierName}</p>
-                      <p className="text-sm text-[#57534E]">
-                        {CERTIFICATE_TYPE_LABELS[entry.certificateType]} · {entry.monthCoverage}
-                      </p>
+              <>
+                <ul className="space-y-3 sm:hidden">
+                  {approvedSuppliers.map((supplier) => (
+                    <li key={supplier.id} className="border border-[#E5E0DB] p-4">
+                      <p className="font-semibold text-[#1C1917]">{supplier.name}</p>
+                      <p className="mb-3 text-xs text-[#57534E]">{supplier.province}</p>
+                      <DetailList
+                        columns={1}
+                        items={[
+                          { label: 'Refrigerants', value: supplier.refrigerants.join(', '), mono: true },
+                          { label: 'Usage', value: quotaDetails(supplier) },
+                          { label: 'Status', value: quotaBadge(supplier) },
+                        ]}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto border border-[#E5E0DB] sm:block">
+                  <div className="min-w-[500px]">
+                    <div className="grid grid-cols-[1.5fr_1fr_1fr_0.9fr] gap-3 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-xs font-semibold text-[#57534E]">
+                      <span>Supplier</span>
+                      <span>Refrigerants</span>
+                      <span>Usage</span>
+                      <span>Status</span>
                     </div>
-                    <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#44403C]">
+                    <div className="divide-y divide-[#E5E0DB]">
+                      {approvedSuppliers.map((supplier) => (
+                        <div key={supplier.id} className="grid grid-cols-[1.5fr_1fr_1fr_0.9fr] gap-3 px-4 py-4 text-sm">
+                          <div>
+                            <p className="font-semibold text-[#1C1917]">{supplier.name}</p>
+                            <p className="text-xs text-[#57534E]">{supplier.province}</p>
+                          </div>
+                          <div className="font-mono text-[13px] text-[#44403C]">{supplier.refrigerants.join(', ')}</div>
+                          {quotaDetails(supplier)}
+                          <div>{quotaBadge(supplier)}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        </article>
+
+        <details id="supplier-compliance" className="group scroll-mt-20 border border-[#E5E0DB] bg-white">
+          <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden ${FOCUS_RING}`}>
+            <h3 className="flex items-center gap-3 text-base font-semibold text-[#1C1917]">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              Supplier Compliance Certificates
+            </h3>
+            <span className="flex items-center gap-3">
+              <span className="font-mono text-[13px] text-[#57534E]">{vendorReportingSummary.certificateQueue}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-[#78716C] transition-transform group-open:rotate-90" aria-hidden="true" />
+            </span>
+          </summary>
+          <div className="space-y-3 border-t border-[#E5E0DB] p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-[#57534E]">Supplier certificate requests currently in the compliance pipeline</p>
+              {isAdmin && <TextLink href="/admin/supplier-compliance">Review</TextLink>}
+            </div>
+            {supplierComplianceApplications.length === 0 ? (
+              <div className={emptyClass}>No supplier compliance certificate requests have been submitted yet.</div>
+            ) : (
+              supplierComplianceApplications.slice(0, 4).map((entry) => (
+                <div key={entry.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[#1C1917]">{entry.supplierName}</p>
+                      <p className="text-sm text-[#57534E]">{CERTIFICATE_TYPE_LABELS[entry.certificateType]}</p>
+                      <p className="font-mono text-xs text-[#57534E]">{entry.monthCoverage}</p>
+                    </div>
+                    <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-white text-[#44403C]`}>
                       {COMPLIANCE_STATUS_LABELS[entry.status]}
                     </span>
                   </div>
@@ -1227,90 +1052,346 @@ export default function NouDashboard() {
               ))
             )}
           </div>
-        </article>
-      </section>
+        </details>
+      </Section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
-          <div className="mb-4 flex items-center gap-3">
-            <ShieldAlert className="h-5 w-5 text-red-700" aria-hidden="true" />
+      <Section title="Refrigerant Flows">
+        <FirstChargePanel />
+
+        <article className={panelClass}>
+          <div className="mb-5 flex items-center gap-3">
+            <BarChart3 className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
             <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Grey Market Detection</h2>
-              <p className="text-sm text-[#57534E]">Logs without matching purchase records</p>
+              <h3 className="text-base font-semibold text-[#1C1917]">Refrigerant Volumes Approved</h3>
+              <p className="text-sm text-[#57534E]">Approved purchases grouped by gas type</p>
             </div>
           </div>
-
-          {flagsState === 'ready' && reconciliation.unlinked.accounts > 0 && (
-            <p className="mb-3 border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2 text-xs text-[#44403C]">
-              {reconciliation.unlinked.kg.toFixed(1)} kg of charges from {reconciliation.unlinked.accounts} account{reconciliation.unlinked.accounts === 1 ? '' : 's'} with no matching registry record {reconciliation.unlinked.accounts === 1 ? 'is' : 'are'} not checked here.
-            </p>
-          )}
-
-          {flagsState !== 'ready' ? (
-            <FlagsUnavailable state={flagsState} />
-          ) : greyMarketAlerts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-6 text-sm text-[#44403C]">
-              No grey market flags detected. Vendor submissions within expected ranges.
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div>
+              <h4 className="mb-3 text-sm font-semibold text-[#1C1917]">Year to Date <span className="font-mono font-normal text-[#57534E]">{now.getFullYear()}</span></h4>
+              {approvedReordersByGas.length === 0 ? (
+                <div className={emptyClass}>No approved purchases this year yet.</div>
+              ) : (
+                <div className="space-y-4">
+                  {(() => {
+                    const maxKg = Math.max(...approvedReordersByGas.map(([, kg]) => kg), 1);
+                    return approvedReordersByGas.map(([gas, kg]) => (
+                      <div key={gas} className="space-y-1">
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <span className="font-medium text-[#44403C]">{gas}</span>
+                          <span className="font-mono font-semibold text-[#1C1917]">{kg.toLocaleString()} kg</span>
+                        </div>
+                        <div className="h-3 bg-[#E5E0DB]">
+                          <div className="h-3 bg-[#5A7D5A]" style={{ width: `${(kg / maxKg) * 100}%` }} />
+                        </div>
+                      </div>
+                    ));
+                  })()}
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="space-y-3">
-              {greyMarketAlerts.slice(0, 5).map((alert) => (
-                <div key={alert.id} className="border border-red-300 bg-red-50 p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-[#1C1917]">{alert.technicianName}</p>
-                      <p className="text-xs text-[#57534E]">{alert.province}</p>
+            <div>
+              <h4 className="mb-3 text-sm font-semibold text-[#1C1917]">All Time</h4>
+              {refrigerantBreakdown.length === 0 ? (
+                <div className={emptyClass}>No approved refrigerant purchases recorded yet.</div>
+              ) : (
+                <div className="space-y-4">
+                  {refrigerantBreakdown.map(item => (
+                    <div key={item.refrigerant} className="space-y-1">
+                      <div className="flex items-center justify-between gap-3 text-sm">
+                        <span className="font-medium text-[#44403C]">{item.refrigerant}</span>
+                        <span className="font-mono font-semibold text-[#1C1917]">{item.purchasedKg.toLocaleString()} kg</span>
+                      </div>
+                      <div className="h-3 bg-[#E5E0DB]">
+                        <div className="h-3 bg-[#1C1917]" style={{ width: `${Math.min(item.percentage, 100)}%` }} />
+                      </div>
                     </div>
-                    <span className="inline-flex rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-800">
-                      {alert.loggedUsageKg.toFixed(1)} kg
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </article>
+
+        <article className={panelClass}>
+          <div className="mb-5">
+            <h3 className="text-base font-semibold text-[#1C1917]">Monthly Purchases vs Supplier Sales</h3>
+            <p className="text-sm text-[#57534E]">Last 6 months of approved reorders and supplier sales</p>
+          </div>
+          {visibleMonths.length === 0 ? (
+            <p className="text-sm text-[#44403C]">No approved reorders or supplier sales in the last 6 months.</p>
+          ) : (
+            <div className="space-y-4">
+              {visibleMonths.map(point => (
+                <div key={point.month} className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+                    <span className="font-medium text-[#44403C]">{point.month}</span>
+                    <span className="font-mono text-xs text-[#57534E]">
+                      {point.purchasedKg} kg purchased / {point.usedKg} kg sold
                     </span>
                   </div>
-                  <p className="mt-2 text-sm text-[#44403C]">{alert.alertReason}</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="h-3 bg-[#E5E0DB]">
+                      <div className="h-3 bg-[#1C1917]" style={{ width: `${(point.purchasedKg / maxMonthKg) * 100}%` }} />
+                    </div>
+                    <div className="h-3 bg-[#E5E0DB]">
+                      <div className="h-3 bg-[#5A7D5A]" style={{ width: `${(point.usedKg / maxMonthKg) * 100}%` }} />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </article>
 
-        <article className="rounded-lg border border-[#E5E0DB] bg-white p-6">
+        <article className={panelClass}>
           <div className="mb-4 flex items-center gap-3">
-            <CheckCircle2 className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
+            <FileDown className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
             <div>
-              <h2 className="text-base font-semibold text-[#1C1917]">Regional Snapshot</h2>
-              <p className="text-sm text-[#57534E]">Top technicians in the current dataset</p>
+              <h3 className="text-base font-semibold text-[#1C1917]">Supplier-Linked Refrigerant Logs</h3>
+              <p className="text-sm text-[#57534E]">Supplier sales tied to registered technicians</p>
             </div>
           </div>
 
-          <div className="space-y-3">
-            {topTechnicians.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
-                No technicians registered yet.
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+              <p className="text-xs text-[#57534E]">Technician-linked sales</p>
+              <p className="mt-2 font-mono text-3xl font-semibold text-[#1C1917]">{vendorReportingSummary.technicianLinkedSales.length}</p>
+            </div>
+            <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+              <p className="text-xs text-[#57534E]">Reported to NOU</p>
+              <p className="mt-2 font-mono text-3xl font-semibold text-[#1C1917]">{vendorReportingSummary.totalReportedKg} kg</p>
+            </div>
+            <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+              <p className="text-xs text-[#57534E]">Pending supplier filings</p>
+              <p className="mt-2 font-mono text-3xl font-semibold text-[#1C1917]">{vendorReportingSummary.pendingNou}</p>
+            </div>
+          </div>
+
+          <div className="mt-5">
+            {vendorReportingSummary.technicianLinkedSales.length === 0 ? (
+              <div className="border border-[#E5E0DB] px-4 py-6 text-sm text-[#57534E]">
+                No supplier-linked technician sales have been filed yet.
               </div>
             ) : (
-              topTechnicians.map((tech, index) => (
-                <div key={tech.id} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <p className="font-semibold text-[#1C1917]">
-                        {index + 1}. {tech.name}
-                      </p>
-                      <p className="text-sm text-[#57534E]">
-                        {tech.province} · {tech.specialization}
-                      </p>
+              <>
+                <ul className="space-y-3 sm:hidden">
+                  {vendorReportingSummary.technicianLinkedSales.slice(0, 5).map((entry) => (
+                    <li key={entry.id} className="border border-[#E5E0DB] p-4">
+                      <div className="mb-3 flex items-start justify-between gap-3">
+                        <p className="min-w-0 font-semibold text-[#1C1917]">{entry.counterpartyName}</p>
+                        <span className={`${BADGE_SIZE} border-transparent ${entry.reportedToNou ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
+                          {entry.reportedToNou ? 'Filed' : 'Pending'}
+                        </span>
+                      </div>
+                      <DetailList
+                        columns={1}
+                        items={[
+                          { label: 'Registration Number', value: entry.technicianRegistrationNumber ?? 'Reg. pending', mono: true },
+                          { label: 'Company', value: entry.counterpartyCompany ?? 'Company pending' },
+                          { label: 'Supplier', value: entry.supplierName },
+                          { label: 'Refrigerant', value: `${entry.refrigerant}, ${entry.quantityKg} kg`, mono: true },
+                        ]}
+                      />
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden overflow-x-auto border border-[#E5E0DB] sm:block">
+                  <div className="min-w-[520px]">
+                    <div className="grid grid-cols-[1.2fr_1fr_0.8fr_0.8fr] gap-3 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-xs font-semibold text-[#57534E]">
+                      <span>Technician</span>
+                      <span>Supplier</span>
+                      <span>Refrigerant</span>
+                      <span>NOU</span>
                     </div>
-                    <div className="text-right">
-                      <p className="text-sm font-semibold text-[#1C1917]">
-                        {tech.certifications.length} certs
-                      </p>
-                      <p className="text-xs text-[#57534E]">{tech.status}</p>
+                    <div className="divide-y divide-[#E5E0DB]">
+                      {vendorReportingSummary.technicianLinkedSales.slice(0, 5).map((entry) => (
+                        <div key={entry.id} className="grid grid-cols-[1.2fr_1fr_0.8fr_0.8fr] gap-3 px-4 py-4 text-sm">
+                          <div>
+                            <p className="font-semibold text-[#1C1917]">{entry.counterpartyName}</p>
+                            <p className="font-mono text-xs text-[#57534E]">{entry.technicianRegistrationNumber ?? 'Reg. pending'}</p>
+                            <p className="text-xs text-[#57534E]">{entry.counterpartyCompany ?? 'Company pending'}</p>
+                          </div>
+                          <div className="text-[#44403C]">{entry.supplierName}</div>
+                          <div className="text-[#44403C]">
+                            <p>{entry.refrigerant}</p>
+                            <p className="font-mono text-xs text-[#57534E]">{entry.quantityKg} kg</p>
+                          </div>
+                          <div>
+                            <span className={`${BADGE_SIZE} border-transparent ${entry.reportedToNou ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
+                              {entry.reportedToNou ? 'Filed' : 'Pending'}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
-              ))
+              </>
             )}
           </div>
         </article>
-      </section>
+      </Section>
+
+      <Section title="Alerts" count={alertCount} defaultOpen={(alertCount ?? 0) > 0}>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+          <article id="discrepancy-flags" className={`scroll-mt-20 ${panelClass}`}>
+            <div className="mb-4 flex items-center gap-3">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-[#B45309]" aria-hidden="true" />
+              <div>
+                <h3 className="text-base font-semibold text-[#1C1917]">Discrepancy Alerts</h3>
+                <p className="text-sm text-[#57534E]">Technicians flagged for follow-up</p>
+                {gasLogs.length >= 500 && (
+                  <p className="mt-1 text-xs text-[#78350F]">Logged usage here comes from the latest 500 gas logs only, so older usage is not counted. Check a flagged technician&apos;s own log before acting.</p>
+                )}
+              </div>
+            </div>
+
+            {flagsState !== 'ready' ? (
+              <FlagsUnavailable state={flagsState} />
+            ) : discrepancyAlerts.length === 0 ? (
+              <div className={emptyClass}>No discrepancy alerts detected in the current reporting period.</div>
+            ) : (
+              <div className="space-y-3">
+                {discrepancyAlerts.slice(0, 5).map((alert) => (
+                  <div key={alert.id} className="border border-[#B45309]/40 bg-[#FEF3C7] p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#1C1917]">{alert.technicianName}</p>
+                        <p className="text-xs text-[#57534E]">{alert.province}</p>
+                      </div>
+                      <span className={`${BADGE_SIZE} border-transparent bg-white font-mono text-[#78350F]`}>
+                        {alert.ratio.toFixed(1)}x ratio
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-[#44403C]">{alert.flagReason}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </article>
+
+          <article className={panelClass}>
+            <div className="mb-4 flex items-center gap-3">
+              <ShieldAlert className="h-5 w-5 shrink-0 text-red-700" aria-hidden="true" />
+              <div>
+                <h3 className="text-base font-semibold text-[#1C1917]">Grey Market Detection</h3>
+                <p className="text-sm text-[#57534E]">Logs without matching purchase records</p>
+              </div>
+            </div>
+
+            {flagsState === 'ready' && reconciliation.unlinked.accounts > 0 && (
+              <p className="mb-3 border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2 text-xs text-[#44403C]">
+                {reconciliation.unlinked.kg.toFixed(1)} kg of charges from {reconciliation.unlinked.accounts} account{reconciliation.unlinked.accounts === 1 ? '' : 's'} with no matching registry record {reconciliation.unlinked.accounts === 1 ? 'is' : 'are'} not checked here.
+              </p>
+            )}
+
+            {flagsState !== 'ready' ? (
+              <FlagsUnavailable state={flagsState} />
+            ) : greyMarketAlerts.length === 0 ? (
+              <div className={emptyClass}>No grey market flags detected. Supplier submissions within expected ranges.</div>
+            ) : (
+              <div className="space-y-3">
+                {greyMarketAlerts.slice(0, 5).map((alert) => (
+                  <div key={alert.id} className="border border-red-300 bg-red-50 p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#1C1917]">{alert.technicianName}</p>
+                        <p className="text-xs text-[#57534E]">{alert.province}</p>
+                      </div>
+                      <span className={`${BADGE_SIZE} border-transparent bg-red-100 font-mono text-red-800`}>
+                        {alert.loggedUsageKg.toFixed(1)} kg
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm text-[#44403C]">{alert.alertReason}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </article>
+        </div>
+      </Section>
+
+      <Section title="Activity" count={recentActivity.length}>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
+          <article className={panelClass}>
+            <div className="mb-5 flex items-center gap-3">
+              <Users className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <div>
+                <h3 className="text-base font-semibold text-[#1C1917]">Recent System Activity</h3>
+                <p className="text-sm text-[#57534E]">Last 10 events across the platform</p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[#E5E0DB]">
+              {recentActivity.length === 0 ? (
+                <p className="py-4 text-sm text-[#57534E]">No recent activity to display.</p>
+              ) : (
+                recentActivity.map(event => {
+                  const kindStyles: Record<typeof event.kind, string> = {
+                    registration: 'border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]',
+                    course: 'border-[#B45309]/40 bg-[#FEF3C7] text-[#78350F]',
+                    reorder: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#44403C]',
+                    verification: 'border-red-300 bg-red-50 text-red-800',
+                  };
+                  const kindLabels: Record<typeof event.kind, string> = {
+                    registration: 'Registration',
+                    course: 'Course',
+                    reorder: 'Reorder',
+                    verification: 'Verification',
+                  };
+                  return (
+                    <div key={event.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:gap-3">
+                      <span className={`${BADGE_SIZE} ${kindStyles[event.kind]}`}>{kindLabels[event.kind]}</span>
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-sm font-medium text-[#1C1917]">{event.label}</p>
+                        <p className="whitespace-pre-line break-words text-xs text-[#57534E]">{event.detail}</p>
+                      </div>
+                      <span className="shrink-0 font-mono text-xs text-[#57534E]">{formatDay(event.at)}</span>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </article>
+
+          <article className={panelClass}>
+            <div className="mb-4 flex items-center gap-3">
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <div>
+                <h3 className="text-base font-semibold text-[#1C1917]">Regional Snapshot</h3>
+                <p className="text-sm text-[#57534E]">Top technicians in the current dataset</p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {topTechnicians.length === 0 ? (
+                <div className={emptyClass}>No technicians registered yet.</div>
+              ) : (
+                topTechnicians.map((tech, index) => (
+                  <div key={tech.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#1C1917]">
+                          {index + 1}. {tech.name}
+                        </p>
+                        <p className="text-sm text-[#57534E]">{tech.province}</p>
+                        <p className="text-xs text-[#57534E]">{tech.specialization}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <p className="font-mono text-sm font-semibold text-[#1C1917]">
+                          {tech.certifications.length} {plural(tech.certifications.length, 'cert')}
+                        </p>
+                        <p className="text-xs text-[#57534E]">{tech.status}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </article>
+        </div>
+      </Section>
     </div>
   );
 }

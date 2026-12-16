@@ -28,6 +28,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   'public/certificates': 'public verification, rate limited',
   'public/coc-requests': 'public verification, rate limited',
   'public/refrigerants': 'public reference data, rate limited',
+  'public/refrigerants/common': 'public WhatGas reference data for supplier signup, rate limited',
   'public/technicians': 'public verification, rate limited',
   'health': 'uptime check, reveals nothing',
 };

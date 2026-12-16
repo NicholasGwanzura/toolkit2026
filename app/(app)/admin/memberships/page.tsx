@@ -2,15 +2,17 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Search, Award, ChevronRight, RefreshCcw, Ban } from 'lucide-react';
+import { Search, Award, ChevronRight, RefreshCcw } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
 import { useMemberships, useTechnicians, updateMembership } from '@/lib/api';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { useToast } from '@/components/ui/Toast';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import { useConfirm } from '@/components/admin/useConfirm';
 import { daysUntil, formatDay as formatDate } from '@/lib/format-date';
-import type { MembershipStatus, Technician } from '@/types/index';
+import type { Membership, MembershipStatus, Technician } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 const STATUS_BADGE: Record<MembershipStatus, string> = {
   active: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
@@ -29,6 +31,7 @@ export default function MembershipsAdminPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [expiryFilter, setExpiryFilter] = useState<'' | 'expiring-soon' | 'expired'>('');
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [reviewing, setReviewing] = useState<Membership | null>(null);
   const { confirm, dialog } = useConfirm();
 
   const { data: memberships } = useMemberships({
@@ -67,21 +70,16 @@ export default function MembershipsAdminPage() {
     setExpiryFilter('');
   };
 
-  const handleRenew = async (id: string, name: string) => {
-    if (!(await confirm({
-      title: `Renew ${name}'s membership?`,
-      description: `The membership becomes active and runs until ${renewedUntil}.`,
-      confirmLabel: 'Renew Membership',
-    }))) return;
-    setBusyId(id);
-    try {
-      await updateMembership(id, { renew: true });
+  const decide = async (m: Membership, decision: 'approve' | 'reject', reason: string) => {
+    const name = nameOf(m.technicianId);
+    if (decision === 'approve') {
+      await updateMembership(m.id, { renew: true, reason });
       success(`${name}'s membership was renewed.`);
-    } catch (err) {
-      toastError(err instanceof Error ? err.message : 'Failed to renew membership.');
-    } finally {
-      setBusyId(null);
+    } else {
+      await updateMembership(m.id, { status: 'suspended', reason });
+      success(`${name}'s membership was suspended.`);
     }
+    setReviewing(null);
   };
 
   const handleRenewExpiring = async () => {
@@ -101,24 +99,6 @@ export default function MembershipsAdminPage() {
       success(`${renewed} membership${renewed === 1 ? '' : 's'} renewed.`);
     } catch (err) {
       toastError(`${renewed} of ${targets.length} renewed. ${err instanceof Error ? err.message : 'The rest failed.'}`);
-    } finally {
-      setBusyId(null);
-    }
-  };
-
-  const handleSuspend = async (id: string, name: string) => {
-    if (!(await confirm({
-      title: `Suspend ${name}'s membership?`,
-      description: `${name} will no longer hold an active HEVACRAZ membership until you renew it.`,
-      confirmLabel: 'Suspend Membership',
-      variant: 'danger',
-    }))) return;
-    setBusyId(id);
-    try {
-      await updateMembership(id, { status: 'suspended' });
-      success(`${name}'s membership was suspended.`);
-    } catch (err) {
-      toastError(err instanceof Error ? err.message : 'Failed to suspend membership.');
     } finally {
       setBusyId(null);
     }
@@ -230,38 +210,27 @@ export default function MembershipsAdminPage() {
                       <td className="px-5 py-3 font-mono text-xs text-[#57534E]">{m.membershipNumber}</td>
                       <td className="px-5 py-3 text-[#78716C]">{m.province}</td>
                       <td className="px-5 py-3">
-                        <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${STATUS_BADGE[m.status]}`}>
+                        <span className={`${BADGE_SIZE} capitalize ${STATUS_BADGE[m.status]}`}>
                           {m.status}
                         </span>
                       </td>
                       <td className="px-5 py-3 text-[#57534E]">
                         {formatDate(m.expiryDate)}
                         {m.status === 'active' && daysUntil(m.expiryDate) <= EXPIRY_WARNING_DAYS && (
-                          <span className="mt-1 block w-fit rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900">
+                          <span className={`${BADGE_SIZE} mt-1 block border-amber-300 bg-amber-50 text-amber-900`}>
                             {daysUntil(m.expiryDate) < 0 ? 'Past expiry' : `Expires in ${daysUntil(m.expiryDate)} days`}
                           </span>
                         )}
                       </td>
                       <td className="px-5 py-3">
                         <div className="flex items-center justify-end gap-2">
-                          {(m.status !== 'active' || daysUntil(m.expiryDate) <= EXPIRY_WARNING_DAYS) && (
-                            <button
-                              onClick={() => void handleRenew(m.id, nameOf(m.technicianId))}
-                              disabled={busyId === m.id}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#5A7D5A]/30 bg-[#EEF3EE] px-2.5 py-1.5 text-xs font-semibold text-[#2F4A2F] hover:bg-[#EEF3EE] disabled:opacity-50"
-                            >
-                              <RefreshCcw className="h-3 w-3" /> Renew
-                            </button>
-                          )}
-                          {m.status === 'active' && (
-                            <button
-                              onClick={() => void handleSuspend(m.id, nameOf(m.technicianId))}
-                              disabled={busyId === m.id}
-                              className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-700 hover:bg-amber-100 disabled:opacity-50"
-                            >
-                              <Ban className="h-3 w-3" /> Suspend
-                            </button>
-                          )}
+                          <button
+                            onClick={() => setReviewing(m)}
+                            disabled={busyId === m.id}
+                            className="inline-flex items-center gap-1 border border-[#1C1917] bg-[#1C1917] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#292524] disabled:opacity-50"
+                          >
+                            <RefreshCcw className="h-3 w-3" /> Review
+                          </button>
                           {technician && (
                             <Link href={`/technician-registry/${technician.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[#57534E] hover:text-[#1C1917]">
                               Profile <ChevronRight className="h-3 w-3" />
@@ -277,6 +246,29 @@ export default function MembershipsAdminPage() {
           </div>
         )}
       </div>
+      {reviewing && (
+        <ReviewModal
+          open
+          onClose={() => setReviewing(null)}
+          title={`Membership For ${nameOf(reviewing.technicianId)}`}
+          subtitle={reviewing.membershipNumber}
+          waitingReason={daysUntil(reviewing.expiryDate) < 0 ? `Membership expired ${formatDate(reviewing.expiryDate)} and is ${reviewing.status}.` : `Membership is ${reviewing.status} and expires ${formatDate(reviewing.expiryDate)}.`}
+          details={[
+            { label: 'Member', value: nameOf(reviewing.technicianId) },
+            { label: 'Membership No', value: reviewing.membershipNumber, mono: true },
+            { label: 'Type', value: reviewing.membershipType },
+            { label: 'Province', value: reviewing.province },
+            { label: 'Status', value: reviewing.status },
+            { label: 'Started', value: formatDate(reviewing.startDate), mono: true },
+            { label: 'Expires', value: formatDate(reviewing.expiryDate), mono: true },
+          ]}
+          checks={[{ id: 'standing', label: 'The member is in good standing with HEVACRAZ.' }]}
+          approveLabel="Renew Membership"
+          rejectLabel="Suspend Membership"
+          rejectHint="Recorded in the audit trail."
+          onDecision={(decision, reason) => decide(reviewing, decision, reason)}
+        />
+      )}
       {dialog}
     </div>
   );

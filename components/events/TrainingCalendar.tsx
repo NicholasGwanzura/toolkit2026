@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import Link from 'next/link';
 import { CalendarRange, ChevronLeft, ChevronRight, List, MapPin, X } from 'lucide-react';
 import { useTrainingSessions } from '@/lib/api';
+import { isApprovedStatus } from '@/lib/training-approval';
 import type { TrainingSession } from '@/types/index';
 import { Drawer } from '@/components/ui/Drawer';
 import { DetailList, type DetailItem } from '@/components/ui/DetailList';
@@ -29,7 +30,7 @@ import {
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const MAX_CHIPS = 2;
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1';
-const PILL_SELECT = controlClass('select', { size: 'sm', className: '!w-auto !rounded-full' });
+const PILL_SELECT = controlClass('select', { size: 'sm', className: '!w-auto ' });
 
 type View = 'month' | 'agenda';
 
@@ -75,7 +76,7 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
 
   const { data } = useTrainingSessions();
   const allSessions = useMemo(
-    () => [...(data ?? [])].sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()),
+    () => (data ?? []).filter((s) => isApprovedStatus(s.status)).sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime()),
     [data],
   );
 
@@ -187,11 +188,11 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
         </h2>
 
         {view === 'month' && (
-          <div role="group" aria-label="Change month" className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white p-1">
+          <div role="group" aria-label="Change month" className="inline-flex items-center gap-1  border border-[#E5E0DB] bg-white p-1">
             <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous Month" className={cn('flex h-9 w-9 items-center justify-center rounded-full text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => goTo(today)} className={cn('h-9 rounded-full px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
+            <button type="button" onClick={() => goTo(today)} className={cn('h-9  px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
               Today
             </button>
             <button type="button" onClick={() => shiftMonth(1)} aria-label="Next Month" className={cn('flex h-9 w-9 items-center justify-center rounded-full text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
@@ -200,7 +201,7 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
           </div>
         )}
 
-        <div role="group" aria-label="Calendar View" className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white p-1">
+        <div role="group" aria-label="Calendar View" className="inline-flex items-center gap-1  border border-[#E5E0DB] bg-white p-1">
           {([['month', 'Month', CalendarRange], ['agenda', 'Agenda', List]] as const).map(([id, label, Icon]) => (
             <button
               key={id}
@@ -208,7 +209,7 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
               aria-pressed={view === id}
               onClick={() => setView(id)}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors',
+                'inline-flex h-9 items-center gap-1.5  px-3.5 text-sm font-semibold transition-colors',
                 FOCUS,
                 view === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
               )}
@@ -230,7 +231,7 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
           {topics.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
         {filtersActive && (
-          <button type="button" onClick={clearFilters} className={cn('inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-semibold text-[#B45309] hover:bg-[#FAFAF9]', FOCUS)}>
+          <button type="button" onClick={clearFilters} className={cn('inline-flex h-10 items-center gap-1  px-3 text-sm font-semibold text-[#B45309] hover:bg-[#FAFAF9]', FOCUS)}>
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear Filters
           </button>
@@ -428,7 +429,7 @@ function EmptyDay({
         </button>
       )}
       {filtersActive && (
-        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center rounded-full border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
+        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center  border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
           Clear Filters
         </button>
       )}
@@ -473,7 +474,7 @@ function SessionDrawer({ session, onClose, reserveHref }: { session: TrainingSes
         href ? (
           <Link
             href={href}
-            className={cn('inline-flex h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold text-white', FOCUS, isFull ? 'bg-[#57534E]' : 'bg-[#B45309] hover:bg-[#9A4608]')}
+            className={cn('inline-flex h-11 w-full items-center justify-center  px-5 text-sm font-semibold text-white', FOCUS, isFull ? 'bg-[#57534E]' : 'bg-[#B45309] hover:bg-[#9A4608]')}
           >
             {isFull ? 'Ask About the Waitlist' : mailto ? 'Email Us to Reserve' : 'Contact Us to Reserve'}
           </Link>

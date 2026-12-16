@@ -1,6 +1,8 @@
 // What to tell someone who tries to log in while their application is still being processed.
 // Pure, so the wording and the decision rules can be tested.
 
+import { PENDING_NOU_MESSAGE } from '@/lib/application-status-text';
+
 export interface ApplicantLoginState {
   code: 'email_unconfirmed' | 'application_pending' | 'application_rejected';
   message: string;
@@ -18,7 +20,10 @@ export function applicantLoginState(input: { status: string; emailUnconfirmed: b
       message: 'Your application was not approved, so there is no account to log in to yet. Check the email we sent you for the reason, or apply again from the Join page.',
     };
   }
-  if (input.status !== 'submitted' && input.status !== 'under-review') return null;
+  if (input.status !== 'submitted' && input.status !== 'under-review' && input.status !== 'pending-nou') return null;
+  if (input.status === 'pending-nou') {
+    return { code: 'application_pending', message: `${PENDING_NOU_MESSAGE} You cannot log in yet. We will email you as soon as a decision is made.` };
+  }
   if (input.emailUnconfirmed) {
     return {
       code: 'email_unconfirmed',

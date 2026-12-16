@@ -1,5 +1,6 @@
 // What a supplier needs to look at on their dashboard. Pure, so the rules can be tested.
 
+import { PENDING_NOU_MESSAGE } from '@/lib/application-status-text';
 import type { QuotaUsage } from '@/lib/supplier-quota';
 
 export type VendorApplicationState = 'approved' | 'pending' | 'rejected' | 'none';
@@ -8,12 +9,15 @@ export interface VendorApplicationInfo {
   state: VendorApplicationState;
   /** The reviewer's note, shown when the application was rejected. */
   note?: string;
+  /** Pending, and HEVACRAZ has already recommended it: only the National Ozone Unit is left. */
+  awaitingNou?: boolean;
 }
 
 /** The supplier's current application: an approved one wins, then pending, then the newest rejection. */
 export function vendorApplicationInfo(apps: Array<{ status: string; reviewNote?: string; submittedAt?: string }>): VendorApplicationInfo {
   if (apps.some((a) => a.status === 'approved')) return { state: 'approved' };
   if (apps.some((a) => a.status === 'submitted' || a.status === 'under-review')) return { state: 'pending' };
+  if (apps.some((a) => a.status === 'pending-nou')) return { state: 'pending', awaitingNou: true };
   const rejected = apps
     .filter((a) => a.status === 'rejected')
     .sort((a, b) => (b.submittedAt ?? '').localeCompare(a.submittedAt ?? ''))[0];
@@ -46,7 +50,7 @@ export function vendorAttention(input: {
   } else if (application.state === 'rejected') {
     items.push({ id: 'application-rejected', tone: 'danger', message: `Your supplier application was not approved${application.note ? `: ${application.note}` : '.'}`, href: '/suppliers', action: 'View application' });
   } else if (application.state === 'pending') {
-    items.push({ id: 'application-pending', tone: 'warn', message: 'Your supplier application is waiting for review. Reorders and the ledger open once it is approved.', href: '/suppliers', action: 'View application' });
+    items.push({ id: 'application-pending', tone: 'warn', message: application.awaitingNou ? `Your supplier application: ${PENDING_NOU_MESSAGE} Reorders and the ledger open once it is approved.` : 'Your supplier application is waiting for review. Reorders and the ledger open once it is approved.', href: '/suppliers', action: 'View application' });
   }
 
   if (quota.status === 'exceeded') {

@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, timestamp, integer, uuid, jsonb, uniqueIndex } from 'drizzle-orm/pg-core';
+import { boolean, pgEnum, pgTable, text, timestamp, integer, uuid, jsonb, uniqueIndex } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const studentApplicationStatusEnum = pgEnum('student_application_status', [
@@ -11,6 +11,7 @@ export const studentApplicationStatusEnum = pgEnum('student_application_status',
 export const technicianApplicationStatusEnum = pgEnum('technician_application_status', [
   'submitted',
   'under-review',
+  'pending-nou',
   'approved',
   'rejected',
 ]);
@@ -68,11 +69,23 @@ export const technicianApplications = pgTable('technician_applications', {
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   reviewedBy: text('reviewed_by'),
   reviewNote: text('review_note'),
+  // Two-step approval: HEVACRAZ recommends, the National Ozone Unit decides.
+  hevacrazRecommendedById: uuid('hevacraz_recommended_by_id'),
+  hevacrazRecommendedBy: text('hevacraz_recommended_by'),
+  hevacrazRecommendedAt: timestamp('hevacraz_recommended_at', { withTimezone: true }),
+  hevacrazReason: text('hevacraz_reason'),
+  hevacrazLinkToExisting: boolean('hevacraz_link_to_existing'),
+  nouDecidedById: uuid('nou_decided_by_id'),
+  nouDecidedBy: text('nou_decided_by'),
+  nouDecidedAt: timestamp('nou_decided_at', { withTimezone: true }),
+  nouDecisionReason: text('nou_decision_reason'),
+  nouReturnNote: text('nou_return_note'),
+  nouReturnedAt: timestamp('nou_returned_at', { withTimezone: true }),
   approvedTechnicianId: uuid('approved_technician_id'),
   submittedAt: timestamp('submitted_at', { withTimezone: true }).defaultNow().notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
   activeEmailIdx: uniqueIndex('technician_applications_active_email_idx')
     .on(table.email)
-    .where(sql`${table.status} in ('submitted', 'under-review')`),
+    .where(sql`${table.status} not in ('approved', 'rejected')`),
 }));

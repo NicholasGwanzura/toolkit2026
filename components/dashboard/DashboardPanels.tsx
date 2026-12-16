@@ -11,6 +11,7 @@ import type { ReadyForCertificate } from '@/lib/course-stats';
 import type { AttentionItem } from '@/lib/vendor-status';
 import type { QuotaUsage } from '@/lib/supplier-quota';
 import { quotaRemainingKg } from '@/lib/vendor-status';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 const CARD = PANEL;
 const STATE_STYLE: Record<RenewalState, string> = {
@@ -68,7 +69,7 @@ export function StandingPanel({ standing, now }: { standing: MyStanding | undefi
               <p className="break-words text-sm font-semibold text-[#1C1917]">{row.label}</p>
               <p className="text-xs text-[#57534E] mt-0.5 capitalize">{row.value}</p>
             </div>
-            <span className={`w-fit shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${STATE_STYLE[row.state]}`}>{row.detail}</span>
+            <span className={`${BADGE_SIZE} ${STATE_STYLE[row.state]}`}>{row.detail}</span>
           </div>
         ))}
         {technician && (
@@ -167,7 +168,7 @@ export function ReadyForCertificatePanel({ items }: { items: ReadyForCertificate
                 <span className="block text-sm font-semibold text-[#1C1917] truncate">{item.studentName}</span>
                 <span className="block text-xs text-[#57534E] truncate">{item.courseTitle}</span>
               </span>
-              <span className="shrink-0 rounded-full bg-[#EEF3EE] px-2.5 py-1 text-xs font-semibold text-[#2F4A2F]">{item.score}%</span>
+              <span className="shrink-0  bg-[#EEF3EE] px-2.5 py-1 text-xs font-semibold text-[#2F4A2F]">{item.score}%</span>
             </li>
           ))}
         </ul>
@@ -218,13 +219,13 @@ export function MyCoursesPanel({ courses, loading }: { courses: LearnerCourse[];
               <li key={course.id} className="px-5 sm:px-6 py-4">
                 <div className="flex items-center justify-between gap-3">
                   <Link href={`/learn/${course.id}`} className="text-sm font-semibold text-[#1C1917] truncate hover:underline">{course.title}</Link>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${EXAM_STYLE[exam.state]}`}>
+                  <span className={`${BADGE_SIZE} ${EXAM_STYLE[exam.state]}`}>
                     {EXAM_LABEL[exam.state]}
                   </span>
                 </div>
                 <div className="mt-2 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#E5E0DB]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${course.title} progress`}>
-                    <div className="h-full rounded-full bg-[#5A7D5A]" style={{ width: `${percent}%` }} />
+                  <div className="h-1.5 flex-1 overflow-hidden  bg-[#E5E0DB]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${course.title} progress`}>
+                    <div className="h-full  bg-[#5A7D5A]" style={{ width: `${percent}%` }} />
                   </div>
                   <span className="text-xs text-[#57534E] tabular-nums">{course.completedModules}/{course.moduleCount} modules</span>
                 </div>
@@ -261,7 +262,7 @@ export function RecentBuyerChecksPanel({ checks }: { checks: Array<{ id: string;
             <li key={check.id} className="flex items-center justify-between gap-4 px-5 sm:px-6 py-3">
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-[#1C1917] truncate">{check.query}</span>
-                <span className="block text-xs text-[#57534E]">{new Date(check.createdAt).toLocaleDateString('en-ZW')}</span>
+                <span className="block text-xs text-[#57534E]">{new Date(check.createdAt).toLocaleDateString('en-GB')}</span>
               </span>
               <span className="shrink-0 text-xs font-semibold capitalize text-[#44403C]">{check.result.replace(/[-_]/g, ' ')}</span>
             </li>
@@ -309,7 +310,7 @@ export function VendorQuotaPanel({ quota }: { quota: QuotaUsage }) {
               <p className="text-sm font-semibold text-[#1C1917]">{Math.round(quota.salesKg).toLocaleString()} of {quota.quotaKg.toLocaleString()} kg sold</p>
               <p className="text-xs text-[#57534E]">{remaining !== null && remaining > 0 ? `${Math.round(remaining).toLocaleString()} kg left this year` : 'Quota used up'}</p>
             </div>
-            <div className="h-2.5 overflow-hidden rounded-full bg-[#E5E0DB]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Quota used">
+            <div className="h-2.5 overflow-hidden  bg-[#E5E0DB]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Quota used">
               <div className={`h-full ${QUOTA_BAR[quota.status]}`} style={{ width: `${percent}%` }} />
             </div>
             <p className="text-xs text-[#57534E]">
@@ -363,12 +364,12 @@ export function VendorReordersPanel({ reorders }: { reorders: ReorderRow[] }) {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-sm font-semibold text-[#1C1917]">{reorder.gasType} · {reorder.quantityKg.toLocaleString()} kg</p>
-                      <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold ${stage.style}`}>{stage.label}</span>
-                      {reorder.reorderType === 'recovery' && <span className="inline-flex rounded-full border border-[#E5E0DB] bg-[#F5F5F4] px-2 py-0.5 text-xs font-semibold text-[#44403C]">Recovery return</span>}
+                      <span className={`${BADGE_SIZE} ${stage.style}`}>{stage.label}</span>
+                      {reorder.reorderType === 'recovery' && <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]`}>Recovery return</span>}
                     </div>
                     <p className="mt-1 text-xs text-[#57534E]">{reorder.purpose}</p>
                   </div>
-                  <span className="shrink-0 text-xs text-[#57534E]">{new Date(reorder.createdAt).toLocaleDateString('en-ZW')}</span>
+                  <span className="shrink-0 text-xs text-[#57534E]">{new Date(reorder.createdAt).toLocaleDateString('en-GB')}</span>
                 </div>
                 {reorder.status === 'rejected' && (
                   <p className="mt-2 text-xs text-red-700">
@@ -423,7 +424,7 @@ export function VendorCompliancePanel({ apps }: { apps: ComplianceRow[] }) {
                   <p className="text-sm font-semibold capitalize text-[#1C1917]">{app.certificateType.replace(/-/g, ' ')}</p>
                   <p className="mt-0.5 text-xs text-[#57534E]">{app.monthCoverage} · {app.sitesCovered} site{Number(app.sitesCovered) === 1 ? '' : 's'}</p>
                 </div>
-                <span className={`inline-flex rounded-full border px-2 py-0.5 text-xs font-semibold capitalize ${COMPLIANCE_STYLE[app.status] ?? COMPLIANCE_STYLE.draft}`}>{app.status.replace('-', ' ')}</span>
+                <span className={`${BADGE_SIZE} capitalize ${COMPLIANCE_STYLE[app.status] ?? COMPLIANCE_STYLE.draft}`}>{app.status.replace('-', ' ')}</span>
               </div>
               {app.status === 'rejected' && app.notes && <p className="mt-2 text-xs text-red-700">Reviewer note: {app.notes}</p>}
             </li>

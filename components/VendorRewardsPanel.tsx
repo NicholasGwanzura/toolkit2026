@@ -18,7 +18,7 @@ const CERTIFICATE_TYPE_LABELS = {
 } as const;
 
 function formatDate(value: string) {
-    return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 export default function VendorRewardsPanel({ session }: { session: UserSession }) {

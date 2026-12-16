@@ -1,6 +1,19 @@
 @import "tailwindcss";
 @import "../styles/lean.css";
 
+/* Square corners app-wide: every rounded-* utility resolves to 0. rounded-full is left for true circles. */
+@theme {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-4xl: 0;
+  --radius: 0;
+}
+
 @theme inline {
   --font-sans: var(--font-public-sans), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -17,25 +30,25 @@ body {
 @layer base {
   /* ---- Buttons ---- */
   button {
-    border-radius: 0.375rem;
+    border-radius: 0;
   }
 
   /* ---- Form inputs ---- */
   input:not([type="checkbox"]):not([type="radio"]),
   textarea,
   select {
-    border-radius: 0.375rem;
+    border-radius: 0;
   }
 
   /* ---- Everything with a shadow gets rounded (cards, modals, dropdowns) ---- */
   [class*="shadow"] {
-    border-radius: 0.5rem;
+    border-radius: 0;
   }
 }
 
 /* ---- Cards with bg-white + border (no shadow) — target by pattern ---- */
 .bg-white\.border {
-  border-radius: 0.5rem;
+  border-radius: 0;
 }
 
 /* Smooth scrolling */
@@ -149,7 +162,7 @@ textarea[aria-invalid="true"] {
     font-family: inherit;
     color: #1C1917;
     accent-color: #1C1917;
-    border-radius: 0.5rem;
+    border-radius: 0;
     transition: border-color 150ms, box-shadow 150ms;
   }
   :where(input[type="text"], input[type="email"], input[type="tel"], input[type="number"],

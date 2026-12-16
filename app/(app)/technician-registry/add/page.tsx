@@ -182,7 +182,7 @@ export default function AddTechnicianPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => router.push('/technician-registry/manage')}
-          className="p-2 rounded-full hover:bg-[#F5F5F4] transition-colors"
+          className="p-2  hover:bg-[#F5F5F4] transition-colors"
         >
           <ArrowLeft className="h-5 w-5 text-[#57534E]" />
         </button>
@@ -396,7 +396,7 @@ export default function AddTechnicianPage() {
                   <button
                     type="button"
                     onClick={() => handleRemoveCertification(index)}
-                    className="p-1 rounded-full text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-1  text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -478,7 +478,7 @@ export default function AddTechnicianPage() {
                   <button
                     type="button"
                     onClick={() => handleRemoveTraining(index)}
-                    className="p-1 rounded-full text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-1  text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <X className="h-4 w-4" />
                   </button>

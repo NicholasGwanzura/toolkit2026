@@ -55,3 +55,13 @@ describe('quotaRemainingKg', () => {
     expect(quotaRemainingKg(quotaUsage({ sales: [{ quantityKg: 300, transactionDate: '2026-05-01' }], quotaKg: 1000, now: NOW }))).toBe(700);
   });
 });
+
+describe('vendorApplicationInfo with the two-step approval', () => {
+  it('treats an application waiting on the NOU as pending', () => {
+    expect(vendorApplicationInfo([{ status: 'pending-nou' }])).toEqual({ state: 'pending', awaitingNou: true });
+  });
+  it('still prefers a plain pending application and an approved one', () => {
+    expect(vendorApplicationInfo([{ status: 'pending-nou' }, { status: 'submitted' }])).toEqual({ state: 'pending' });
+    expect(vendorApplicationInfo([{ status: 'pending-nou' }, { status: 'approved' }])).toEqual({ state: 'approved' });
+  });
+});

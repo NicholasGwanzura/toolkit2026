@@ -36,7 +36,7 @@ export type PillTabVariant = "blue" | "gray";
 
 const styles = sortCx({
   radius: {
-    blue: "rounded-full",
+    blue: "",
     gray: "rounded-2lg",
   },
   thumb: {

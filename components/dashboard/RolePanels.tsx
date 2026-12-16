@@ -6,9 +6,10 @@ import { JobTypeLabels, type JobType, type PlannerJob, type RefrigerantLog } fro
 import { COC_STATUS_DISPLAY } from '@/lib/certificates';
 import { formatDay } from '@/lib/format-date';
 import { ArrowRight } from 'lucide-react';
+import { TrainingApprovalBadge } from '@/components/training/TrainingApprovalBadge';
 import { FOCUS_RING, Panel, PanelEmpty, PanelLoading, StatusPill, type PillTone } from './DashboardCard';
 
-const date = (value: string) => new Date(value).toLocaleDateString('en-ZW');
+const date = (value: string) => new Date(value).toLocaleDateString('en-GB');
 const ROW = 'px-5 py-3 sm:px-6';
 
 const JOB_TONE: Record<string, PillTone> = { scheduled: 'neutral', 'in-progress': 'warning', completed: 'ok', 'follow-up': 'danger' };
@@ -188,7 +189,7 @@ export function TrainerCoursesPanel({ courses, stats, loading }: { courses: Trai
   );
 }
 
-type TrainingSession = { id: string; title: string; venue: string; startDate: string; seatsRemaining: number; seats: number };
+type TrainingSession = { id: string; title: string; venue: string; startDate: string; seatsRemaining: number; seats: number; status?: string };
 
 export function TrainingSessionsPanel({ sessions, loading }: { sessions: TrainingSession[]; loading: boolean }) {
   return (
@@ -199,7 +200,10 @@ export function TrainingSessionsPanel({ sessions, loading }: { sessions: Trainin
         <ul className="divide-y divide-[#E5E0DB]">
           {sessions.slice(0, 5).map((item) => (
             <li key={item.id} className={ROW}>
-              <p className="truncate text-sm font-semibold text-[#1C1917]">{item.title}</p>
+              <div className="flex items-center justify-between gap-3">
+                <p className="truncate text-sm font-semibold text-[#1C1917]">{item.title}</p>
+                {item.status && <TrainingApprovalBadge status={item.status} />}
+              </div>
               <p className="mt-0.5 text-xs text-[#57534E]">{item.venue} · {date(item.startDate)} · {item.seatsRemaining}/{item.seats} seats left</p>
             </li>
           ))}

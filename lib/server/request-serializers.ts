@@ -1,3 +1,4 @@
+import { twoStepFieldsOf } from '@/lib/server/two-step-fields';
 import { cocRequests, supplierApplications, supplierReorders, trainerCertificateRequests, trainingSessions } from '@/db/schema/index';
 import type { SupplierReorder } from '@/lib/platformStore';
 import type { CocRequest, SupplierRegistration, TrainerCertificateRequest, TrainingSession } from '@/types/index';
@@ -17,6 +18,11 @@ export function toTrainingSession(row: typeof trainingSessions.$inferSelect): Tr
     trainerName: row.trainerName,
     trainerEmail: row.trainerEmail,
     status: row.status as TrainingSession['status'],
+    submittedAt: row.submittedAt?.toISOString(),
+    reviewedBy: row.reviewedBy ?? undefined,
+    reviewedAt: row.reviewedAt?.toISOString(),
+    reviewNote: row.reviewNote ?? undefined,
+    editedAfterApproval: row.editedAfterApproval,
   };
 }
 
@@ -69,10 +75,15 @@ export function toCocRequest(row: typeof cocRequests.$inferSelect): CocRequest {
     location: row.location,
     equipmentType: row.equipmentType,
     serialNumber: row.serialNumber ?? undefined,
+    sector: row.sector ?? null,
+    refrigerantCode: row.refrigerantCode ?? undefined,
+    refrigerantId: row.refrigerantId ?? undefined,
+    chargeKg: row.chargeKg === null || row.chargeKg === undefined ? undefined : Number(row.chargeKg),
     installationDate: row.installationDate,
     details: row.details ?? undefined,
     checklistSnapshot: row.checklistSnapshot ?? null,
-    evidenceImages: row.evidenceImages ?? [],
+    // Photos stored in R2 are kept as object keys; they are signed for display by withEvidenceUrls.
+    evidenceImages: (row.evidenceImages ?? []).filter((image) => image.startsWith('data:') || image.startsWith('http')),
     complianceCheck: row.complianceCheck,
     status: row.status as CocRequest['status'],
     verificationToken: row.verificationToken ?? undefined,
@@ -121,6 +132,7 @@ export function toSupplierRegistration(row: typeof supplierApplications.$inferSe
     reviewedBy: row.reviewedBy ?? undefined,
     reviewNote: row.reviewNote ?? undefined,
     importQuotaKg: row.importQuotaKg === null ? undefined : Number(row.importQuotaKg),
+    ...twoStepFieldsOf(row),
   };
 }
 

@@ -12,7 +12,7 @@ import { FOCUS_RING } from '@/components/dashboard/DashboardCard';
 import DashboardEventsCalendar from '@/components/dashboard/DashboardEventsCalendar';
 
 function formatDate(iso: string) {
-  return new Intl.DateTimeFormat('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 }
 
 function statusLabel(submission: ExamSubmission) {
@@ -84,7 +84,7 @@ export default function LearnerDashboard({ session, children }: { session: UserS
                       <p className="mt-1 text-xs font-medium text-[#44403C]">{certificateProgress(submission, certificateRequests)}</p>
                     )}
                   </div>
-                  <span className={`inline-flex w-fit shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusClasses(submission)}`}>
+                  <span className={`inline-flex w-fit shrink-0  px-2.5 py-0.5 text-xs font-semibold ${statusClasses(submission)}`}>
                     {statusLabel(submission)}
                   </span>
                 </div>

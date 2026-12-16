@@ -19,7 +19,9 @@ export type AuditEntityType =
   | 'supplier_compliance'
   | 'supplier_ledger'
   | 'accident'
-  | 'course_enrollment';
+  | 'reward_redemption'
+  | 'course_enrollment'
+  | 'training_session';
 
 export interface RecordAuditEventInput {
   entityType: AuditEntityType;

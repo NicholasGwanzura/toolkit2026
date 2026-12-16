@@ -58,7 +58,7 @@ export function FirstChargePanel() {
                         <span className="font-medium text-[#1C1917]">{row.clientName}</span>
                         <span className="shrink-0 tabular-nums text-[#44403C]">{row.refrigerantType}, {kg(row.amount)}</span>
                       </div>
-                      <p className="text-xs text-[#57534E]">{new Date(row.timestamp).toLocaleDateString('en-ZW')} by {row.technicianName}{row.location ? `, ${row.location}` : ''}</p>
+                      <p className="text-xs text-[#57534E]">{new Date(row.timestamp).toLocaleDateString('en-GB')} by {row.technicianName}{row.location ? `, ${row.location}` : ''}</p>
                     </li>
                   ))}
                 </ul>

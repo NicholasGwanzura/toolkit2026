@@ -385,11 +385,11 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
                   <span className={`absolute inset-y-0 left-0 w-1 ${actionStyle.rail}`} aria-hidden="true" />
                   <div className="min-w-0 space-y-1.5 pl-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${actionStyle.chip}`}>{log.actionType}</span>
-                      {log.firstCharge && <span className="rounded-full bg-[#F5F5F4] px-2 py-0.5 text-[10px] font-bold text-[#44403C]">First-time charge</span>}
+                      <span className={` px-2 py-0.5 text-[10px] font-bold ${actionStyle.chip}`}>{log.actionType}</span>
+                      {log.firstCharge && <span className=" bg-[#F5F5F4] px-2 py-0.5 text-[10px] font-bold text-[#44403C]">First-time charge</span>}
                       <SyncChip state={state} />
                       <span className="text-xs text-[#78716C]">
-                        {new Date(log.timestamp).toLocaleDateString('en-ZW')} {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {new Date(log.timestamp).toLocaleDateString('en-GB')} {new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </span>
                     </div>
                     <h4 className="truncate text-base font-semibold text-[#1C1917]">{log.clientName}</h4>
@@ -552,7 +552,7 @@ function SyncChip({ state }: { state: LogState }) {
     pending: { label: 'On This Device', className: 'bg-amber-50 text-amber-700' },
     failed: { label: 'Refused', className: 'bg-red-50 text-red-700' },
   } as const;
-  return <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${map[state].className}`}>{map[state].label}</span>;
+  return <span className={` px-2 py-0.5 text-[10px] font-semibold ${map[state].className}`}>{map[state].label}</span>;
 }
 
 function SyncBanner({ isOnline, syncing, pending, failedCount, onRetry }: { isOnline: boolean; syncing: boolean; pending: number; failedCount: number; onRetry: () => void }) {

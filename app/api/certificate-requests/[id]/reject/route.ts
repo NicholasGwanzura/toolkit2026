@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { trainerCertificateRequests } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEvent } from '@/lib/server/audit';
 import { toTrainerCertificateRequest } from '@/lib/server/request-serializers';
 
@@ -17,6 +18,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
+  const parsedReason = parseReason((await req.json().catch(() => ({})) as { reason?: unknown }).reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const decisionReason = parsedReason.reason;
   const [existing] = await db.select({ status: trainerCertificateRequests.status }).from(trainerCertificateRequests).where(eq(trainerCertificateRequests.id, id)).limit(1);
   if (!existing) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (existing.status !== 'submitted-for-admin-approval') return NextResponse.json({ error: `A ${existing.status} request cannot be rejected.` }, { status: 409 });
@@ -35,6 +39,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'rejected',
     performedBy: session.name,
     performedByRole: session.role,
+    notes: decisionReason,
   });
   await notifyUserByEmail(updated.trainerEmail, notificationTemplates.certificateRequest('rejected', updated.courseTitle, updated.technicianName));
   return NextResponse.json(toTrainerCertificateRequest(updated));

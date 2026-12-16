@@ -16,6 +16,7 @@ import { whatGasCatalogueStale } from '@/lib/whatgas/freshness';
 import { refrigerantLabel } from '@/components/RefrigerantAutocomplete';
 import type { WhatGasSyncLog } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 const STATUS_STYLES: Record<WhatGasSyncLog['status'], string> = {
   running: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
@@ -33,7 +34,7 @@ const STATUS_ICONS: Record<WhatGasSyncLog['status'], typeof CheckCircle2> = {
 
 function formatDateTime(value: string | null) {
   if (!value) return '—';
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 }
 
 type FilterKey = 'isHFC' | 'isHCFC' | 'isCFC' | 'isSingle' | 'highGwp' | 'isODP' | 'kigali' | 'montreal';
@@ -197,7 +198,7 @@ export default function AdminRefrigerantsPage() {
                 return (
                   <tr key={log.id} className="hover:bg-[#FAFAF9]/80">
                     <td className="px-5 py-3">
-                      <span className={`inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[log.status]}`}>
+                      <span className={`${BADGE_SIZE} gap-1.5 ${STATUS_STYLES[log.status]}`}>
                         <Icon className="h-3.5 w-3.5" /> {log.status}
                       </span>
                     </td>

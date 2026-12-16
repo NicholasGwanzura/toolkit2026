@@ -24,7 +24,7 @@ interface Props {
   onReset: () => void;
 }
 
-const when = (value: string) => new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+const when = (value: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
 const outline = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 const solid = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#1C1917] bg-[#1C1917] px-4 text-sm font-semibold text-white hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';

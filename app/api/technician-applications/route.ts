@@ -1,3 +1,4 @@
+import { twoStepFieldsOf } from '@/lib/server/two-step-fields';
 import { isTechnicianSkills, SHOW_TECHNICIAN_SKILLS } from '@/lib/technician-skills';
 import { parseApplicationListQuery } from '@/lib/application-list-query';
 import { pagedBody } from '@/lib/paging';
@@ -46,6 +47,7 @@ function toTechnicianApplication(
     reviewedBy: row.reviewedBy ?? undefined,
     reviewNote: row.reviewNote ?? undefined,
     approvedTechnicianId: row.approvedTechnicianId ?? undefined,
+    ...twoStepFieldsOf(row),
     submittedAt: row.submittedAt.toISOString(),
   };
 }
@@ -53,13 +55,16 @@ function toTechnicianApplication(
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function GET(req: Request) {
+  let session;
   try {
-    await requireRole(req, ['org_admin']);
+    session = await requireRole(req, ['org_admin', 'nou_officer']);
   } catch (e) {
     return e as Response;
   }
 
-  const query = parseApplicationListQuery(new URL(req.url).searchParams);
+  const parsed = parseApplicationListQuery(new URL(req.url).searchParams);
+  // The National Ozone Unit only ever sees what HEVACRAZ has recommended to it.
+  const query = session.role === 'nou_officer' ? { ...parsed, statuses: ['pending-nou' as const], emailState: undefined } : parsed;
   const where = applicationListWhere(query, technicianApplications.status, [
     technicianApplications.name, technicianApplications.email,
     technicianApplications.registrationNumber, technicianApplications.contactNumber,
@@ -129,6 +134,7 @@ export async function POST(req: Request) {
         or(
           eq(technicianApplications.status, 'submitted'),
           eq(technicianApplications.status, 'under-review'),
+          eq(technicianApplications.status, 'pending-nou'),
         ),
       ),
     )

@@ -1,6 +1,6 @@
 import { randomUUID } from 'crypto';
 import { NextResponse } from 'next/server';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { technicianApplications, technicians, memberships, users } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
@@ -10,11 +10,15 @@ import { recordAuditEvent } from '@/lib/server/audit';
 import { generateMembershipNumber } from '@/lib/server/membership-number';
 import { provisionUserFromApplication, ProvisionConflictError } from '@/lib/server/provision-user';
 import { logAndIgnore } from '@/lib/server/log-error';
+import { checkTwoStepAction } from '@/lib/server/two-step-review';
+import { checkTechnicianDuplicates } from '@/lib/server/technician-duplicates';
+
+class AlreadyDecidedError extends Error {}
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   let session;
   try {
-    session = await requireRole(req, ['org_admin']);
+    session = await requireRole(req, ['nou_officer']);
   } catch (e) {
     return e as Response;
   }
@@ -34,37 +38,21 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       approvedTechnicianId: app.approvedTechnicianId,
     });
   }
-  if (app.status !== 'submitted' && app.status !== 'under-review') {
-    return NextResponse.json({ error: `A ${app.status} application cannot be approved. Create a new application if this technician needs to reapply.` }, { status: 409 });
-  }
+  const body = await req.json().catch(() => ({})) as { reason?: unknown };
+  const reason = typeof body.reason === 'string' ? body.reason.trim().slice(0, 2000) : '';
+  const decision = checkTwoStepAction('nouApprove', {
+    kind: 'technician', role: session.role, status: app.status, actorId: session.id, recommenderId: app.hevacrazRecommendedById, reason,
+  });
+  if (!decision.ok) return NextResponse.json({ error: decision.message }, { status: decision.httpStatus });
 
   const blocked = await reviewBlockedReason('technician_application', app.id, app.status, 'approve');
   if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });
 
-  const body = await req.json().catch(() => ({})) as { linkToExisting?: unknown };
-  const [existingTechnician] = await db.select({ id: technicians.id, registrationNumber: technicians.registrationNumber, name: technicians.name, email: technicians.email })
-    .from(technicians)
-    .where(or(eq(technicians.email, app.email), eq(technicians.nationalId, app.nationalId), eq(technicians.registrationNumber, app.registrationNumber)))
-    .limit(1);
-  if (existingTechnician) {
-    // The same person, already on the registry (for example from the census import), applied again.
-    // The applicant's confirmed email matching the record is what proves it is the same person.
-    const sameEmail = !!existingTechnician.email && existingTechnician.email.trim().toLowerCase() === app.email.trim().toLowerCase();
-    if (body.linkToExisting === true && sameEmail) {
-      return linkToExistingRecord({ app, existing: existingTechnician, reviewer: { name: session.name, role: session.role } });
-    }
-    return NextResponse.json({
-      error: `${existingTechnician.name} is already on the registry as ${existingTechnician.registrationNumber}. ${sameEmail
-        ? 'Approve and link this application to that record, so no duplicate is created.'
-        : 'The email on that record is different, so it cannot be linked automatically. Check the details, then update the registry record.'}`,
-      code: sameEmail ? 'registry-match' : 'registry-conflict',
-      existing: { id: existingTechnician.id, registrationNumber: existingTechnician.registrationNumber, name: existingTechnician.name },
-    }, { status: 409 });
-  }
-
-  const [existingUser] = await db.select({ id: users.id, role: users.role }).from(users).where(eq(users.email, app.email)).limit(1);
-  if (existingUser) {
-    return NextResponse.json({ error: `A ${existingUser.role} user account already exists for this email.` }, { status: 409 });
+  // HEVACRAZ settled duplicates when recommending; check again in case the registry changed since.
+  const duplicate = await checkTechnicianDuplicates(app, app.hevacrazLinkToExisting === true);
+  if (duplicate.outcome === 'conflict') return NextResponse.json(duplicate.body, { status: 409 });
+  if (duplicate.outcome === 'link') {
+    return linkToExistingRecord({ app, existing: duplicate.existing, reviewer: { id: session.id, name: session.name, role: session.role }, reason });
   }
 
   const today = new Date();
@@ -78,6 +66,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const membershipExpiry = `${today.getFullYear()}-12-31`;
 
   // Keep the account, registry record, application state, and membership atomic.
+  try {
   await db.transaction(async (tx) => {
     await tx.insert(users).values({
       id: userId, name: app.name, email: app.email, passwordHash: app.passwordHash,
@@ -105,12 +94,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       expiryDate: expiry.toISOString().split('T')[0],
       status: 'active',
     });
-    await tx.update(technicianApplications).set({
+    const [decided] = await tx.update(technicianApplications).set({
       status: 'approved',
       reviewedBy: session.name,
       reviewedAt: new Date(),
+      nouDecidedById: session.id,
+      nouDecidedBy: session.name,
+      nouDecidedAt: new Date(),
+      nouDecisionReason: reason,
       approvedTechnicianId: technicianId,
-    }).where(eq(technicianApplications.id, id));
+    }).where(and(eq(technicianApplications.id, id), eq(technicianApplications.status, 'pending-nou'))).returning({ id: technicianApplications.id });
+    if (!decided) throw new AlreadyDecidedError();
     await tx.insert(memberships).values({
       id: membershipId,
       technicianId,
@@ -125,6 +119,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
       approvedAt: today,
     });
   });
+  } catch (error) {
+    if (error instanceof AlreadyDecidedError) return NextResponse.json({ error: 'This application has already moved on. Refresh the list.' }, { status: 409 });
+    throw error;
+  }
 
   recordAuditEvent({
     entityType: 'membership',
@@ -141,6 +139,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     { entityType: 'technician_application', entityId: app.id, role: 'technician', name: app.name, email: app.email },
     { name: session.name, role: session.role },
     app.status,
+    reason,
   );
 
   await sendMembershipConfirmationEmail({
@@ -171,9 +170,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 async function linkToExistingRecord(input: {
   app: typeof technicianApplications.$inferSelect;
   existing: { id: string; registrationNumber: string; name: string };
-  reviewer: { name: string; role: string };
+  reviewer: { id: string; name: string; role: string };
+  reason: string;
 }): Promise<Response> {
-  const { app, existing, reviewer } = input;
+  const { app, existing, reviewer, reason } = input;
   try {
     await provisionUserFromApplication({ name: app.name, email: app.email, passwordHash: app.passwordHash, role: 'technician', region: app.region });
   } catch (error) {
@@ -189,12 +189,17 @@ async function linkToExistingRecord(input: {
   if (!activeMembership) membershipNumber = await generateMembershipNumber();
 
   await db.transaction(async (tx) => {
-    await tx.update(technicianApplications).set({
+    const [decided] = await tx.update(technicianApplications).set({
       status: 'approved',
       reviewedBy: reviewer.name,
       reviewedAt: today,
+      nouDecidedById: reviewer.id,
+      nouDecidedBy: reviewer.name,
+      nouDecidedAt: today,
+      nouDecisionReason: reason,
       approvedTechnicianId: existing.id,
-    }).where(eq(technicianApplications.id, app.id));
+    }).where(and(eq(technicianApplications.id, app.id), eq(technicianApplications.status, 'pending-nou'))).returning({ id: technicianApplications.id });
+    if (!decided) throw new AlreadyDecidedError();
     if (membershipNumber) {
       await tx.insert(memberships).values({
         technicianId: existing.id,
@@ -219,13 +224,14 @@ async function linkToExistingRecord(input: {
     newStatus: 'approved',
     performedBy: reviewer.name,
     performedByRole: reviewer.role,
-    notes: `Linked to existing registry record ${existing.registrationNumber}`,
+    notes: `Linked to existing registry record ${existing.registrationNumber}. Reason: ${reason}`,
   }).catch(logAndIgnore('approve registry-link audit'));
 
   await afterApplicationApproved(
     { entityType: 'technician_application', entityId: app.id, role: 'technician', name: app.name, email: app.email },
-    reviewer,
+    { name: reviewer.name, role: reviewer.role },
     app.status,
+    reason,
   );
   if (membershipNumber) {
     await sendMembershipConfirmationEmail({

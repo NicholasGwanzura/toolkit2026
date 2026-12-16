@@ -9,6 +9,7 @@ import { ApplicationDocuments } from '@/components/admin/ApplicationDocuments';
 import { formatDay } from '@/lib/format-date';
 import { Users, Mail, Phone, Search, GraduationCap, Calendar, UserPlus } from 'lucide-react';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 const STATUS_BADGE: Record<string, string> = {
     submitted: 'bg-amber-50 text-amber-800 border-amber-200',
@@ -133,7 +134,7 @@ export default function StudentDirectoryPage() {
                                             {student.firstName} {student.lastName}
                                         </Link>
                                     </h3>
-                                    <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[student.status] || 'bg-[#FAFAF9] text-[#57534E]'}`}>
+                                    <span className={`${BADGE_SIZE} capitalize ${STATUS_BADGE[student.status] || 'bg-[#FAFAF9] text-[#57534E]'}`}>
                                         {student.status.replace('-', ' ')}
                                     </span>
                                 </div>

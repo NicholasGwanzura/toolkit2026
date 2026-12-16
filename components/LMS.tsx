@@ -45,7 +45,7 @@ function CourseCard({ course, saved, enrolled }: { course: ManagedCourse; saved?
     <article className="flex flex-col rounded-xl border border-[#E5E0DB] bg-white p-5 shadow-sm transition-shadow ">
       <div className="mb-3 flex items-start justify-between gap-3">
         <h2 className="text-base font-semibold leading-6 text-[#1C1917]">{course.title}</h2>
-        <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${meta.className}`}>{meta.label}</span>
+        <span className={`shrink-0  px-2.5 py-1 text-xs font-semibold ${meta.className}`}>{meta.label}</span>
       </div>
       <p className="mb-2 line-clamp-3 text-sm leading-6 text-[#57534E]">{course.description}</p>
       <p className="mb-4 text-xs font-medium text-[#78716C]">By {course.lecturerName}</p>
@@ -62,8 +62,8 @@ function CourseCard({ course, saved, enrolled }: { course: ManagedCourse; saved?
           <span>{learning.completed.length}/{course.modules.length} modules complete</span>
           <span>{percent}%</span>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[#F5F5F4]">
-          <div className="h-full rounded-full bg-[#5A7D5A] transition-[width] duration-200" style={{ width: `${percent}%` }} />
+        <div className="h-1.5 overflow-hidden  bg-[#F5F5F4]">
+          <div className="h-full  bg-[#5A7D5A] transition-[width] duration-200" style={{ width: `${percent}%` }} />
         </div>
       </div>
 

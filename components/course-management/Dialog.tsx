@@ -35,7 +35,7 @@ export function Dialog({ isOpen, onOpenChange, title, description, children, siz
                   <Heading slot="title" className="text-lg font-semibold text-[#1C1917]">{title}</Heading>
                   {description && <p className="mt-1 text-sm text-[#57534E]">{description}</p>}
                 </div>
-                <button type="button" onClick={close} aria-label="Close" className="rounded-full p-2 text-[#78716C] transition hover:bg-[#F5F5F4]">
+                <button type="button" onClick={close} aria-label="Close" className=" p-2 text-[#78716C] transition hover:bg-[#F5F5F4]">
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
               </div>

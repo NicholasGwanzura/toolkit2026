@@ -12,6 +12,8 @@ import { SignupClosedNotice } from '@/components/marketing/SignupClosedNotice';
 import { ConsentCheckbox, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
 import { confirmPasswordError, emailError, passwordError, required } from '@/lib/form-validation';
 import type { StudentApplication } from '@/types/index';
+import { StudentIdUpload } from '@/components/StudentIdUpload';
+import { STUDENT_ID_MISSING } from '@/lib/student-id';
 import { controlClass } from '@/components/ui/field-styles';
 
 const POLYTECHS = [
@@ -45,6 +47,8 @@ function JoinStudentForm() {
   const [application, setApplication] = useState<StudentApplication | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [idFile, setIdFile] = useState<File | null>(null);
+  const [idError, setIdError] = useState<string | undefined>();
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -68,10 +72,11 @@ function JoinStudentForm() {
     phone: required(form.phone, 'Enter your mobile number.'),
     password: passwordError(form.password),
     confirmPassword: confirmPasswordError(form.password, form.confirmPassword),
-    polytech: required(form.polytech, 'Choose your Polytechnic.'),
+    polytech: required(form.polytech, 'Choose your college or polytechnic.'),
     province: required(form.province, 'Choose your province.'),
     fieldOfStudy: required(form.fieldOfStudy, 'Choose your field of study.'),
     studentId: required(form.studentId, 'Enter your student ID number.'),
+    studentIdDocument: idFile ? undefined : STUDENT_ID_MISSING,
     enrolmentYear:
       form.enrolmentYear >= 2020 && form.enrolmentYear <= maxEnrolmentYear
         ? undefined
@@ -97,7 +102,7 @@ function JoinStudentForm() {
         fieldOfStudy: form.fieldOfStudy,
         studentIdNumber: form.studentId.trim(),
         enrolmentYear: Number(form.enrolmentYear),
-      });
+      }, idFile!);
       setApplication(record);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Submission failed.';
@@ -138,7 +143,7 @@ function JoinStudentForm() {
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
                 The $7/year Student plan is for currently enrolled Polytechnic students in Zimbabwe.
-                After you confirm your email you can upload your student ID. Our team verifies it within two working days.
+                Upload your student ID card or enrolment letter with your application so HEVACRAZ can see which college you are from. HEVACRAZ reviews every student application, usually within two working days.
               </p>
             </div>
           </div>
@@ -237,7 +242,7 @@ function JoinStudentForm() {
                     Enrolment
                   </legend>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <FormField id="polytech" label="Polytechnic" required error={fields.errorFor('polytech')}>
+                    <FormField id="polytech" label="College or Polytechnic" required error={fields.errorFor('polytech')}>
                       <select
                         value={form.polytech}
                         onChange={(e) => update('polytech', e.target.value)}
@@ -294,16 +299,18 @@ function JoinStudentForm() {
                       />
                     </FormField>
                   </div>
-                  <div className="rounded-md border p-4 text-sm leading-6" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9', color: '#44403C' }}>
-                    <strong style={{ color: '#1C1917' }}>Your student ID comes next.</strong> After you submit, we email you a link. When you
-                    confirm your email you can upload your student ID or enrolment letter (PDF, JPG or PNG, up to 5 MB).
-                  </div>
+                  <StudentIdUpload
+                    file={idFile}
+                    error={idError}
+                    externalError={fields.errorFor('studentIdDocument')}
+                    onChange={(file, err) => { setIdFile(file); setIdError(err); }}
+                  />
                 </fieldset>
 
                 <div className="pt-5 border-t" style={{ borderColor: '#E5E0DB' }}>
                   <ConsentCheckbox id="agree" checked={form.agree} onChange={(agree) => update('agree', agree)} error={fields.errorFor('agree')}>
                     I confirm the information above is accurate and consent to HEVACRAZ verifying my
-                    enrolment with the Polytechnic. I understand that my account will be suspended if
+                    enrolment with my college or polytechnic. I understand that my account will be suspended if
                     verification fails or expires.
                   </ConsentCheckbox>
                 </div>

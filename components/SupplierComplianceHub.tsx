@@ -31,7 +31,7 @@ const STATUS_LABELS: Record<SupplierComplianceApplication['status'], string> = {
 };
 
 function formatDate(value: string) {
-    return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 export default function SupplierComplianceHub({
@@ -216,7 +216,7 @@ export default function SupplierComplianceHub({
                                                 {entry.monthCoverage} · {entry.sitesCovered} site{entry.sitesCovered === 1 ? '' : 's'}
                                             </p>
                                         </div>
-                                        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#44403C]">
+                                        <span className=" bg-white px-3 py-1 text-xs font-semibold text-[#44403C]">
                                             {STATUS_LABELS[entry.status]}
                                         </span>
                                     </div>

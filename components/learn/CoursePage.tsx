@@ -105,7 +105,7 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
             <h1 className="text-2xl font-bold text-[#1C1917]">{course.title}</h1>
             <p className="mt-1 text-sm text-[#57534E]">By {course.lecturerName}. {moduleCount} module{moduleCount === 1 ? '' : 's'}, {formatMinutes(totalMinutes(course.modules))}, pass mark {course.passMark}%{course.cpdCredits > 0 ? `, ${course.cpdCredits} CPD credits` : ''}.</p>
           </div>
-          {preview ? <StatusPill status={course.status} className="shrink-0" /> : <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${stageMeta.className}`}>{stageMeta.label}</span>}
+          {preview ? <StatusPill status={course.status} className="shrink-0" /> : <span className={`shrink-0  px-2.5 py-1 text-xs font-semibold ${stageMeta.className}`}>{stageMeta.label}</span>}
         </div>
       </div>
 
@@ -136,7 +136,7 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
         <nav aria-label="Course modules" className="rounded-xl border border-[#E5E0DB] bg-white p-3 shadow-sm lg:sticky lg:top-4">
           <div className="mb-3 px-1">
             <div className="mb-1.5 flex justify-between text-xs font-medium text-[#57534E]"><span>{learning.completed.length}/{moduleCount} modules complete</span><span>{percent}%</span></div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#F5F5F4]"><div className="h-full rounded-full bg-[#5A7D5A] transition-[width] duration-200" style={{ width: `${percent}%` }} /></div>
+            <div className="h-1.5 overflow-hidden  bg-[#F5F5F4]"><div className="h-full  bg-[#5A7D5A] transition-[width] duration-200" style={{ width: `${percent}%` }} /></div>
           </div>
           <ol className="space-y-1">
             {course.modules.map((item, index) => {

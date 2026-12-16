@@ -1,9 +1,10 @@
-import { boolean, jsonb, numeric, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, index } from 'drizzle-orm/pg-core';
+import { boolean, date, jsonb, numeric, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid, index } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 
 export const supplierApplicationStatusEnum = pgEnum('supplier_application_status', [
   'submitted',
   'under-review',
+  'pending-nou',
   'approved',
   'rejected',
 ]);
@@ -69,13 +70,50 @@ export const supplierApplications = pgTable('supplier_applications', {
   reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
   reviewedBy: text('reviewed_by'),
   reviewNote: text('review_note'),
+  // Two-step approval: HEVACRAZ recommends, the National Ozone Unit decides.
+  hevacrazRecommendedById: uuid('hevacraz_recommended_by_id'),
+  hevacrazRecommendedBy: text('hevacraz_recommended_by'),
+  hevacrazRecommendedAt: timestamp('hevacraz_recommended_at', { withTimezone: true }),
+  hevacrazReason: text('hevacraz_reason'),
+  nouDecidedById: uuid('nou_decided_by_id'),
+  nouDecidedBy: text('nou_decided_by'),
+  nouDecidedAt: timestamp('nou_decided_at', { withTimezone: true }),
+  nouDecisionReason: text('nou_decision_reason'),
+  nouReturnNote: text('nou_return_note'),
+  nouReturnedAt: timestamp('nou_returned_at', { withTimezone: true }),
   submittedAt: timestamp('submitted_at', { withTimezone: true }).defaultNow().notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
   activeEmailIdx: uniqueIndex('supplier_applications_active_email_idx')
     .on(table.email)
-    .where(sql`${table.status} in ('submitted', 'under-review')`),
+    .where(sql`${table.status} not in ('approved', 'rejected')`),
 }));
+
+export const siteVisitOutcomeEnum = pgEnum('site_visit_outcome', ['satisfactory', 'issues-found', 'failed']);
+
+export interface SiteVisitFileRef {
+  /** Id of the stored file in application_documents (entity type 'supplier_site_visit'). */
+  id: string;
+  fileName: string;
+  fileType: string;
+  sizeBytes: number;
+}
+
+// HEVACRAZ site visits to a registering supplier. Several may exist; the latest one counts.
+export const supplierSiteVisits = pgTable('supplier_site_visits', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  supplierApplicationId: uuid('supplier_application_id').notNull().references(() => supplierApplications.id, { onDelete: 'cascade' }),
+  visitDate: date('visit_date').notNull(),
+  officerName: text('officer_name').notNull(),
+  recordedById: uuid('recorded_by_id'),
+  recordedBy: text('recorded_by').notNull(),
+  outcome: siteVisitOutcomeEnum('outcome').notNull(),
+  notes: text('notes').notNull(),
+  files: jsonb('files').notNull().$type<SiteVisitFileRef[]>().default([]),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  index('supplier_site_visits_application_idx').on(table.supplierApplicationId),
+]);
 
 // Matches SupplierComplianceApplication interface
 export const supplierComplianceApplications = pgTable('supplier_compliance_applications', {

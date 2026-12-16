@@ -23,3 +23,12 @@ describe('applicantLoginState', () => {
     expect(applicantLoginState({ status: 'approved', emailUnconfirmed: false })).toBeNull();
   });
 });
+
+describe('applicantLoginState for applications waiting on the National Ozone Unit', () => {
+  it('says HEVACRAZ has reviewed it and the NOU decides next', () => {
+    const state = applicantLoginState({ status: 'pending-nou', emailUnconfirmed: false });
+    expect(state?.code).toBe('application_pending');
+    expect(state?.message).toMatch(/Reviewed by HEVACRAZ/);
+    expect(state?.message).toMatch(/National Ozone Unit/);
+  });
+});

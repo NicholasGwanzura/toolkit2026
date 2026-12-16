@@ -33,7 +33,7 @@ export default function AddSupplierPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center gap-4">
-        <button onClick={() => router.push('/suppliers')} aria-label="Back to Supplier Management" className="rounded-full p-2 transition-colors hover:bg-gray-100">
+        <button onClick={() => router.push('/suppliers')} aria-label="Back to Supplier Management" className=" p-2 transition-colors hover:bg-gray-100">
           <ArrowLeft className="h-5 w-5 text-gray-600" />
         </button>
         <div>

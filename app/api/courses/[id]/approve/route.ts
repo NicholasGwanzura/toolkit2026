@@ -1,3 +1,4 @@
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { notifyUser } from '@/lib/server/notifications';
 import { notificationTemplates } from '@/lib/notification-templates';
@@ -17,6 +18,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
+  const parsedReason = parseReason((await req.json().catch(() => ({})) as { reason?: unknown }).reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const approveReason = parsedReason.reason;
   const [row] = await db.select().from(courses).where(eq(courses.id, id)).limit(1);
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   if (row.status !== 'pending_nou') {
@@ -46,6 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'approved',
     performedBy: session.name,
     performedByRole: session.role,
+    notes: approveReason,
   });
   return NextResponse.json(toManagedCourse(updated));
 }

@@ -45,7 +45,7 @@ export function WaitingToSync({ label, items, isOnline, syncing, storageProblem,
               <li key={item.ref} className="flex flex-wrap items-start justify-between gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2">
                 <div className="min-w-0 text-sm">
                   <p className="font-semibold text-[#1C1917]">{item.title}</p>
-                  <p className="text-xs text-[#57534E]">{item.detail}. Saved {new Date(item.savedAt).toLocaleString('en-ZW', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                  <p className="text-xs text-[#57534E]">{item.detail}. Saved {new Date(item.savedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                   {item.problem && <p className="mt-1 text-xs font-medium text-red-700">Not accepted: {item.problem}</p>}
                 </div>
                 {item.problem && (

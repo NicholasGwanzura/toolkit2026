@@ -130,6 +130,50 @@ function inviteEmailHtml(input: { inviteUrl: string; role: string; invitedBy: st
   `, 'You have been invited to the NOU / HEVACRAZ Zimbabwe registry.');
 }
 
+// ---------------------------------------------------------------------------
+// Supplier emails: sent in the National Ozone Unit's name, with the benefits of registering
+// ---------------------------------------------------------------------------
+
+const SUPPLIER_ROLES = new Set(['vendor', 'supplier']);
+export const isSupplierRole = (role: string | undefined) => Boolean(role && SUPPLIER_ROLES.has(role));
+
+/** What a refrigerant supplier gets from registering. Only features the platform actually has. */
+export const SUPPLIER_BENEFITS: Array<{ title: string; body: string }> = [
+  { title: 'Listed as an approved supplier', body: 'Technicians, buyers and NOU officers can confirm your company is on the national register.' },
+  { title: 'Reorders and import quota online', body: 'Submit refrigerant reorders and follow the HEVACRAZ and NOU approvals in one place, with your remaining quota always shown.' },
+  { title: 'Sell with confidence', body: "Check that a buyer is a registered, certified technician before every sale, keeping your sales within Zimbabwe's Montreal Protocol and Kigali Amendment controls." },
+  { title: 'Compliance without paperwork', body: 'File monthly returns and receive compliance certificates digitally.' },
+  { title: 'Your ledger is your report', body: 'Sales you record become your NOU supply report, so there is nothing to compile at month end.' },
+  { title: 'Supplier rewards', body: 'Earn rewards for verified sales to registered technicians.' },
+];
+
+function supplierBenefitsSection(): string {
+  const items = SUPPLIER_BENEFITS
+    .map((b) => `<li style="margin: 0 0 8px;"><strong>${escapeHtml(b.title)}.</strong> ${escapeHtml(b.body)}</li>`)
+    .join('');
+  return `<p style="margin: 22px 0 6px; font-size: 15px; font-weight: 700;">Why Register With the National Ozone Unit</p>`
+    + `<ul style="margin: 0 0 14px; padding-left: 22px; color: ${BRAND.ink}; font-size: 14px; line-height: 1.6;">${items}</ul>`;
+}
+
+const NOU_SIGNOFF = smallPrintSafe('National Ozone Unit, Ministry of Environment, Climate and Wildlife, Government of Zimbabwe. Run with HEVACRAZ.');
+
+function smallPrintSafe(text: string): string {
+  return smallPrint(escapeHtml(text));
+}
+
+export function supplierInviteEmailHtml(input: { inviteUrl: string; invitedBy: string }): string {
+  return emailShell(`
+    ${eyebrow('National Ozone Unit Zimbabwe')}
+    ${heading('Register as an approved refrigerant supplier')}
+    ${paragraph(`The National Ozone Unit invites your company to join the national register of refrigerant suppliers. ${escapeHtml(input.invitedBy)} sent this invitation on its behalf.`)}
+    ${button('Start registration', input.inviteUrl)}
+    ${supplierBenefitsSection()}
+    ${paragraph('Registration takes about 15 minutes. Have your company documents ready; each file can be up to 5 MB.')}
+    ${smallPrint("This invite expires in 7 days. If you didn't expect it, you can ignore this email.")}
+    ${NOU_SIGNOFF}
+  `, 'The National Ozone Unit invites you to register as a refrigerant supplier.');
+}
+
 /**
  * Sends an invite email via Resend. Never throws — a failed/unconfigured send should never
  * break invite creation itself; the invite link remains valid and copyable from the admin
@@ -144,8 +188,10 @@ export async function sendInviteEmail(input: {
 }): Promise<SendResult> {
   return deliver({
     to: input.email,
-    subject: "You've been invited to NOU / HEVACRAZ Zimbabwe",
-    html: inviteEmailHtml(input),
+    subject: isSupplierRole(input.role)
+      ? 'National Ozone Unit: register as an approved refrigerant supplier'
+      : "You've been invited to NOU / HEVACRAZ Zimbabwe",
+    html: isSupplierRole(input.role) ? supplierInviteEmailHtml(input) : inviteEmailHtml(input),
     label: 'invite',
     log: input.log,
   });
@@ -380,7 +426,9 @@ function applicationReceivedEmailHtml(input: { name: string; role?: string }): s
       { title: 'Review in progress', body: `A reviewer will look at your application. This usually takes ${time}.` },
       { title: 'You hear from us', body: 'We email you the decision. If approved, you can log in straight away.' },
     ])}
+    ${isSupplierRole(input.role) ? supplierBenefitsSection() : ''}
     ${smallPrint('You do not need to do anything else. Questions? Email info@hevacraz.co.zw.')}
+    ${isSupplierRole(input.role) ? NOU_SIGNOFF : ''}
   `, 'Your NOU / HEVACRAZ application is now in review.');
 }
 
@@ -408,7 +456,9 @@ function verificationEmailHtml(input: { name: string; role: string; verifyUrl: s
       { title: 'Confirm your email and add your documents', body: 'Click the button above. On the next page you can upload your ID or certificates.' },
       { title: 'Review and decision', body: info ? `We check ${info.reviewFocus}, then email you. This usually takes ${info.reviewTime}.` : 'We review your application and email you the decision.' },
     ])}
+    ${isSupplierRole(input.role) ? supplierBenefitsSection() : ''}
     ${smallPrint(`This link works for ${input.hours} hours. Your application is not reviewed until you confirm. If you didn't apply, you can ignore this email and nothing will happen.`)}
+    ${isSupplierRole(input.role) ? NOU_SIGNOFF : ''}
   `, 'We received your application. Confirm your email to start the review.');
 }
 

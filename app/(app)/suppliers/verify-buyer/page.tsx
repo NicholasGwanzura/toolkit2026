@@ -314,7 +314,7 @@ export default function VerifyBuyerPage() {
                                 { label: 'Buyer', value: result.technician?.name ?? resultQuery },
                                 { label: 'Registration number', value: result.technician?.registrationNumber ?? resultQuery, mono: true },
                                 { label: 'Registration expires', value: result.technician?.expiryDate ?? 'Not available', mono: true },
-                                { label: 'Checked', value: checkedAt.toLocaleString('en-ZW'), mono: true },
+                                { label: 'Checked', value: checkedAt.toLocaleString('en-GB'), mono: true },
                             ]}
                         />
                         <div className="flex flex-wrap justify-end gap-3">

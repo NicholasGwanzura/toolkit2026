@@ -7,7 +7,6 @@ import Link from 'next/link';
 import {
   ArrowLeft,
   CheckCircle2,
-  XCircle,
   Mail,
   Phone,
   MapPin,
@@ -19,15 +18,14 @@ import {
 import { useAuth } from '@/lib/auth';
 import { formatDateTime } from '@/lib/format-date';
 import { lastEmailNote } from '@/lib/application-email-note';
-import { useTechnicianApplications, useMemberships, approveTechnicianApplication, rejectTechnicianApplication, adminResendConfirmation } from '@/lib/api';
+import { useTechnicianApplications, useMemberships, recommendTechnicianApplication, rejectTechnicianApplication, adminResendConfirmation } from '@/lib/api';
 import { RegistryMatchPrompt, registryMatchFrom, type RegistryMatch } from '@/components/admin/RegistryMatchPrompt';
-import { ConfirmModal } from '@/components/ui/ConfirmModal';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import { useToast } from '@/components/ui/Toast';
 import { AuditTrail } from '@/components/admin/AuditTrail';
 import { ApplicationDocuments } from '@/components/admin/ApplicationDocuments';
-import { RejectApplicationDialog } from '@/components/admin/RejectApplicationDialog';
-import { approvalConsequence } from '@/lib/approval-text';
-import type { RejectionNotes } from '@/lib/api';
+import { waitingReason } from '@/lib/server/two-step-review';
+import { applicationStatusLabel } from '@/lib/application-status-text';
 import type { ApplicationStatus } from '@/types/index';
 
 // One scrolling review page; the headings double as jump links.
@@ -56,6 +54,7 @@ function Section({ id, children }: { id: (typeof SECTIONS)[number][0]; children:
 const STATUS_BADGE: Record<ApplicationStatus, string> = {
   submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
+  'pending-nou': 'bg-amber-50 text-amber-800 border-amber-200',
   approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
   rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
@@ -88,8 +87,8 @@ export default function ApplicantDrilldownPage() {
 
   const [acting, setActing] = useState(false);
   const [showApprove, setShowApprove] = useState(false);
+  const [pendingReason, setPendingReason] = useState('');
   const [registryMatch, setRegistryMatch] = useState<RegistryMatch | null>(null);
-  const [showReject, setShowReject] = useState(false);
 
   const app = useMemo(() => applications?.find((a) => a.id === params.id), [applications, params.id]);
   const membership = useMemo(
@@ -130,11 +129,12 @@ export default function ApplicantDrilldownPage() {
 
   const canReview = app.status === 'submitted' || app.status === 'under-review';
 
-  const handleApprove = async (linkToExisting = false) => {
+  // HEVACRAZ recommends; the National Ozone Unit gives the final approval.
+  const handleApprove = async (reason: string, linkToExisting = false) => {
     setActing(true);
     try {
-      await approveTechnicianApplication(app.id, { linkToExisting });
-      success(linkToExisting ? 'Application approved and linked to the existing registry record.' : 'Application approved and membership created.');
+      await recommendTechnicianApplication(app.id, reason, { linkToExisting });
+      success('Recommended to the National Ozone Unit for final approval.');
       setShowApprove(false);
       setRegistryMatch(null);
     } catch (err) {
@@ -142,22 +142,21 @@ export default function ApplicantDrilldownPage() {
       if (match) {
         setShowApprove(false);
         setRegistryMatch(match);
-      } else {
-        toastError(err instanceof Error ? err.message : 'Failed to approve application.');
+        setPendingReason(reason);
+        return;
       }
+      throw err;
     } finally {
       setActing(false);
     }
   };
 
-  const handleReject = async (notes: RejectionNotes) => {
+  const handleReject = async (reason: string) => {
     setActing(true);
     try {
-      await rejectTechnicianApplication(app.id, notes);
+      await rejectTechnicianApplication(app.id, { reason });
       success(`${app.name}'s application was rejected.`);
-      setShowReject(false);
-    } catch (err) {
-      toastError(err instanceof Error ? err.message : 'Failed to reject application.');
+      setShowApprove(false);
     } finally {
       setActing(false);
     }
@@ -174,11 +173,11 @@ export default function ApplicantDrilldownPage() {
           </button>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-bold text-[#1C1917]">{app.name}</h1>
-            <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}>
-              {app.status === 'under-review' ? 'Under review' : app.status.charAt(0).toUpperCase() + app.status.slice(1)}
+            <span className={`inline-flex items-center  border px-2.5 py-0.5 text-xs font-medium ${STATUS_BADGE[app.status]}`}>
+              {applicationStatusLabel(app.status)}
             </span>
             {app.emailUnconfirmed && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B45309]">
+              <span className="inline-flex items-center gap-1  border border-[#E5E0DB] bg-white px-2.5 py-0.5 text-xs font-medium text-[#B45309]">
                 <MailWarning className="h-3 w-3" aria-hidden="true" /> Email not confirmed
               </span>
             )}
@@ -191,17 +190,10 @@ export default function ApplicantDrilldownPage() {
           <div className="flex gap-2">
             <button
               onClick={() => setShowApprove(true)}
-              disabled={acting || app.emailUnconfirmed}
+              disabled={acting}
               className="inline-flex items-center gap-2 rounded-md bg-[#1C1917] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#44403C] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              <CheckCircle2 className="h-4 w-4" /> Approve Application
-            </button>
-            <button
-              onClick={() => setShowReject(true)}
-              disabled={acting}
-              className="inline-flex items-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 py-2.5 text-sm font-medium text-red-700 transition hover:bg-[#FAFAF9] disabled:opacity-50"
-            >
-              <XCircle className="h-4 w-4" /> Reject Application
+              <CheckCircle2 className="h-4 w-4" /> Review Application
             </button>
           </div>
           {app.emailUnconfirmed && (
@@ -285,7 +277,7 @@ export default function ApplicantDrilldownPage() {
           <div className="space-y-6">
             <div>
               <p className="mb-2 text-xs font-semibold text-[#78716C]">RAC Sub-sector</p>
-              <span className="inline-flex rounded-full bg-[#F5F5F4] px-3 py-1 text-sm font-semibold text-[#44403C]">{app.specialization}</span>
+              <span className="inline-flex  bg-[#F5F5F4] px-3 py-1 text-sm font-semibold text-[#44403C]">{app.specialization}</span>
             </div>
             <div>
               <p className="mb-2 text-xs font-semibold text-[#78716C]">Refrigerants handled</p>
@@ -367,22 +359,32 @@ export default function ApplicantDrilldownPage() {
             )}
           </div>
       </Section>
-      <ConfirmModal
+      <ReviewModal
         open={showApprove}
-        title="Approve Application"
-        description={approvalConsequence('technicians', app.name)}
-        confirmLabel={acting ? 'Approving…' : 'Approve'}
-        variant="default"
-        onConfirm={() => handleApprove(false)}
-        onCancel={() => setShowApprove(false)}
+        onClose={() => setShowApprove(false)}
+        title={app.name}
+        subtitle={`Technician · ${app.specialization}`}
+        waitingReason={waitingReason('technician', { status: app.status, emailUnconfirmed: app.emailUnconfirmed, hevacrazRecommendedBy: app.hevacrazRecommendedBy, hevacrazRecommendedAt: app.hevacrazRecommendedAt, nouReturnNote: app.nouReturnNote })}
+        details={[
+          { label: 'Email', value: app.email, mono: true },
+          { label: 'Phone', value: app.contactNumber, mono: true },
+          { label: 'Registration Number', value: app.registrationNumber, mono: true },
+          { label: 'Province', value: app.province },
+          ...(app.nouReturnNote ? [{ label: 'Returned By NOU', value: app.nouReturnNote }] : []),
+          { label: 'If You Recommend', value: 'The application goes to the National Ozone Unit for final approval. Nothing is created and the applicant is not emailed until they approve.' },
+        ]}
+        checks={[
+          { id: 'identity', label: 'The name and contact details look genuine' },
+          { id: 'documents', label: 'The supporting documents were opened and match the details' },
+          { id: 'registry', label: 'The registration number is not already used by someone else' },
+        ]}
+        approveLabel="Recommend to NOU"
+        busy={acting}
+        onDecision={(decision, reason) => (decision === 'approve' ? handleApprove(reason) : handleReject(reason))}
       />
 
       {registryMatch && (
-        <RegistryMatchPrompt match={registryMatch} busy={acting} onConfirm={() => handleApprove(true)} onCancel={() => setRegistryMatch(null)} />
-      )}
-
-      {showReject && (
-        <RejectApplicationDialog name={app.name} busy={acting} onConfirm={handleReject} onCancel={() => setShowReject(false)} />
+        <RegistryMatchPrompt match={registryMatch} busy={acting} verb="Recommend" onConfirm={() => handleApprove(pendingReason, true).catch((err) => toastError(err instanceof Error ? err.message : 'Could not recommend this application.'))} onCancel={() => setRegistryMatch(null)} />
       )}
     </div>
   );

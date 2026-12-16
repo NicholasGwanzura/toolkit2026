@@ -43,7 +43,7 @@ function SummaryStat({ label, value }: { label: string; value: number }) {
 }
 
 function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 export default function CertificationsPage() {
@@ -128,6 +128,10 @@ export default function CertificationsPage() {
     } catch (err) {
       setNotice(err instanceof Error ? err.message : 'Failed to update this request.');
     }
+  };
+
+  const handleDecision = async (requestId: string, decision: 'approve' | 'reject', reason: string) => {
+    await reviewCertificateRequest(requestId, decision, reason);
   };
 
   const handleRevoke = async (reason: string) => {
@@ -223,8 +227,7 @@ export default function CertificationsPage() {
           provinceById={provinceById}
           provinces={ZIMBABWE_PROVINCES}
           error={requestsError ? 'Certificate requests could not be loaded. Refresh the page to try again.' : undefined}
-          onApprove={(id) => void handleReviewRequest(id, 'approve')}
-          onReject={(id) => void handleReviewRequest(id, 'reject')}
+          onDecision={handleDecision}
           onRevoke={(request) => { setRevokeError(''); setRevoking({ id: request.id, certificateNumber: request.certificateNumber!, holder: request.technicianName }); }}
         />
       </div>
@@ -369,7 +372,7 @@ export default function CertificationsPage() {
                     <p className="font-semibold text-[#1C1917]">{request.technicianName}</p>
                     <p className="mt-1 text-sm text-[#78716C]">{request.courseTitle}</p>
                   </div>
-                  <span className="rounded-full bg-[#F5F5F4] px-3 py-1 text-xs font-semibold text-[#44403C]">
+                  <span className=" bg-[#F5F5F4] px-3 py-1 text-xs font-semibold text-[#44403C]">
                     {request.status.replace(/-/g, ' ')}
                   </span>
                 </div>
@@ -460,13 +463,13 @@ export default function CertificationsPage() {
               const isExpiringSoon = daysLeft > 0 && daysLeft <= 30;
               return (
                 <div key={cert.id} className="bg-white border border-[#E5E0DB] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
-                  <div className={`p-3 rounded-full flex-shrink-0 ${isExpired ? 'bg-red-100' : isExpiringSoon ? 'bg-amber-100' : 'bg-[#EEF3EE]'}`}>
+                  <div className={`p-3  flex-shrink-0 ${isExpired ? 'bg-red-100' : isExpiringSoon ? 'bg-amber-100' : 'bg-[#EEF3EE]'}`}>
                     <ShieldCheck className={`h-6 w-6 ${isExpired ? 'text-red-600' : isExpiringSoon ? 'text-amber-600' : 'text-[#5A7D5A]'}`} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 mb-1">
                       <p className="font-bold text-[#1C1917]">{cert.courseTitle}</p>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isExpired ? 'bg-red-50 text-red-700' : isExpiringSoon ? 'bg-amber-50 text-amber-700' : 'bg-[#EEF3EE] text-[#2F4A2F]'}`}>
+                      <span className={`text-xs font-semibold px-2 py-0.5  ${isExpired ? 'bg-red-50 text-red-700' : isExpiringSoon ? 'bg-amber-50 text-amber-700' : 'bg-[#EEF3EE] text-[#2F4A2F]'}`}>
                         {isRevoked ? 'Revoked' : isExpired ? 'Expired' : isExpiringSoon ? `${daysLeft} days left` : 'Valid'}
                       </span>
                     </div>

@@ -1,10 +1,13 @@
-import { pgEnum, pgTable, text, timestamp, integer, numeric, uuid } from 'drizzle-orm/pg-core';
+import { pgEnum, pgTable, text, timestamp, integer, numeric, uuid, boolean } from 'drizzle-orm/pg-core';
 
 export const trainingSessionStatusEnum = pgEnum('training_session_status', [
   'scheduled',
   'open',
   'completed',
   'full',
+  'pending_approval',
+  'rejected',
+  'cancelled',
 ]);
 
 export const trainingSessions = pgTable('training_sessions', {
@@ -21,5 +24,12 @@ export const trainingSessions = pgTable('training_sessions', {
   trainerName: text('trainer_name').notNull(),
   trainerEmail: text('trainer_email').notNull(),
   status: trainingSessionStatusEnum('status').notNull().default('scheduled'),
+  // Trainer-planned sessions go live only after HEVACRAZ approves them.
+  createdBy: uuid('created_by'),
+  submittedAt: timestamp('submitted_at', { withTimezone: true }),
+  reviewedBy: text('reviewed_by'),
+  reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+  reviewNote: text('review_note'),
+  editedAfterApproval: boolean('edited_after_approval').notNull().default(false),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 });

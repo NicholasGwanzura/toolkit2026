@@ -4,6 +4,7 @@ import type { SupplierRegistrationStatus } from '@/types/index';
 export const STATUS_LABELS: Record<SupplierRegistrationStatus, string> = {
   submitted: 'Submitted',
   'under-review': 'Under Review',
+  'pending-nou': 'Awaiting NOU',
   approved: 'Approved',
   rejected: 'Rejected',
 };
@@ -11,6 +12,7 @@ export const STATUS_LABELS: Record<SupplierRegistrationStatus, string> = {
 const STATUS_TONE: Record<SupplierRegistrationStatus, PillTone> = {
   submitted: 'neutral',
   'under-review': 'warning',
+  'pending-nou': 'warning',
   approved: 'ok',
   rejected: 'danger',
 };

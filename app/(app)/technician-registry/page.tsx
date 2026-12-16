@@ -83,7 +83,7 @@ function TechnicianRegistryContent() {
     doc.setFontSize(18);
     doc.text('National RAC Technician Verification and Competency Registry Report', 14, 18);
     doc.setFontSize(10);
-    doc.text(`Generated: ${new Date().toLocaleString('en-ZW')}`, 14, 26);
+    doc.text(`Generated: ${new Date().toLocaleString('en-GB')}`, 14, 26);
     doc.text(`Records: ${all.length}`, 14, 32);
 
     autoTable(doc, {
@@ -181,7 +181,7 @@ function TechnicianRegistryContent() {
                 value={searchTerm}
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder="Name, registration, ID, employer, email, contact, town..."
-                className="w-full rounded-full border border-[#D6D3D1] py-2.5 pl-10 pr-4 focus:border-transparent focus:ring-2 focus:ring-[#1C1917]"
+                className="w-full  border border-[#D6D3D1] py-2.5 pl-10 pr-4 focus:border-transparent focus:ring-2 focus:ring-[#1C1917]"
               />
             </div>
           </div>
@@ -275,7 +275,7 @@ function FilterSelect({
       <select
         value={value}
         onChange={event => onChange(event.target.value)}
-        className="mt-2 w-full rounded-full border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-normal text-[#1C1917] focus:border-transparent focus:ring-2 focus:ring-[#1C1917]"
+        className="mt-2 w-full  border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-normal text-[#1C1917] focus:border-transparent focus:ring-2 focus:ring-[#1C1917]"
       >
         <option value="">All</option>
         {options.map(option => (

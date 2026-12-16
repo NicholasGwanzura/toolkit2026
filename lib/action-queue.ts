@@ -11,6 +11,7 @@ export interface ActionCounts {
   certificateApprovals: number;
   certificatesToIssue: number;
   courseApprovals: number;
+  trainingApprovals: number;
   reorderReviews: number;
   supplierCompliance: number;
   openAccidents: number;
@@ -55,6 +56,7 @@ export function buildActionQueue(counts: ActionCounts): ActionItem[] {
     { key: 'certificateApprovals', count: counts.certificateApprovals, label: plural(counts.certificateApprovals, 'Certificate request to approve', 'Certificate requests to approve'), href: '/certifications' },
     { key: 'certificatesToIssue', count: counts.certificatesToIssue, label: plural(counts.certificatesToIssue, 'Approved certificate to issue', 'Approved certificates to issue'), href: '/certifications' },
     { key: 'courseApprovals', count: counts.courseApprovals, label: plural(counts.courseApprovals, 'Course awaiting approval', 'Courses awaiting approval'), href: '/learn/approvals' },
+    { key: 'trainingApprovals', count: counts.trainingApprovals, label: plural(counts.trainingApprovals, 'Training awaiting approval', 'Trainings awaiting approval'), href: '/admin/trainings' },
     { key: 'rewardRequests', count: counts.rewardRequests, label: plural(counts.rewardRequests, 'Reward request to fulfil', 'Reward requests to fulfil'), href: '/rewards' },
   ];
   return items.filter((item) => item.count > 0);

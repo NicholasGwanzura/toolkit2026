@@ -11,6 +11,7 @@ import { formatDay } from '@/lib/format-date';
 import { USER_ROLE_NAMES } from '@/lib/user-role-options';
 import type { InviteStatus } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE, COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
 
 const ROLES = [
   { value: 'trainer', label: 'Trainer' },
@@ -238,7 +239,7 @@ export default function AdminInvitesPage() {
                     <div className="flex items-center gap-2">
                       <Mail className="h-4 w-4 shrink-0 text-[#A8A29E]" />
                       <p className="truncate text-sm font-semibold text-[#1C1917]">{invite.email}</p>
-                      <span className={`shrink-0 border px-2 py-0.5 text-[10px] font-bold capitalize ${STATUS_STYLES[invite.status]}`}>
+                      <span className={`${BADGE_SIZE} capitalize ${STATUS_STYLES[invite.status]}`}>
                         {invite.status}
                       </span>
                     </div>
@@ -262,9 +263,9 @@ export default function AdminInvitesPage() {
                         <button
                           disabled={!url}
                           onClick={() => copyLink(invite.id, url)}
-                          className="inline-flex items-center gap-1.5 border border-[#E5E0DB] px-3 py-1.5 text-xs font-semibold text-[#44403C] hover:bg-[#FAFAF9]"
+                          className={COMPACT_BUTTON}
                         >
-                          {copiedId === invite.id ? <Check className="h-3.5 w-3.5 text-[#5A7D5A]" /> : <Copy className="h-3.5 w-3.5" />}
+                          {copiedId === invite.id ? <Check className={`${COMPACT_ICON} text-[#5A7D5A]`} /> : <Copy className={COMPACT_ICON} />}
                           {copiedId === invite.id ? 'Copied' : 'Copy Link'}
                         </button>
                         <button

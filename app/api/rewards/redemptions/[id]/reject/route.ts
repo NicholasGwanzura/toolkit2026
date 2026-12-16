@@ -1,3 +1,5 @@
+import { parseReason } from '@/lib/review-modal';
+import { recordAuditEventSafe } from '@/lib/server/audit';
 import { NextResponse } from 'next/server';
 import { and, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
@@ -16,8 +18,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
-  const body = await req.json().catch(() => ({})) as { notes?: string };
-  const reason = typeof body.notes === 'string' ? body.notes.trim().slice(0, 500) : '';
+  const body = await req.json().catch(() => ({})) as { notes?: string; reason?: unknown };
+  const parsedReason = parseReason(body.reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const reason = parsedReason.reason ?? (typeof body.notes === 'string' ? body.notes.trim().slice(0, 2000) : '');
   if (reason.length < 3) {
     return NextResponse.json({ error: 'Give the person a reason for rejecting this request.' }, { status: 400 });
   }
@@ -35,6 +39,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .returning();
   if (!updated) return NextResponse.json({ error: 'This redemption was already resolved by someone else.' }, { status: 409 });
 
+  await recordAuditEventSafe({
+    entityType: 'reward_redemption',
+    entityId: updated.id,
+    action: 'rejected',
+    previousStatus: 'requested',
+    newStatus: 'rejected',
+    performedBy: session.name,
+    performedByRole: session.role,
+    notes: reason,
+  });
   await notifyUser(updated.userId, notificationTemplates.rewardDecision({ fulfilled: false, rewardTitle: updated.rewardTitle, points: updated.pointsCost, reason }));
   return NextResponse.json(toRewardRedemption(updated));
 }

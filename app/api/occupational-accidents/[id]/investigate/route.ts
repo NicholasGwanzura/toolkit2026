@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { occupationalAccidents } from '@/db/schema/index';
+import { parseReason } from '@/lib/review-modal';
 import { requireRole } from '@/lib/server/auth';
 import type { OccupationalAccident } from '@/types/index';
 
@@ -51,7 +52,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
-  const body = await req.json().catch(() => ({})) as Partial<OccupationalAccident>;
+  const body = await req.json().catch(() => ({})) as Partial<OccupationalAccident> & { reason?: unknown };
+  const parsedReason = parseReason(body.reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
   const rootCause = cleanText(body.rootCause);
   const investigationDate = cleanText(body.investigationDate);
   const investigatorName = cleanText(body.investigatorName);
@@ -97,7 +100,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: status,
     performedBy: session.name,
     performedByRole: session.role,
-    notes: investigatorName ? `Investigator: ${investigatorName}` : undefined,
+    notes: [investigatorName ? `Investigator: ${investigatorName}` : '', parsedReason.reason ? `Reason: ${parsedReason.reason}` : ''].filter(Boolean).join('. ') || undefined,
   });
   return NextResponse.json(toOccupationalAccident(updated));
 }

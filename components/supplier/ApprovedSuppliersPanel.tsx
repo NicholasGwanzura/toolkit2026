@@ -20,14 +20,14 @@ function QuotaCell({ supplier }: { supplier: ApprovedSupplier }) {
         <span className={`font-semibold ${tone.text}`}>{percent}%, {tone.label}</span>
       </div>
       <div
-        className="mt-1 h-2 w-full rounded-full bg-[#E5E0DB]"
+        className="mt-1 h-2 w-full  bg-[#E5E0DB]"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.min(percent, 100)}
         aria-label={`${supplier.name} quota used`}
       >
-        <div className={`h-2 rounded-full ${tone.bar}`} style={{ width: `${Math.min(percent, 100)}%` }} />
+        <div className={`h-2  ${tone.bar}`} style={{ width: `${Math.min(percent, 100)}%` }} />
       </div>
     </div>
   );

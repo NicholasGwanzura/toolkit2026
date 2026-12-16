@@ -54,10 +54,11 @@ import type { RefrigerantLog } from '@/types/index';
 import { rangeMsFor, type SimpleDateRange } from '@/lib/dateRange';
 import { Drilldown } from '@/components/ui/Drilldown';
 import { ActionTile, DashboardHeader, FOCUS_RING, Notice, Panel, StatTile } from '@/components/dashboard/DashboardCard';
-import { RecentActivityPanel, ReviewQueuePanel, SystemHealthPanel } from '@/components/dashboard/AdminPanels';
+import { RecentActivityPanel, ReviewQueuePanel, SystemHealthButton } from '@/components/dashboard/AdminPanels';
 import { AvailableCoursesPanel, CocRequestsPanel, GradingQueuePanel, RefrigerantActivityPanel, TrainerCoursesPanel, TrainingSessionsPanel, UpcomingJobsPanel } from '@/components/dashboard/RolePanels';
 import DashboardEventsCalendar from '@/components/dashboard/DashboardEventsCalendar';
 import { DigitalToolkitLauncher } from '@/components/dashboard/DigitalToolkitLauncher';
+import { AdminQuickAccess } from '@/components/dashboard/AdminQuickAccess';
 import { isFieldWorkerRole } from '@/lib/field-worker';
 import { gettingStartedChecklist } from '@/lib/membership-status';
 import { monthlyComplianceStatus } from '@/lib/dashboard-stats';
@@ -290,14 +291,14 @@ export default function DashboardPage() {
     );
 
     const periodToggle = (
-        <div role="group" aria-label="Reporting period" className="inline-flex items-center gap-0.5 rounded-full border border-[#E5E0DB] bg-white p-0.5">
+        <div role="group" aria-label="Reporting period" className="inline-flex items-center gap-0.5  border border-[#E5E0DB] bg-white p-0.5">
             {(['today', 'week', 'month'] as const).map((range) => (
                 <button
                     key={range}
                     type="button"
                     aria-pressed={dateRange === range}
                     onClick={() => setDateRange(range)}
-                    className={`min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors ${FOCUS_RING} ${
+                    className={`min-h-9  px-3.5 text-sm font-medium transition-colors ${FOCUS_RING} ${
                         dateRange === range ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F5F5F4]'
                     }`}
                 >
@@ -314,7 +315,7 @@ export default function DashboardPage() {
                 id="region-filter"
                 value={regionFilter}
                 onChange={(event) => setRegionFilter(event.target.value)}
-                className={`h-10 cursor-pointer appearance-none rounded-full border border-[#E5E0DB] bg-white pl-4 pr-9 text-sm font-medium text-[#1C1917] hover:bg-[#F5F5F4] ${FOCUS_RING}`}
+                className={`h-10 cursor-pointer appearance-none  border border-[#E5E0DB] bg-white pl-4 pr-9 text-sm font-medium text-[#1C1917] hover:bg-[#F5F5F4] ${FOCUS_RING}`}
             >
                 <option value="all">All Regions</option>
                 {ZIMBABWE_PROVINCES.map((province) => (
@@ -331,9 +332,10 @@ export default function DashboardPage() {
                 <div className="space-y-2">
                     <h1 className="text-2xl font-semibold text-[#1C1917]">Admin Dashboard</h1>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                        <p className="font-mono text-sm text-[#57534E]">{nowMs > 0 ? new Date(nowMs).toLocaleDateString('en-ZW', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '\u00a0'}</p>
+                        <p className="font-mono text-sm text-[#57534E]">{nowMs > 0 ? new Date(nowMs).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '\u00a0'}</p>
                         {periodToggle}
                         {regionSelect}
+                        <SystemHealthButton problems={queueQ.data?.email?.problems} loading={queueQ.isLoading && !queueQ.error} />
                     </div>
                 </div>
             ) : (
@@ -352,6 +354,14 @@ export default function DashboardPage() {
                 </DashboardHeader>
             )}
 
+            {/* Admins open straight onto their shortcuts; the review queue sits at the bottom. */}
+            {isAdmin && (
+                <section aria-labelledby="admin-quick-access-title" className="space-y-3">
+                    <h2 id="admin-quick-access-title" className="text-base font-semibold text-[#1C1917]">Quick Access</h2>
+                    <AdminQuickAccess />
+                </section>
+            )}
+
             {/* Anything the user must act on comes before figures and shortcuts. */}
             {isTechnician && standingQ.data?.contractorOnboarding === 'invited' && <ContractorOnboardingBanner />}
             {isVendor && !applicationsQ.isLoading && !complianceQ.isLoading && !reordersQ.isLoading && !ledgerQ.isLoading && <VendorAttentionPanel items={vendorAttentionItems} />}
@@ -364,17 +374,6 @@ export default function DashboardPage() {
                 </Notice>
             )}
 
-            {isAdmin && (
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                    <div className={hasQueue ? 'lg:col-span-2' : 'hidden'}>
-                        <ReviewQueuePanel items={queueQ.data?.items} total={queueQ.data?.total} loading={queueQ.isLoading} failed={Boolean(queueQ.error)} />
-                    </div>
-                    <div className={`space-y-4 ${hasQueue ? '' : 'lg:col-span-3 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0'}`}>
-                        <SystemHealthPanel problems={queueQ.data?.email?.problems} loading={queueQ.isLoading && !queueQ.error} />
-                        <RecentActivityPanel page={activityQ.data} loading={activityQ.isLoading} failed={Boolean(activityQ.error)} now={nowMs} />
-                    </div>
-                </div>
-            )}
 
             {/* Technicians and contractors: registration status first, then the tools they use on site. */}
             {showStanding && <StandingPanel standing={standingQ.data} now={statsNow} />}
@@ -462,6 +461,18 @@ export default function DashboardPage() {
                     </div>
                     <RefrigerantActivityPanel logs={recentLogs} loading={gasLogsQ.isLoading} />
                 </>
+            )}
+
+            {/* Needs Review comes last on the admin dashboard. */}
+            {isAdmin && (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                    <div className={hasQueue ? 'lg:col-span-2' : 'hidden'}>
+                        <ReviewQueuePanel items={queueQ.data?.items} total={queueQ.data?.total} loading={queueQ.isLoading} failed={Boolean(queueQ.error)} />
+                    </div>
+                    <div className={`space-y-4 ${hasQueue ? '' : 'lg:col-span-3'}`}>
+                        <RecentActivityPanel page={activityQ.data} loading={activityQ.isLoading} failed={Boolean(activityQ.error)} now={nowMs} />
+                    </div>
+                </div>
             )}
 
             <DashboardEventsCalendar />

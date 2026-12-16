@@ -7,6 +7,7 @@ import {
   WifiOff,
   type LucideIcon,
 } from 'lucide-react';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 interface Tool {
   href: string;
@@ -37,7 +38,7 @@ export function DigitalToolkitLauncher() {
           icon={tool.icon}
           compact
           offline={tool.offline && (
-            <span className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#5A7D5A]/40 bg-[#EEF3EE] px-2 py-0.5 text-xs font-semibold text-[#2F4A2F]">
+            <span className={`${BADGE_SIZE} mt-1.5 gap-1 border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]`}>
               <WifiOff className="h-3 w-3" aria-hidden="true" /> Works offline
             </span>
           )}

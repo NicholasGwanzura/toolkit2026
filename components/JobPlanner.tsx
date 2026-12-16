@@ -23,6 +23,7 @@ import { SAFETY_CLASSES } from '@/lib/equipment-record';
 import { applicableItems, isFlammableClass } from '@/lib/planner-lifecycle';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 interface PlannerFormState {
     clientId: string; clientName: string; location: string;
@@ -46,11 +47,11 @@ function addDays(base: string, n: number) {
 }
 
 function formatDate(s: string) {
-    return new Intl.DateTimeFormat('en-ZW', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(s));
+    return new Intl.DateTimeFormat('en-GB', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date(s));
 }
 
 function formatDateShort(s: string) {
-    return new Intl.DateTimeFormat('en-ZW', { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(s));
+    return new Intl.DateTimeFormat('en-GB', { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(s));
 }
 
 const STATUS_STYLES: Record<PlannerJobStatus, string> = {
@@ -307,7 +308,7 @@ export default function JobPlanner() {
                                                 <MapPin className="h-3 w-3 flex-shrink-0" />{job.location}
                                             </p>
                                         </div>
-                                        <span className={`flex-shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold capitalize ${STATUS_STYLES[job.status]}`}>
+                                        <span className={`${BADGE_SIZE} capitalize ${STATUS_STYLES[job.status]}`}>
                                             {job.status.replace('-', ' ')}
                                         </span>
                                     </div>

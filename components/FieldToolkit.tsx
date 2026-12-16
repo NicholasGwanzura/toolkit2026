@@ -124,7 +124,7 @@ export default function FieldToolkit() {
             <p className="text-xs text-[#78716C]">Refrigerant work, checklists and site records</p>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#E7E5E4]">
+        <span className="inline-flex items-center gap-1.5  bg-white/10 px-3 py-1 text-[11px] font-semibold text-[#E7E5E4]">
           <CloudOff className="h-3.5 w-3.5" aria-hidden="true" />
           Offline-ready
         </span>

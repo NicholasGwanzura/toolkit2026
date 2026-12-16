@@ -197,7 +197,7 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
         <form onSubmit={(event) => { event.preventDefault(); trySubmit(); }} className="space-y-6">
           <div>
             <div className="mb-1 flex justify-between text-xs font-medium text-[#57534E]" aria-live="polite"><span>{answered} of {questions.length} answered</span><span className="sm:hidden">Question {current + 1}</span></div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-[#F5F5F4]"><div className="h-full rounded-full bg-[#B45309] transition-[width] duration-200" style={{ width: `${percent}%` }} /></div>
+            <div className="h-1.5 overflow-hidden  bg-[#F5F5F4]"><div className="h-full  bg-[#B45309] transition-[width] duration-200" style={{ width: `${percent}%` }} /></div>
           </div>
 
           {questions.map((question, index) => (

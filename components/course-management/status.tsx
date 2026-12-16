@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock, FileEdit, RotateCcw } from 'lucide-react';
 import type { CourseStatus } from '@/lib/platformStore';
 import { cn } from '@/lib/utils';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 export const STATUS_META: Record<CourseStatus, { label: string; hint: string; className: string; icon: typeof Clock }> = {
   draft: { label: 'Draft', hint: 'Only you can see it. Not yet submitted.', className: 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]', icon: FileEdit },
@@ -14,7 +15,7 @@ export function StatusPill({ status, className }: { status: CourseStatus; classN
   const meta = STATUS_META[status];
   const Icon = meta.icon;
   return (
-    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-semibold', meta.className, className)}>
+    <span className={cn(BADGE_SIZE, 'gap-1.5 whitespace-nowrap', meta.className, className)}>
       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
       {meta.label}
     </span>

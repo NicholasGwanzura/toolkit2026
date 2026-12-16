@@ -7,6 +7,8 @@ import { provisionUserFromApplication, ProvisionConflictError } from '@/lib/serv
 import { sendInviteEmail } from '@/lib/server/email';
 import { SITE_URL } from '@/lib/site-url';
 import type { StudentApplication, StudentSurveyData } from '@/types/index';
+import { readStudentSubmission, storeStudentIdFile, type StudentIdFile } from '@/lib/server/student-submission';
+import { safeDocumentName } from '@/lib/application-documents';
 import { logAndIgnore } from '@/lib/server/log-error';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 
@@ -26,12 +28,23 @@ export async function POST(req: Request) {
     return e as Response;
   }
 
-  const body = (await req.json().catch(() => ({}))) as Partial<StudentApplication> & {
+  type AdminStudentBody = Partial<StudentApplication> & {
     firstName?: string; lastName?: string; email?: string; phone?: string;
     polytech?: string; fieldOfStudy?: string; studentIdNumber?: string; enrolmentYear?: number;
     surveyData?: StudentSurveyData;
     province?: string;
   };
+  // JSON as before, or a form with an optional student ID file. The ID is never required here.
+  let body: AdminStudentBody;
+  let idFile: StudentIdFile | null = null;
+  if ((req.headers.get('content-type') ?? '').includes('multipart/form-data')) {
+    const submission = await readStudentSubmission<AdminStudentBody>(req, { requireFile: false });
+    if (!submission.ok) return submission.response;
+    body = submission.body;
+    idFile = submission.file;
+  } else {
+    body = (await req.json().catch(() => ({}))) as AdminStudentBody;
+  }
 
   const required = ['firstName', 'lastName', 'email', 'phone', 'polytech', 'fieldOfStudy', 'studentIdNumber', 'enrolmentYear'] as const;
   for (const key of required) {
@@ -60,12 +73,15 @@ export async function POST(req: Request) {
       fieldOfStudy: String(body.fieldOfStudy).trim(),
       studentIdNumber: String(body.studentIdNumber).trim(),
       enrolmentYear: Number(body.enrolmentYear),
+      idDocumentName: idFile ? safeDocumentName(idFile.name) : null,
       surveyData: { ...body.surveyData, province },
       status: 'approved',
       reviewedBy: session.name,
       reviewedAt: new Date(),
     })
     .returning();
+
+  if (idFile) await storeStudentIdFile(inserted.id, idFile);
 
   try {
     await provisionUserFromApplication({

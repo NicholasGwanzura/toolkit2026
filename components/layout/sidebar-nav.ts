@@ -10,6 +10,7 @@ import {
     Briefcase,
     Calculator,
     CalendarDays,
+    CalendarCheck,
     ClipboardCheck,
     ClipboardList,
     Contact,
@@ -48,6 +49,7 @@ export type BadgeKey =
     | 'cocRequests'
     | 'certificateRequests'
     | 'courseApprovals'
+    | 'trainingApprovals'
     | 'reorderReviews'
     | 'supplierCompliance'
     | 'openAccidents'
@@ -95,6 +97,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'Ozone Unit',
         items: [
             { name: 'NOU Dashboard', href: '/nou-dashboard', icon: Landmark, roles: ['nou_officer'] },
+            { name: 'Registration Approvals', href: '/nou/applications', icon: UserCheck, roles: ['nou_officer'] },
             { name: 'Reorder Approvals', href: '/suppliers/approvals', icon: Stamp, roles: ['nou_officer'] },
         ],
     },
@@ -141,6 +144,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
             { name: 'CoC Requests', href: '/admin/coc-requests', icon: FileText, roles: ['org_admin'], badge: 'cocRequests' },
             { name: 'Certificate Requests', href: '/certifications', icon: Award, roles: ['org_admin'], badge: 'certificateRequests' },
             { name: 'Course Approvals', href: '/learn/approvals', icon: ClipboardCheck, roles: ['org_admin'], badge: 'courseApprovals' },
+            { name: 'Training Approvals', href: '/admin/trainings', icon: CalendarCheck, roles: ['org_admin'], badge: 'trainingApprovals' },
             { name: 'Accidents', href: '/admin/accidents', icon: AlertTriangle, roles: ['org_admin'], badge: 'openAccidents' },
             { name: 'Reward Requests', href: '/rewards', icon: Gift, roles: ['org_admin'], badge: 'rewardRequests' },
         ],
@@ -169,7 +173,7 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         items: [
             { name: 'Supplier Management', href: '/suppliers', icon: Factory, roles: ['org_admin'] },
             { name: 'Invite Supplier', href: '/admin/suppliers/add', icon: UserPlus, roles: ['org_admin'] },
-            { name: 'New Gas Reorder', href: '/suppliers/reorder', icon: PackagePlus, roles: ['org_admin'] },
+            { name: 'Reorder Tracking', href: '/suppliers/reorder', icon: PackagePlus, roles: ['org_admin'] },
             { name: 'Verify Buyer', href: '/suppliers/verify-buyer', icon: UserCheck, roles: ['org_admin'] },
         ],
     },

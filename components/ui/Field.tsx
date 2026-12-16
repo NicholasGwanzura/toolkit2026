@@ -296,7 +296,7 @@ function Choice({ type, label, description, error, className, wrapperClassName, 
           aria-describedby={descId}
           aria-invalid={error ? true : undefined}
           {...rest}
-          className={cx(CHOICE_BOX, type === 'checkbox' ? 'rounded-[4px]' : 'rounded-full', error && 'outline outline-2 outline-[#B91C1C]', className)}
+          className={cx(CHOICE_BOX, type === 'checkbox' ? '' : 'rounded-full', error && 'outline outline-2 outline-[#B91C1C]', className)}
         />
         <span className="min-w-0">
           <span className="block font-medium">{label}</span>
@@ -341,7 +341,7 @@ export function SearchInput({ value, onChange, label = 'Search', size = 'md', cl
         value={value}
         onChange={(e) => onChange(e.target.value)}
         {...rest}
-        className={cx(CONTROL_BASE, SIZE[size], '!rounded-full pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden', className)}
+        className={cx(CONTROL_BASE, SIZE[size], ' pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden', className)}
       />
       {value && (
         <button

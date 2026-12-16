@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server';
-import { eq } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { studentApplications } from '@/db/schema/index';
+import { applicationDocuments, studentApplications } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { provisionUserFromApplication, ProvisionConflictError } from '@/lib/server/provision-user';
 import { afterApplicationApproved, reviewBlockedReason } from '@/lib/server/application-flow';
+import { studentIdBlockReason } from '@/lib/student-id';
 import { studentRegion } from '@/lib/student-region';
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -22,6 +23,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     .where(eq(studentApplications.id, id))
     .limit(1);
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+
+  const [{ total: documentCount }] = await db
+    .select({ total: count() })
+    .from(applicationDocuments)
+    .where(and(eq(applicationDocuments.entityType, 'student_application'), eq(applicationDocuments.entityId, id)));
+  const missingId = studentIdBlockReason({ idDocumentName: row.idDocumentName, documentCount: Number(documentCount), passwordHash: row.passwordHash });
+  if (missingId) return NextResponse.json({ error: missingId }, { status: 409 });
 
   const blocked = await reviewBlockedReason('student_application', id, row.status, 'approve');
   if (blocked) return NextResponse.json({ error: blocked }, { status: 409 });

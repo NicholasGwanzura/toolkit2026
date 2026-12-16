@@ -5,6 +5,9 @@ import { trainingSessions } from '@/db/schema/index';
 import { requireRole } from '@/lib/server/auth';
 import { toTrainingSession } from '@/lib/server/request-serializers';
 import { validateTrainingSession } from '@/lib/training-session';
+import { canModifySession, changedReapprovalFields, statusAfterEdit } from '@/lib/training-approval';
+import { recordAuditEventSafe } from '@/lib/server/audit';
+import { notifyRole } from '@/lib/server/notifications';
 import type { TrainingSession } from '@/types/index';
 
 type EditableFields = Partial<
@@ -22,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const { id } = await params;
   const [row] = await db.select().from(trainingSessions).where(eq(trainingSessions.id, id)).limit(1);
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  if (session.role !== 'org_admin' && row.trainerEmail !== session.email) {
+  if (!canModifySession(row, session)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
@@ -45,9 +48,20 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: `Seats cannot be fewer than the ${booked} already booked.` }, { status: 409 });
   }
 
+  const changed = changedReapprovalFields(
+    { title: row.title, startDate: row.startDate, endDate: row.endDate, venue: row.venue, feeUsd: Number(row.feeUsd), seats: row.seats },
+    { title: values.title, startDate: values.startDate, endDate: values.endDate, venue: values.venue, feeUsd: values.feeUsd, seats: values.seats },
+  );
+  const outcome = statusAfterEdit(row.status, session.role, changed.length > 0);
+  const resubmitted = session.role !== 'org_admin' && outcome.status === 'pending_approval' && row.status !== 'pending_approval';
+
   const [updated] = await db
     .update(trainingSessions)
     .set({
+      status: outcome.status,
+      ...(resubmitted
+        ? { submittedAt: new Date(), editedAfterApproval: outcome.sentBackForApproval, ...(row.status === 'rejected' ? {} : { reviewNote: null }) }
+        : {}),
       title: values.title,
       summary: values.summary,
       venue: values.venue,
@@ -61,6 +75,24 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .where(eq(trainingSessions.id, id))
     .returning();
 
+  if (resubmitted) {
+    await recordAuditEventSafe({
+      entityType: 'training_session',
+      entityId: id,
+      action: outcome.sentBackForApproval ? 'resubmitted_after_edit' : 'resubmitted',
+      previousStatus: row.status,
+      newStatus: outcome.status,
+      performedBy: session.name,
+      performedByRole: session.role,
+      notes: changed.length ? `Changed: ${changed.join(', ')}` : undefined,
+    });
+    await notifyRole('org_admin', {
+      kind: 'training_submitted',
+      title: 'Training awaiting approval',
+      body: `${session.name} ${outcome.sentBackForApproval ? 'edited an approved training and resubmitted' : 'resubmitted'} "${updated.title}".`,
+      link: '/admin/trainings',
+    });
+  }
   return NextResponse.json(toTrainingSession(updated));
 }
 
@@ -75,7 +107,7 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   const { id } = await params;
   const [row] = await db.select().from(trainingSessions).where(eq(trainingSessions.id, id)).limit(1);
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 });
-  if (session.role !== 'org_admin' && row.trainerEmail !== session.email) {
+  if (!canModifySession(row, session)) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ElementType, ReactNode } from 'react';
 import { ArrowRight, type LucideIcon } from 'lucide-react';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 /**
  * Shared building blocks for every role's dashboard, so cards, stat tiles, headings, notices and empty
@@ -149,7 +150,7 @@ const PILL: Record<PillTone, string> = {
 
 /** A status label. Colour is never the only signal: the text always says the state. */
 export function StatusPill({ tone, children, className = '' }: { tone: PillTone; children: ReactNode; className?: string }) {
-  return <span className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${PILL[tone]} ${className}`}>{children}</span>;
+  return <span className={`${BADGE_SIZE} ${PILL[tone]} ${className}`}>{children}</span>;
 }
 
 /** Page title block used by every dashboard. */

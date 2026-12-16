@@ -19,7 +19,8 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth';
-import { createCocRequest, updateInstallation, useCocRequests, useInstallations } from '@/lib/api';
+import Link from 'next/link';
+import { updateInstallation, useCocRequests, useInstallations } from '@/lib/api';
 import { migrateLegacyLocalImages } from '@/lib/legacy-local-migration';
 import { useInstallationQueue } from '@/lib/field-queues';
 import { WaitingToSync } from './WaitingToSync';
@@ -28,6 +29,8 @@ import { Modal } from '@/components/ui/Modal';
 import { JobTypeLabels, type CocRequest, type Installation, type InstallationChecklistSnapshot, type JobType } from '@/types/index';
 import { JOB_TYPE_OPTIONS } from './checklists';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
+import { COC_SECTOR_HELP, SECTORS, SECTOR_LABELS, isSector, sectorLabel, type Sector } from '@/lib/coc-eligibility';
 
 const MAX_PHOTOS = 10;
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
@@ -39,7 +42,7 @@ const inputClass = controlClass('input');
 type StatusFilter = 'all' | Installation['status'] | 'coc_pending' | 'coc_ready';
 type SortOrder = 'newest' | 'oldest' | 'client';
 
-const EMPTY_FORM = { clientName: '', location: '', jobDetails: '', floorSpace: '', jobType: 'COLD_ROOM' as JobType };
+const EMPTY_FORM = { clientName: '', location: '', jobDetails: '', floorSpace: '', jobType: 'COLD_ROOM' as JobType, sector: '' as Sector | '' };
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor?: string; children: React.ReactNode }) {
   return (
@@ -147,6 +150,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
     if (!form.clientName.trim()) missing.clientName = 'Enter the client name.';
     if (!form.location.trim()) missing.location = 'Enter the site location.';
     if (!form.jobDetails.trim()) missing.jobDetails = 'Describe the work done.';
+    if (!isSector(form.sector)) missing.sector = 'Choose Domestic, Commercial or Industrial.';
     setErrors(missing);
     if (Object.keys(missing).length > 0) return;
     // Saved on this device first, so a dropped signal never loses the work. It sends when online.
@@ -156,6 +160,7 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
       jobDetails: form.jobDetails.trim(),
       floorSpace: form.floorSpace.trim(),
       jobType: form.jobType,
+      sector: isSector(form.sector) ? form.sector : null,
       images: formPhotos,
       checklistSnapshot: checklist,
     });
@@ -169,30 +174,6 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
         ? 'Installation saved. Request a CoC from its card once it has synced and the checklist is complete.'
         : 'Installation saved on this device. It will sync when you are back online.',
     });
-  };
-
-  const requestCoc = async (installation: Installation) => {
-    setNotice(null);
-    if (!navigator.onLine) return setNotice({ kind: 'error', text: 'A CoC request goes straight to an administrator, so it needs a connection. Try again when you are online.' });
-    const snapshot = installation.checklistSnapshot;
-    if (!snapshot || snapshot.completedItems !== snapshot.totalItems || snapshot.items.some(item => !item.checked)) {
-      return setNotice({ kind: 'error', text: 'Complete every checklist item and save the checklist before requesting a CoC.' });
-    }
-    try {
-      await createCocRequest({
-        installationId: installation.id,
-        clientName: installation.clientName,
-        location: installation.location || '',
-        equipmentType: JobTypeLabels[installation.jobType as JobType] ?? installation.jobType,
-        installationDate: installation.installationDate.slice(0, 10),
-        details: installation.jobDetails,
-        complianceCheck: true,
-      });
-      await mutate();
-      setNotice({ kind: 'ok', text: 'CoC request sent for admin review, with the checklist and photos attached.' });
-    } catch (err) {
-      setNotice({ kind: 'error', text: err instanceof Error ? err.message : 'Failed to request the CoC.' });
-    }
   };
 
   const checklistComplete = checklist !== null && checklist.completedItems === checklist.totalItems;
@@ -296,7 +277,6 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
             <InstallationCard
               key={installation.id}
               installation={installation}
-              onRequestCoc={requestCoc}
               savedChecklist={checklist}
               onAttachChecklist={attachChecklist}
               cocRequest={cocRequests.find(request => request.id === installation.cocRequestId || request.installationId === installation.id)}
@@ -357,6 +337,22 @@ export default function InstallationsTab({ checklist, onChecklistUsed, onGoToChe
                 {JOB_TYPE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
               </select>
             </Field>
+            <div className="space-y-1 md:col-span-2">
+              <label htmlFor="inst-sector" className="text-xs font-semibold text-[#78716C]">Sector</label>
+              <select
+                id="inst-sector"
+                required
+                aria-invalid={Boolean(errors.sector)}
+                value={form.sector}
+                onChange={e => { setForm({ ...form, sector: e.target.value as Sector | '' }); setErrors(prev => ({ ...prev, sector: '' })); }}
+                className={controlClass('select')}
+              >
+                <option value="">Choose a sector</option>
+                {SECTORS.map(s => <option key={s} value={s}>{SECTOR_LABELS[s]}</option>)}
+              </select>
+              <p className="text-xs text-[#57534E]">{COC_SECTOR_HELP}</p>
+              {errors.sector && <p role="alert" className="text-xs text-red-700">{errors.sector}</p>}
+            </div>
             <Field label="Floor Space (M²)" htmlFor="inst-floor">
               <div className="relative">
                 <Ruler className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
@@ -419,10 +415,8 @@ function Metric({ label, value, icon: Icon, hint, tone = 'stone' }: { label: str
   );
 }
 
-function InstallationCard({ installation, onRequestCoc, cocRequest, savedChecklist, onAttachChecklist }: { installation: Installation; onRequestCoc: (installation: Installation) => void; cocRequest?: CocRequest; savedChecklist: InstallationChecklistSnapshot | null; onAttachChecklist: (installation: Installation) => void }) {
+function InstallationCard({ installation, cocRequest, savedChecklist, onAttachChecklist }: { installation: Installation; cocRequest?: CocRequest; savedChecklist: InstallationChecklistSnapshot | null; onAttachChecklist: (installation: Installation) => void }) {
   const [attachOpen, setAttachOpen] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
-  const [cocOpen, setCocOpen] = useState(false);
   const [galleryOpen, setGalleryOpen] = useState(false);
   const [photos, setPhotos] = useState<string[] | null>(null);
   const [photosState, setPhotosState] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -458,14 +452,15 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
       <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold capitalize ${statusClass}`}>{installation.status}</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${coc.className}`}><CocIcon className="h-3.5 w-3.5" aria-hidden="true" />{coc.label}</span>
-            <span className="text-xs font-medium text-[#78716C]">{new Date(installation.installationDate).toLocaleDateString('en-ZW')}</span>
+            <span className={`${BADGE_SIZE} capitalize ${statusClass}`}>{installation.status}</span>
+            <span className={`${BADGE_SIZE} gap-1.5 ${coc.className}`}><CocIcon className="h-3.5 w-3.5" aria-hidden="true" />{coc.label}</span>
+            <span className="text-xs font-medium text-[#78716C]">{new Date(installation.installationDate).toLocaleDateString('en-GB')}</span>
           </div>
           <h4 className="mt-3 truncate text-base font-semibold text-[#1C1917]">{installation.clientName}</h4>
           <p className="mt-1 line-clamp-2 text-sm leading-6 text-[#57534E]">{installation.jobDetails}</p>
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-[#78716C]">
             <span className="inline-flex items-center gap-1.5"><PackageCheck className="h-3.5 w-3.5" aria-hidden="true" />{JobTypeLabels[installation.jobType as JobType]}</span>
+            <span className="inline-flex items-center gap-1.5">Sector: {sectorLabel(installation.sector)}</span>
             {installation.floorSpace && <span className="inline-flex items-center gap-1.5"><Ruler className="h-3.5 w-3.5" aria-hidden="true" />{/^[\d.,\s]+$/.test(installation.floorSpace) ? `${installation.floorSpace} m²` : installation.floorSpace}</span>}
             <span className="inline-flex items-center gap-1.5"><User className="h-3.5 w-3.5" aria-hidden="true" />{installation.technicianName}</span>
             {photoCount > 0 && (
@@ -488,16 +483,23 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
               {savedChecklist ? 'Attach Saved Checklist' : 'Fill in Checklist'}
             </button>
           )}
-          {!installation.cocRequested && (
-            <button
-              type="button"
-              onClick={() => setCocOpen(true)}
-              disabled={!checklistComplete || !installation.location?.trim()}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <FileCheck className="h-4 w-4" aria-hidden="true" />
-              {checklistComplete ? 'Request CoC' : 'Checklist Incomplete'}
-            </button>
+          {!installation.cocRequested && installation.sector === 'domestic' && (
+            <span className="inline-flex min-h-11 items-center rounded-xl border border-[#E5E0DB] bg-[#F5F5F4] px-4 py-2 text-sm font-semibold text-[#44403C]">No CoC For Domestic Work</span>
+          )}
+          {!installation.cocRequested && installation.sector !== 'domestic' && (
+            checklistComplete && installation.location?.trim() ? (
+              <Link
+                href={`/jobs/request-coc?installationId=${installation.id}`}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#1C1917] bg-[#1C1917] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#292524]"
+              >
+                <FileCheck className="h-4 w-4" aria-hidden="true" />
+                Request CoC
+              </Link>
+            ) : (
+              <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E5E0DB] bg-[#F5F5F4] px-4 py-2 text-sm font-semibold text-[#78716C]">
+                <FileCheck className="h-4 w-4" aria-hidden="true" />Checklist Incomplete
+              </span>
+            )
           )}
           {installation.cocRequested && !installation.cocApproved && (
             <span className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E5E0DB] bg-[#F5F5F4] px-4 py-2 text-sm font-semibold text-[#44403C]"><Clock className="h-4 w-4" aria-hidden="true" />Awaiting administrator</span>
@@ -512,7 +514,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
         open={attachOpen}
         onClose={() => setAttachOpen(false)}
         title="Attach the Saved Checklist?"
-        description={`${installation.clientName} · ${new Date(installation.installationDate).toLocaleDateString('en-ZW')}`}
+        description={`${installation.clientName} · ${new Date(installation.installationDate).toLocaleDateString('en-GB')}`}
         icon={<CheckSquare className="h-5 w-5" />}
         size="sm"
         footer={
@@ -524,7 +526,7 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
       >
         {savedChecklist && (
           <p className="text-sm leading-6 text-[#57534E]">
-            The {savedChecklist.checklistType === 'installation' ? 'new installation' : 'regassing and service'} checklist saved on {new Date(savedChecklist.completedAt).toLocaleDateString('en-ZW')}
+            The {savedChecklist.checklistType === 'installation' ? 'new installation' : 'regassing and service'} checklist saved on {new Date(savedChecklist.completedAt).toLocaleDateString('en-GB')}
             {savedChecklist.reference ? ` for “${savedChecklist.reference}”` : ''}, with {savedChecklist.completedItems} of {savedChecklist.totalItems} items answered, will be recorded against this installation.
             {snapshot ? ' It replaces the checklist already on the record.' : ''} Check it describes the work at this site.
           </p>
@@ -556,52 +558,6 @@ function InstallationCard({ installation, onRequestCoc, cocRequest, savedCheckli
             ))}
           </div>
         )}
-      </Modal>
-
-      <Modal
-        open={cocOpen}
-        onClose={() => setCocOpen(false)}
-        title="Request a Certificate of Conformity"
-        description={`${installation.clientName} · ${JobTypeLabels[installation.jobType as JobType]}`}
-        icon={<FileCheck className="h-5 w-5" />}
-        size="md"
-        footer={
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={() => setCocOpen(false)} className="min-h-11 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#FAFAF9]">
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={!confirmed}
-              onClick={() => { setCocOpen(false); onRequestCoc(installation); }}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <FileCheck className="h-4 w-4" aria-hidden="true" />
-              Send for Review
-            </button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <dl className="grid gap-2 rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-4 text-sm">
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-[#78716C]">Checklist</dt>
-              <dd className="font-semibold text-[#2F4A2F]">{snapshot?.completedItems ?? 0} of {snapshot?.totalItems ?? 0} items ticked</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-[#78716C]">Evidence photos</dt>
-              <dd className="font-semibold text-[#1C1917]">{photoCount}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <dt className="text-[#78716C]">Site</dt>
-              <dd className="truncate font-semibold text-[#1C1917]">{installation.location}</dd>
-            </div>
-          </dl>
-          <label className="flex items-start gap-2 text-sm leading-6 text-[#57534E]">
-            <input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} className="mt-1 h-4 w-4 rounded border-[#D6D3D1] text-[#D97706] focus:ring-[#D97706]" />
-            I confirm the checklist and photos accurately show the work done, and this request goes to an administrator for review.
-          </label>
-        </div>
       </Modal>
     </article>
   );

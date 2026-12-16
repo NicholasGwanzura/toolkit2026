@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   const resolved = await resolveUploadSession(typeof body.token === 'string' ? body.token : '');
   if ('error' in resolved) return NextResponse.json({ error: resolved.error }, { status: resolved.status });
 
-  const documents = await listApplicationDocuments(resolved.session.entityType, resolved.session.entityId);
+  const documents = await listApplicationDocuments(resolved.session.entityType, resolved.session.entityId, { ordinaryOnly: true });
   return NextResponse.json({
     documents,
     limit: MAX_DOCUMENTS_PER_APPLICATION,

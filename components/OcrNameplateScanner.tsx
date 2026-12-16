@@ -27,9 +27,10 @@ import { LOW_CONFIDENCE, fieldConfidence, flattenWords, reconcileSerial, type Fi
 import { resolveManufacturer } from '@/lib/nameplate-brands';
 import type { NameplateAiSuggestion } from '@/lib/nameplate-ai';
 import type { OcrScanRecord } from '@/types/index';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 function formatScanDate(iso: string) {
-    return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso));
 }
 
 type AiChangeField = 'manufacturer' | 'model' | 'serialNumber' | 'refrigerantCode' | 'chargeKg';
@@ -528,7 +529,7 @@ export function OcrNameplateScanner({ onUseRefrigerant }: OcrNameplateScannerPro
                                                 <Lightbulb className="h-4 w-4" />
                                                 Suggestions
                                                 {suggestionCount > 0 && (
-                                                    <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal text-amber-900">{suggestionCount}</span>
+                                                    <span className=" bg-amber-200 px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal text-amber-900">{suggestionCount}</span>
                                                 )}
                                             </div>
                                             <button
@@ -707,7 +708,7 @@ function ReadQuality({ value }: { value?: number }) {
         : percent >= 45
             ? 'border-amber-200 bg-amber-50 text-amber-800'
             : 'border-red-200 bg-red-50 text-red-700';
-    return <span className={`border px-2 py-1 text-[11px] font-semibold ${tone}`}>{percent}% read quality</span>;
+    return <span className={`${BADGE_SIZE} ${tone}`}>{percent}% read quality</span>;
 }
 
 function EditableDetail({ label, value, confidence, onChange }: { label: string; value: string; confidence?: number; onChange: (value: string) => void }) {

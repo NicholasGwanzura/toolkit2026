@@ -2,14 +2,14 @@ import { parsePaging, type Paging } from '@/lib/paging';
 
 // Filters for the admin application lists (technician, student, supplier, registration).
 
-export const APPLICATION_STATUS_FILTERS = ['open', 'awaiting-email', 'submitted', 'under-review', 'approved', 'rejected', 'all'] as const;
+export const APPLICATION_STATUS_FILTERS = ['open', 'awaiting-email', 'submitted', 'under-review', 'pending-nou', 'approved', 'rejected', 'all'] as const;
 export type ApplicationStatusFilter = (typeof APPLICATION_STATUS_FILTERS)[number];
 
 export interface ApplicationListQuery {
   /** Null when the caller did not ask for paging: answer with the plain capped list. */
   paging: Paging | null;
-  /** Statuses to include, or undefined for all of them. "open" means submitted and under review. */
-  statuses?: Array<'submitted' | 'under-review' | 'approved' | 'rejected'>;
+  /** Statuses to include, or undefined for all of them. "open" means submitted and under review: work waiting for HEVACRAZ. pending-nou is the National Ozone Unit's queue and is not counted as open here. */
+  statuses?: Array<'submitted' | 'under-review' | 'pending-nou' | 'approved' | 'rejected'>;
   /**
    * Narrows open applications by email confirmation. "open" (Needs Action) is confirmed only and
    * "awaiting-email" is unconfirmed only, so the two never overlap and always match the counts.

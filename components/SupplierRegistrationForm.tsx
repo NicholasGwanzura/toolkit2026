@@ -6,11 +6,13 @@ import { ArrowRight, Loader2, ShieldCheck } from 'lucide-react';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import type { SupplierRegistration, SupplierSurveyData } from '@/types/index';
 import { completeInvitedSupplierApplication, createSupplierApplication } from '@/lib/api';
-import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/RefrigerantAutocomplete';
+import { RefrigerantsSuppliedPicker } from '@/components/supplier/RefrigerantsSuppliedPicker';
 import { SupplierSurveyFields } from '@/components/supplier/SupplierSurveyFields';
 import { ConsentCheckbox, FieldError, FormField, FormProblems, RequiredNote, useFieldErrors } from '@/components/marketing/FormField';
 import { confirmPasswordError, emailError, missingAnswersError, passwordError, required } from '@/lib/form-validation';
 import { controlClass } from '@/components/ui/field-styles';
+import { KycUploadFields, type KycErrorState, type KycFileState } from '@/components/supplier/KycUploadFields';
+import { missingKycMessage } from '@/lib/supplier-kyc';
 
 const ACCENT = '#B45309';
 const ACCENT_TINT = 'rgba(180,83,9,0.10)';
@@ -80,6 +82,8 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
   const [submitted, setSubmitted] = useState<SupplierRegistration | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [kycFiles, setKycFiles] = useState<KycFileState>({});
+  const [kycErrors, setKycErrors] = useState<KycErrorState>({});
 
   const update = <K extends keyof SupplierFormState>(key: K, value: SupplierFormState[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -101,7 +105,8 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
     'supplier-confirmPassword': inviteOnly ? undefined : confirmPasswordError(form.password, form.confirmPassword),
     'supplier-city': required(form.city, 'Enter the city or town.'),
     'supplier-address': required(form.address, 'Enter the physical address.'),
-    'supplier-refrigerants': form.refrigerantsSupplied.length ? undefined : 'Add at least one refrigerant you supply.',
+    'supplier-refrigerants': form.refrigerantsSupplied.length ? undefined : 'Tick or add at least one refrigerant you supply.',
+    'supplier-kyc': Object.keys(kycErrors).length ? 'Fix the highlighted document errors.' : missingKycMessage(form.supplierType, Object.keys(kycFiles)) ?? undefined,
     'supplier-survey': missingAnswersError(form.surveyData, SURVEY_QUESTIONS),
     'supplier-agree': form.agree ? undefined : 'Tick this box to submit your application.',
   });
@@ -131,8 +136,8 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
         surveyData: form.surveyData,
       };
       const record = inviteOnly
-        ? await completeInvitedSupplierApplication(application)
-        : await createSupplierApplication({ ...application, password: form.password });
+        ? await completeInvitedSupplierApplication(application, kycFiles)
+        : await createSupplierApplication({ ...application, password: form.password }, kycFiles);
       setSubmitted(record);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Submission failed. Please try again.';
@@ -300,33 +305,13 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             </span>
           </div>
           <div id="supplier-refrigerants" tabIndex={-1}>
-          <RefrigerantAutocomplete
-            value={null}
-            onSelect={(r) => {
-              if (!r) return;
-              const label = refrigerantLabel(r);
-              if (!form.refrigerantsSupplied.includes(label)) toggleRefrigerant(label);
-            }}
-            placeholder="Search and add a refrigerant your company supplies…"
-            apiPath="/api/public/refrigerants"
-          />
+            <RefrigerantsSuppliedPicker
+              value={form.refrigerantsSupplied}
+              onToggle={toggleRefrigerant}
+              invalid={Boolean(fields.errorFor('supplier-refrigerants'))}
+            />
           </div>
           <FieldError id="supplier-refrigerants-error" message={fields.errorFor('supplier-refrigerants')} />
-          {form.refrigerantsSupplied.length > 0 && (
-            <div className="flex flex-wrap gap-2 pt-1">
-              {form.refrigerantsSupplied.map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => toggleRefrigerant(code)}
-                  className="rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors"
-                  style={{ borderColor: ACCENT, backgroundColor: ACCENT_TINT, color: '#1C1917' }}
-                >
-                  {code} ×
-                </button>
-              ))}
-            </div>
-          )}
         </fieldset>
 
         <div id="supplier-survey" tabIndex={-1} className="pt-5 border-t" style={{ borderColor: BORDER }}>
@@ -343,11 +328,11 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             Optional
           </legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <FormField id="supplier-taxNumber" label="Tax Number">
+            <FormField id="supplier-taxNumber" label="TIN Number">
               <Input
                 value={form.taxNumber}
                 onChange={(v) => update('taxNumber', v)}
-                placeholder="Tax reference"
+                placeholder="ZIMRA TIN"
               />
             </FormField>
           </div>
@@ -360,6 +345,16 @@ export default function SupplierRegistrationForm({ inviteOnly = false, invitedEm
             />
           </FormField>
         </fieldset>
+
+        <div id="supplier-kyc" tabIndex={-1}>
+          <KycUploadFields
+            supplierType={form.supplierType}
+            files={kycFiles}
+            errors={kycErrors}
+            onChange={(files, errors) => { setKycFiles(files); setKycErrors(errors); }}
+          />
+          <FieldError id="supplier-kyc-error" message={fields.errorFor('supplier-kyc')} />
+        </div>
 
         <div className="pt-5 border-t" style={{ borderColor: BORDER }}>
           <ConsentCheckbox id="supplier-agree" checked={form.agree} onChange={(agree) => update('agree', agree)} error={fields.errorFor('supplier-agree')}>

@@ -1,6 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { Activity } from 'lucide-react';
+import { Drawer } from '@/components/ui/Drawer';
 import type { AdminActionItem, AuditLogPage } from '@/lib/api';
 import { Meta } from '@/components/ui/DetailList';
 import { FOCUS_RING, Panel, PanelEmpty, PanelLoading, TextLink } from './DashboardCard';
@@ -54,23 +57,46 @@ export function ReviewQueuePanel({ items, total, loading, failed }: { items?: Ad
 }
 
 /** Email delivery, kept apart from the review queue: a health signal, not a task. */
-export function SystemHealthPanel({ problems, loading }: { problems?: number; loading: boolean }) {
+/**
+ * System health is kept off the dashboard page: a small header button opens it in a drawer.
+ * The button only draws attention (amber count) when there is something wrong.
+ */
+export function SystemHealthButton({ problems, loading }: { problems?: number; loading: boolean }) {
+  const [open, setOpen] = useState(false);
+  const hasProblems = !loading && (problems ?? 0) > 0;
   return (
-    <Panel id="system-health" title="System Health">
-      {loading || problems === undefined ? (
-        <PanelLoading label="Loading system health" className="m-4 h-12" />
-      ) : (
-        <div className="flex items-center justify-between gap-3 px-5 py-3 sm:px-6">
-          <div className="min-w-0">
-            <p className="text-sm font-medium text-[#1C1917]">Email delivery</p>
-            <p className="text-xs text-[#78716C]">
-              {problems === 0 ? 'No bounced, failed or spam-flagged messages.' : `${problems.toLocaleString()} bounced, failed or spam-flagged ${problems === 1 ? 'message' : 'messages'} in the log.`}
-            </p>
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        className={`inline-flex h-10 items-center gap-2 border border-[#E5E0DB] bg-white px-4 text-sm font-medium text-[#1C1917] hover:bg-[#F5F5F4] ${FOCUS_RING}`}
+      >
+        <Activity className="h-4 w-4 text-[#57534E]" aria-hidden="true" />
+        System Health
+        {hasProblems && (
+          <span className="border border-[#B45309]/40 bg-[#FEF3C7] px-1.5 font-mono text-xs font-semibold text-[#78350F]">
+            {problems!.toLocaleString()}
+            <span className="sr-only"> problems</span>
+          </span>
+        )}
+      </button>
+      <Drawer open={open} onClose={() => setOpen(false)} title="System Health" description="Background services the platform depends on." size="md">
+        {loading || problems === undefined ? (
+          <PanelLoading label="Loading system health" className="h-12" />
+        ) : (
+          <div className="flex items-center justify-between gap-3 border border-[#E5E0DB] p-4">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-[#1C1917]">Email delivery</p>
+              <p className="text-xs text-[#78716C]">
+                {problems === 0 ? 'No bounced, failed or spam-flagged messages.' : `${problems.toLocaleString()} bounced, failed or spam-flagged ${problems === 1 ? 'message' : 'messages'} in the log.`}
+              </p>
+            </div>
+            <TextLink href="/admin/email-log" className="shrink-0">Email Log</TextLink>
           </div>
-          <TextLink href="/admin/email-log" className="shrink-0">Email Log</TextLink>
-        </div>
-      )}
-    </Panel>
+        )}
+      </Drawer>
+    </>
   );
 }
 

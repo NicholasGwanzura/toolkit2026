@@ -32,7 +32,7 @@ export function ViewToggle({ value, onChange, label = 'View' }: { value: ViewMod
     { id: 'cards' as const, label: 'Cards', Icon: LayoutGrid },
   ];
   return (
-    <div role="group" aria-label={label} className="inline-flex items-center gap-1 rounded-full border border-[#E5E0DB] bg-white p-1">
+    <div role="group" aria-label={label} className="inline-flex items-center gap-1  border border-[#E5E0DB] bg-white p-1">
       {options.map(({ id, label: text, Icon }) => (
         <button
           key={id}
@@ -40,7 +40,7 @@ export function ViewToggle({ value, onChange, label = 'View' }: { value: ViewMod
           aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={cn(
-            'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
+            'inline-flex items-center gap-1.5  px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
             value === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
           )}
         >

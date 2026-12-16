@@ -9,14 +9,14 @@ import {
     nouApproveReorder,
     nouRejectReorder,
 } from '@/lib/api';
-import { Dialog } from '@/components/course-management/Dialog';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import { Pager } from '@/components/ui/Pager';
 import type { SupplierReorder, ReorderStatus } from '@/lib/platformStore';
 import { CheckCircle2, Clock3, Inbox, ListChecks } from 'lucide-react';
 import { DashboardHeader, Notice, Panel, PanelEmpty, PanelLoading, StatTile, StatusPill, type PillTone } from '@/components/dashboard/DashboardCard';
 import { Drawer } from '@/components/ui/Drawer';
 import { DetailList, Meta } from '@/components/ui/DetailList';
-import { BTN_DANGER, BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL, formatDate as formatDateTime } from '@/components/supplier/styles';
+import { BTN_PRIMARY, BTN_SECONDARY, INPUT, LABEL, formatDate as formatDateTime } from '@/components/supplier/styles';
 
 const STATUS_LABEL: Record<ReorderStatus, string> = {
     pending_hevacraz: 'Pending HEVACRAZ',
@@ -36,81 +36,6 @@ const HISTORY_PAGE_SIZE = 10;
 
 /** When the request was finally approved or rejected. */
 const decidedAt = (r: SupplierReorder) => r.nouReviewedAt ?? r.hevacrazReviewedAt ?? r.createdAt;
-
-function RejectModal({
-    reorderGas,
-    onConfirm,
-    onCancel,
-}: {
-    reorderGas: string;
-    onConfirm: (reason: string) => void;
-    onCancel: () => void;
-}) {
-    const [reason, setReason] = useState('');
-    return (
-        <Dialog
-            isOpen
-            onOpenChange={open => { if (!open) onCancel(); }}
-            title={`Reject reorder: ${reorderGas}`}
-            description="Provide a reason. This will be visible to the vendor."
-        >
-            <label htmlFor="reject-reason" className={LABEL}>Rejection reason</label>
-            <textarea
-                id="reject-reason"
-                autoFocus
-                value={reason}
-                onChange={e => setReason(e.target.value)}
-                rows={4}
-                className={`${INPUT} mt-1`}
-            />
-            <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
-                {!reason.trim() && <p className="mr-auto text-xs text-[#57534E]">Enter a reason to continue.</p>}
-                <button type="button" onClick={onCancel} className={BTN_SECONDARY}>Cancel</button>
-                <button
-                    type="button"
-                    onClick={() => { if (reason.trim()) onConfirm(reason.trim()); }}
-                    disabled={!reason.trim()}
-                    className={BTN_PRIMARY}
-                >
-                    Confirm Rejection
-                </button>
-            </div>
-        </Dialog>
-    );
-}
-
-function ConfirmModal({
-    title,
-    body,
-    confirmLabel,
-    onConfirm,
-    onCancel,
-}: {
-    title: string;
-    body: string;
-    confirmLabel: string;
-    onConfirm: () => void;
-    onCancel: () => void;
-}) {
-    return (
-        <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-label={title}
-            onKeyDown={e => { if (e.key === 'Escape') onCancel(); }}
-        >
-            <div className="w-full max-w-md rounded-lg border border-[#E5E0DB] bg-white p-6">
-                <h3 className="text-base font-semibold text-[#1C1917]">{title}</h3>
-                <p className="mt-2 text-sm text-[#44403C]">{body}</p>
-                <div className="mt-5 flex justify-end gap-3">
-                    <button type="button" onClick={onCancel} className={BTN_SECONDARY}>Cancel</button>
-                    <button type="button" autoFocus onClick={onConfirm} className={BTN_PRIMARY}>{confirmLabel}</button>
-                </div>
-            </div>
-        </div>
-    );
-}
 
 /** What this supplier has asked for before this request, to inform the decision. */
 function supplierHistory(all: SupplierReorder[], current: SupplierReorder): string {
@@ -196,13 +121,11 @@ export default function ApprovalsPage() {
     const { user: session, isLoading } = useAuth();
     const { data: reorders, error } = useReorders();
 
-    const [rejectTarget, setRejectTarget] = useState<{ id: string; gas: string; role: 'hevacraz' | 'nou' } | null>(null);
-    const [acting, setActing] = useState(false);
     const [openId, setOpenId] = useState<string | null>(null);
     const [historySearch, setHistorySearch] = useState('');
     const [historyPage, setHistoryPage] = useState(1);
     const [notice, setNotice] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
-    const [confirmTarget, setConfirmTarget] = useState<{ reorder: SupplierReorder; stage: 'hevacraz' | 'nou' } | null>(null);
+    const [reviewTarget, setReviewTarget] = useState<{ reorder: SupplierReorder; stage: 'hevacraz' | 'nou' } | null>(null);
 
     if (isLoading) {
         return <PanelLoading label="Loading reorder approvals" className="h-40" />;
@@ -225,38 +148,23 @@ export default function ApprovalsPage() {
     const canHevacraz = session.role === 'org_admin';
     const canNou = session.role === 'nou_officer';
 
-    async function run(action: () => Promise<unknown>, successText: string) {
-        setActing(true);
+    async function handleDecision(decision: 'approve' | 'reject', reason: string) {
+        if (!reviewTarget) return;
+        const { reorder, stage } = reviewTarget;
         setNotice(null);
-        try {
-            await action();
-            setNotice({ kind: 'success', text: successText });
-        } catch (err) {
-            setNotice({ kind: 'error', text: err instanceof Error ? err.message : 'That action failed. Try again.' });
-        } finally {
-            setActing(false);
-        }
-    }
-
-    async function handleConfirmApprove() {
-        if (!confirmTarget) return;
-        const { reorder, stage } = confirmTarget;
-        setConfirmTarget(null);
-        if (stage === 'hevacraz') {
-            await run(() => hevacrazApproveReorder(reorder.id), `Approved ${reorder.quantityKg} kg of ${reorder.gasType} and sent it to NOU for the second review.`);
+        if (decision === 'approve') {
+            await (stage === 'hevacraz' ? hevacrazApproveReorder(reorder.id, reason) : nouApproveReorder(reorder.id, reason));
+            setNotice({
+                kind: 'success',
+                text: stage === 'hevacraz'
+                    ? `Approved ${reorder.quantityKg} kg of ${reorder.gasType} and sent it to NOU for the second review.`
+                    : `Gave final approval to ${reorder.quantityKg} kg of ${reorder.gasType}. ${reorder.vendorName} has been notified.`,
+            });
         } else {
-            await run(() => nouApproveReorder(reorder.id), `Gave final approval to ${reorder.quantityKg} kg of ${reorder.gasType}. ${reorder.vendorName} has been notified.`);
+            await (stage === 'hevacraz' ? hevacrazRejectReorder(reorder.id, reason) : nouRejectReorder(reorder.id, reason));
+            setNotice({ kind: 'success', text: `Rejected the ${reorder.gasType} reorder. The vendor has been notified with your reason.` });
         }
-    }
-
-    async function handleRejectConfirm(reason: string) {
-        if (!rejectTarget) return;
-        const target = rejectTarget;
-        setRejectTarget(null);
-        await run(
-            () => (target.role === 'hevacraz' ? hevacrazRejectReorder(target.id, reason) : nouRejectReorder(target.id, reason)),
-            `Rejected the ${target.gas} reorder. The vendor has been notified with your reason.`,
-        );
+        setReviewTarget(null);
     }
 
     const pendingHevacraz = reorders.filter(r => r.status === 'pending_hevacraz');
@@ -369,12 +277,9 @@ export default function ApprovalsPage() {
                     description={<StatusPill tone={STATUS_TONE[opened.status]}>{STATUS_LABEL[opened.status]}</StatusPill>}
                     footer={drawerStage ? (
                         <div className="space-y-2">
-                            {drawerBlocked && <p className="text-xs text-[#78350F]">You gave the first approval. A different reviewer must complete the NOU review, so these buttons are disabled for you.</p>}
+                            {drawerBlocked && <p className="text-xs text-[#78350F]">You gave the first approval. A different reviewer must complete the NOU review, so this button is disabled for you.</p>}
                             <div className="flex flex-wrap justify-end gap-2">
-                                <button type="button" onClick={() => { setRejectTarget({ id: opened.id, gas: opened.gasType, role: drawerStage }); setOpenId(null); }} disabled={acting || drawerBlocked} className={BTN_DANGER}>Reject</button>
-                                <button type="button" onClick={() => { setConfirmTarget({ reorder: opened, stage: drawerStage }); setOpenId(null); }} disabled={acting || drawerBlocked} className={BTN_PRIMARY}>
-                                    {drawerStage === 'hevacraz' ? 'Approve and Send to NOU' : 'Approve'}
-                                </button>
+                                <button type="button" onClick={() => { setReviewTarget({ reorder: opened, stage: drawerStage }); setOpenId(null); }} disabled={drawerBlocked} className={BTN_PRIMARY}>Start Review</button>
                             </div>
                         </div>
                     ) : undefined}
@@ -399,25 +304,28 @@ export default function ApprovalsPage() {
                 </Drawer>
             )}
 
-            {confirmTarget && (
-                <ConfirmModal
-                    title={confirmTarget.stage === 'hevacraz' ? 'Approve and send to NOU?' : 'Give final approval?'}
-                    body={
-                        confirmTarget.stage === 'hevacraz'
-                            ? `${confirmTarget.reorder.vendorName} is asking for ${confirmTarget.reorder.quantityKg} kg of ${confirmTarget.reorder.gasType} (${confirmTarget.reorder.reorderType === 'recovery' ? 'return of recovered gas' : 'purchase of new stock'}). A different administrator must then give the NOU approval.`
-                            : `This is the final approval for ${confirmTarget.reorder.quantityKg} kg of ${confirmTarget.reorder.gasType}. It counts toward national reporting and the vendor is notified.`
-                    }
-                    confirmLabel={confirmTarget.stage === 'hevacraz' ? 'Approve and Send' : 'Give Final Approval'}
-                    onConfirm={handleConfirmApprove}
-                    onCancel={() => setConfirmTarget(null)}
-                />
-            )}
-
-            {rejectTarget && (
-                <RejectModal
-                    reorderGas={rejectTarget.gas}
-                    onConfirm={handleRejectConfirm}
-                    onCancel={() => setRejectTarget(null)}
+            {reviewTarget && (
+                <ReviewModal
+                    open
+                    onClose={() => setReviewTarget(null)}
+                    title={`${reviewTarget.reorder.gasType}, ${reviewTarget.reorder.quantityKg} kg`}
+                    subtitle={`${reviewTarget.reorder.vendorName}, ${reviewTarget.stage === 'hevacraz' ? 'HEVACRAZ review' : 'NOU final review'}`}
+                    waitingReason={`Submitted ${formatDateTime(reviewTarget.reorder.createdAt)} and waiting on ${reviewTarget.stage === 'hevacraz' ? 'HEVACRAZ review' : 'NOU sign-off after HEVACRAZ approved it'}. ${supplierHistory(reorders, reviewTarget.reorder)}`}
+                    details={[
+                        { label: 'Supplier', value: reviewTarget.reorder.vendorName },
+                        { label: 'Type', value: reviewTarget.reorder.reorderType === 'recovery' ? 'Return of recovered gas' : 'Purchase of new stock' },
+                        { label: 'Gas Type', value: reviewTarget.reorder.gasType },
+                        { label: 'Quantity', value: `${reviewTarget.reorder.quantityKg} kg`, mono: true },
+                        { label: 'Purpose', value: reviewTarget.reorder.purpose },
+                        { label: 'Supplier Notes', value: reviewTarget.reorder.supplierNotes || 'None' },
+                    ]}
+                    checks={[
+                        { id: 'purpose', label: 'The stated purpose justifies this quantity.' },
+                        { id: 'history', label: 'The supplier history above has been considered.' },
+                        ...(reviewTarget.stage === 'nou' ? [{ id: 'first', label: 'The HEVACRAZ review is on record.' }] : []),
+                    ]}
+                    approveLabel={reviewTarget.stage === 'hevacraz' ? 'Approve And Send To NOU' : 'Give Final Approval'}
+                    onDecision={handleDecision}
                 />
             )}
         </div>

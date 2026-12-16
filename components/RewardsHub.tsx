@@ -3,9 +3,10 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Fuel, GraduationCap, Search, ShieldCheck, Wrench, type LucideIcon } from 'lucide-react';
 import { useRewardSummary, useRewardRedemptions, createRewardRedemption, reviewRewardRedemption } from '@/lib/api';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import { useToast } from '@/components/ui/Toast';
 import { TECHNICIAN_REWARDS, VENDOR_REWARDS } from '@/constants/rewards';
-import { ConfirmModal, PointsHint, ReasonModal, RedemptionHistory, StatusChip, formatDate } from '@/components/rewards/Shared';
+import { ConfirmModal, PointsHint, RedemptionHistory, StatusChip, formatDate } from '@/components/rewards/Shared';
 import type { RewardRedemption } from '@/types/index';
 
 // A neutral icon per reward, instead of an unrelated stock photo loaded from another site.
@@ -131,9 +132,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
   const { success, error: toastError } = useToast();
   const [filter, setFilter] = useState<QueueFilter>('requested');
   const [search, setSearch] = useState('');
-  const [reviewingId, setReviewingId] = useState<string | null>(null);
-  const [rejectTarget, setRejectTarget] = useState<RewardRedemption | null>(null);
-  const [fulfilTarget, setFulfilTarget] = useState<RewardRedemption | null>(null);
+  const [reviewTarget, setReviewTarget] = useState<RewardRedemption | null>(null);
   const [lookupUserId, setLookupUserId] = useState<string | null>(null);
 
   const counts = useMemo(() => ({
@@ -150,18 +149,10 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
       .filter(r => !q || r.userName.toLowerCase().includes(q) || r.userEmail.toLowerCase().includes(q) || r.rewardTitle.toLowerCase().includes(q));
   }, [redemptions, filter, search]);
 
-  const review = async (redemption: RewardRedemption, action: 'approve' | 'reject', notes?: string) => {
-    setReviewingId(redemption.id);
-    setRejectTarget(null);
-    setFulfilTarget(null);
-    try {
-      await reviewRewardRedemption(redemption.id, action, notes);
-      success(action === 'approve' ? `Fulfilled. ${redemption.userName} has been notified.` : `Rejected. ${redemption.userName} has been notified with your reason.`);
-    } catch (e) {
-      toastError(e instanceof Error ? e.message : 'Failed to update redemption.');
-    } finally {
-      setReviewingId(null);
-    }
+  const decide = async (redemption: RewardRedemption, decision: 'approve' | 'reject', reason: string) => {
+    await reviewRewardRedemption(redemption.id, decision, reason);
+    success(decision === 'approve' ? `Fulfilled. ${redemption.userName} has been notified.` : `Rejected. ${redemption.userName} has been notified with your reason.`);
+    setReviewTarget(null);
   };
 
   return (
@@ -207,7 +198,7 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
                   <div className="min-w-0">
                     <p className="font-semibold text-[#1C1917]">
                       {redemption.rewardTitle}
-                      <span className="ml-2 inline-flex rounded-full bg-[#F5F5F4] px-2 py-0.5 text-[10px] font-semibold text-[#57534E]">{redemption.userRole}</span>
+                      <span className="ml-2 inline-flex  bg-[#F5F5F4] px-2 py-0.5 text-[10px] font-semibold text-[#57534E]">{redemption.userRole}</span>
                     </p>
                     <p className="text-sm text-[#78716C]">
                       {redemption.userName} · {redemption.userEmail} · {redemption.pointsCost} pts · requested {formatDate(redemption.requestedAt)}
@@ -225,10 +216,8 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
                   </div>
                   {redemption.status === 'requested' && (
                     <div className="flex shrink-0 gap-2">
-                      <button onClick={() => setFulfilTarget(redemption)} disabled={reviewingId === redemption.id}
-                        className="bg-[#5A7D5A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2F4A2F] disabled:opacity-50">Fulfil</button>
-                      <button onClick={() => setRejectTarget(redemption)} disabled={reviewingId === redemption.id}
-                        className="border border-[#E5E0DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#44403C] hover:bg-[#F5F5F4] disabled:opacity-50">Reject</button>
+                      <button onClick={() => setReviewTarget(redemption)}
+                        className="bg-[#1C1917] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#292524]">Review</button>
                     </div>
                   )}
                 </div>
@@ -247,23 +236,27 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
         </div>
       </section>
 
-      {fulfilTarget && (
-        <ConfirmModal
-          title={`Fulfil ${fulfilTarget.rewardTitle}?`}
-          body={`This spends ${fulfilTarget.pointsCost} of ${fulfilTarget.userName}'s points and tells them the reward is fulfilled.`}
-          confirmLabel="Fulfil Reward"
-          onConfirm={() => review(fulfilTarget, 'approve')}
-          onCancel={() => setFulfilTarget(null)}
-        />
-      )}
-
-      {rejectTarget && (
-        <ReasonModal
-          title={`Reject ${rejectTarget.rewardTitle}`}
-          description={`${rejectTarget.userName} will be told why, and their ${rejectTarget.pointsCost} points become available again.`}
-          confirmLabel="Reject Request"
-          onConfirm={(reason) => review(rejectTarget, 'reject', reason)}
-          onCancel={() => setRejectTarget(null)}
+      {reviewTarget && (
+        <ReviewModal
+          open
+          onClose={() => setReviewTarget(null)}
+          title={reviewTarget.rewardTitle}
+          subtitle={reviewTarget.userName}
+          waitingReason={`Requested ${formatDate(reviewTarget.requestedAt)}; costs ${reviewTarget.pointsCost} points and has not been fulfilled yet.`}
+          details={[
+            { label: 'Person', value: reviewTarget.userName },
+            { label: 'Email', value: reviewTarget.userEmail, mono: true },
+            { label: 'Role', value: reviewTarget.userRole },
+            { label: 'Reward', value: reviewTarget.rewardTitle },
+            { label: 'Points Cost', value: String(reviewTarget.pointsCost), mono: true },
+            { label: 'Requested', value: formatDate(reviewTarget.requestedAt), mono: true },
+          ]}
+          checks={[
+            { id: 'points', label: `${reviewTarget.userName} has enough points for this reward.` },
+            { id: 'eligible', label: 'The reward is available to this role.' },
+          ]}
+          approveLabel="Fulfil Reward"
+          onDecision={(decision, reason) => decide(reviewTarget, decision, reason)}
         />
       )}
     </div>

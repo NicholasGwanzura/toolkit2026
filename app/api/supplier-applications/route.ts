@@ -14,6 +14,7 @@ import { checkRateLimit, getClientIp } from '@/lib/server/rate-limit';
 import { startApplicantVerification } from '@/lib/server/application-flow';
 import { pendingVerificationIds } from '@/lib/server/email-verification';
 import { generateSupplierRegistrationNumber } from '@/lib/server/registration-number';
+import { readSupplierSubmission, storeKycFiles } from '@/lib/server/supplier-kyc';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import type { SupplierRegistration, SupplierSurveyData } from '@/types/index';
 
@@ -84,7 +85,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Too many applications from this address. Try again later.' }, { status: 429 });
   }
 
-  const body = await req.json() as Partial<SupplierRegistration> & { password?: string };
+  const parsed = await readSupplierSubmission<Partial<SupplierRegistration> & { password?: string }>(req);
+  if (!parsed.ok) return parsed.response;
+  const { body, files: kycFiles } = parsed;
 
   if (!body.companyName || !body.contactName || !body.email) {
     return NextResponse.json({ error: 'companyName, contactName, and email are required' }, { status: 400 });
@@ -118,6 +121,7 @@ export async function POST(req: Request) {
         or(
           eq(supplierApplications.status, 'submitted'),
           eq(supplierApplications.status, 'under-review'),
+          eq(supplierApplications.status, 'pending-nou'),
           eq(supplierApplications.status, 'approved'),
         ),
       ),
@@ -158,6 +162,7 @@ export async function POST(req: Request) {
       createdAt: new Date(),
     })
     .returning();
+  await storeKycFiles(inserted.id, kycFiles);
 
   // Ask the applicant to confirm their email. Admins are told once it is confirmed.
   await startApplicantVerification({

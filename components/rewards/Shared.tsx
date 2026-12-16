@@ -6,7 +6,7 @@ import type { RewardRedemption } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
 
 export function formatDate(value: string) {
-    return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 const STATUS = {
@@ -18,7 +18,7 @@ const STATUS = {
 export function StatusChip({ status }: { status: RewardRedemption['status'] }) {
     const { label, icon: Icon, style } = STATUS[status];
     return (
-        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ${style}`}>
+        <span className={`inline-flex items-center gap-1  px-2 py-0.5 text-xs font-semibold ${style}`}>
             <Icon className="h-3 w-3" aria-hidden="true" />
             {label}
         </span>

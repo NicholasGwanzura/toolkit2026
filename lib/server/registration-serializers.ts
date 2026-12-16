@@ -1,5 +1,6 @@
 import type { registrationApplications } from '@/db/schema/index';
 import type { RegistrationApplication } from '@/types/index';
+import { twoStepFieldsOf } from '@/lib/server/two-step-fields';
 
 export function toRegistrationApplication(
   row: typeof registrationApplications.$inferSelect,
@@ -22,6 +23,7 @@ export function toRegistrationApplication(
     reviewedBy: row.reviewedBy ?? undefined,
     reviewNote: row.reviewNote ?? undefined,
     submittedAt: row.submittedAt.toISOString(),
+    ...twoStepFieldsOf(row),
     emailUnconfirmed,
   };
 }

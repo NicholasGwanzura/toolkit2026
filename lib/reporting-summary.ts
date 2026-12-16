@@ -23,7 +23,7 @@ export interface Pipeline {
   rejected: number;
 }
 
-const PENDING = new Set(['submitted', 'under-review', 'draft', 'pending_nou', 'pending_hevacraz']);
+const PENDING = new Set(['submitted', 'under-review', 'pending-nou', 'draft', 'pending_nou', 'pending_hevacraz']);
 
 /** Buckets rows of `{ status, count }`. Statuses that are none of the three still count toward the total. */
 export function bucketStatuses(rows: { status: string; count: number }[]): Pipeline {

@@ -1,3 +1,4 @@
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { toSupplierReorder } from '@/lib/server/request-serializers';
 import { notifyUser } from '@/lib/server/notifications';
@@ -17,14 +18,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
 
   const { id } = await params;
-  const body = await req.json() as { reason?: string };
+  const body = await req.json().catch(() => ({})) as { reason?: unknown };
+  const parsedReason = parseReason(body.reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const rejectReason = parsedReason.reason;
   const [updated] = await db
     .update(supplierReorders)
     .set({
       status: 'rejected',
       nouReviewerId: session.id,
       nouReviewedAt: new Date(),
-      rejectionReason: body.reason ?? null,
+      rejectionReason: rejectReason ?? null,
       rejectedBy: 'nou',
     })
     .where(and(
@@ -46,7 +50,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     newStatus: 'rejected',
     performedBy: session.name,
     performedByRole: session.role,
-    notes: body.reason ?? undefined,
+    notes: rejectReason,
   });
   return NextResponse.json(toSupplierReorder(updated));
 }

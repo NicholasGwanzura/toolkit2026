@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { ReviewModal } from '@/components/admin/ReviewModal';
 import {
     Activity,
     AlertOctagon,
@@ -27,6 +28,7 @@ import { MIN_INCIDENT_DESCRIPTION, useIncidentQueue } from '@/lib/incident-queue
 import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import { useToast } from '@/components/ui/Toast';
 import { controlClass } from '@/components/ui/field-styles';
+import { BADGE_SIZE } from '@/components/ui/compact';
 
 type InvestigationStatus = 'Open' | 'Under Investigation' | 'Closed';
 
@@ -75,7 +77,7 @@ function emptyInvestigation(): InvestigationData {
 }
 
 function formatDate(value: string) {
-    return new Intl.DateTimeFormat('en-ZW', { dateStyle: 'medium' }).format(new Date(value));
+    return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(value));
 }
 
 function accidentStatus(accident: OccupationalAccident): InvestigationStatus {
@@ -113,6 +115,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
     const queue = useIncidentQueue(user?.id);
     const [isInvestigating, setIsInvestigating] = useState(false);
     const [selectedAccident, setSelectedAccident] = useState<OccupationalAccident | null>(null);
+    const [closing, setClosing] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedRegion, setSelectedRegion] = useState('all');
     const [selectedSeverity, setSelectedSeverity] = useState<'all' | OccupationalAccident['severity']>('all');
@@ -222,16 +225,29 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
             return;
         }
 
+        // Closing an open accident goes through the shared review modal so the reason is recorded.
+        if (investigationData.status === 'Closed' && selectedAccident.status !== 'Closed') {
+            setClosing(true);
+            return;
+        }
+        await saveInvestigation(investigationData.status);
+    }
+
+    async function saveInvestigation(status: InvestigationStatus, reason?: string) {
+        if (!selectedAccident) return;
         setIsInvestigating(true);
         try {
             await submitAccidentInvestigation(selectedAccident.id, {
                 ...investigationData,
+                status,
                 investigatorName: investigationData.investigatorName.trim(),
                 correctiveActions: investigationData.correctiveActions.trim(),
                 preventiveMeasures: investigationData.preventiveMeasures.trim(),
+                reason,
             });
             success('Investigation report saved.');
             setSelectedAccident(null);
+            setClosing(false);
         } catch (err) {
             toastError(err instanceof Error ? err.message : 'Failed to save investigation report.');
         } finally {
@@ -247,7 +263,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
         doc.setFontSize(18);
         doc.text('HEVACRAZ Occupational Accident Triage Report', 14, 18);
         doc.setFontSize(10);
-        doc.text(`Generated: ${new Date().toLocaleString('en-ZW')}`, 14, 26);
+        doc.text(`Generated: ${new Date().toLocaleString('en-GB')}`, 14, 26);
         doc.text(`Filtered incidents: ${filteredAccidents.length}`, 14, 32);
 
         autoTable(doc, {
@@ -436,7 +452,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                                         onClick={() => openInvestigation(accident)}
                                         className="block min-h-11 w-full rounded-lg border border-stone-200 bg-white p-3 text-left transition-colors hover:border-red-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-100"
                                     >
-                                        <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold ${severityStyles[accident.severity]}`}>
+                                        <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>
                                             {accident.severity}
                                         </span>
                                         <span className="mt-2 block truncate text-sm font-semibold text-stone-900">{accident.jobSite}</span>
@@ -459,6 +475,34 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                     )}
                 </aside>
             </div>
+
+            {selectedAccident && closing && (
+                <ReviewModal
+                    open
+                    onClose={() => setClosing(false)}
+                    title={`Close Accident At ${selectedAccident.jobSite}`}
+                    subtitle={`${formatDate(selectedAccident.date)}, ${selectedAccident.severity}`}
+                    waitingReason={`Reported ${formatDate(selectedAccident.date)} and still ${(selectedAccident.status ?? 'open').toLowerCase()}. Closing it ends the investigation.`}
+                    details={[
+                        { label: 'Technician', value: selectedAccident.technicianName },
+                        { label: 'Client', value: selectedAccident.clientName },
+                        { label: 'Severity', value: selectedAccident.severity },
+                        { label: 'Root Cause', value: investigationData.rootCause || 'Not set' },
+                        { label: 'Investigator', value: investigationData.investigatorName },
+                        { label: 'Corrective Actions', value: investigationData.correctiveActions },
+                        { label: 'Preventive Measures', value: investigationData.preventiveMeasures },
+                    ]}
+                    checks={[
+                        { id: 'cause', label: 'The root cause is identified.' },
+                        { id: 'actions', label: 'Corrective and preventive actions are recorded.' },
+                        ...(selectedAccident.nouNotified ? [] : [{ id: 'nou', label: 'NOU has been notified, or notification is not required.' }]),
+                    ]}
+                    approveLabel="Close Accident"
+                    rejectLabel="Keep Investigating"
+                    rejectHint=""
+                    onDecision={(decision, reason) => saveInvestigation(decision === 'approve' ? 'Closed' : 'Under Investigation', reason)}
+                />
+            )}
 
             {selectedAccident && (
                 <InvestigationModal
@@ -696,19 +740,19 @@ function AccidentRow({
             <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${severityStyles[accident.severity]}`}>
+                        <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>
                             {accident.severity}
                         </span>
-                        <span className={`inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyles[status]}`}>
+                        <span className={`${BADGE_SIZE} ${statusStyles[status]}`}>
                             {status}
                         </span>
                         {accident.nearMissFlag && (
-                            <span className="inline-flex rounded-full border border-[#E5E0DB] bg-[#F5F5F4] px-2.5 py-1 text-xs font-semibold text-[#44403C]">
+                            <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]`}>
                                 Near miss
                             </span>
                         )}
                         {accident.nouNotified && (
-                            <span className="inline-flex rounded-full border border-[#5A7D5A]/30 bg-[#EEF3EE] px-2.5 py-1 text-xs font-semibold text-[#2F4A2F]">
+                            <span className={`${BADGE_SIZE} border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]`}>
                                 NOU notified
                             </span>
                         )}

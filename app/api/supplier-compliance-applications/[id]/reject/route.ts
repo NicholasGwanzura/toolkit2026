@@ -1,3 +1,4 @@
+import { parseReason } from '@/lib/review-modal';
 import { recordAuditEventSafe } from '@/lib/server/audit';
 import { NextResponse } from 'next/server';
 import { and, eq, inArray } from 'drizzle-orm';
@@ -44,8 +45,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: `This application was already ${row.status}.` }, { status: 409 });
   }
 
-  const body = await req.json().catch(() => ({})) as { notes?: unknown };
-  const reason = cleanRejectionReason(body.notes);
+  const body = await req.json().catch(() => ({})) as { notes?: unknown; reason?: unknown };
+  const parsedReason = parseReason(body.reason);
+  if (parsedReason.error) return NextResponse.json({ error: parsedReason.error }, { status: 400 });
+  const reason = cleanRejectionReason(parsedReason.reason ?? body.notes);
   if (!reason) return NextResponse.json({ error: 'A rejection reason is required.' }, { status: 400 });
 
   const [updated] = await db

@@ -16,7 +16,7 @@ import { controlClass } from '@/components/ui/field-styles';
 
 const PAGE_SIZE = 10;
 type Filter = 'pending' | 'graded' | 'all';
-const formatDate = (iso: string) => new Intl.DateTimeFormat('en-ZW', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
+const formatDate = (iso: string) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
 
 export function GradingQueue() {
   const { data: submissions, error, isLoading } = useExamSubmissions();
@@ -173,7 +173,7 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
           </div>
           <div>
             <p className="text-sm font-medium text-[#1C1917]">Result (pass mark {passMark}%)</p>
-            <p className={`mt-2 inline-flex rounded-full px-3 py-1 text-sm font-semibold ${!valid ? 'bg-[#F5F5F4] text-[#78716C]' : passed ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-red-50 text-red-700'}`}>{!valid ? 'Enter a score' : passed ? 'Pass' : 'Not passed'}</p>
+            <p className={`mt-2 inline-flex  px-3 py-1 text-sm font-semibold ${!valid ? 'bg-[#F5F5F4] text-[#78716C]' : passed ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-red-50 text-red-700'}`}>{!valid ? 'Enter a score' : passed ? 'Pass' : 'Not passed'}</p>
           </div>
         </div>
         <div className="space-y-1.5">

@@ -351,6 +351,34 @@
       "when": 1797071930553,
       "tag": "0049_national_certificates",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797406544128,
+      "tag": "0050_two_step_approval",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1797407539183,
+      "tag": "0051_supplier_kyc_site_visits",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797408763154,
+      "tag": "0052_tranquil_agent_zero",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797409297191,
+      "tag": "0053_chemical_viper",
+      "breakpoints": true
     }
   ]
 }

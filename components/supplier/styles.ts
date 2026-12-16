@@ -14,5 +14,5 @@ export const LABEL = 'block text-sm font-medium text-[#1C1917]';
 export const HINT = 'mt-1 text-xs text-[#57534E]';
 
 export function formatDate(value: string, withTime = true) {
-  return new Intl.DateTimeFormat('en-ZW', withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(new Date(value));
+  return new Intl.DateTimeFormat('en-GB', withTime ? { dateStyle: 'medium', timeStyle: 'short' } : { dateStyle: 'medium' }).format(new Date(value));
 }

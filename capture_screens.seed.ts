@@ -105,16 +105,19 @@ export async function seed() {
       id: `item-${i}`, text, category: 'Safety', checked: true, source: null,
     }));
     const snapshot = { checklistType: 'installation' as const, completedItems: 3, totalItems: 3, completedAt: new Date().toISOString(), items: checklist };
+    // A 1x1 placeholder photo so the evidence checks have something to show.
+    const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
     await db.insert(s.installations).values([201, 202].map((n, i) => ({
       id: uid(n), technicianId: ids.technician, technicianName: who.technician.name,
       clientName: i ? 'Sample Butchery' : 'Example Cold Storage', location: `${i + 1} Test Road, Harare`,
       jobDetails: 'Installed a 20 m2 cold room with R-290 condensing unit.', floorSpace: '20 m2', jobType: 'COLD_ROOM' as const,
-      checklistSnapshot: snapshot,
+      sector: 'commercial' as const, images: [photo], checklistSnapshot: snapshot,
     })));
 
     const coc = {
       technicianId: ids.technician, technicianName: who.technician.name, location: '3 Test Road, Harare',
       equipmentType: 'Cold room', installationDate: date(-30), checklistSnapshot: snapshot, complianceCheck: true,
+      sector: 'commercial' as const, refrigerantCode: 'R-404A', chargeKg: '12.00', evidenceImages: [photo],
     };
     await db.insert(s.cocRequests).values([
       { ...coc, certificateNumber: 'COC-TEST0001', clientName: 'Demo Dairy', status: 'approved' as const, verificationToken: 'screens-coc-token', reviewedBy: who.admin.name, reviewedAt: day(-20), issuedDate: date(-20) },
@@ -189,18 +192,50 @@ export async function seed() {
         status: status as 'submitted',
       })),
     );
+    // Two-step approval: HEVACRAZ (the seeded admin) has recommended these; the NOU decides next.
+    const recommended = {
+      status: 'pending-nou' as const, hevacrazRecommendedById: ids.admin, hevacrazRecommendedBy: who.admin.name,
+      hevacrazRecommendedAt: day(-1), hevacrazReason: 'Documents checked and match the application.',
+    };
+    await db.insert(s.technicianApplications).values({
+      id: uid(404), name: 'Dana Recommended', nationalId: '00-1000009X00', registrationNumber: 'ZIM/TECH/2026/109',
+      email: 'recommended-tech@example.test', contactNumber: '+263 70 000 0109', province: 'Harare', district: 'Harare', region: 'Harare',
+      specialization: 'Refrigeration', yearsExperience: 6, ...recommended,
+    });
     await db.insert(s.studentApplications).values({
       firstName: 'Stella', lastName: 'Applicant', email: 'stella@example.test', phone: '+263 70 000 0201', polytech: 'Example Polytechnic',
       fieldOfStudy: 'Refrigeration', studentIdNumber: 'EX-2026-01', enrolmentYear: 2026,
     });
-    await db.insert(s.supplierApplications).values([
+    const seededSuppliers = await db.insert(s.supplierApplications).values([
       { companyName: who.supplier.name, contactName: 'Sam Supplier', email: who.supplier.email, phone: '+263 70 000 0301', province: 'Harare', city: 'Harare', address: '10 Test Road', refrigerantsSupplied: ['R-290', 'R-32'], status: 'approved' as const },
+      { companyName: 'Recommended Cooling Supplies', contactName: 'Rae Recommended', email: 'recommended-supplier@example.test', phone: '+263 70 000 0303', province: 'Harare', city: 'Harare', address: '12 Test Road', refrigerantsSupplied: ['R-600a'], ...recommended },
       { companyName: 'Placeholder Gases', contactName: 'Pat Placeholder', email: 'gases@example.test', phone: '+263 70 000 0302', province: 'Bulawayo', city: 'Bulawayo', address: '11 Test Road', refrigerantsSupplied: ['R-134a'], status: 'submitted' as const },
-    ]);
+    ]).returning({ id: s.supplierApplications.id, email: s.supplierApplications.email });
+    // KYC documents for each seeded supplier: tiny placeholder PDFs, so the download links work.
+    const placeholderPdf = Buffer.from('%PDF-1.1\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n');
+    const kycTypes = ['certificate_of_incorporation', 'tax_clearance', 'proof_of_address'] as const;
+    await db.insert(s.applicationDocuments).values(seededSuppliers.flatMap((app) => kycTypes.map((docType) => ({
+      entityType: 'supplier_application', entityId: app.id, fileName: `${docType.replace(/_/g, '-')}.pdf`,
+      fileType: 'application/pdf', sizeBytes: placeholderPdf.length, data: placeholderPdf, docType,
+    }))));
+    // The supplier HEVACRAZ recommended has had a satisfactory site visit, as the gate requires.
+    const recommendedSupplier = seededSuppliers.find((app) => app.email === 'recommended-supplier@example.test');
+    if (recommendedSupplier) {
+      await db.insert(s.supplierSiteVisits).values({
+        supplierApplicationId: recommendedSupplier.id, visitDate: day(-3).toISOString().slice(0, 10), officerName: who.admin.name,
+        recordedById: ids.admin, recordedBy: who.admin.name, outcome: 'satisfactory',
+        notes: 'Warehouse and cylinder storage match the application. Recovery equipment on site.',
+      });
+    }
     await db.insert(s.contractorApplications).values({ email: who.contractor.email, region: 'Harare', invitedBy: who.admin.email });
     await db.insert(s.registrationApplications).values({
       role: 'trainer', firstName: 'Terry', lastName: 'Applicant', email: 'terry@example.test', phone: '+263 70 000 0401', region: 'Harare',
       experienceSummary: 'Five years teaching refrigeration practice.',
+    });
+    await db.insert(s.registrationApplications).values({
+      role: 'contractor', firstName: 'Cory', lastName: 'Recommended', email: 'recommended-contractor@example.test', phone: '+263 70 000 0402', region: 'Harare',
+      organisation: 'Example Installations', experienceSummary: 'Ten years installing commercial cold rooms.',
+      details: { tradeSpecialization: 'Cold rooms', teamSize: 8, servicesOffered: ['Installation', 'Servicing'] }, ...recommended,
     });
 
     await db.insert(s.supplierReorders).values(
