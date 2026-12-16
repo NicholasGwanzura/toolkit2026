@@ -254,7 +254,7 @@ export function RefrigerantAutocomplete({
           {!loading &&
             grouped.map(([group, items]) => (
               <div key={group}>
-                <p className="sticky top-0 bg-[#FAFAF9] px-4 py-1.5 text-[10px] font-bold text-[#78716C]">
+                <p className="sticky top-0 bg-[#F7F4EF] px-4 py-1.5 text-[10px] font-bold text-[#78716C]">
                   {group}
                 </p>
                 {items.map((r) => {
@@ -269,7 +269,7 @@ export function RefrigerantAutocomplete({
                       onMouseEnter={() => setHighlighted(globalIndex)}
                       onClick={() => handleSelect(r)}
                       className={`flex w-full items-start gap-3 px-4 py-2.5 text-left transition-colors ${
-                        isHighlighted ? 'bg-amber-50' : 'hover:bg-[#FAFAF9]'
+                        isHighlighted ? 'bg-amber-50' : 'hover:bg-[#F7F4EF]'
                       }`}
                     >
                       <FlaskConical className="mt-0.5 h-4 w-4 shrink-0" style={{ color: accentColor }} />

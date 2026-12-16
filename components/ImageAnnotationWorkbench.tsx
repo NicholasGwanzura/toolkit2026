@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImagePlus, MapPin, Plus, Save, Trash2 } from 'lucide-react';
+import { Camera, FileDown, ImagePlus, MapPin, Plus, Save, Trash2 } from 'lucide-react';
 import { useFieldImageRecords, usePlannerJobs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { migrateLegacyLocalImages } from '@/lib/legacy-local-migration';
@@ -9,6 +9,9 @@ import { useFieldImageQueue } from '@/lib/field-queues';
 import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import type { ImageRecord } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
+import { COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
+import { downloadFieldImagePdf, type FieldImageReportJob } from '@/lib/field-image-pdf';
+import { TAG_LABELS } from '@/lib/field-image-report';
 
 type DraftAnnotation = {
     id: string;
@@ -18,7 +21,7 @@ type DraftAnnotation = {
 };
 
 const OTHER_JOB = '__other__';
-const UPLOAD_BUTTON = 'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] focus-within:ring-2 focus-within:ring-[#D97706]';
+const UPLOAD_BUTTON = 'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#F7F4EF] focus-within:ring-2 focus-within:ring-[#D97706]';
 
 export function ImageAnnotationWorkbench() {
     const imageRef = useRef<HTMLDivElement>(null);
@@ -39,6 +42,30 @@ export function ImageAnnotationWorkbench() {
     const { data: savedRecords = [], error: savedRecordsError } = useFieldImageRecords(5);
     const { user } = useAuth();
     const offline = useFieldImageQueue(user?.id);
+    const [pdfBusy, setPdfBusy] = useState<string | null>(null);
+
+    const reportJob = (id: string): FieldImageReportJob => {
+        const job = plannerJobs.find((item) => item.id === id);
+        if (!job) return { reference: id, label: id };
+        return {
+            reference: job.id, label: jobName(id), clientName: job.clientName, location: job.location,
+            province: job.province, district: job.district, scheduledDate: job.scheduledDate, status: job.status,
+        };
+    };
+
+    // Every saved photo gets a branded PDF, whatever its tag and whatever stage the job is at.
+    const downloadPdf = async (key: string, report: Omit<Parameters<typeof downloadFieldImagePdf>[0], 'technicianName' | 'technicianId'>) => {
+        setPdfBusy(key);
+        try {
+            await downloadFieldImagePdf({ ...report, technicianName: user?.name || 'Field technician', technicianId: user?.id });
+            return true;
+        } catch (error) {
+            setNotice(error instanceof Error ? `The PDF could not be made: ${error.message}` : 'The PDF could not be made. Try again from Recently Saved Evidence.');
+            return false;
+        } finally {
+            setPdfBusy(null);
+        }
+    };
 
     // Photos older versions kept only in this browser's localStorage are sent to the server once.
     useEffect(() => {
@@ -130,19 +157,30 @@ export function ImageAnnotationWorkbench() {
             return;
         }
 
-        // Saved on this device first, so a dropped signal never loses the photo. It sends when online.
-        offline.submit({
+        const record = {
             jobId: jobId.trim(),
             beforeAfter,
             annotationsJson: annotations.map((item, index) => ({ ...item, label: item.label.trim() || `Issue ${index + 1}` })),
             gpsTag: gpsTag.trim() || undefined,
             imageDataUrl,
-        });
-        setNotice(navigator.onLine
-            ? `Saved ${annotations.length} annotations for ${jobName(jobId.trim())}.`
-            : `Saved on this device for ${jobName(jobId.trim())}. It will sync when you are back online.`);
+        };
+        // Saved on this device first, so a dropped signal never loses the photo. It sends when online.
+        offline.submit(record);
+        const saved = navigator.onLine
+            ? `Saved ${record.annotationsJson.length} annotations for ${jobName(record.jobId)}.`
+            : `Saved on this device for ${jobName(record.jobId)}. It will sync when you are back online.`;
+        setNotice(`${saved} Preparing the PDF…`);
         setImageDataUrl('');
         setAnnotations([]);
+        const made = await downloadPdf('new', {
+            imageSrc: record.imageDataUrl,
+            tag: record.beforeAfter,
+            annotations: record.annotationsJson,
+            gpsTag: record.gpsTag,
+            capturedAt: new Date().toISOString(),
+            job: reportJob(record.jobId),
+        });
+        if (made) setNotice(`${saved} The PDF has downloaded.`);
     };
 
     return (
@@ -169,7 +207,7 @@ export function ImageAnnotationWorkbench() {
             </div>
 
             <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-                <div className="self-start border border-[#E5E0DB] bg-[#FAFAF9]">
+                <div className="self-start border border-[#E5E0DB] bg-[#F7F4EF]">
                     {imageDataUrl ? (
                         // The box is exactly the size of the image, so markers stay where they were placed.
                         <div ref={imageRef} onClick={handleCanvasClick} className="relative">
@@ -251,11 +289,11 @@ export function ImageAnnotationWorkbench() {
                             className={controlClass('input')}
                         />
                     </label>
-                    <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-60">
+                    <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] disabled:opacity-60">
                         {locating ? 'Finding Location…' : 'Use My Location'}
                     </button>
 
-                    <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                    <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                         <p className="text-xs font-semibold text-[#57534E]">Current markers</p>
                         <div className="mt-3 space-y-2">
                             {annotations.length === 0 ? (
@@ -287,15 +325,16 @@ export function ImageAnnotationWorkbench() {
                     <button
                         type="button"
                         onClick={() => void saveImageRecord()}
-                        disabled={!imageDataUrl || !jobId.trim()}
+                        disabled={!imageDataUrl || !jobId.trim() || pdfBusy !== null}
                         className="inline-flex items-center gap-2 bg-[#1C1917] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#292524] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <Save className="h-4 w-4" />
-                        Save Annotated Image
+                        {pdfBusy === 'new' ? 'Preparing PDF…' : 'Save Image And PDF'}
                     </button>
+                    <p className="text-xs text-[#78716C]">Saves the photo and downloads a branded PDF with the markers, date, coordinates and signature fields. Works for before, after and inspection photos.</p>
 
                     {notice && (
-                        <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
+                        <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#44403C]">
                             {notice}
                         </div>
                     )}
@@ -324,10 +363,26 @@ export function ImageAnnotationWorkbench() {
                         {savedRecords.map((record) => (
                             <article key={record.id} className="flex gap-3 rounded-lg border border-[#E5E0DB] p-2">
                                 <img src={record.imageDataUrl} alt={`${record.beforeAfter} evidence for ${jobName(record.jobId)}`} className="h-20 w-24 shrink-0 rounded object-cover" />
-                                <div className="min-w-0 py-1 text-sm">
+                                <div className="min-w-0 flex-1 py-1 text-sm">
                                     <p className="truncate font-semibold text-[#1C1917]">{jobName(record.jobId)}</p>
-                                    <p className="capitalize text-[#57534E]">{record.beforeAfter} · {record.annotationsJson.length} markers</p>
-                                    <p className="mt-1 text-xs text-[#78716C]">{new Date(record.createdAt).toLocaleDateString()}</p>
+                                    <p className="text-[#57534E]">{TAG_LABELS[record.beforeAfter]} · {record.annotationsJson.length} markers</p>
+                                    <p className="mt-1 font-mono text-xs text-[#78716C]">{new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(new Date(record.createdAt))}</p>
+                                    <button
+                                        type="button"
+                                        disabled={pdfBusy !== null}
+                                        onClick={() => void downloadPdf(record.id, {
+                                            imageSrc: `/api/field-images/${record.id}/image`,
+                                            tag: record.beforeAfter,
+                                            annotations: record.annotationsJson,
+                                            gpsTag: record.gpsTag,
+                                            capturedAt: record.createdAt,
+                                            job: reportJob(record.jobId),
+                                        })}
+                                        className={`${COMPACT_BUTTON} mt-2`}
+                                    >
+                                        <FileDown className={COMPACT_ICON} aria-hidden="true" />
+                                        {pdfBusy === record.id ? 'Preparing…' : 'PDF'}
+                                    </button>
                                 </div>
                             </article>
                         ))}

@@ -1,11 +1,11 @@
 {
-  "name": "HEVACRAZ Emergency Mode",
+  "name": "HEVACRAZ",
   "short_name": "HEVACRAZ",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#dc2626",
-  "description": "HEVACRAZ field safety tools with offline emergency scripts.",
+  "description": "HEVACRAZ field safety tools for use offline.",
   "icons": [
     {
       "src": "/icons/hevacraz-icon-192.png",

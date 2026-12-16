@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
-import { FloatingVoiceButton } from '@/components/FloatingVoiceButton';
+import { FloatingSizingButton } from '@/components/FloatingSizingButton';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
-    // Once per visit while online, save Emergency Mode and the Field Toolkit for use without signal.
+    // Once per visit while online, save the Field Toolkit for use without signal.
     useEffect(() => {
         if (!('serviceWorker' in navigator) || !navigator.onLine) return;
         try {
@@ -23,7 +23,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     }, []);
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-[#F7F4EF]">
             {/* Mobile overlay */}
             {sidebarOpen && (
                 <div
@@ -57,7 +57,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                     </div>
                 </main>
             </div>
-            <FloatingVoiceButton />
+            <FloatingSizingButton />
         </div>
     );
 }

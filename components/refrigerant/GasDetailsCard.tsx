@@ -25,7 +25,7 @@ export function loadRefrigerant(id: number): Promise<Refrigerant> {
   return hit;
 }
 
-/** Finds the WhatGas record for a stored gas code such as "R-410A" (exact ASHRAE code match). Null when there is none. */
+/** Finds the registry record for a stored gas code such as "R-410A" (exact ASHRAE code match). Null when there is none. */
 export function resolveGasByCode(code: string): Promise<Refrigerant | null> {
   const key = code.trim().toLowerCase();
   let hit = byCode.get(key);
@@ -150,13 +150,13 @@ export function GasDetailsCard({ refrigerantId, refrigerant, code, className, hi
 
   if (!gas) {
     return (
-      <div className={cn('border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm', className)} aria-live="polite">
+      <div className={cn('border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm', className)} aria-live="polite">
         {loading ? (
           <p className="flex items-center gap-2 text-[#57534E]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading gas details</p>
         ) : error ? (
           <p role="alert" className="text-red-800">{error}</p>
         ) : (
-          <p className="text-[#57534E]">{code ? `No WhatGas record was found for ${code}.` : 'No gas selected.'}</p>
+          <p className="text-[#57534E]">{code ? `No refrigerant record was found for ${code}.` : 'No gas selected.'}</p>
         )}
       </div>
     );
@@ -174,8 +174,8 @@ export function GasDetailsCard({ refrigerantId, refrigerant, code, className, hi
             <p className="font-mono text-base font-semibold text-[#1C1917]">{title}</p>
             {gas.odsName && gas.odsName !== title && <p className="text-xs text-[#57534E]">{gas.odsName}</p>}
           </div>
-          <Link href="/whatgas" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1917] underline underline-offset-2">
-            Full WhatGas Profile <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          <Link href={gas.id > 0 ? `/refrigerants/${gas.id}` : '/refrigerants'} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1917] underline underline-offset-2">
+            Full Gas Record <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
       )}
@@ -188,8 +188,8 @@ export function GasDetailsCard({ refrigerantId, refrigerant, code, className, hi
         )}
         <DetailList items={gasDetailItems(gas)} columns={2} />
         {hideTitle && (
-          <Link href="/whatgas" className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1917] underline underline-offset-2">
-            Full WhatGas Profile <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+          <Link href={gas.id > 0 ? `/refrigerants/${gas.id}` : '/refrigerants'} className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1917] underline underline-offset-2">
+            Full Gas Record <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
           </Link>
         )}
       </div>

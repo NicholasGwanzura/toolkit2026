@@ -1,45 +1,23 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import {
-    CalendarDays, ChevronRight, Clock3, MapPin,
-    Plus, Search, ShieldAlert, ShieldCheck, Sparkles, User, X,
+    CalendarDays, Clock3, MapPin,
+    Plus, Search, ShieldAlert, User, X,
 } from 'lucide-react';
 import {
-    JobType, JobTypeLabels, JobTypeDescriptions,
+    JobTypeLabels,
     type PlannerJob, type PlannerJobStatus,
-    type PlannerSafetyChecklistItem, type RefrigerantSafetyClass,
-    type Refrigerant,
+    type RefrigerantSafetyClass,
 } from '@/types/index';
-import { DEFAULT_PLANNER_SAFETY_CHECKLIST } from '@/constants/job-planner';
-import { useTechnicians, usePlannerJobs, createPlannerJob } from '@/lib/api';
+import { useTechnicians, usePlannerJobs } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { findConflicts, isPastDate } from '@/lib/planner-conflicts';
 import JobActions from '@/components/JobActions';
-import { RefrigerantAutocomplete, refrigerantLabel } from '@/components/RefrigerantAutocomplete';
-import { Dialog } from '@/components/course-management/Dialog';
-import { safetyClassFor } from '@/lib/common-refrigerants';
-import { SAFETY_CLASSES } from '@/lib/equipment-record';
-import { applicableItems, isFlammableClass } from '@/lib/planner-lifecycle';
-import { ZIMBABWE_PROVINCES } from '@/constants/registry';
+import { PlanJobFlow, workKindLabel, type PlannerFormState } from '@/components/job-planner/PlanJobFlow';
+import { isFlammableClass } from '@/lib/planner-lifecycle';
 import { controlClass } from '@/components/ui/field-styles';
-import { BADGE_SIZE } from '@/components/ui/compact';
-
-interface PlannerFormState {
-    clientId: string; clientName: string; location: string;
-    province: string; district: string;
-    jobType: JobType;
-    /** Chosen by hand only when the gas has no class on record. Never defaulted. */
-    refrigerantClass: RefrigerantSafetyClass | '';
-    refrigerant: Refrigerant | null; amount: number;
-    scheduledDate: string; technicianId: string; technicianName: string;
-    /** Ids of the checklist items ticked one by one. */
-    checked: string[]; notes: string; newSystem: boolean;
-}
-
-function slugify(value: string): string {
-    return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'client';
-}
+import { BADGE_SIZE, COMPACT_BUTTON } from '@/components/ui/compact';
+import { BTN_PRIMARY } from '@/components/supplier/styles';
 
 function addDays(base: string, n: number) {
     const d = new Date(base); d.setDate(d.getDate() + n);
@@ -57,7 +35,7 @@ function formatDateShort(s: string) {
 const STATUS_STYLES: Record<PlannerJobStatus, string> = {
     scheduled:    'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
     'in-progress':'bg-amber-50 text-amber-700 border-amber-200',
-    completed:    'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+    completed:    'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
     'follow-up':  'bg-red-50 text-red-700 border-red-200',
     cancelled:    'bg-[#F5F5F4] text-[#78716C] border-[#E5E0DB]',
 };
@@ -94,9 +72,7 @@ export default function JobPlanner() {
     const [startDate, setStartDate] = useState(() => daysFromToday(-30));
     const [endDate, setEndDate] = useState(() => daysFromToday(60));
     const [showModal, setShowModal] = useState(false);
-    const [submitting, setSubmitting] = useState(false);
     const [notice, setNotice] = useState('');
-    const [formError, setFormError] = useState('');
     const [formData, setFormData] = useState<PlannerFormState>({
         clientId: '', clientName: '', location: '', province: '', district: '',
         jobType: 'COLD_ROOM', refrigerantClass: '',
@@ -104,11 +80,6 @@ export default function JobPlanner() {
         scheduledDate: daysFromToday(0), technicianId: '',
         technicianName: '', checked: [], notes: '', newSystem: false,
     });
-
-    const formNewJobConflicts = findConflicts(jobs, formData.technicianId || session?.id, formData.scheduledDate);
-    const gasClass = safetyClassFor(formData.refrigerant);
-    const refrigerantClass = gasClass ?? formData.refrigerantClass;
-    const safetyItems = refrigerantClass ? applicableItems(DEFAULT_PLANNER_SAFETY_CHECKLIST.map(i => ({ ...i })), refrigerantClass) : [];
 
     const filteredJobs = useMemo(() => jobs.filter(job => {
         const q = searchTerm.toLowerCase();
@@ -142,55 +113,18 @@ export default function JobPlanner() {
         return Array.from(map.entries());
     }, [jobs]);
 
-    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        setFormError('');
-        if (!formData.clientName.trim() || !formData.location.trim() || !formData.province.trim()) {
-            setFormError('Client name, location, and province are required.');
-            return;
-        }
-        if (!refrigerantClass) {
-            setFormError('Choose the refrigerant, or its safety class if the gas is not known yet.');
-            return;
-        }
-        const checklistItems = DEFAULT_PLANNER_SAFETY_CHECKLIST.map((i): PlannerSafetyChecklistItem => ({ ...i, completed: formData.checked.includes(i.id) }));
-        setSubmitting(true);
-        try {
-            const selectedTechnician = technicians.find(technician => technician.id === formData.technicianId || technician.name === formData.technicianName);
-            const created = await createPlannerJob({
-                clientId: slugify(formData.clientName),
-                clientName: formData.clientName.trim(),
-                location: formData.location.trim(),
-                province: formData.province.trim(),
-                district: formData.district.trim() || undefined,
-                jobType: formData.jobType, refrigerantClass,
-                refrigerantId: formData.refrigerant?.id,
-                refrigerantType: formData.refrigerant ? refrigerantLabel(formData.refrigerant) : undefined,
-                amount: formData.amount > 0 ? formData.amount : undefined,
-                status: 'scheduled', scheduledDate: formData.scheduledDate,
-                newSystem: formData.newSystem,
-                technicianId: selectedTechnician?.id,
-                technicianName: selectedTechnician?.name,
-                preJobChecklistComplete: applicableItems(checklistItems, refrigerantClass).every(i => i.completed),
-                checklistItems,
-                notes: formData.notes,
-            });
-            setShowModal(false);
-            setNotice(`Job created for ${created.clientName} on ${formatDateShort(created.scheduledDate)}.`);
-            setFormData(prev => ({ ...prev, jobType: 'COLD_ROOM', refrigerantClass: '', refrigerant: null, scheduledDate: addDays(prev.scheduledDate, 1), checked: [], notes: '', newSystem: false }));
-            setTimeout(() => setNotice(''), 4000);
-        } catch (err) {
-            setFormError(err instanceof Error ? err.message : 'Failed to create job.');
-        } finally {
-            setSubmitting(false);
-        }
+    const handleCreated = (created: PlannerJob) => {
+        setShowModal(false);
+        setNotice(`Job created for ${created.clientName} on ${formatDateShort(created.scheduledDate)}.`);
+        setFormData(prev => ({ ...prev, jobType: 'COLD_ROOM', refrigerantClass: '', refrigerant: null, scheduledDate: addDays(prev.scheduledDate, 1), checked: [], notes: '', newSystem: false }));
+        setTimeout(() => setNotice(''), 4000);
     };
 
     return (
         <div className="space-y-6">
             {/* Notice */}
             {notice && (
-                <div className="flex items-center justify-between border border-[#5A7D5A]/30 bg-[#EEF3EE] px-4 py-3 text-sm font-medium text-[#2F4A2F]">
+                <div className="flex items-center justify-between border border-[#7A6A54]/30 bg-[#F1ECE4] px-4 py-3 text-sm font-medium text-[#5C4F3C]">
                     <span>{notice}</span>
                     <button type="button" aria-label="Dismiss message" onClick={() => setNotice('')}><X className="h-4 w-4" aria-hidden="true" /></button>
                 </div>
@@ -237,9 +171,8 @@ export default function JobPlanner() {
                         <option value="follow-up">Follow-up</option>
                         <option value="cancelled">Cancelled</option>
                     </select>
-                    <button onClick={() => { setFormError(''); setShowModal(true); }}
-                        className="rounded-lg flex items-center justify-center gap-2 bg-[#B45309] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#92400E]">
-                        <Plus className="h-4 w-4" /> New Job
+                    <button type="button" onClick={() => setShowModal(true)} className={BTN_PRIMARY}>
+                        <Plus className="h-4 w-4" aria-hidden="true" /> Plan a Job
                     </button>
                 </div>
                 <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -262,7 +195,7 @@ export default function JobPlanner() {
                         { label: 'All Dates', from: '0000-01-01', to: '9999-12-31' },
                     ].map(range => (
                         <button key={range.label} type="button" onClick={() => { setStartDate(range.from); setEndDate(range.to); }}
-                            className="rounded-lg border border-[#E5E0DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">
+                            className={COMPACT_BUTTON}>
                             {range.label}
                         </button>
                     ))}
@@ -312,11 +245,11 @@ export default function JobPlanner() {
                                             {job.status.replace('-', ' ')}
                                         </span>
                                     </div>
-                                    {job.newSystem && <p className="mb-3 text-xs font-semibold text-[#b45309]">New system</p>}
+                                    <p className={`mb-3 font-mono text-xs font-semibold uppercase tracking-wide ${job.newSystem ? 'text-[#B45309]' : 'text-[#57534E]'}`}>{workKindLabel(job.newSystem)}</p>
 
                                     <div className="grid grid-cols-3 gap-3 border-t border-[#E5E0DB] pt-3 text-xs">
                                         <div>
-                                            <p className="font-semibold text-[#78716C]">Job Type</p>
+                                            <p className="font-semibold text-[#78716C]">Equipment</p>
                                             <p className="mt-1 font-medium text-[#1C1917]">{JobTypeLabels[job.jobType]}</p>
                                         </div>
                                         <div>
@@ -355,154 +288,19 @@ export default function JobPlanner() {
                 ))}
             </div>
 
-            {/* Modal */}
-            <Dialog isOpen={showModal} onOpenChange={(open) => { if (!open && !submitting) setShowModal(false); }} size="lg" title="Schedule New Job" description="Add a job to the shared planner">
-                        <form onSubmit={handleSubmit} className="space-y-5">
-                            <div className="grid gap-4 md:grid-cols-2">
-                                <div>
-                                    <label htmlFor="job-client" className="block text-sm font-medium text-[#1C1917] mb-1.5">Client Name</label>
-                                    <input id="job-client" required value={formData.clientName} onChange={e => setFormData(p => ({ ...p, clientName: e.target.value }))}
-                                        placeholder="e.g. Meikles Hotel"
-                                        className={controlClass('input')} />
-                                </div>
-                                <div>
-                                    <label htmlFor="job-location" className="block text-sm font-medium text-[#1C1917] mb-1.5">Location</label>
-                                    <input id="job-location" required value={formData.location} onChange={e => setFormData(p => ({ ...p, location: e.target.value }))}
-                                        placeholder="Street address"
-                                        className={controlClass('input')} />
-                                </div>
-                                <div>
-                                    <label htmlFor="job-province" className="block text-sm font-medium text-[#1C1917] mb-1.5">Province</label>
-                                    <select id="job-province" required value={formData.province} onChange={e => setFormData(p => ({ ...p, province: e.target.value }))}
-                                        className={controlClass('select')}>
-                                        <option value="">Choose a province</option>
-                                        {ZIMBABWE_PROVINCES.map(province => <option key={province.id} value={province.name}>{province.name}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label htmlFor="job-district" className="block text-sm font-medium text-[#1C1917] mb-1.5">District (optional)</label>
-                                    <input id="job-district" value={formData.district} onChange={e => setFormData(p => ({ ...p, district: e.target.value }))}
-                                        className={controlClass('input')} />
-                                </div>
-                                <div>
-                                    <label htmlFor="job-type" className="block text-sm font-medium text-[#1C1917] mb-1.5">Job Type</label>
-                                    <select id="job-type" value={formData.jobType} onChange={e => setFormData(p => ({ ...p, jobType: e.target.value as JobType }))}
-                                        className={controlClass('select')}>
-                                        {Object.keys(JobTypeLabels).map(t => <option key={t} value={t}>{JobTypeLabels[t as JobType]}</option>)}
-                                    </select>
-                                    <p className="mt-1 text-xs text-[#78716C]">{JobTypeDescriptions[formData.jobType]}</p>
-                                </div>
-                                <label className="md:col-span-2 flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2.5 text-sm text-[#44403C]">
-                                    <input type="checkbox" checked={formData.newSystem} onChange={e => setFormData(p => ({ ...p, newSystem: e.target.checked }))} className="mt-0.5 h-4 w-4" />
-                                    <span>
-                                        <span className="block font-semibold">This is a new system</span>
-                                        <span className="block text-xs text-[#78716C]">The gas used and charge in kg must be recorded to complete the job.</span>
-                                    </span>
-                                </label>
-                                <div>
-                                    <p className="mb-1.5 text-sm font-semibold text-[#44403C]">Refrigerant (Gas)</p>
-                                    <RefrigerantAutocomplete
-                                        value={formData.refrigerant}
-                                        onSelect={(r) => setFormData(p => ({ ...p, refrigerant: r, refrigerantClass: '', checked: [] }))}
-                                        placeholder="Search gas, e.g. R290, R-32"
-                                    />
-                                </div>
-                                <div>
-                                    <label htmlFor="job-class" className="block text-sm font-medium text-[#1C1917] mb-1.5">Refrigerant Safety Class</label>
-                                    <select id="job-class" required value={refrigerantClass} disabled={Boolean(gasClass)}
-                                        onChange={e => setFormData(p => ({ ...p, refrigerantClass: e.target.value as RefrigerantSafetyClass, checked: [] }))}
-                                        className={controlClass('select')}>
-                                        <option value="">Choose a class</option>
-                                        {SAFETY_CLASSES.map(r => <option key={r} value={r}>{r}</option>)}
-                                    </select>
-                                    <p className="mt-1 text-xs text-[#57534E]">{gasClass ? 'Set by the refrigerant.' : formData.refrigerant ? 'This gas has no class on record. Check its data sheet.' : 'Filled in when you choose the gas.'}</p>
-                                </div>
-                                <div>
-                                    <label htmlFor="job-amount" className="block text-sm font-medium text-[#1C1917] mb-1.5">Estimated Amount (kg)</label>
-                                    <input id="job-amount" type="number" min="0" step="0.1" value={formData.amount || ''}
-                                        onChange={e => setFormData(p => ({ ...p, amount: parseFloat(e.target.value) || 0 }))}
-                                        placeholder="e.g. 12.5"
-                                        className={controlClass('input')} />
-                                </div>
-                                <div>
-                                    <label htmlFor="job-date" className="block text-sm font-medium text-[#1C1917] mb-1.5">Scheduled Date</label>
-                                    <input id="job-date" type="date" value={formData.scheduledDate} onChange={e => setFormData(p => ({ ...p, scheduledDate: e.target.value }))}
-                                        className={controlClass('input')} />
-                                </div>
-                                {canAssign ? (
-                                <div>
-                                    <label htmlFor="job-tech" className="block text-sm font-medium text-[#1C1917] mb-1.5">Technician</label>
-                                    <select id="job-tech" value={formData.technicianId} onChange={e => {
-                                        const technician = technicians.find(t => t.id === e.target.value);
-                                        setFormData(p => ({ ...p, technicianId: e.target.value, technicianName: technician?.name ?? '' }));
-                                    }}
-                                        className={controlClass('select')}>
-                                        <option value="">Assign to me</option>
-                                        {technicians.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-                                    </select>
-                                </div>
-                                ) : (
-                                    <div>
-                                        <p className="mb-1.5 text-sm font-semibold text-[#44403C]">Technician</p>
-                                        <p className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2.5 text-sm text-[#44403C]">Assigned to you</p>
-                                    </div>
-                                )}
-                                {(isPastDate(formData.scheduledDate, todayIso) || formNewJobConflicts.length > 0) && (
-                                    <div className="md:col-span-2 space-y-1 border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                                        {isPastDate(formData.scheduledDate, todayIso) && <p>This date is in the past.</p>}
-                                        {formNewJobConflicts.length > 0 && <p>Already booked that day: {formNewJobConflicts.map(c => c.clientName).join(', ')}.</p>}
-                                    </div>
-                                )}
-                            </div>
-
-                            {refrigerantClass && isFlammableClass(refrigerantClass) && (
-                                <div role="note" className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-                                    <ShieldAlert className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
-                                    <p><strong>{refrigerantClass} is flammable.</strong> The ventilation and ignition-source checks apply to this job.</p>
-                                </div>
-                            )}
-                            {safetyItems.length > 0 && (
-                                <fieldset className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-                                    <legend className="flex items-center gap-2 px-1 text-sm font-bold text-amber-900">
-                                        <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Pre-Job Safety Checks
-                                    </legend>
-                                    <p className="text-xs text-amber-900">You can book the job with these open. Tick each one on site; the job cannot start until all are ticked.</p>
-                                    <div className="mt-3 space-y-2">
-                                        {safetyItems.map(item => (
-                                            <label key={item.id} className="flex items-center gap-3 text-sm font-medium text-amber-900">
-                                                <input type="checkbox" checked={formData.checked.includes(item.id)}
-                                                    onChange={e => setFormData(p => ({ ...p, checked: e.target.checked ? [...p.checked, item.id] : p.checked.filter(id => id !== item.id) }))}
-                                                    className="h-4 w-4 border-amber-300 text-amber-600" />
-                                                {item.label}
-                                            </label>
-                                        ))}
-                                    </div>
-                                </fieldset>
-                            )}
-
-                            <div>
-                                <label htmlFor="job-notes" className="block text-sm font-medium text-[#1C1917] mb-1.5">Notes</label>
-                                <textarea id="job-notes" value={formData.notes} onChange={e => setFormData(p => ({ ...p, notes: e.target.value }))}
-                                    rows={3} placeholder="Scope, parts required, or follow-up notes…"
-                                    className={controlClass('textarea')} />
-                            </div>
-
-                            {formError && (
-                                <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{formError}</p>
-                            )}
-
-                            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-                                <button type="button" onClick={() => setShowModal(false)}
-                                    className="rounded-lg border border-[#E5E0DB] bg-white px-4 py-2.5 text-sm font-semibold text-[#44403C] hover:bg-[#FAFAF9] transition-colors">
-                                    Cancel
-                                </button>
-                                <button type="submit" disabled={submitting}
-                                    className="inline-flex items-center justify-center gap-2 bg-[#B45309] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#92400E] disabled:cursor-not-allowed disabled:opacity-50 transition-colors">
-                                    <Sparkles className="h-4 w-4" /> {submitting ? 'Saving…' : 'Save Job'}
-                                </button>
-                            </div>
-                        </form>
-            </Dialog>
+            {showModal && (
+                <PlanJobFlow
+                    form={formData}
+                    setForm={setFormData}
+                    jobs={jobs}
+                    technicians={technicians}
+                    canAssign={canAssign}
+                    sessionUserId={session?.id}
+                    todayIso={todayIso}
+                    onClose={() => setShowModal(false)}
+                    onCreated={handleCreated}
+                />
+            )}
         </div>
     );
 }

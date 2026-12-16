@@ -77,7 +77,7 @@ export function RequestCocFlow({ installations, initialInstallationId, onClose, 
         setSerialNumber((current) => current || record.serialNumber || '');
         const found = record.refrigerantId
             ? loadRefrigerant(record.refrigerantId).catch(() => null)
-            : resolveGasByCode(record.refrigerantType).catch(() => null);
+            : record.refrigerantType ? resolveGasByCode(record.refrigerantType).catch(() => null) : Promise.resolve(null);
         void found.then((g) => { if (!cancelled && g) setGas((current) => current ?? g); });
         return () => { cancelled = true; };
     }, [selected?.equipmentId, equipment]);
@@ -227,7 +227,7 @@ export function RequestCocFlow({ installations, initialInstallationId, onClose, 
                                                 onClick={() => { setInstallationId(i.id); setErrors({}); }}
                                                 className={cn(
                                                     'flex flex-col gap-2 border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]',
-                                                    on ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
+                                                    on ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
                                                 )}
                                             >
                                                 <span className="text-sm font-semibold text-[#1C1917]">{i.clientName}</span>
@@ -288,7 +288,7 @@ export function RequestCocFlow({ installations, initialInstallationId, onClose, 
                         <div className="space-y-1">
                             <label htmlFor="coc-gas-search" className="block text-sm font-medium text-[#1C1917]">Refrigerant</label>
                             <RefrigerantAutocomplete
-                                label="Search WhatGas"
+                                label="Search Refrigerants"
                                 value={gas}
                                 onSelect={(g) => { setGas(g); setErrors((c) => ({ ...c, gas: undefined })); }}
                                 placeholder="Search a refrigerant, for example R-404A"
@@ -373,7 +373,7 @@ export function RequestCocFlow({ installations, initialInstallationId, onClose, 
                                 { label: 'Evidence Photos', value: String(photoTotal), mono: true },
                             ]}
                         />
-                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                        <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                             <Checkbox
                                 id="coc-certify"
                                 checked={certified}

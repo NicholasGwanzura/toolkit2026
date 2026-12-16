@@ -13,6 +13,25 @@ export function roomTempOf(inputs: SizingInputs): number {
       : inputs.freezeStorageTemp;
 }
 
+export interface ProductTargetRange {
+  /** Warmer end. */
+  warm: number;
+  /** Colder end. */
+  cold: number;
+  /** The value the load is calculated at. */
+  mid: number;
+  isRange: boolean;
+}
+
+/** The final product temperature as a range; a single value when the other end is unset or the same. */
+export function productTargetRangeOf(inputs: Pick<SizingInputs, 'productTargetTempC' | 'productTargetTempToC'>): ProductTargetRange {
+  const a = inputs.productTargetTempC;
+  const b = inputs.productTargetTempToC ?? a;
+  const warm = Math.max(a, b);
+  const cold = Math.min(a, b);
+  return { warm, cold, mid: (warm + cold) / 2, isRange: warm !== cold };
+}
+
 /** The hours over which the product batch is pulled down: the blast cycle, or the loading period. */
 export function productLoadHoursOf(inputs: SizingInputs): number {
   return inputs.processingMode === 'BLASTING' ? inputs.blastCycleDurationMinutes / 60 : inputs.loadingTimeHours;
@@ -27,16 +46,19 @@ export function toCoolingLoadInputs(inputs: SizingInputs): CoolingLoadInputs {
     ceilingUValue: inputs.ceilingUValue,
     floorUValue: inputs.floorUValue,
     ambientTemp: inputs.ambientTemp,
-    ceilingBoundaryTempC: inputs.ceilingBoundaryTempC,
+    // The ceiling sees the outdoor air temperature; the stored ceilingBoundaryTempC is no longer asked for.
+    ceilingBoundaryTempC: inputs.ambientTemp,
     floorBoundaryTempC: inputs.floorBoundaryTempC,
     roomTempC: roomTempOf(inputs),
     ambientRH: inputs.ambientRH,
     roomRH: inputs.holdRH,
     sitePressureKpa: inputs.sitePressureKpa,
-    infiltrationAirflowM3h: inputs.infiltrationAirflowM3h,
+    // Door and air-leakage load is not part of this tool; any stored airflow is ignored.
+    infiltrationAirflowM3h: 0,
     productMass: inputs.productMass,
     productTemp: inputs.productTemp,
-    productTargetTempC: inputs.productTargetTempC,
+    // A range is calculated at its midpoint.
+    productTargetTempC: productTargetRangeOf(inputs).mid,
     productCp: inputs.productCp,
     productCpFrozen: inputs.productCpFrozen,
     productFreezingPointC: inputs.productFreezingPointC,
@@ -65,7 +87,7 @@ export function computeSizingResults(inputs: SizingInputs, inputsValid: boolean)
 }
 
 export interface BreakdownItem {
-  id: 'transmission' | 'product' | 'infiltration' | 'internal' | 'defrost' | 'margin';
+  id: 'transmission' | 'product' | 'internal' | 'defrost' | 'margin';
   label: string;
   kw: number;
   /** Share of the total design load, 0 to 100. */
@@ -77,7 +99,6 @@ export function loadBreakdown(results: CoolingLoadResults): BreakdownItem[] {
   const parts: Array<[BreakdownItem['id'], string, number]> = [
     ['transmission', 'Transmission (Walls, Ceiling, Floor)', results.transmissionKw],
     ['product', 'Product Cooling', results.productKw],
-    ['infiltration', 'Infiltration (Door and Air Leakage)', results.infiltrationKw],
     ['internal', 'Internal (Lights, People, Equipment)', results.internalKw],
     ['defrost', 'Defrost Heaters', results.defrostKw],
     ['margin', 'Design Margin', results.designMarginKw],

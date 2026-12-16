@@ -57,13 +57,13 @@ function CourseCard({ course, saved, enrolled }: { course: ManagedCourse; saved?
         {course.cpdCredits > 0 && <span>{course.cpdCredits} CPD credits</span>}
       </div>
 
-      <div className="mb-4 rounded-lg bg-[#FAFAF9] px-3 py-2.5" aria-label={`${learning.completed.length} of ${course.modules.length} modules completed`}>
+      <div className="mb-4 rounded-lg bg-[#F7F4EF] px-3 py-2.5" aria-label={`${learning.completed.length} of ${course.modules.length} modules completed`}>
         <div className="mb-1.5 flex items-center justify-between gap-3 text-xs font-medium text-[#57534E]">
           <span>{learning.completed.length}/{course.modules.length} modules complete</span>
           <span>{percent}%</span>
         </div>
         <div className="h-1.5 overflow-hidden  bg-[#F5F5F4]">
-          <div className="h-full  bg-[#5A7D5A] transition-[width] duration-200" style={{ width: `${percent}%` }} />
+          <div className="h-full  bg-[#7A6A54] transition-[width] duration-200" style={{ width: `${percent}%` }} />
         </div>
       </div>
 

@@ -47,7 +47,7 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
     <div className="space-y-5">
       <div className="space-y-3">
         <p className="text-sm font-semibold text-[#1C1917]">Common Refrigerants</p>
-        <p className="text-[13px] leading-5 text-[#78716C]">Tick every refrigerant you supply. Details come from the WhatGas registry.</p>
+        <p className="text-[13px] leading-5 text-[#78716C]">Tick every refrigerant you supply. Details come from the Refrigerant Database.</p>
         {failed ? (
           <p className="text-[13px] text-[#78716C]">The common list could not be loaded. Use the search below instead.</p>
         ) : gases === null ? (
@@ -66,7 +66,7 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
                       checked={value.includes(gas.code)}
                       onChange={() => onToggle(gas.code)}
                       aria-invalid={invalid || undefined}
-                      wrapperClassName={`border p-3 ${value.includes(gas.code) ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white'}`}
+                      wrapperClassName={`border p-3 ${value.includes(gas.code) ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white'}`}
                       label={
                         <span>
                           <span className="font-mono">{gas.code}</span>
@@ -100,7 +100,7 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
             const label = refrigerantLabel(r);
             if (!value.includes(label)) onToggle(label);
           }}
-          placeholder="Search WhatGas for another refrigerant…"
+          placeholder="Search the Refrigerant Database for another refrigerant…"
           apiPath="/api/public/refrigerants"
         />
         <div className="flex gap-2">
@@ -108,8 +108,8 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
             value={other}
             onChange={(e) => setOther(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addOther(); } }}
-            placeholder="Not in WhatGas? Type its name or code"
-            aria-label="Refrigerant not listed in WhatGas"
+            placeholder="Not listed? Type its name or code"
+            aria-label="Refrigerant not listed in the database"
             maxLength={60}
           />
           <button type="button" onClick={addOther} disabled={!other.trim()} className={`${COMPACT_BUTTON} h-11 px-4`}>
@@ -124,7 +124,7 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
                   type="button"
                   onClick={() => onToggle(code)}
                   aria-label={`Remove ${code}`}
-                  className={`${BADGE_SIZE} gap-1.5 border-[#1C1917] bg-[#FAFAF9] font-mono text-[#1C1917] hover:bg-white`}
+                  className={`${BADGE_SIZE} gap-1.5 border-[#1C1917] bg-[#F7F4EF] font-mono text-[#1C1917] hover:bg-white`}
                 >
                   {code} <X className="h-3 w-3" aria-hidden="true" />
                 </button>

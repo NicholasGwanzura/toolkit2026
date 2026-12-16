@@ -2,14 +2,19 @@
 
 import { PT_REFRIGERANTS, gaugeCurve, type PtRefrigerant } from '@/lib/pt-data';
 import { REFRIGERANT_REFERENCE } from '@/constants/refrigerants';
+import { PSI_PER_BAR } from '@/lib/unit-conversion';
 import { GroupTitle, HelpNote, Panel, SelectField } from '../fields';
 
 const PT_COLORS: Record<PtRefrigerant, string> = {
-  'R-290': '#5A7D5A',
+  'R-290': '#7A6A54',
   'R-32': '#1C1917',
   'R-744': '#B45309',
   'R-22': '#78716C',
 };
+
+/** Top of the pressure axis, psi gauge; R-744 reaches about 1015 psig at 30°C. */
+const PSI_MAX = 1100;
+const psi = (bar: number) => bar * PSI_PER_BAR;
 
 interface Props {
   refrigerant: PtRefrigerant;
@@ -20,7 +25,7 @@ export function PtChart({ refrigerant, onRefrigerantChange }: Props) {
   return (
     <div className="space-y-4">
       <Panel className="space-y-4">
-        <GroupTitle hint="Saturation pressure in bar gauge (sea level), from NIST data. R-744 stops at 30°C, just below its critical point.">Pressure-Temperature Chart</GroupTitle>
+        <GroupTitle hint="Saturation pressure in psi gauge (sea level), from NIST data. R-744 stops at 30°C, just below its critical point.">Pressure-Temperature Chart</GroupTitle>
         <SelectField
           label="Highlight Refrigerant"
           value={refrigerant}
@@ -47,12 +52,12 @@ export function PtChart({ refrigerant, onRefrigerantChange }: Props) {
       <Panel className="p-2 sm:p-4">
         <svg viewBox="0 0 700 320" className="h-auto w-full" role="img" aria-label="Saturation pressure against temperature. The values for the selected refrigerant are in the table below.">
           <rect x="0" y="0" width="700" height="320" fill="#FFFFFF" />
-          {[0, 10, 20, 30, 40, 50, 60, 70].map((bar) => {
-            const y = 270 - (bar / 70) * 240;
+          {[0, 200, 400, 600, 800, 1000].map((tick) => {
+            const y = 270 - (tick / PSI_MAX) * 240;
             return (
-              <g key={`h-${bar}`}>
+              <g key={`h-${tick}`}>
                 <line x1="70" y1={y} x2="570" y2={y} stroke="#E5E0DB" />
-                <text x="62" y={y + 4} textAnchor="end" fill="#57534E" fontSize="11">{bar}</text>
+                <text x="62" y={y + 4} textAnchor="end" fill="#57534E" fontSize="11">{tick}</text>
               </g>
             );
           })}
@@ -72,30 +77,30 @@ export function PtChart({ refrigerant, onRefrigerantChange }: Props) {
                 stroke={PT_COLORS[code]}
                 strokeWidth={code === refrigerant ? 4 : 2}
                 opacity={code === refrigerant ? 1 : 0.5}
-                points={gaugeCurve(code).map((point) => `${70 + ((point.temp + 50) / 110) * 500},${270 - (point.pressure / 70) * 240}`).join(' ')}
+                points={gaugeCurve(code).map((point) => `${70 + ((point.temp + 50) / 110) * 500},${270 - (psi(point.pressure) / PSI_MAX) * 240}`).join(' ')}
               />
               <text x="600" y={60 + index * 22} fill={PT_COLORS[code]} fontSize="12" fontWeight="700">{code}</text>
             </g>
           ))}
           <text x="270" y="308" fill="#57534E" fontSize="12">Temperature (°C)</text>
-          <text x="24" y="190" fill="#57534E" fontSize="12" transform="rotate(-90 24 190)">Pressure (bar gauge)</text>
+          <text x="24" y="190" fill="#57534E" fontSize="12" transform="rotate(-90 24 190)">Pressure (psig)</text>
         </svg>
       </Panel>
 
       <div className="max-h-72 overflow-y-auto rounded-lg border border-[#E5E0DB] bg-white">
         <table className="w-full text-sm">
           <caption className="sr-only">{refrigerant} saturation pressure</caption>
-          <thead className="sticky top-0 bg-[#FAFAF9] text-left text-[#1C1917]">
+          <thead className="sticky top-0 bg-[#F7F4EF] text-left text-[#1C1917]">
             <tr>
               <th scope="col" className="px-4 py-3 font-semibold">Temperature (°C)</th>
-              <th scope="col" className="px-4 py-3 font-semibold">Pressure (Bar Gauge)</th>
+              <th scope="col" className="px-4 py-3 font-semibold">Pressure (psig)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#E5E0DB]">
             {gaugeCurve(refrigerant).map((point) => (
               <tr key={point.temp}>
                 <td className="px-4 py-2 tabular-nums">{point.temp}</td>
-                <td className="px-4 py-2 tabular-nums">{point.pressure.toFixed(2)}</td>
+                <td className="px-4 py-2 tabular-nums">{psi(point.pressure).toFixed(1)}</td>
               </tr>
             ))}
           </tbody>

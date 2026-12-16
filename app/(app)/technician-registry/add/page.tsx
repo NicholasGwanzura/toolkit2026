@@ -545,7 +545,7 @@ export default function AddTechnicianPage() {
           <button
             type="button"
             onClick={() => router.push('/technician-registry/manage')}
-            className="px-6 py-2 rounded-lg border border-[#D6D3D1] text-[#44403C] hover:bg-[#FAFAF9] transition-colors"
+            className="px-6 py-2 rounded-lg border border-[#D6D3D1] text-[#44403C] hover:bg-[#F7F4EF] transition-colors"
           >
             Cancel
           </button>

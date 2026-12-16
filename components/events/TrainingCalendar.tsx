@@ -1,11 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { CalendarRange, ChevronLeft, ChevronRight, List, MapPin, X } from 'lucide-react';
 import { useTrainingSessions } from '@/lib/api';
 import { isApprovedStatus } from '@/lib/training-approval';
 import type { TrainingSession } from '@/types/index';
+import { keyDatesForYears, type KeyDateOccurrence } from '@/lib/key-dates';
+import { DEFAULT_EVENT_FILTERS, SHOW_LABELS, SHOW_MODES, eventFiltersActive, filterEvents } from '@/lib/event-filters';
+import { EVENT_HOST_LABELS, TRAINING_TYPES, TRAINING_TYPE_LABELS } from '@/lib/event-types';
 import { Drawer } from '@/components/ui/Drawer';
 import { DetailList, type DetailItem } from '@/components/ui/DetailList';
 import { controlClass } from '@/components/ui/field-styles';
@@ -57,9 +60,11 @@ function buildGrid(y: number, m: number): Cell[] {
 interface TrainingCalendarProps {
   /** Where the seat CTA should point. Pass null to hide the CTA (e.g. inside the app shell). */
   reserveHref?: string | null;
+  /** Rendered below the calendar when Key Dates are part of the current view (e.g. the International Days section). */
+  children?: ReactNode;
 }
 
-export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingCalendarProps) {
+export default function TrainingCalendar({ reserveHref = '/contact', children }: TrainingCalendarProps) {
   const [referenceTime] = useState(() => Date.now());
   const today = dayKeyOf(referenceTime);
   const [view, setView] = useState<View>('month');
@@ -69,8 +74,9 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
   });
   const [selected, setSelected] = useState<string>(today);
   const [cursor, setCursor] = useState<string>(today);
-  const [provinceFilter, setProvinceFilter] = useState('all');
-  const [topicFilter, setTopicFilter] = useState('all');
+  const [filters, setFilters] = useState(DEFAULT_EVENT_FILTERS);
+  const { show, province: provinceFilter, topic: topicFilter, type: typeFilter } = filters;
+  const setFilter = (patch: Partial<typeof filters>) => setFilters((f) => ({ ...f, ...patch }));
   const [openId, setOpenId] = useState<string | null>(null);
   const moveFocus = useRef(false);
 
@@ -83,18 +89,20 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
   const provinces = useMemo(() => Array.from(new Set(allSessions.map((s) => s.province))).sort(), [allSessions]);
   const topics = useMemo(() => Array.from(new Set(allSessions.map((s) => topicFromTitle(s.title)))).sort(), [allSessions]);
 
-  const filtered = useMemo(
-    () =>
-      allSessions.filter(
-        (s) => (provinceFilter === 'all' || s.province === provinceFilter) && (topicFilter === 'all' || topicFromTitle(s.title) === topicFilter),
-      ),
-    [allSessions, provinceFilter, topicFilter],
+  const todayYear = parseKey(today).y;
+  const allKeyDates = useMemo(() => keyDatesForYears([todayYear - 1, todayYear, todayYear + 1, todayYear + 2]), [todayYear]);
+  const { sessions: filtered, keyDates: visibleKeyDates } = useMemo(
+    () => filterEvents(allSessions, allKeyDates, filters, (s) => topicFromTitle(s.title)),
+    [allSessions, allKeyDates, filters],
   );
-  const filtersActive = provinceFilter !== 'all' || topicFilter !== 'all';
-  const clearFilters = () => {
-    setProvinceFilter('all');
-    setTopicFilter('all');
-  };
+  const filtersActive = eventFiltersActive(filters);
+  const clearFilters = () => setFilters(DEFAULT_EVENT_FILTERS);
+
+  const keyByDay = useMemo(() => {
+    const map = new Map<string, KeyDateOccurrence[]>();
+    for (const k of visibleKeyDates) map.set(k.key, [...(map.get(k.key) ?? []), k]);
+    return map;
+  }, [visibleKeyDates]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, TrainingSession[]>();
@@ -118,15 +126,23 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
   const activeKey = grid.some((c) => c.key === cursor) ? cursor : grid.find((c) => c.inMonth)!.key;
 
   const agendaGroups = useMemo(() => {
-    const map = new Map<string, TrainingSession[]>();
-    for (const s of upcoming) {
-      const k = dayKeyOf(s.startDate) < today ? today : dayKeyOf(s.startDate);
-      const arr = map.get(k) ?? [];
-      arr.push(s);
-      map.set(k, arr);
-    }
+    const map = new Map<string, { sessions: TrainingSession[]; keyDates: KeyDateOccurrence[] }>();
+    const slot = (k: string) => {
+      const found = map.get(k) ?? { sessions: [], keyDates: [] };
+      map.set(k, found);
+      return found;
+    };
+    for (const s of upcoming) slot(dayKeyOf(s.startDate) < today ? today : dayKeyOf(s.startDate)).sessions.push(s);
+    const horizon = addDays(today, 365);
+    const upcomingKeyDates = visibleKeyDates.filter((k) => k.key >= today && k.key <= horizon);
+    for (const k of upcomingKeyDates) slot(k.key).keyDates.push(k);
     return Array.from(map.entries()).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [upcoming, today]);
+  }, [upcoming, visibleKeyDates, today]);
+  const monthKeyDateCount = useMemo(
+    () => visibleKeyDates.filter((k) => { const p = parseKey(k.key); return p.y === month.y && p.m === month.m; }).length,
+    [visibleKeyDates, month],
+  );
+  const agendaKeyDateCount = useMemo(() => agendaGroups.reduce((n, [, g]) => n + g.keyDates.length, 0), [agendaGroups]);
 
   const openSession = allSessions.find((s) => s.id === openId) ?? null;
 
@@ -177,9 +193,14 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
   }, [byDay, selected]);
 
   const selectedSessions = byDay.get(selected) ?? [];
+  const selectedKeyDates = keyByDay.get(selected) ?? [];
   const count = view === 'month' ? monthCount : upcoming.length;
+  const keyDateCount = view === 'month' ? monthKeyDateCount : agendaKeyDateCount;
+  const showKeyDateCount = show === 'key-dates' || keyDateCount > 0;
+  const showSessionCount = show !== 'key-dates';
 
   return (
+    <>
     <div className="space-y-4 pb-16">
       {/* Header row */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -188,20 +209,20 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
         </h2>
 
         {view === 'month' && (
-          <div role="group" aria-label="Change month" className="inline-flex items-center gap-1  border border-[#E5E0DB] bg-white p-1">
-            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous Month" className={cn('flex h-9 w-9 items-center justify-center rounded-full text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
+          <div role="group" aria-label="Change month" className="inline-flex h-7 items-stretch border border-[#E5E0DB] bg-white">
+            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous Month" className={cn('flex w-7 items-center justify-center text-[#57534E] hover:bg-[#F7F4EF]', FOCUS)}>
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => goTo(today)} className={cn('h-9  px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
+            <button type="button" onClick={() => goTo(today)} className={cn('border-x border-[#E5E0DB] px-3 text-xs font-semibold text-[#1C1917] hover:bg-[#F7F4EF]', FOCUS)}>
               Today
             </button>
-            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next Month" className={cn('flex h-9 w-9 items-center justify-center rounded-full text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
+            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next Month" className={cn('flex w-7 items-center justify-center text-[#57534E] hover:bg-[#F7F4EF]', FOCUS)}>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         )}
 
-        <div role="group" aria-label="Calendar View" className="inline-flex items-center gap-1  border border-[#E5E0DB] bg-white p-1">
+        <div role="group" aria-label="Calendar View" className="inline-flex h-7 items-stretch border border-[#E5E0DB] bg-white">
           {([['month', 'Month', CalendarRange], ['agenda', 'Agenda', List]] as const).map(([id, label, Icon]) => (
             <button
               key={id}
@@ -209,12 +230,12 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
               aria-pressed={view === id}
               onClick={() => setView(id)}
               className={cn(
-                'inline-flex h-9 items-center gap-1.5  px-3.5 text-sm font-semibold transition-colors',
+                'inline-flex items-center gap-1.5 px-3 text-xs font-medium transition-colors',
                 FOCUS,
-                view === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
+                view === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
               )}
             >
-              <Icon className="h-4 w-4" aria-hidden="true" />
+              <Icon className="h-3.5 w-3.5" aria-hidden="true" />
               {label}
             </button>
           ))}
@@ -222,22 +243,55 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <select value={provinceFilter} onChange={(e) => setProvinceFilter(e.target.value)} className={PILL_SELECT} aria-label="Province">
+        <div className="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div role="group" aria-label="Show" className="inline-flex h-7 shrink-0 items-stretch border border-[#E5E0DB] bg-white">
+            {SHOW_MODES.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={show === id}
+                onClick={() => setFilter({ show: id })}
+                className={cn(
+                  'inline-flex items-center whitespace-nowrap px-3 text-xs font-medium transition-colors',
+                  FOCUS,
+                  show === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
+                )}
+              >
+                {SHOW_LABELS[id]}
+              </button>
+            ))}
+          </div>
+        </div>
+        <select value={provinceFilter} onChange={(e) => setFilter({ province: e.target.value })} className={PILL_SELECT} aria-label="Province">
           <option value="all">All Provinces</option>
           {provinces.map((p) => <option key={p} value={p}>{p}</option>)}
         </select>
-        <select value={topicFilter} onChange={(e) => setTopicFilter(e.target.value)} className={PILL_SELECT} aria-label="Topic">
+        <select value={topicFilter} onChange={(e) => setFilter({ topic: e.target.value })} className={PILL_SELECT} aria-label="Topic">
           <option value="all">All Topics</option>
           {topics.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
+        <select value={typeFilter} onChange={(e) => setFilter({ type: e.target.value })} className={PILL_SELECT} aria-label="Type of Training">
+          <option value="all">All Types</option>
+          {TRAINING_TYPES.map((t) => <option key={t} value={t}>{TRAINING_TYPE_LABELS[t]}</option>)}
+        </select>
         {filtersActive && (
-          <button type="button" onClick={clearFilters} className={cn('inline-flex h-10 items-center gap-1  px-3 text-sm font-semibold text-[#B45309] hover:bg-[#FAFAF9]', FOCUS)}>
+          <button type="button" onClick={clearFilters} className={cn('inline-flex h-7 items-center gap-1 px-2 text-xs font-semibold text-[#B45309] hover:bg-[#F7F4EF]', FOCUS)}>
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear Filters
           </button>
         )}
         <p className="ml-auto text-sm text-[#57534E]" aria-live="polite">
-          <span className="font-mono text-[13px] text-[#1C1917]">{count}</span> {count === 1 ? 'Session' : 'Sessions'}
+          {showSessionCount && (
+            <>
+              <span className="font-mono text-[13px] text-[#1C1917]">{count}</span> {count === 1 ? 'Session' : 'Sessions'}
+            </>
+          )}
+          {showSessionCount && showKeyDateCount && ', '}
+          {showKeyDateCount && (
+            <>
+              <span className="font-mono text-[13px] text-[#1C1917]">{keyDateCount}</span> {keyDateCount === 1 ? 'Key Date' : 'Key Dates'}
+            </>
+          )}
           {view === 'month' ? ' This Month' : ''}
         </p>
       </div>
@@ -256,10 +310,12 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
                   <div key={w} role="row" className="contents">
                     {grid.slice(w * 7, w * 7 + 7).map((cell) => {
                       const sessions = byDay.get(cell.key) ?? [];
+                      const keyDates = keyByDay.get(cell.key) ?? [];
+                      const chipRoom = Math.max(MAX_CHIPS - keyDates.length, 0);
                       const p = parseKey(cell.key);
                       const isToday = cell.key === today;
                       const isSelected = cell.key === selected;
-                      const label = `${longDayLabel(cell.key)}, ${sessions.length === 0 ? 'no sessions' : `${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`}`;
+                      const label = `${longDayLabel(cell.key)}, ${sessions.length === 0 ? 'no sessions' : `${sessions.length} ${sessions.length === 1 ? 'session' : 'sessions'}`}${keyDates.length ? `, ${keyDates.map((k) => k.name).join(', ')}` : ''}`;
                       return (
                         <div
                           key={cell.key}
@@ -272,7 +328,7 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
                           onKeyDown={(e) => onCellKey(e, cell.key)}
                           className={cn(
                             'relative h-[3.75rem] cursor-pointer overflow-hidden p-1 text-left transition-colors hover:bg-[#F5F5F4] sm:h-[7.25rem] sm:p-1.5',
-                            cell.weekend ? 'bg-[#FAFAF9]' : 'bg-white',
+                            cell.weekend ? 'bg-[#F7F4EF]' : 'bg-white',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917]',
                             isSelected && 'ring-2 ring-inset ring-[#1C1917]',
                           )}
@@ -287,7 +343,13 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
                               {p.d}
                             </span>
                             <div className="mt-1 hidden space-y-0.5 sm:block">
-                              {sessions.slice(0, MAX_CHIPS).map((s) => (
+                              {keyDates.map((k) => (
+                                <span key={k.name} title={k.name} className="flex w-full items-center gap-1 truncate border border-[#7A6A54] bg-[#F4F7F4] py-0.5 pl-1 pr-1 text-[11px] leading-4 text-[#1C1917]">
+                                  <span className="h-1.5 w-1.5 shrink-0 bg-[#7A6A54]" aria-hidden="true" />
+                                  <span className="truncate">{k.name}</span>
+                                </span>
+                              ))}
+                              {sessions.slice(0, chipRoom).map((s) => (
                                 <button
                                   key={s.id}
                                   type="button"
@@ -295,18 +357,21 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
                                   onClick={(e) => { e.stopPropagation(); setSelected(cell.key); setCursor(cell.key); setOpenId(s.id); }}
                                   title={s.title}
                                   style={{ borderLeftColor: topicColour(topicFromTitle(s.title)) }}
-                                  className="flex w-full items-center gap-1 truncate rounded-sm border-l-[3px] bg-white py-0.5 pl-1 pr-1 text-left text-[11px] leading-4 text-[#1C1917] shadow-[inset_0_0_0_1px_#E5E0DB] hover:bg-[#FAFAF9]"
+                                  className="flex w-full items-center gap-1 truncate rounded-sm border-l-[3px] bg-white py-0.5 pl-1 pr-1 text-left text-[11px] leading-4 text-[#1C1917] shadow-[inset_0_0_0_1px_#E5E0DB] hover:bg-[#F7F4EF]"
                                 >
                                   <span className="font-mono text-[10px] text-[#57534E]">{dayTimeLabel(s, cell.key)}</span>
                                   <span className="truncate">{s.title}</span>
                                 </button>
                               ))}
-                              {sessions.length > MAX_CHIPS && (
-                                <span className="block pl-1 text-[11px] font-medium text-[#57534E]">+{sessions.length - MAX_CHIPS} more</span>
+                              {sessions.length > chipRoom && (
+                                <span className="block pl-1 text-[11px] font-medium text-[#57534E]">+{sessions.length - chipRoom} more</span>
                               )}
                             </div>
-                            {sessions.length > 0 && (
+                            {(sessions.length > 0 || keyDates.length > 0) && (
                               <div className="mt-1 flex gap-0.5 sm:hidden" aria-hidden="true">
+                                {keyDates.map((k) => (
+                                  <span key={k.name} className="h-1.5 w-1.5 bg-[#7A6A54]" />
+                                ))}
                                 {sessions.slice(0, 3).map((s) => (
                                   <span key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: topicColour(topicFromTitle(s.title)) }} />
                                 ))}
@@ -328,13 +393,18 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
               <h3 className="font-mono text-sm font-semibold text-[#1C1917]">{shortDayLabel(selected)}</h3>
               <span className="font-mono text-xs text-[#78716C]">{selectedSessions.length} {selectedSessions.length === 1 ? 'session' : 'sessions'}</span>
             </div>
+            {selectedKeyDates.length > 0 && (
+              <ul className="divide-y divide-[#E5E0DB] border-b border-[#E5E0DB]">
+                {selectedKeyDates.map((k) => <li key={k.name}><KeyDateRow keyDate={k} /></li>)}
+              </ul>
+            )}
             {selectedSessions.length > 0 ? (
               <ul className="divide-y divide-[#E5E0DB]">
                 {selectedSessions.map((s) => (
                   <li key={s.id}><SessionRow session={s} dayKey={selected} onOpen={() => setOpenId(s.id)} /></li>
                 ))}
               </ul>
-            ) : (
+            ) : selectedKeyDates.length > 0 ? null : (
               <EmptyDay
                 message={`No sessions on ${dayMonthLabel(selected)}`}
                 next={nextAfterSelected}
@@ -348,15 +418,16 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
       ) : (
         <div className="rounded-lg border border-[#E5E0DB] bg-white">
           {agendaGroups.length === 0 ? (
-            <EmptyDay message="No upcoming sessions" next={null} onJump={() => {}} filtersActive={filtersActive} onClear={clearFilters} />
+            <EmptyDay message={show === 'key-dates' ? 'No upcoming key dates' : 'No upcoming sessions'} next={null} onJump={() => {}} filtersActive={filtersActive} onClear={clearFilters} />
           ) : (
-            agendaGroups.map(([key, items]) => (
+            agendaGroups.map(([key, group]) => (
               <section key={key} aria-label={longDayLabel(key)} className="border-b border-[#E5E0DB] last:border-b-0">
-                <h3 className="bg-[#FAFAF9] px-4 py-2 font-mono text-sm font-semibold text-[#1C1917]">
-                  {shortDayLabel(key)}{key === today && <span className="ml-2 text-xs font-medium text-[#5A7D5A]">Today</span>}
+                <h3 className="bg-[#F7F4EF] px-4 py-2 font-mono text-sm font-semibold text-[#1C1917]">
+                  {shortDayLabel(key)}{key === today && <span className="ml-2 text-xs font-medium text-[#7A6A54]">Today</span>}
                 </h3>
                 <ul className="divide-y divide-[#E5E0DB]">
-                  {items.map((s) => (
+                  {group.keyDates.map((k) => <li key={k.name}><KeyDateRow keyDate={k} /></li>)}
+                  {group.sessions.map((s) => (
                     <li key={s.id}><SessionRow session={s} dayKey={key} onOpen={() => setOpenId(s.id)} wide /></li>
                   ))}
                 </ul>
@@ -368,6 +439,8 @@ export default function TrainingCalendar({ reserveHref = '/contact' }: TrainingC
 
       <SessionDrawer session={openSession} onClose={() => setOpenId(null)} reserveHref={reserveHref} />
     </div>
+    {(show === 'all' || show === 'key-dates') && children}
+    </>
   );
 }
 
@@ -380,13 +453,33 @@ function TopicTag({ topic }: { topic: string }) {
   );
 }
 
+function HostTag({ host }: { host: TrainingSession['host'] }) {
+  return (
+    <span className={cn('inline-flex h-5 items-center border px-1.5 font-mono text-[10px] font-medium uppercase tracking-wide', host === 'hevacraz' ? 'border-[#7A6A54] text-[#7A6A54]' : host === 'nou' ? 'border-[#B45309] text-[#B45309]' : 'border-[#D6D3D1] text-[#57534E]')}>
+      {EVENT_HOST_LABELS[host]}
+    </span>
+  );
+}
+
+function KeyDateRow({ keyDate }: { keyDate: KeyDateOccurrence }) {
+  return (
+    <div className="flex items-start gap-3 px-4 py-3">
+      <span className="w-12 shrink-0 pt-1.5"><span className="block h-2 w-2 bg-[#7A6A54]" aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold text-[#1C1917]">{keyDate.name}</span>
+        <span className="mt-1 block text-xs text-[#57534E]">Key Date</span>
+      </span>
+    </div>
+  );
+}
+
 function SessionRow({ session, dayKey, onOpen, wide = false }: { session: TrainingSession; dayKey: string; onOpen: () => void; wide?: boolean }) {
   const topic = topicFromTitle(session.title);
   return (
     <button
       type="button"
       onClick={onOpen}
-      className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FAFAF9]', FOCUS)}
+      className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F7F4EF]', FOCUS)}
     >
       <span className="w-12 shrink-0 pt-0.5 font-mono text-[13px] text-[#1C1917]">{dayTimeLabel(session, dayKey)}</span>
       <span className="min-w-0 flex-1">
@@ -397,6 +490,8 @@ function SessionRow({ session, dayKey, onOpen, wide = false }: { session: Traini
             {session.venue}, {session.province}
           </span>
           <TopicTag topic={topic} />
+          <span className="text-xs text-[#57534E]">{TRAINING_TYPE_LABELS[session.trainingType]}</span>
+          <HostTag host={session.host} />
         </span>
       </span>
     </button>
@@ -429,7 +524,7 @@ function EmptyDay({
         </button>
       )}
       {filtersActive && (
-        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center  border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
+        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center  border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]', FOCUS)}>
           Clear Filters
         </button>
       )}
@@ -446,13 +541,14 @@ function SessionDrawer({ session, onClose, reserveHref }: { session: TrainingSes
   const items: DetailItem[] = [
     { label: 'Date', value: sessionDateRange(s), mono: true },
     { label: 'Time', value: sessionTimeRange(s), mono: true },
+    { label: 'Type', value: TRAINING_TYPE_LABELS[s.trainingType] },
+    { label: 'Host', value: EVENT_HOST_LABELS[s.host] },
     { label: 'Venue', value: s.venue },
     { label: 'Province', value: s.province },
     {
       label: 'Trainer',
       value: s.trainerEmail ? <a className="underline underline-offset-2" href={`mailto:${s.trainerEmail}`}>{s.trainerName}</a> : s.trainerName,
     },
-    { label: 'Fee', value: s.feeUsd === 0 ? 'Free' : `$${s.feeUsd}`, mono: true },
     { label: 'Capacity', value: `${s.seats} seats`, mono: true },
     { label: 'Seats Left', value: isFull ? 'Waitlist only' : String(s.seatsRemaining), mono: true },
   ];

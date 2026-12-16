@@ -45,9 +45,9 @@ export default function SafetyCenter() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h1 className="flex items-center gap-2 text-2xl font-bold text-[#1C1917]">
                     <AlertTriangle className="h-5 w-5 text-red-700" aria-hidden="true" />
-                    Safety Center
+                    Safety and Incident Reports
                 </h1>
-                <div className="flex gap-2">
+                <div role="group" aria-label="Safety and Incident Reports Section" className="inline-flex h-7 self-start items-stretch border border-[#E5E0DB] bg-white">
                     {TABS.map(tab => {
                         const Icon = tab.icon;
                         const isActive = activeTab === tab.id;
@@ -59,11 +59,11 @@ export default function SafetyCenter() {
                                 title={tab.description}
                                 onClick={() => router.push(`/safety-center?tab=${tab.id}`)}
                                 className={cn(
-                                    'inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold text-[#1C1917] transition focus:outline-none focus:ring-2 focus:ring-red-300',
-                                    isActive ? 'border-red-300 bg-red-50' : 'border-[#E5E0DB] bg-white hover:bg-[#FAFAF9]',
+                                    'inline-flex items-center gap-1.5 px-3 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]',
+                                    isActive ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
                                 )}
                             >
-                                <Icon className="h-4 w-4" aria-hidden="true" />
+                                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                                 {tab.label}
                             </button>
                         );
@@ -72,9 +72,7 @@ export default function SafetyCenter() {
             </div>
 
             {activeTab === 'incidents' && (
-                <div className="rounded-2xl border border-[#E5E0DB] bg-white p-4 shadow-sm">
-                    <OccupationalAccidentSection isAdmin={isAdmin} />
-                </div>
+                <OccupationalAccidentSection isAdmin={isAdmin} />
             )}
             {activeTab === 'hazards' && <HazardsPanel />}
         </div>

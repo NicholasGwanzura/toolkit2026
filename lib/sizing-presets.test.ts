@@ -31,4 +31,9 @@ describe('sizing presets', () => {
     const eps = applyPanels(pu, { insulationType: 'EPS' });
     expect(eps.wallUValue).toBeGreaterThan(pu.wallUValue);
   });
+  it('clears a final product range when the mode or job type sets a new target', () => {
+    const ranged = { productTargetTempC: -18, productTargetTempToC: -22, jobType: 'COLD_ROOM' } as unknown as SizingInputs;
+    expect(applyProcessingMode(ranged, 'BLASTING').productTargetTempToC).toBeUndefined();
+    expect(applyJobType(ranged, 'C40_FREEZER').productTargetTempToC).toBeUndefined();
+  });
 });

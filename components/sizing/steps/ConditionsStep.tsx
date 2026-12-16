@@ -3,54 +3,65 @@
 import type { SizingInputs } from '@/types/index';
 import { SIZING_LIMITS, type SizingValidation } from '@/lib/sizing-validation';
 import type { SiteSelection } from '@/lib/sizing-session';
-import type { SiteConditions } from '@/lib/zimbabwe-climate';
+import { CLIMATE_LEVELS, findTown, type SiteConditions } from '@/lib/zimbabwe-climate';
+import { Lock } from 'lucide-react';
+import { COMPACT_BUTTON } from '@/components/ui/compact';
 import { Field, GroupTitle, HelpNote } from '../fields';
 import { SiteConditionsPicker } from '../SiteConditions';
+import { ProductTargetRangeField } from '../ProductTargetRange';
 
 interface Props {
   inputs: SizingInputs;
   update: (patch: Partial<SizingInputs>) => void;
   errors: SizingValidation['fieldErrors'];
+  /** No longer shown on this step; room temperature and humidity are both set in step 1. */
   roomTempC: number;
   site: SiteSelection;
   onPickSite: (site: SiteSelection, conditions: SiteConditions) => void;
 }
 
 /** Step 2: the weather the plant works against, the product, and the other heat sources. */
-export function ConditionsStep({ inputs, update, errors, roomTempC, site, onPickSite }: Props) {
+export function ConditionsStep({ inputs, update, errors, site, onPickSite }: Props) {
   const blasting = inputs.processingMode === 'BLASTING';
   const limit = SIZING_LIMITS;
 
-  // Editing any of the three by hand leaves the picked town in place; the picker shows "Custom".
   const current: SiteConditions = { ambientTemp: inputs.ambientTemp, ambientRH: inputs.ambientRH, sitePressureKpa: inputs.sitePressureKpa };
+  // A picked town sets all three from its climate record and altitude, so they are locked while it is picked.
+  const town = findTown(site.townId ?? '');
+  const source = town ? `From ${town.town} (${town.altitudeM} m) · ${CLIMATE_LEVELS[site.level].label}` : '';
 
   return (
     <div className="space-y-6">
       <section className="space-y-4">
         <SiteConditionsPicker site={site} current={current} onPick={onPickSite} />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <Field label="Outdoor Air Temperature" unit="°C" min={limit.ambientTemp.min} max={limit.ambientTemp.max} value={inputs.ambientTemp} onChange={(v) => update({ ambientTemp: v })} error={errors.ambientTemp} />
-          <Field label="Outdoor Humidity" unit="%" min={0} max={100} value={inputs.ambientRH} onChange={(v) => update({ ambientRH: v })} error={errors.ambientRH} />
-          <Field label="Site Pressure" unit="kPa" min={limit.sitePressureKpa.min} max={limit.sitePressureKpa.max} value={inputs.sitePressureKpa} onChange={(v) => update({ sitePressureKpa: v })} error={errors.sitePressureKpa} hint="Set from the town altitude." />
-        </div>
-      </section>
-
-      <section className="space-y-3 border-t border-[#E5E0DB] pt-6">
-        <GroupTitle hint={`The room is held at ${roomTempC}°C (set in step 1).`}>Room Air And Infiltration</GroupTitle>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {inputs.processingMode !== 'HOLDING' && (
-            <Field label="Room Humidity" unit="%" min={0} max={100} value={inputs.holdRH} onChange={(v) => update({ holdRH: v })} error={errors.holdRH} />
-          )}
-          <Field label="Infiltration Airflow" unit="m³/h" min={0} value={inputs.infiltrationAirflowM3h} onChange={(v) => update({ infiltrationAirflowM3h: v })} error={errors.infiltrationAirflowM3h} hint="Warm air entering through the door. Zero leaves it out." />
-        </div>
-        <HelpNote>Use a measured or design airflow, or work it out from door size and traffic. This tool does not guess it from the room volume.</HelpNote>
+        {town ? (
+          <div className="space-y-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <LockedValue label="Outdoor Air Temperature" value={inputs.ambientTemp} unit="°C" />
+              <LockedValue label="Outdoor Humidity" value={inputs.ambientRH} unit="%" />
+              <LockedValue label="Site Pressure" value={inputs.sitePressureKpa} unit="kPa" />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-mono text-xs text-[#78716C]">{source}</p>
+              <button type="button" onClick={() => onPickSite({ townId: null, level: site.level }, current)} className={COMPACT_BUTTON}>
+                Enter By Hand
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Field label="Outdoor Air Temperature" unit="°C" min={limit.ambientTemp.min} max={limit.ambientTemp.max} value={inputs.ambientTemp} onChange={(v) => update({ ambientTemp: v })} error={errors.ambientTemp} />
+            <Field label="Outdoor Humidity" unit="%" min={0} max={100} value={inputs.ambientRH} onChange={(v) => update({ ambientRH: v })} error={errors.ambientRH} />
+            <Field label="Site Pressure" unit="kPa" min={limit.sitePressureKpa.min} max={limit.sitePressureKpa.max} value={inputs.sitePressureKpa} onChange={(v) => update({ sitePressureKpa: v })} error={errors.sitePressureKpa} hint="Pick a town to set this from its altitude." />
+          </div>
+        )}
       </section>
 
       <section className="space-y-3 border-t border-[#E5E0DB] pt-6">
         <GroupTitle hint="The product that has to be cooled in each batch. Replace the example food properties with product data.">Product Batch</GroupTitle>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Entering Product Temperature" unit="°C" value={inputs.productTemp} onChange={(v) => update({ productTemp: v })} error={errors.productTemp} />
-          <Field label="Final Product Temperature" unit="°C" value={inputs.productTargetTempC} onChange={(v) => update({ productTargetTempC: v })} error={errors.productTargetTempC} />
+          <ProductTargetRangeField inputs={inputs} update={update} error={errors.productTargetTempC} />
           <Field label="Batch Mass" unit="kg" min={0} value={inputs.productMass} onChange={(v) => update({ productMass: v })} error={errors.productMass} />
           <Field
             label="Pull-Down Time"
@@ -62,7 +73,7 @@ export function ConditionsStep({ inputs, update, errors, roomTempC, site, onPick
             hint="Hours to bring the batch to its final temperature."
           />
         </div>
-        <details className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9]">
+        <details className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF]">
           <summary className="flex min-h-12 cursor-pointer items-center px-3 text-sm font-semibold">Product Properties</summary>
           <div className="space-y-3 border-t border-[#E5E0DB] p-3">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -87,6 +98,22 @@ export function ConditionsStep({ inputs, update, errors, roomTempC, site, onPick
         </div>
         <HelpNote>Defrost is averaged over the day and assumes all heater power ends up as refrigeration load.</HelpNote>
       </section>
+    </div>
+  );
+}
+
+/** A value set by the picked town: shown like a field, but not editable. */
+function LockedValue({ label, value, unit }: { label: string; value: number; unit: string }) {
+  return (
+    <div className="space-y-1.5">
+      <p className="flex items-center gap-1.5 text-sm font-medium text-[#1C1917]">
+        {label}
+        <Lock className="h-3.5 w-3.5 text-[#78716C]" aria-label="Set by the town" />
+      </p>
+      <p className="flex min-h-11 items-center justify-between border border-[#E5E0DB] bg-[#F5F5F4] px-3 font-mono text-base tabular-nums text-[#44403C]">
+        <span>{value}</span>
+        <span className="font-sans text-sm text-[#78716C]">{unit}</span>
+      </p>
     </div>
   );
 }

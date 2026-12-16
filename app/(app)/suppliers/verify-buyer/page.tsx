@@ -264,7 +264,7 @@ export default function VerifyBuyerPage() {
                                             <button
                                                 type="button"
                                                 onClick={() => selectFromNameResults(tech)}
-                                                className="flex min-h-11 w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
+                                                className="flex min-h-11 w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm transition-colors hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
                                             >
                                                 <span className="min-w-0">
                                                     <span className="block font-semibold text-[#1C1917]">{tech.name}</span>
@@ -332,7 +332,7 @@ export default function VerifyBuyerPage() {
             )}
 
             <p className="flex items-center gap-2 text-xs text-[#57534E]">
-                <ShieldCheck className="h-4 w-4 text-[#5A7D5A]" aria-hidden="true" />
+                <ShieldCheck className="h-4 w-4 text-[#7A6A54]" aria-hidden="true" />
                 Each lookup is logged for audit.
             </p>
         </div>

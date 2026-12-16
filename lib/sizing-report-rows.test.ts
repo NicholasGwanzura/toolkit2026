@@ -22,4 +22,8 @@ describe('report rows', () => {
   it('carries the validation warnings into the assumptions', () => {
     expect(reportAssumptions(DEFAULT_SIZING_INPUTS, ['Check the airflow.'])).toContain('Check the airflow.');
   });
+  it('prints a final product range with the midpoint the load used', () => {
+    const inputs = { ...applyProcessingMode(DEFAULT_SIZING_INPUTS, 'BLASTING'), productTargetTempC: -18, productTargetTempToC: -22 };
+    expect(flat(reportInputGroups(inputs, -35, 4))).toContain('Temperature: 20°C to -18 – -22°C (load at midpoint -20°C)');
+  });
 });

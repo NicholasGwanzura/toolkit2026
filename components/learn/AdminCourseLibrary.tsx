@@ -14,7 +14,7 @@ export function AdminCourseLibrary() {
     <section aria-labelledby="admin-courses-title" className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="admin-courses-title" className="text-lg font-bold text-[#1C1917]">Courses</h2>
-        <Link href="/learn/manage" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]"><Plus className="h-4 w-4" aria-hidden="true" /> Manage Courses</Link>
+        <Link href="/learn/manage" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]"><Plus className="h-4 w-4" aria-hidden="true" /> Manage Courses</Link>
       </div>
       {error && <p role="alert" className="text-sm text-red-600">Could not load courses. {error.message}</p>}
       {isLoading && <p className="text-sm text-[#78716C]">Loading courses…</p>}
@@ -35,7 +35,7 @@ export function AdminCourseLibrary() {
             </div>
             <div className="mt-auto flex flex-wrap gap-2">
               <Link href={`/learn/${course.id}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E]">Open Course</Link>
-              <Link href={`/learn/manage/${course.id}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">Manage</Link>
+              <Link href={`/learn/manage/${course.id}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">Manage</Link>
             </div>
           </article>
         ))}

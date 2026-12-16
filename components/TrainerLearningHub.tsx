@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { CalendarDays, MapPin, Pencil, Plus, Ticket, Users, XCircle } from 'lucide-react';
+import { CalendarDays, MapPin, Pencil, Plus, Users, XCircle } from 'lucide-react';
 import { useTrainingSessions, cancelTrainingSession } from '@/lib/api';
 import type { UserSession } from '@/lib/auth';
 import { ConfirmModal } from '@/components/ui/ConfirmModal';
@@ -41,7 +41,6 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
     awaiting: mine.filter((entry) => entry.status === 'pending_approval').length,
     upcoming: approved.filter((entry) => new Date(entry.startDate).getTime() >= summaryReferenceTime).length,
     seatsRemaining: approved.reduce((sum, entry) => sum + entry.seatsRemaining, 0),
-    expectedRevenue: approved.reduce((sum, entry) => sum + ((entry.seats - entry.seatsRemaining) * entry.feeUsd), 0),
   }), [approved, mine, summaryReferenceTime]);
 
   const handleCancelTraining = async (entry: TrainingSession) => {
@@ -56,11 +55,10 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
 
   return (
     <div className="space-y-8">
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <section className="grid gap-4 md:grid-cols-3">
         <MetricCard label="Awaiting Approval" value={summary.awaiting} hint="Plans HEVACRAZ has not yet decided" icon={CalendarDays} />
         <MetricCard label="Upcoming Trainings" value={summary.upcoming} hint="Approved sessions still ahead" icon={CalendarDays} />
         <MetricCard label="Seats Open" value={summary.seatsRemaining} hint="Remaining seats on approved sessions" icon={Users} />
-        <MetricCard label="Expected Revenue" value={`$${summary.expectedRevenue}`} hint="Projected from booked seats" icon={Ticket} />
       </section>
 
       <article className="border border-[#E5E0DB] bg-white p-6">
@@ -84,7 +82,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
           {sessionsLoading && <p className="text-sm text-[#78716C]">Loading training sessions…</p>}
           {!sessionsLoading && ordered.length === 0 && <p className="text-sm text-[#78716C]">No trainings planned yet.</p>}
           {ordered.map((item) => (
-            <div key={item.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+            <div key={item.id} className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -95,7 +93,6 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#57534E]">
                     <span className="inline-flex items-center gap-2 font-mono text-[13px]"><CalendarDays className="h-4 w-4" aria-hidden="true" /> {formatDate(item.startDate)}</span>
                     <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" aria-hidden="true" /> {item.venue}, {item.province}</span>
-                    <span className="inline-flex items-center gap-2 font-mono text-[13px]"><Ticket className="h-4 w-4" aria-hidden="true" /> ${item.feeUsd}</span>
                     <span className="inline-flex items-center gap-2 font-mono text-[13px]"><Users className="h-4 w-4" aria-hidden="true" /> {item.seatsRemaining}/{item.seats}</span>
                   </div>
                   {item.status === 'rejected' && (
@@ -121,7 +118,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
                 </div>
               </div>
               {!isAdmin && isApprovedStatus(item.status) && (
-                <p className="mt-3 text-xs text-[#78716C]">Editing the title, dates, venue, fee or seats sends an approved training back to HEVACRAZ for approval.</p>
+                <p className="mt-3 text-xs text-[#78716C]">Editing the title, dates, venue or seats sends an approved training back to HEVACRAZ for approval.</p>
               )}
             </div>
           ))}

@@ -43,7 +43,7 @@ export function SiteConditionsPicker({ site, current, onPick }: Props) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <GroupTitle>Site Location</GroupTitle>
-        <span className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-semibold ${custom ? 'border-[#B45309]/50 text-[#B45309]' : 'border-[#5A7D5A]/50 text-[#3F5C3F]'}`}>
+        <span className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-semibold ${custom ? 'border-[#B45309]/50 text-[#B45309]' : 'border-[#7A6A54]/50 text-[#3F5C3F]'}`}>
           <MapPin className="h-4 w-4" aria-hidden="true" />
           {custom ? 'Custom' : `${town!.town}, ${town!.province} · ${CLIMATE_LEVELS[site.level].label}`}
         </span>
@@ -74,7 +74,7 @@ export function SiteConditionsPicker({ site, current, onPick }: Props) {
       />
       <HelpNote>
         High is the default because the plant must cope with the hottest hours of the year. Low is for checking condenser head-pressure control and winter operation.
-        Choosing a town sets outdoor temperature, humidity and site pressure; you can still edit any of them. {CLIMATE_SOURCE_NOTE}
+        Choosing a town sets outdoor temperature, humidity and site pressure from its climate record and altitude, and locks them. For a site not on the list, choose Enter By Hand. {CLIMATE_SOURCE_NOTE}
       </HelpNote>
       {town && (
         <p className="text-xs text-[#78716C]">

@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, text, timestamp, uuid, jsonb, integer, index } from 'drizzle-orm/pg-core';
+import { pgEnum, pgTable, text, timestamp, uuid, jsonb, integer, index, doublePrecision } from 'drizzle-orm/pg-core';
 
 export const equipmentStatusEnum = pgEnum('equipment_status', ['normal', 'due-soon', 'overdue']);
 
@@ -11,10 +11,17 @@ export const equipmentRecords = pgTable('equipment_records', {
   model: text('model'),
   province: text('province').notNull(),
   refrigerantId: integer('refrigerant_id'),
-  refrigerantType: text('refrigerant_type').notNull(),
+  // Refrigerant is optional: an empty string means none recorded yet.
+  refrigerantType: text('refrigerant_type').notNull().default(''),
   refrigerantClass: text('refrigerant_class'),
-  ashraeSafetyClass: text('ashrae_safety_class').notNull(),
+  ashraeSafetyClass: text('ashrae_safety_class'),
   serialNumber: text('serial_number'),
+  // Optional nameplate figures.
+  chargeKg: doublePrecision('charge_kg'),
+  ratedPowerKw: doublePrecision('rated_power_kw'),
+  voltageV: doublePrecision('voltage_v'),
+  phase: text('phase'),
+  coolingCapacityKw: doublePrecision('cooling_capacity_kw'),
   healthStatus: text('health_status'),
   lastServiceDate: text('last_service_date').notNull(),
   nextServiceDue: text('next_service_due').notNull(),

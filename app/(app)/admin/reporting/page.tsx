@@ -76,23 +76,23 @@ interface ActivityEntry {
 // ---------------------------------------------------------------------------
 
 const ACTIVITY_META: Record<ActivityType, { color: string; bg: string; icon: typeof Activity }> = {
-    student_submitted:   { color: 'text-[#5A7D5A]', bg: 'bg-[#EEF3EE]', icon: UserPlus },
-    student_approved:    { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
+    student_submitted:   { color: 'text-[#7A6A54]', bg: 'bg-[#F1ECE4]', icon: UserPlus },
+    student_approved:    { color: 'text-[#7A6A54]',   bg: 'bg-[#F1ECE4]',   icon: CheckCircle2 },
     student_rejected:    { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
-    technician_submitted:{ color: 'text-[#5A7D5A]',    bg: 'bg-[#F5F5F4]',    icon: UserPlus },
-    technician_approved: { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
+    technician_submitted:{ color: 'text-[#7A6A54]',    bg: 'bg-[#F5F5F4]',    icon: UserPlus },
+    technician_approved: { color: 'text-[#7A6A54]',   bg: 'bg-[#F1ECE4]',   icon: CheckCircle2 },
     technician_rejected: { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
     course_submitted:    { color: 'text-[#44403C]',  bg: 'bg-[#F5F5F4]',  icon: FileText },
-    course_approved:     { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
+    course_approved:     { color: 'text-[#7A6A54]',   bg: 'bg-[#F1ECE4]',   icon: CheckCircle2 },
     course_rejected:     { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
     supplier_submitted:  { color: 'text-amber-600',   bg: 'bg-amber-50',   icon: Building2 },
-    supplier_approved:   { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
+    supplier_approved:   { color: 'text-[#7A6A54]',   bg: 'bg-[#F1ECE4]',   icon: CheckCircle2 },
     supplier_rejected:   { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
     reorder_submitted:   { color: 'text-[#44403C]',    bg: 'bg-[#F5F5F4]',    icon: ShoppingCart },
-    reorder_approved:    { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
+    reorder_approved:    { color: 'text-[#7A6A54]',   bg: 'bg-[#F1ECE4]',   icon: CheckCircle2 },
     reorder_rejected:    { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
     role_submitted:      { color: 'text-[#44403C]',  bg: 'bg-[#F5F5F4]',  icon: UserPlus },
-    role_approved:       { color: 'text-[#5A7D5A]',   bg: 'bg-[#EEF3EE]',   icon: CheckCircle2 },
+    role_approved:       { color: 'text-[#7A6A54]',   bg: 'bg-[#F1ECE4]',   icon: CheckCircle2 },
     role_rejected:       { color: 'text-red-600',     bg: 'bg-red-50',     icon: XCircle },
 };
 
@@ -342,7 +342,7 @@ export default function ReportingPage() {
                                 className={`px-3 py-2 text-sm font-medium transition-colors ${
                                     dateFilter === range
                                         ? 'bg-[#1C1917] text-white'
-                                        : 'text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAFAF9]'
+                                        : 'text-[#78716C] hover:text-[#1C1917] hover:bg-[#F7F4EF]'
                                 }`}
                             >
                                 {range === 'all' ? 'All Time' : range.charAt(0).toUpperCase() + range.slice(1)}
@@ -378,7 +378,7 @@ export default function ReportingPage() {
                 <table className="w-full text-sm">
                     <caption className="px-5 py-4 text-left text-base font-bold text-[#1C1917]">Applications and requests</caption>
                     <thead>
-                        <tr className="border-y border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#57534E]">
+                        <tr className="border-y border-[#E5E0DB] bg-[#F7F4EF] text-left text-xs font-semibold text-[#57534E]">
                             <th scope="col" className="px-5 py-3">Area</th>
                             {['Total', 'Approved', 'Pending', 'Rejected'].map(h => <th key={h} scope="col" className="px-5 py-3 text-right">{h}</th>)}
                         </tr>
@@ -428,7 +428,7 @@ export default function ReportingPage() {
                             return (
                                 <div
                                     key={entry.id}
-                                    className="px-6 py-3.5 flex items-start gap-4 hover:bg-[#FAFAF9]/50 transition-colors group"
+                                    className="px-6 py-3.5 flex items-start gap-4 hover:bg-[#F7F4EF]/50 transition-colors group"
                                 >
                                     <div className={`p-1.5  ${meta.bg} shrink-0 mt-0.5`}>
                                         <Icon className={`h-4 w-4 ${meta.color}`} />

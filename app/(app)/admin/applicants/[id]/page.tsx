@@ -55,7 +55,7 @@ const STATUS_BADGE: Record<ApplicationStatus, string> = {
   submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'pending-nou': 'bg-amber-50 text-amber-800 border-amber-200',
-  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
   rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
 
@@ -166,7 +166,7 @@ export default function ApplicantDrilldownPage() {
 
   return (
     <div className="space-y-6">
-      <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-4 border-b border-[#E5E0DB] bg-[#FAFAF9]/95 px-2 py-3 backdrop-blur sm:flex-row sm:items-start sm:justify-between">
+      <div className="sticky top-0 z-20 -mx-2 flex flex-col gap-4 border-b border-[#E5E0DB] bg-[#F7F4EF]/95 px-2 py-3 backdrop-blur sm:flex-row sm:items-start sm:justify-between">
         <div>
           <button onClick={() => router.push('/admin/applicants')} className="inline-flex items-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917]">
             <ArrowLeft className="h-4 w-4" /> Back to Applicants
@@ -241,7 +241,7 @@ export default function ApplicantDrilldownPage() {
             {app.reviewNote && (
               <div className="sm:col-span-2 lg:col-span-3">
                 <p className="text-xs font-semibold text-[#78716C]">Internal review note</p>
-                <div className="mt-1 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">{app.reviewNote}</div>
+                <div className="mt-1 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm text-[#44403C]">{app.reviewNote}</div>
               </div>
             )}
           </div>
@@ -286,7 +286,7 @@ export default function ApplicantDrilldownPage() {
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {app.refrigerantsHandled.map((r) => (
-                    <span key={r} className="rounded border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-1 text-xs font-medium text-[#44403C]">{r}</span>
+                    <span key={r} className="rounded border border-[#E5E0DB] bg-[#F7F4EF] px-2.5 py-1 text-xs font-medium text-[#44403C]">{r}</span>
                   ))}
                 </div>
               )}
@@ -298,7 +298,7 @@ export default function ApplicantDrilldownPage() {
               ) : (
                 <div className="space-y-2">
                   {app.certifications.map((c, i) => (
-                    <div key={i} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm">
+                    <div key={i} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm">
                       <Award className="h-4 w-4 text-amber-600" />
                       <span className="font-semibold text-[#1C1917]">{c.name}</span>
                       <span className="text-[#78716C]">· {c.issuingBody}</span>
@@ -336,7 +336,7 @@ export default function ApplicantDrilldownPage() {
               <Field label="Approved At" value={formatDate(membership.approvedAt)} mono />
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-8 text-center">
+            <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-8 text-center">
               <UserIcon className="mx-auto mb-2 h-6 w-6 text-[#A8A29E]" />
               <p className="text-sm text-[#78716C]">
                 {app.status === 'approved' ? 'No membership record found for this application.' : 'A membership is created automatically when this application is approved.'}

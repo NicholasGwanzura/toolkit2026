@@ -66,7 +66,7 @@ export default function ManageTechniciansPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      active: 'bg-[#EEF3EE] text-[#2F4A2F]',
+      active: 'bg-[#F1ECE4] text-[#5C4F3C]',
       inactive: 'bg-[#F5F5F4] text-[#1C1917]',
       suspended: 'bg-red-100 text-red-800',
       pending: 'bg-[#FEF3C7] text-[#92400E]'
@@ -194,7 +194,7 @@ export default function ManageTechniciansPage() {
         <div className="flex gap-2">
           <button
             onClick={() => router.push('/technician-registry/add')}
-            className="px-4 py-2 bg-white text-[#44403C] border border-[#E5E0DB] hover:bg-[#FAFAF9] transition-colors flex items-center gap-2 font-semibold"
+            className="px-4 py-2 bg-white text-[#44403C] border border-[#E5E0DB] hover:bg-[#F7F4EF] transition-colors flex items-center gap-2 font-semibold"
           >
             <UserPlus className="h-4 w-4" />
             Direct Entry
@@ -220,7 +220,7 @@ export default function ManageTechniciansPage() {
                 <button
                   key={p.province}
                   onClick={() => setSelectedProvince(selectedProvince === p.province ? '' : p.province)}
-                  className={`p-3 text-left border transition-colors ${selectedProvince === p.province ? 'border-[#5A7D5A] bg-[#5A7D5A]/5' : 'border-[#E5E0DB] bg-white hover:border-[#D6D3D1]'}`}
+                  className={`p-3 text-left border transition-colors ${selectedProvince === p.province ? 'border-[#7A6A54] bg-[#7A6A54]/5' : 'border-[#E5E0DB] bg-white hover:border-[#D6D3D1]'}`}
                 >
                   <p className="text-xs font-semibold text-[#78716C]">{p.province}</p>
                   <p className="mt-1 text-xl font-bold text-[#1C1917]">{p.total}</p>
@@ -239,7 +239,7 @@ export default function ManageTechniciansPage() {
                     type="text"
                     placeholder="Search name, email, phone, reg./membership number..."
                     aria-label="Search technicians by name, email, phone, registration or membership number"
-                    className="w-full pl-10 pr-4 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                    className="w-full pl-10 pr-4 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#7A6A54] focus:border-transparent outline-none transition-all"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
@@ -248,7 +248,7 @@ export default function ManageTechniciansPage() {
 
               <select
                 aria-label="Filter by province"
-                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#7A6A54] focus:border-transparent outline-none transition-all"
                 value={selectedProvince}
                 onChange={(e) => setSelectedProvince(e.target.value)}
               >
@@ -260,7 +260,7 @@ export default function ManageTechniciansPage() {
 
               <select
                 aria-label="Filter by status"
-                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#7A6A54] focus:border-transparent outline-none transition-all"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
               >
@@ -273,7 +273,7 @@ export default function ManageTechniciansPage() {
 
               <select
                 aria-label="Filter by membership status"
-                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#5A7D5A] focus:border-transparent outline-none transition-all"
+                className="rounded-lg w-full px-3 py-2.5 border border-[#E5E0DB] focus:ring-2 focus:ring-[#7A6A54] focus:border-transparent outline-none transition-all"
                 value={selectedMembershipStatus}
                 onChange={(e) => setSelectedMembershipStatus(e.target.value)}
               >
@@ -292,7 +292,7 @@ export default function ManageTechniciansPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#57534E]">
+                  <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-left text-xs font-semibold text-[#57534E]">
                     {['Technician', 'Sub-sector', 'Status', 'Membership', 'Expires', 'Actions'].map((h) => (
                       <th key={h} scope="col" className="px-4 py-3">{h}</th>
                     ))}
@@ -303,7 +303,7 @@ export default function ManageTechniciansPage() {
                     const membership = membershipByTechnicianId.get(technician.id);
                     const busy = busyId === technician.id;
                     return (
-                      <tr key={technician.id} className="hover:bg-[#FAFAF9]">
+                      <tr key={technician.id} className="hover:bg-[#F7F4EF]">
                         <td className="px-4 py-2.5">
                           <Link href={`/technician-registry/${technician.id}`} className="font-semibold text-[#B45309] hover:underline">{technician.name}</Link>
                           <span className="block text-xs text-[#57534E]">{technician.registrationNumber} · {technician.province}</span>
@@ -318,7 +318,7 @@ export default function ManageTechniciansPage() {
                           {canReview && (
                             <div className="flex flex-wrap items-center gap-2">
                               {membership?.status !== 'active' && (
-                                <button type="button" onClick={() => void handleGrantMembership(technician)} disabled={busy} className={`${ROW_ACTION} border-[#5A7D5A]/30 text-[#2F4A2F] hover:bg-[#EEF3EE]`}>
+                                <button type="button" onClick={() => void handleGrantMembership(technician)} disabled={busy} className={`${ROW_ACTION} border-[#7A6A54]/30 text-[#5C4F3C] hover:bg-[#F1ECE4]`}>
                                   Grant Membership
                                 </button>
                               )}
@@ -327,7 +327,7 @@ export default function ManageTechniciansPage() {
                                   Suspend
                                 </button>
                               ) : technician.status !== 'pending' && (
-                                <button type="button" onClick={() => void handleReactivate(technician)} disabled={busy} className={`${ROW_ACTION} border-[#D6D3D1] text-[#1C1917] hover:bg-[#FAFAF9]`}>
+                                <button type="button" onClick={() => void handleReactivate(technician)} disabled={busy} className={`${ROW_ACTION} border-[#D6D3D1] text-[#1C1917] hover:bg-[#F7F4EF]`}>
                                   Reactivate
                                 </button>
                               )}

@@ -6,7 +6,7 @@ import { BADGE_SIZE } from '@/components/ui/compact';
 /**
  * Shared building blocks for every role's dashboard, so cards, stat tiles, headings, notices and empty
  * states look and behave the same everywhere. Visual language follows components/marketing/Card.tsx:
- * ink #1C1917, olive #5A7D5A, amber #B45309, border #E5E0DB, off-white #FAFAF9, no shadows or gradients.
+ * ink #1C1917, olive #7A6A54, amber #B45309, border #E5E0DB, off-white #F7F4EF, no shadows or gradients.
  */
 
 export const PANEL = 'overflow-hidden rounded-lg border border-[#E5E0DB] bg-white';
@@ -68,7 +68,7 @@ export function PanelEmpty({ icon: Icon, children, action }: { icon?: LucideIcon
 
 /** Loading placeholder with an accessible name. */
 export function PanelLoading({ label, className = 'h-24' }: { label: string; className?: string }) {
-  return <div role="status" aria-label={label} className={`animate-pulse rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] ${className}`} />;
+  return <div role="status" aria-label={label} className={`animate-pulse rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] ${className}`} />;
 }
 
 /**
@@ -103,8 +103,8 @@ export function StatTile({
 /** A link tile for a shortcut. */
 export function ActionTile({ href, title, detail, icon: Icon, offline, compact }: { href: string; title: string; detail: string; icon: LucideIcon; offline?: ReactNode; compact?: boolean }) {
   return (
-    <Link href={href} className={`group flex min-h-14 items-center gap-3 sm:min-h-20 sm:items-start rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 transition-colors hover:border-[#1C1917] hover:bg-white ${FOCUS_RING}`}>
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#EEF3EE] text-[#5A7D5A]">
+    <Link href={href} className={`group flex min-h-14 items-center gap-3 sm:min-h-20 sm:items-start rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 transition-colors hover:border-[#1C1917] hover:bg-white ${FOCUS_RING}`}>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F1ECE4] text-[#7A6A54]">
         <Icon className="h-5 w-5" aria-hidden="true" />
       </span>
       <span className="min-w-0 flex-1">
@@ -120,8 +120,8 @@ export type NoticeTone = 'warning' | 'danger' | 'success' | 'info';
 const NOTICE: Record<NoticeTone, string> = {
   warning: 'border-[#B45309]/40 bg-[#FEF3C7] text-[#78350F]',
   danger: 'border-red-300 bg-red-50 text-red-900',
-  success: 'border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]',
-  info: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#1C1917]',
+  success: 'border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]',
+  info: 'border-[#E5E0DB] bg-[#F7F4EF] text-[#1C1917]',
 };
 
 /** A banner for something the user should know or do. Pass `href` to make the whole banner a link. */
@@ -142,10 +142,10 @@ export function Notice({ tone, icon: Icon, children, href, action, role }: { ton
 
 export type PillTone = 'ok' | 'warning' | 'danger' | 'neutral';
 const PILL: Record<PillTone, string> = {
-  ok: 'border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]',
+  ok: 'border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]',
   warning: 'border-[#B45309]/40 bg-[#FEF3C7] text-[#78350F]',
   danger: 'border-red-300 bg-red-50 text-red-800',
-  neutral: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#44403C]',
+  neutral: 'border-[#E5E0DB] bg-[#F7F4EF] text-[#44403C]',
 };
 
 /** A status label. Colour is never the only signal: the text always says the state. */

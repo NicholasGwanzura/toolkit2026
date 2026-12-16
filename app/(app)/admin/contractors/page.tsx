@@ -16,7 +16,7 @@ const STATUS_BADGE: Record<string, string> = {
   invited: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   submitted: 'bg-amber-50 text-amber-800 border-amber-200',
   'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
-  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
   rejected: 'bg-red-50 text-red-800 border-red-200',
 };
 
@@ -188,7 +188,7 @@ export default function ContractorDirectoryPage() {
   );
 }
 
-const ROW_BUTTON = 'rounded-lg border border-[#D6D3D1] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#FAFAF9]';
+const ROW_BUTTON = 'rounded-lg border border-[#D6D3D1] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#F7F4EF]';
 
 function ContractorDetails({ contractor: c }: { contractor: ContractorApplication }) {
   const fields: Array<[string, string | undefined]> = [
@@ -205,7 +205,7 @@ function ContractorDetails({ contractor: c }: { contractor: ContractorApplicatio
     ['Review Note', c.reviewNote],
   ];
   return (
-    <dl className="mt-4 grid gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+    <dl className="mt-4 grid gap-3 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
       {fields.map(([label, value]) => (
         <div key={label}>
           <dt className="text-xs font-semibold text-[#78716C]">{label}</dt>

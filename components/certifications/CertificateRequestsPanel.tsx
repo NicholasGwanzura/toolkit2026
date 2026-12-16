@@ -25,8 +25,8 @@ const STATUS_LABEL: Record<StatusKey, string> = {
 
 const STATUS_STYLE: Record<StatusKey, string> = {
   submitted: 'border-[#B45309]/40 bg-[#FEF3C7] text-[#78350F]',
-  approved: 'border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]',
-  issued: 'border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]',
+  approved: 'border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]',
+  issued: 'border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]',
   rejected: 'border-red-300 bg-red-50 text-red-800',
   revoked: 'border-red-300 bg-red-50 text-red-800',
 };
@@ -189,7 +189,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
         <p role="alert" className="rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
       ) : loading ? (
         <div role="status" aria-label="Loading certificate requests" className="space-y-2">
-          {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg border border-[#E5E0DB] bg-[#FAFAF9]" />)}
+          {[0, 1, 2].map((i) => <div key={i} className="h-14 animate-pulse rounded-lg border border-[#E5E0DB] bg-[#F7F4EF]" />)}
         </div>
       ) : visible.length === 0 ? (
         <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-white px-6 py-12 text-center">
@@ -197,7 +197,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
           <p className="mt-3 text-sm font-semibold text-[#1C1917]">{filtered ? 'No requests match these filters' : 'No certificate requests yet'}</p>
           <p className="mt-1 text-sm text-[#78716C]">{filtered ? 'Try a different search or clear the filters.' : 'Requests appear here once a trainer submits a marked assessment.'}</p>
           {filtered && (
-            <button type="button" onClick={clearFilters} className="mt-4 min-h-10 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917]">
+            <button type="button" onClick={clearFilters} className="mt-4 min-h-10 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917]">
               Clear Filters
             </button>
           )}
@@ -206,7 +206,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
         <div className="overflow-x-auto rounded-lg border border-[#E5E0DB] bg-white">
           <table className="w-full min-w-[960px] text-sm">
             <thead>
-              <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#57534E]">
+              <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-left text-xs font-semibold text-[#57534E]">
                 <th scope="col" className="px-4 py-2.5">Technician</th>
                 <th scope="col" className="px-4 py-2.5">Course</th>
                 <th scope="col" className="px-4 py-2.5">Trainer</th>
@@ -224,7 +224,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
                   onClick={() => setOpenId(r.id)}
                   onKeyDown={(e) => onRowKey(e, r.id)}
                   aria-label={`Open request for ${r.technicianName}`}
-                  className={cn('cursor-pointer border-b border-[#E5E0DB] last:border-b-0 hover:bg-[#FAFAF9]', FOCUS)}
+                  className={cn('cursor-pointer border-b border-[#E5E0DB] last:border-b-0 hover:bg-[#F7F4EF]', FOCUS)}
                 >
                   <td className="px-4 py-3">
                     <p className="font-semibold text-[#1C1917]">{r.technicianName}</p>
@@ -262,7 +262,7 @@ export function CertificateRequestsPanel({ requests, provinceById, provinces, lo
                 </span>
                 <span className="mt-3 flex min-h-5 flex-wrap items-center gap-2">
                   {r.certificateNumber && <span className="font-mono text-xs text-[#44403C]">{r.certificateNumber}</span>}
-                  {!r.examSubmissionId && <span className="rounded border border-[#E5E0DB] bg-[#FAFAF9] px-1.5 py-0.5 text-[11px] text-[#78716C]">Manual entry</span>}
+                  {!r.examSubmissionId && <span className="rounded border border-[#E5E0DB] bg-[#F7F4EF] px-1.5 py-0.5 text-[11px] text-[#78716C]">Manual entry</span>}
                 </span>
               </button>
             </li>
@@ -334,7 +334,7 @@ function RequestDetail({ request: r }: { request: TrainerCertificateRequest }) {
           ...(r.reviewedAt ? [{ label: 'Reviewed', value: formatDay(r.reviewedAt), mono: true }] : []),
         ]}
       />
-      <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
+      <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#44403C]">
         <p className="font-semibold text-[#1C1917]">{r.examSubmissionId ? 'Linked to a graded exam' : 'Manual entry'}</p>
         <p className="mt-1 text-[#57534E]">
           {r.examSubmissionId

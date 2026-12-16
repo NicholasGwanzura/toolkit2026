@@ -23,10 +23,10 @@ import { confirmPasswordError, emailError, passwordError, required } from '@/lib
 import type { TechnicianApplication, TechnicianApplicationCertification, TechnicianSurveyData } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
 
-const ACCENT = '#5A7D5A';
-const ACCENT_TINT = 'rgba(90,125,90,0.10)';
+const ACCENT = '#7A6A54';
+const ACCENT_TINT = 'rgba(122,106,84,0.10)';
 const BORDER = '#E5E0DB';
-const BG_INPUT = '#FAFAF9';
+const BG_INPUT = '#F7F4EF';
 
 const REFRIGERANTS = ['R-290', 'R-32', 'R-744', 'R-410A', 'R-134a', 'R-22'];
 
@@ -184,7 +184,7 @@ function JoinTechnicianForm() {
           </Link>
           <div className="flex items-start gap-4">
             <div
-              className="shrink-0 p-2.5 mt-1 rounded-md"
+              className="shrink-0 p-2.5 mt-1"
               style={{ backgroundColor: ACCENT_TINT, color: ACCENT }}
             >
               <Wrench className="h-6 w-6" />
@@ -213,7 +213,7 @@ function JoinTechnicianForm() {
 
       <section className="pb-20 sm:pb-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border p-6 sm:p-8 rounded-xl" style={{ borderColor: BORDER }}>
+          <div className="bg-white border p-6 sm:p-8" style={{ borderColor: BORDER }}>
             {application ? (
               <ApplicationSubmittedNotice
                 name={application.name}
@@ -383,7 +383,7 @@ function JoinTechnicianForm() {
                             type="button"
                             aria-pressed={active}
                             onClick={() => toggleRefrigerant(r)}
-                            className="px-3 py-2.5 text-sm font-semibold border transition-colors rounded-md"
+                            className="px-3 py-2.5 text-sm font-semibold border transition-colors"
                             style={{
                               borderColor: active ? ACCENT : BORDER,
                               backgroundColor: active ? ACCENT_TINT : '#ffffff',
@@ -423,7 +423,7 @@ function JoinTechnicianForm() {
                       {form.certifications.map((cert, idx) => (
                         <div
                           key={idx}
-                          className="border p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-md"
+                          className="border p-4 grid grid-cols-1 sm:grid-cols-3 gap-3"
                           style={{ borderColor: BORDER, backgroundColor: BG_INPUT }}
                         >
                           <Input
@@ -448,7 +448,7 @@ function JoinTechnicianForm() {
                             <button
                               type="button"
                               onClick={() => removeCertification(idx)}
-                              className="shrink-0 p-2 border text-red-600 hover:bg-red-50 transition-colors rounded-md"
+                              className="shrink-0 p-2 border text-red-600 hover:bg-red-50 transition-colors"
                               style={{ borderColor: BORDER }}
                               aria-label="Remove certification"
                             >

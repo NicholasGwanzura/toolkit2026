@@ -18,10 +18,20 @@ export interface PublicTechnicianRecord {
   name: string;
   registrationNumber: string;
   province: string;
+  /** Only set by the directory listing. */
+  district?: string;
+  /** Only set by the directory listing: short-lived presigned image URL, or null. Never the storage key. */
+  photoUrl?: string | null;
   status: 'active' | 'inactive' | 'suspended' | 'pending';
   expiryDate: string;
   /** Licence classes and certification types held. No certificate numbers. */
   licenceClasses: string[];
+  /** Sectors (domestic, commercial, industrial) the technician has recorded installations in. Names only. */
+  sectors: string[];
+  /** RAC sub-sector as recorded (the technician's specialisation). Empty when none. */
+  subSector: string;
+  /** What the technician does: installation, servicing or both. "Not recorded" when unset. */
+  service: string;
 }
 
 type Holder = { status: string; expiryDate: string };

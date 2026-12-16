@@ -1,26 +1,48 @@
+import { extractElectrical } from '@/lib/nameplate-electrical';
+import { computeEer, extractPlateExtras, readSafetyClass, repeatedModelToken } from '@/lib/nameplate-extra';
 import type {
-    AppLanguage,
     OcrScanRecord,
     Refrigerant,
     RefrigerantRiskLevel,
     SafetyAlertColor,
     WhatGasRefrigerantProfile,
 } from '@/types/index';
-export { getEmergencySafetyScripts } from '@/lib/emergencySafety';
-import { extractCharge, extractRefrigerantCandidates, extractRefrigerantCode } from '@/lib/refrigerant-code';
+import { asSafetyClass, findCommonRefrigerant } from '@/lib/common-refrigerants';
+import { extractRefrigerantCandidates } from '@/lib/refrigerant-code';
 
 const NAMEPLATE_PATTERNS = {
     // Tolerate OCR noise around the label and a single space inside the value (e.g. "QL11 4980907").
     serialNumber: /(serial|s\/n|\bsn)[^A-Z0-9\n]{0,4}\s*([A-Z0-9-]{3,}(?: [0-9]{4,})?)/i,
     model: /(model|mod\.?|\bmdl)[^A-Z0-9\n]{0,4}\s*([A-Z0-9-]{3,})/i,
     // Fallback when the label is unreadable: a token that mixes letters and digits like SZ185S4CC.
-    modelShape: /\b([A-Z]{1,4}\d{2,4}[A-Z0-9-]{2,})\b/,
+    // Not after a hyphen: in UNI-RAC12I the part after the brand prefix is not the model.
+    modelShape: /(?<![A-Z0-9-])\b([A-Z]{1,4}\d{2,4}[A-Z0-9-]{2,})\b/,
+    // Hyphenated codes such as EWAQ080G-XR028, where OCR may have read a zero as the letter O.
+    hyphenatedModel: /(?<![A-Z0-9-])([A-Z]{2,6}[O0-9]{2,3}[A-Z]?-[A-Z0-9]{3,10})(?![A-Z0-9-])/,
 };
+
+/** Puts back a zero that OCR read as the letter O inside the number part of a model code: EWAQO80G-XR028 -> EWAQ080G-XR028. */
+function repairModelToken(token: string): string {
+    const match = token.match(/^([A-Z]{2,5}?)([O0-9]{2,3})([A-Z]?)(-.+)$/);
+    return match ? `${match[1]}${match[2].replace(/O/g, '0')}${match[3]}${match[4]}` : token;
+}
+
+function readModel(rawText: string, serialNumber: string | undefined): string | undefined {
+    const labelled = rawText.match(NAMEPLATE_PATTERNS.model)?.[2];
+    if (labelled) return labelled;
+    const upper = rawText.toUpperCase();
+    const hyphenated = upper.match(NAMEPLATE_PATTERNS.hyphenatedModel)?.[1];
+    if (hyphenated && hyphenated !== serialNumber?.toUpperCase() && /\d/.test(hyphenated)) return repairModelToken(hyphenated);
+    // Split AC tables repeat the model (Indoor / Outdoor / big label); trust it when the same spelling shows up twice.
+    const shaped = repeatedModelToken(rawText) ?? upper.match(NAMEPLATE_PATTERNS.modelShape)?.[1];
+    // A refrigerant designation such as R410A has the shape of a model but is never one.
+    return shaped && !/^R-?\d{2,4}[A-Z]{0,2}$/.test(shaped) ? shaped : undefined;
+}
 
 const KNOWN_MANUFACTURERS = [
     'Copeland', 'Performer', 'Danfoss', 'Bitzer', 'Carrier', 'Daikin', 'Mitsubishi', 'Panasonic',
     'LG', 'Samsung', 'Trane', 'York', 'Midea', 'Gree', 'Hisense', 'Embraco', 'Tecumseh', 'Bock',
-    'Frascold', 'Hitachi', 'Toshiba', 'Fujitsu', 'Emerson', 'Lennox', 'Rheem',
+    'Frascold', 'Unitherm', 'Hitachi', 'Toshiba', 'Fujitsu', 'Emerson', 'Lennox', 'Rheem',
 ];
 
 const RISK_TEXT: Record<SafetyAlertColor, string> = {
@@ -183,8 +205,7 @@ export async function buildPreJobChecklist(code: string | undefined | null) {
 
 export async function extractNameplateData(rawText: string): Promise<OcrScanRecord> {
     const serialNumber = rawText.match(NAMEPLATE_PATTERNS.serialNumber)?.[2];
-    const model = rawText.match(NAMEPLATE_PATTERNS.model)?.[2]
-        ?? rawText.toUpperCase().match(NAMEPLATE_PATTERNS.modelShape)?.[1];
+    const model = readModel(rawText, serialNumber);
 
     // Try the most likely codes in turn and keep the first one the registry knows exactly. A code the
     // registry does not know is kept as typed text for the person to check, with no safety class attached.
@@ -203,6 +224,35 @@ export async function extractNameplateData(rawText: string): Promise<OcrScanReco
     // Prefer a known brand; a loose all-caps line is too often just "SCROLL COMPRESSOR", so leave it blank.
     const manufacturerLine = KNOWN_MANUFACTURERS.find((name) => new RegExp(`\\b${name}\\b`, 'i').test(rawText));
 
+    const reading = extractElectrical(rawText);
+    const electrical = {
+        voltageV: reading.voltageV,
+        voltageNote: reading.voltageNote,
+        phase: reading.phase,
+        phaseNote: reading.phaseNote,
+        powerInputKw: reading.powerInputKw,
+        ratedPowerKw: reading.ratedPowerKw,
+        coolingCapacityKw: reading.coolingCapacityKw,
+        electricalEvidence: reading.evidence,
+    };
+
+    // Refrigerant figures and efficiency; GWP is checked against the registry's value when the gas matched.
+    const extras = extractPlateExtras(rawText, { refrigerantCode, catalogueGwp: whatGasMatch?.gwp });
+
+    // Efficiency the plate does not print, worked out from the capacity and nominal power input that it does.
+    const efficiency = [...extras.efficiency];
+    const eerComputed = efficiency.some((entry) => entry.metric === 'EER') ? undefined : computeEer(reading.coolingCapacityKw, reading.powerInputKw);
+    if (eerComputed !== undefined) efficiency.push({ metric: 'EER', value: eerComputed, computed: true });
+
+    // Safety class: what the plate prints, else the registry's (or built-in) class for the matched refrigerant.
+    const printedClass = readSafetyClass(rawText);
+    const catalogueClass = asSafetyClass(whatGasMatch?.ashraeSafetyClass) ?? findCommonRefrigerant(refrigerantCode)?.safetyClass;
+    const safetyClass = printedClass.value ?? catalogueClass;
+    const safetyClassSource = printedClass.value ? 'read' as const : catalogueClass ? 'catalogue' as const : undefined;
+    const safetyClassNote = printedClass.value && catalogueClass && printedClass.value !== catalogueClass
+        ? `The plate says ${printedClass.value}, but the catalogue lists ${refrigerantCode} as ${catalogueClass}. Kept the plate's class. Check it.`
+        : undefined;
+
     return {
         id: `ocr-${Date.now()}`,
         createdAt: new Date().toISOString(),
@@ -211,28 +261,31 @@ export async function extractNameplateData(rawText: string): Promise<OcrScanReco
         manufacturer: manufacturerLine,
         model,
         serialNumber,
-        chargeKg: extractCharge(rawText)?.kg,
+        chargeKg: extras.chargeKg,
+        chargeNote: extras.chargeNote,
+        gwp: extras.gwp,
+        gwpSource: extras.gwpSource,
+        gwpReference: extras.gwpReference,
+        gwpNote: extras.gwpNote,
+        co2eTonnes: extras.co2eTonnes,
+        co2eSource: extras.co2eSource,
+        co2eNote: extras.co2eNote,
+        efficiency,
+        energyClass: extras.energyClass,
+        energyConsumption: extras.energyConsumption,
+        ratedCurrentA: extras.ratedCurrentA,
+        frequencyHz: extras.frequencyHz,
+        psLowBar: extras.psLowBar,
+        psHighBar: extras.psHighBar,
+        ipRating: extras.ipRating,
+        manufactureDate: extras.manufactureDate,
+        safetyClass,
+        safetyClassSource,
+        safetyClassNote,
+        extraEvidence: { ...extras.evidence, safetyClass: printedClass.raw },
+        ...electrical,
         // Set by the scanner from how well each field was actually read; there is no fixed score here.
         matchConfidence: undefined,
         whatGasMatch,
     };
-}
-
-export async function buildSafetyAssistantResponse(query: string, language: AppLanguage): Promise<string> {
-    const code = extractRefrigerantCode(query);
-    const profile = code ? await fetchWhatGasProfile(code) : null;
-
-    if (!profile) {
-        return language === 'fr'
-            ? 'Identifiez d’abord le refrigerant, puis confirmez la ventilation, les EPI et la procedure de fuite avant de commencer.'
-            : 'Identify the refrigerant first, then confirm ventilation, PPE, and leak-response controls before starting work.';
-    }
-
-    const classification = classifySafetyAlert(profile.ashraeSafetyClass);
-    const checklist = await buildPreJobChecklist(profile.code);
-    const steps = checklist.slice(0, 4).join(language === 'fr' ? ' | ' : ' | ');
-
-    return language === 'fr'
-        ? `${profile.code} ${profile.commonName} est classe ${profile.ashraeSafetyClass}. Alerte ${classification.color}. Etapes: ${steps}.`
-        : `${profile.code} ${profile.commonName} is class ${profile.ashraeSafetyClass}. ${classification.color} alert. Steps: ${steps}.`;
 }

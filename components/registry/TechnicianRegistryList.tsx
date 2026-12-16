@@ -43,7 +43,7 @@ export function ViewSwitch({ value, onChange }: { value: RegistryView; onChange:
           onClick={() => onChange(id)}
           className={cn(
             'inline-flex items-center gap-1.5  px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
-            value === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
+            value === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
           )}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
@@ -56,7 +56,7 @@ export function ViewSwitch({ value, onChange }: { value: RegistryView; onChange:
 
 function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn('inline-block max-w-full truncate  border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-0.5 text-xs font-medium text-[#57534E]', className)}>
+    <span className={cn('inline-block max-w-full truncate  border border-[#E5E0DB] bg-[#F7F4EF] px-2.5 py-0.5 text-xs font-medium text-[#57534E]', className)}>
       {children}
     </span>
   );
@@ -88,11 +88,11 @@ function TechnicianTable({ items, onOpen }: { items: Technician[]; onOpen: (t: T
         <thead>
           <tr>
             {HEADERS.map((h) => (
-              <th key={h} scope="col" className="sticky top-0 z-10 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-2.5 text-xs font-semibold text-[#57534E]">
+              <th key={h} scope="col" className="sticky top-0 z-10 border-b border-[#E5E0DB] bg-[#F7F4EF] px-4 py-2.5 text-xs font-semibold text-[#57534E]">
                 {h}
               </th>
             ))}
-            <th scope="col" className="sticky top-0 z-10 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-2.5 text-right text-xs font-semibold text-[#57534E]">Action</th>
+            <th scope="col" className="sticky top-0 z-10 border-b border-[#E5E0DB] bg-[#F7F4EF] px-4 py-2.5 text-right text-xs font-semibold text-[#57534E]">Action</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-[#E5E0DB]">
@@ -100,7 +100,7 @@ function TechnicianTable({ items, onOpen }: { items: Technician[]; onOpen: (t: T
             <tr
               key={t.id}
               {...activate(() => onOpen(t))}
-              className={cn('cursor-pointer transition-colors hover:bg-[#FAFAF9]', FOCUS)}
+              className={cn('cursor-pointer transition-colors hover:bg-[#F7F4EF]', FOCUS)}
             >
               <td className="px-4 py-2.5 font-semibold text-[#1C1917]">{t.name}</td>
               <td className="whitespace-nowrap px-4 py-2.5"><Meta>{t.registrationNumber}</Meta></td>
@@ -130,7 +130,7 @@ function TechnicianCards({ items, onOpen }: { items: Technician[]; onOpen: (t: T
           {...activate(() => onOpen(t))}
           role="button"
           aria-label={`${t.name}, open details`}
-          className="flex cursor-pointer flex-col gap-2 rounded-lg border border-[#E5E0DB] bg-white p-4 transition-colors hover:border-[#D6D3D1] hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917]"
+          className="flex cursor-pointer flex-col gap-2 rounded-lg border border-[#E5E0DB] bg-white p-4 transition-colors hover:border-[#D6D3D1] hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917]"
         >
           <div className="flex items-start justify-between gap-2">
             <h3 className="min-w-0 text-base font-semibold text-[#1C1917]">{t.name}</h3>
@@ -178,7 +178,7 @@ function TechnicianDrawer({ technician, onClose }: { technician: Technician | nu
       )}
       footer={t && (
         <div className="flex flex-wrap justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
+          <button type="button" onClick={onClose} className="rounded-lg border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">
             Close
           </button>
           <Link href={`/technician-registry/${t.id}`} className="rounded-lg bg-[#1C1917] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#44403C]">

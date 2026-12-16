@@ -30,6 +30,7 @@ const PUBLIC_ROUTES: Record<string, string> = {
   'public/refrigerants': 'public reference data, rate limited',
   'public/refrigerants/common': 'public WhatGas reference data for supplier signup, rate limited',
   'public/technicians': 'public verification, rate limited',
+  'public/technicians/areas': 'public district names only, rate limited',
   'health': 'uptime check, reveals nothing',
 };
 

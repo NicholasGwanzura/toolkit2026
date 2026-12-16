@@ -33,7 +33,6 @@ import {
     PackagePlus,
     RefreshCcw,
     Send,
-    Siren,
     ShieldCheck,
     Stamp,
     UserCheck,
@@ -78,18 +77,16 @@ export const NAV_SECTIONS: NavSection[] = [
     {
         // Always open: the same tools, in the same order, as the toolkit page.
         items: [
-            { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['technician', 'contractor'] },
+            { name: 'My Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['technician', 'contractor'] },
             { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard, roles: ['trainer', 'lecturer', 'vendor', 'student'] },
-            { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['technician', 'contractor'] },
-            { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['technician', 'contractor'] },
-            { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
-            { name: 'Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['technician', 'contractor'] },
+            { name: 'My Job Planner', href: '/field-operations', icon: Wrench, roles: ['technician', 'contractor'] },
+            { name: 'My Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['technician', 'contractor'] },
+            { name: 'Refrigerant Database', href: '/refrigerants', icon: Database, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'nou_officer'] },
+            { name: 'My Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['technician', 'contractor'] },
             { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['technician', 'contractor', 'student'] },
             { name: 'Training Sessions', href: '/learn', icon: BookOpen, roles: ['trainer', 'lecturer'] },
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student'] },
-            { name: 'Safety Center', href: '/safety-center', icon: LifeBuoy, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
-            { name: 'Emergency Guide', href: '/emergency-mode', icon: Siren, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
-            { name: 'WhatGas + Risk Engine', href: '/whatgas', icon: FlaskConical, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
+            { name: 'Safety and Incident Reports', href: '/safety-center', icon: LifeBuoy, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
             { name: 'Resources', href: '/resources', icon: Library, roles: ['technician', 'contractor', 'trainer', 'lecturer'] },
         ],
     },
@@ -111,9 +108,9 @@ export const NAV_SECTIONS: NavSection[] = [
     {
         label: 'Compliance',
         items: [
-            { name: 'Certifications', href: '/certifications', icon: Award, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
-            { name: 'Public Verification Portal', href: '/certificate-verification', icon: BadgeCheck, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student'] },
-            { name: 'Rewards', href: '/rewards', icon: Gift, roles: ['technician', 'contractor', 'vendor'] },
+            { name: 'My Certifications', href: '/certifications', icon: Award, roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
+            { name: 'Public Verification Portal', href: '/certificate-verification', icon: BadgeCheck, roles: ['contractor', 'trainer', 'lecturer', 'vendor'] },
+            { name: 'My Rewards', href: '/rewards', icon: Gift, roles: ['technician', 'contractor', 'vendor'] },
         ],
     },
     {
@@ -192,15 +189,14 @@ export const ADMIN_NAV_SECTIONS: NavSection[] = [
         // Field technicians' own tools, last because administrators rarely need them.
         label: 'Field Tools',
         items: [
-            { name: 'Field Job Planner', href: '/field-operations', icon: Wrench, roles: ['org_admin'] },
-            { name: 'Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['org_admin'] },
-            { name: 'Refrigerant Catalogue', href: '/refrigerants', icon: Database, roles: ['org_admin'] },
-            { name: 'Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['org_admin'] },
+            { name: 'My Job Planner', href: '/field-operations', icon: Wrench, roles: ['org_admin'] },
+            { name: 'My Field Toolkit', href: '/field-toolkit', icon: Briefcase, roles: ['org_admin'] },
+            { name: 'Refrigerant Database', href: '/refrigerants', icon: Database, roles: ['org_admin'] },
+            { name: 'Commercial Refrigeration Sizing Tool', href: '/sizing-tool', icon: Calculator, roles: ['org_admin'] },
             { name: 'Learning Hub', href: '/learn', icon: BookOpen, roles: ['org_admin'] },
             { name: 'Manage Courses', href: '/learn/manage', icon: BookMarked, roles: ['org_admin'] },
             { name: 'Events Calendar', href: '/events', icon: CalendarDays, roles: ['org_admin'] },
-            { name: 'Safety Center', href: '/safety-center', icon: LifeBuoy, roles: ['org_admin'] },
-            { name: 'WhatGas + Risk Engine', href: '/whatgas', icon: FlaskConical, roles: ['org_admin'] },
+            { name: 'Safety and Incident Reports', href: '/safety-center', icon: LifeBuoy, roles: ['org_admin'] },
         ],
     },
 ];
@@ -219,9 +215,6 @@ export function activeHref(items: NavItem[], pathname: string): string | null {
     }
     return best;
 }
-
-/** Emergency Mode is for people working on site or teaching it: not suppliers, and not oversight roles. */
-export const showsEmergencyMode = (role: string) => !['org_admin', 'vendor', 'nou_officer'].includes(role);
 
 /** The role as people read it. Suppliers are called suppliers everywhere in the menus. */
 export const roleName = (role: string) =>

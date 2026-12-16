@@ -26,7 +26,7 @@ interface Props {
 
 const when = (value: string) => new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 
-const outline = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+const outline = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 const solid = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-[#1C1917] bg-[#1C1917] px-4 text-sm font-semibold text-white hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
 
 /** Autosave status, saved cases, the save dialog and Reset to Defaults. */
@@ -74,7 +74,7 @@ export function SessionBar({ signedIn, sessions, draft, notice, onDismissNotice,
       )}
 
       {notice && (
-        <p className="flex flex-wrap items-center gap-2 rounded-md border border-[#5A7D5A]/50 bg-[#F4F8F4] px-3 py-2 text-sm font-semibold text-[#2F4A2F]">
+        <p className="flex flex-wrap items-center gap-2 rounded-md border border-[#7A6A54]/50 bg-[#F4F8F4] px-3 py-2 text-sm font-semibold text-[#5C4F3C]">
           {notice}
           <button type="button" onClick={onDismissNotice} className="min-h-8 underline">Dismiss</button>
         </p>
@@ -122,7 +122,7 @@ export function SessionBar({ signedIn, sessions, draft, notice, onDismissNotice,
               className={controlClass('input')}
             />
           </div>
-          <dl className="space-y-1.5 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm">
+          <dl className="space-y-1.5 rounded-md border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm">
             {([['Job Type', summary.jobType], ['Calculator', summary.calculatorLabel], ['Room', summary.room], ['Estimated Load', `${summary.loadKw.toFixed(2)} kW`]] as const).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-3"><dt className="text-[#78716C]">{k}</dt><dd className="font-semibold">{v}</dd></div>
             ))}

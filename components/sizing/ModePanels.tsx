@@ -2,6 +2,7 @@
 
 import type { SizingInputs } from '@/types/index';
 import { Field, GroupTitle, HelpNote, Notice, Panel, SliderField } from './fields';
+import { ProductTargetRangeField } from './ProductTargetRange';
 import type { SizingValidation } from '@/lib/sizing-validation';
 
 interface PanelProps {
@@ -24,24 +25,27 @@ export function BlastPanel({ inputs, update, errors }: PanelProps) {
           onChange={(v) => update({ blastAirTemp: v })}
           hint="Industrial blast freezers run at -30 to -40°C."
         />
+        {/* Stored in minutes; shown and entered in hours. */}
         <SliderField
           label="Cycle Duration"
-          value={inputs.blastCycleDurationMinutes}
-          min={30}
-          max={240}
-          step={5}
-          unit=" min"
-          onChange={(v) => update({ blastCycleDurationMinutes: v, loadingTimeHours: v / 60 })}
+          value={Math.round((inputs.blastCycleDurationMinutes / 60) * 100) / 100}
+          min={0.5}
+          max={24}
+          step={0.25}
+          unit=" h"
+          onChange={(v) => update({ blastCycleDurationMinutes: Math.round(v * 60), loadingTimeHours: v })}
+          hint="Hours per blast cycle, in quarter-hour steps."
         />
+        <SliderField label="Room Humidity" value={inputs.holdRH} min={40} max={95} unit="%" onChange={(v) => update({ holdRH: v })} hint="Recorded for the report; does not change the kW." />
         <Field label="Air Velocity" unit="m/s" min={1} max={10} step={0.5} value={inputs.blastAirVelocity} onChange={(v) => update({ blastAirVelocity: v })} hint="Typically 3 to 6 m/s." />
-        <Field label="Final Product Temperature" unit="°C" value={inputs.productTargetTempC} onChange={(v) => update({ productTargetTempC: v })} error={errors.productTargetTempC} hint="Core target, normally -18°C." />
+        <ProductTargetRangeField inputs={inputs} update={update} error={errors.productTargetTempC} hint="Core target, normally -18°C." />
       </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
         <input
           type="checkbox"
           checked={inputs.blastPharmaMode}
           onChange={(e) => update({ blastPharmaMode: e.target.checked, blastAirTemp: e.target.checked ? -80 : -35 })}
-          className="h-5 w-5 accent-[#5A7D5A]"
+          className="h-5 w-5 accent-[#7A6A54]"
         />
         <span>Pharmaceutical Mode <span className="font-normal text-[#78716C]">(-65°C to -120°C)</span></span>
       </label>
@@ -52,7 +56,7 @@ export function BlastPanel({ inputs, update, errors }: PanelProps) {
 export function HoldPanel({ inputs, update, errors }: PanelProps) {
   return (
     <Panel tone="muted" className="space-y-4">
-      <GroupTitle hint="Room humidity feeds the infiltration calculation. Enter the airflow in the next step.">Storage Settings</GroupTitle>
+      <GroupTitle hint="Room temperature and humidity are set together here. Humidity is recorded for the report; it does not change the kW.">Storage Settings</GroupTitle>
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Room Air Temperature" unit="°C" step={0.1} value={inputs.holdTargetTemp} onChange={(v) => update({ holdTargetTemp: v })} error={errors.roomTempC} hint="Chilled food: 1 to 3.3°C. Never above 4°C." />
         <div className="space-y-2">
@@ -63,7 +67,7 @@ export function HoldPanel({ inputs, update, errors }: PanelProps) {
                 key={preset}
                 type="button"
                 onClick={() => update({ holdRH: rh, holdRHPreset: preset })}
-                className={`min-h-11 rounded-md border px-2 text-sm font-semibold ${inputs.holdRHPreset === preset && inputs.holdRH === rh ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white hover:bg-[#FAFAF9]'}`}
+                className={`min-h-11 rounded-md border px-2 text-sm font-semibold ${inputs.holdRHPreset === preset && inputs.holdRH === rh ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white hover:bg-[#F7F4EF]'}`}
               >
                 {label} ({rh}%)
               </button>
@@ -90,14 +94,15 @@ export function FreezePanel({ inputs, update, errors }: PanelProps) {
           onChange={(v) => update({ freezeStorageTemp: v })}
           hint="Normally -18 to -25°C."
         />
-        <Field label="Final Product Temperature" unit="°C" value={inputs.productTargetTempC} onChange={(v) => update({ productTargetTempC: v })} error={errors.productTargetTempC} hint="Core target, normally -18°C." />
+        <ProductTargetRangeField inputs={inputs} update={update} error={errors.productTargetTempC} hint="Core target, normally -18°C." />
+        <SliderField label="Room Humidity" value={inputs.holdRH} min={40} max={95} unit="%" onChange={(v) => update({ holdRH: v })} hint="Recorded for the report; does not change the kW." />
       </div>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
         <input
           type="checkbox"
           checked={inputs.freezeBioStorage}
           onChange={(e) => update({ freezeBioStorage: e.target.checked, freezeStorageTemp: e.target.checked ? -60 : -20 })}
-          className="h-5 w-5 accent-[#5A7D5A]"
+          className="h-5 w-5 accent-[#7A6A54]"
         />
         <span>Biological Or Medical Storage <span className="font-normal text-[#78716C]">(down to -80°C)</span></span>
       </label>

@@ -113,7 +113,7 @@ export function RegistrationApplicationForm({
 
   if (done) {
     return (
-      <div className="bg-white border p-6 sm:p-8 rounded-xl" style={{ borderColor: BORDER }}>
+      <div className="bg-white border p-6 sm:p-8" style={{ borderColor: BORDER }}>
         <ApplicationSubmittedNotice
           name={done.name}
           email={done.email}
@@ -156,7 +156,7 @@ export function RegistrationApplicationForm({
 
 
   return (
-    <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="bg-white border p-6 sm:p-8 rounded-lg space-y-6" style={{ borderColor: BORDER }}>
+    <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="bg-white border p-6 sm:p-8 space-y-6" style={{ borderColor: BORDER }}>
       <RequiredNote />
       <fieldset className="space-y-5">
         <legend className="mb-3 w-full border-b border-[#E7E5E4] pb-2 text-xs font-semibold text-[#57534E]">Your Details</legend>

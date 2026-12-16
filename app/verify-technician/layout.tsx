@@ -4,8 +4,8 @@ import type { Metadata } from 'next';
 export { default } from '../(marketing)/layout';
 
 export const metadata: Metadata = {
-  title: 'Verify a Technician or Certificate',
+  title: 'Find a Certified Technician',
   description:
-    'Check that a refrigeration and air conditioning technician is registered with HEVACRAZ and the National Ozone Unit, or verify a training certificate by its number and token.',
+    'Find a certified refrigeration and air conditioning technician near you by sector, sub-sector, service and area.',
   robots: { index: false, follow: false },
 };

@@ -46,7 +46,8 @@ export async function POST(req: Request) {
     .insert(equipmentRecords)
     .values({
       ...equipment,
-      refrigerantClass: equipment.ashraeSafetyClass,
+      refrigerantClass: equipment.ashraeSafetyClass ?? null,
+      ashraeSafetyClass: equipment.ashraeSafetyClass ?? null,
       status: equipmentStatus(equipment.nextServiceDue, new Date().toISOString().slice(0, 10)),
       technicianId: session.id,
       technicianName: session.name,

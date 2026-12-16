@@ -21,7 +21,7 @@ export function AuditTrail({ entityType, entityId }: { entityType: 'technician_a
 
   if (events.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-6 text-center text-sm text-[#78716C]">
+      <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-6 text-center text-sm text-[#78716C]">
         <History className="mx-auto mb-2 h-6 w-6 text-[#A8A29E]" />
         No audit events recorded yet.
       </div>

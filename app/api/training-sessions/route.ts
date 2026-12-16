@@ -61,8 +61,9 @@ export async function POST(req: Request) {
     province: typeof body.province === 'string' ? body.province : '',
     startDate: new Date(body.startDate ?? ''),
     endDate: new Date(body.endDate ?? ''),
-    feeUsd: Number(body.feeUsd),
     seats: Number(body.seats),
+    trainingType: body.trainingType,
+    host: session.role === 'org_admin' ? (body.host ?? undefined) : undefined,
   });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
 
@@ -77,9 +78,11 @@ export async function POST(req: Request) {
       province: values.province,
       startDate: values.startDate,
       endDate: values.endDate,
-      feeUsd: values.feeUsd.toString(),
+      feeUsd: '0', // training is free; column is NOT NULL and kept for history
       seats: values.seats,
       seatsRemaining: values.seats,
+      trainingType: values.trainingType,
+      host: values.host ?? 'hevacraz',
       trainerName: session.name,
       trainerEmail: session.email,
       status,

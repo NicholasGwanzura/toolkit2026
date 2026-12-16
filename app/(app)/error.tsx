@@ -23,7 +23,7 @@ export default function AppError({ error, retry }: { error: Error & { digest?: s
         </button>
         <Link
           href="/dashboard"
-          className="border border-[#D6D3D1] bg-white px-4 py-2 text-sm font-semibold text-[#1C1917] transition-colors hover:bg-[#FAFAF9]"
+          className="border border-[#D6D3D1] bg-white px-4 py-2 text-sm font-semibold text-[#1C1917] transition-colors hover:bg-[#F7F4EF]"
         >
           Go to Dashboard
         </Link>

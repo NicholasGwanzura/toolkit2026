@@ -32,6 +32,8 @@ export async function GET(req: Request) {
     highGwp: parseBool(url.searchParams.get('highGwp')),
     hasKigaliValue: parseBool(url.searchParams.get('kigali')),
     isCtrlMontrealProtocol: parseBool(url.searchParams.get('montreal')),
+    safetyClass: /^[AB][123]L?$/i.test(url.searchParams.get('safetyClass') ?? '') ? url.searchParams.get('safetyClass')! : undefined,
+    category: (['HFO', 'HC', 'Natural'] as const).find((c) => c === url.searchParams.get('category')),
   };
 
   const { rows, total } = await searchRefrigerants(filters, page, pageSize);

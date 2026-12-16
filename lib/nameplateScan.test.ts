@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldConfidence, flattenWords, reconcileSerial } from './nameplateScan';
+import { fieldConfidence, flattenWords, isProductBarcode, reconcileSerial } from './nameplateScan';
 import { extractNameplateData } from './refrigerantIntelligence';
 
 describe('flattenWords', () => {
@@ -32,6 +32,19 @@ describe('fieldConfidence', () => {
 });
 
 describe('reconcileSerial', () => {
+    it('never offers a retail product barcode (EAN-13) as the serial', () => {
+        expect(isProductBarcode('6004017001696')).toBe(true);
+        expect(isProductBarcode('6004017001697')).toBe(false);
+        expect(isProductBarcode('QL114980907')).toBe(false);
+        const result = reconcileSerial(undefined, 'UNI-RAC12I', ['6004017001696']);
+        expect(result).toEqual({ serial: undefined, source: 'none', suggestions: [] });
+    });
+
+    it('drops a barcode that only encodes part of the printed serial', () => {
+        const result = reconcileSerial('CH-18H02062-KKKKXX', 'EWAQ080G-XR028', ['18H02062']);
+        expect(result).toEqual({ serial: 'CH-18H02062-KKKKXX', source: 'ocr', suggestions: [] });
+    });
+
     it('prefers a barcode that nearly matches the OCR serial', () => {
         const result = reconcileSerial('QL114S80', 'SZ185S4CC', ['SZ185S4CC', 'QL114980907']);
         expect(result.source).toBe('barcode');

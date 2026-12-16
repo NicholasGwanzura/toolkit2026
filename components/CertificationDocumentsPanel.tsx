@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { FileText, Loader2, Trash2, UploadCloud } from 'lucide-react';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Meta } from '@/components/ui/DetailList';
 import { checkDocumentFile, DOCUMENT_ACCEPT, MAX_DOCUMENT_BYTES } from '@/lib/application-documents';
 import {
   removeCertificationDocument,
@@ -69,81 +71,74 @@ export function CertificationDocumentsPanel() {
   }
 
   return (
-    <div>
-      <h2 className="mb-1 flex items-center gap-2 text-lg font-bold text-[#1C1917]">
-        <UploadCloud className="h-5 w-5 text-[#78716C]" />
-        Certification Documents
-      </h2>
-      <p className="text-sm leading-6 text-[#57534E]">
-        {data?.hint ?? 'Upload a copy of your national ID and any trade or training certificates.'} PDF, JPG or PNG,
-        up to {MAX_DOCUMENT_BYTES / 1024 / 1024} MB each, {limit} files at most. Only you, your trainer and HEVACRAZ
-        administrators can open them.
-      </p>
+    <section>
+      <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold text-[#1C1917]">Documents</h2>
+          <p className="mt-0.5 text-sm text-[#57534E]">
+            {data?.hint ?? 'Upload a copy of your national ID and any trade or training certificates.'} PDF, JPG or PNG,
+            up to {MAX_DOCUMENT_BYTES / 1024 / 1024} MB each, {limit} files at most. Only you, your trainer and HEVACRAZ
+            administrators can open them.
+          </p>
+        </div>
+        <label
+          className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 border border-[#E5E0DB] bg-white px-3 text-sm font-semibold text-[#44403C] transition-colors ${
+            full || busy ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-[#1C1917] hover:bg-[#F7F4EF]'
+          }`}
+          title={full ? 'You have uploaded the maximum number of files' : undefined}
+        >
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <UploadCloud className="h-4 w-4" />}
+          {busy ? 'Uploading…' : 'Upload'}
+          <input
+            ref={inputRef}
+            type="file"
+            accept={DOCUMENT_ACCEPT}
+            multiple
+            disabled={full || busy}
+            onChange={(e) => void handleFiles(e.target.files)}
+            className="sr-only"
+          />
+        </label>
+      </div>
 
       {isLoading ? (
-        <p className="mt-4 text-sm text-[#78716C]">Loading…</p>
+        <p className="text-sm text-[#78716C]">Loading…</p>
       ) : loadError ? (
-        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>
+        <p className="border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{loadError}</p>
+      ) : documents.length === 0 ? (
+        <div className="border border-[#E5E0DB] bg-white">
+          <EmptyState icon={FileText} title="No documents uploaded" description="Add your national ID and any trade or training certificates." />
+        </div>
       ) : (
-        <>
-          {documents.length > 0 && (
-            <ul className="mt-4 space-y-2">
-              {documents.map((doc) => (
-                <li
-                  key={doc.id}
-                  className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2"
-                >
-                  <span className="flex min-w-0 items-center gap-2 text-sm text-[#1C1917]">
-                    <FileText className="h-4 w-4 shrink-0 text-[#A8A29E]" aria-hidden="true" />
-                    <span className="truncate">{doc.fileName}</span>
-                    <span className="shrink-0 text-xs text-[#78716C]">{formatSize(doc.sizeBytes)}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleRemove(doc.id)}
-                    disabled={busy}
-                    className="shrink-0 text-[#78716C] transition hover:text-red-600 disabled:opacity-50"
-                    aria-label={`Remove ${doc.fileName}`}
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <label
-            className={`mt-4 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed px-4 py-6 text-center text-sm transition ${
-              full || busy
-                ? 'cursor-not-allowed border-[#E5E0DB] bg-[#FAFAF9] text-[#A8A29E]'
-                : 'border-[#D6D3D1] text-[#57534E] hover:border-[#D97706] hover:bg-amber-50'
-            }`}
-          >
-            {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <UploadCloud className="h-5 w-5" />}
-            <span className="font-semibold">
-              {full ? 'You have uploaded the maximum number of files' : busy ? 'Uploading…' : 'Choose files to upload'}
-            </span>
-            <input
-              ref={inputRef}
-              type="file"
-              accept={DOCUMENT_ACCEPT}
-              multiple
-              disabled={full || busy}
-              onChange={(e) => void handleFiles(e.target.files)}
-              className="sr-only"
-            />
-          </label>
-        </>
+        <ul className="divide-y divide-[#E5E0DB] border border-[#E5E0DB] bg-white">
+          {documents.map((doc) => (
+            <li key={doc.id} className="flex items-center justify-between gap-3 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-[#1C1917]">{doc.fileName}</p>
+                <Meta>{formatSize(doc.sizeBytes)}</Meta>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleRemove(doc.id)}
+                disabled={busy}
+                className="shrink-0 p-1 text-[#78716C] transition hover:text-red-600 disabled:opacity-50"
+                aria-label={`Remove ${doc.fileName}`}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
 
       {message && (
         <p
           role={message.tone === 'error' ? 'alert' : 'status'}
-          className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#2F4A2F]'}`}
+          className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#5C4F3C]'}`}
         >
           {message.text}
         </p>
       )}
-    </div>
+    </section>
   );
 }

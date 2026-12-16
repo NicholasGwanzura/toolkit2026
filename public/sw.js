@@ -1,6 +1,6 @@
 // Service worker: keeps the field tools usable with poor or no signal.
 //
-// - Field pages (toolkit, emergency mode, safety centre, sizing tool) are saved after a successful load and
+// - Field pages (toolkit, safety centre, sizing tool) are saved after a successful load and
 //   shown from the saved copy only when the network fails. A normal load always asks the server first,
 //   so a saved page can never be older than the last time the person was online. A page that was
 //   never saved shows offline.html, which says what is available.
@@ -9,15 +9,15 @@
 // - Nothing from /api is ever saved or intercepted: data always comes from the server.
 //
 // - While signed in and online, the app asks this worker to save the offline pages and their build files
-//   ahead of time (see warmOfflinePages below), so Emergency Mode opens with no signal even if it was
+//   ahead of time (see warmOfflinePages below), so the Field Toolkit opens with no signal even if it was
 //   never visited.
 //
 // Saved pages are removed when the person signs out (see logout() in lib/auth.tsx).
-const VERSION = 'v5';
+const VERSION = 'v6';
 const STATIC_CACHE = `coolpro-static-${VERSION}`;
 const PAGE_CACHE = `coolpro-pages-${VERSION}`;
-const PRECACHE = ['/offline.html', '/manifest.webmanifest', '/emergency-safety/en.json', '/emergency-safety/fr.json'];
-const SAVED_PAGES = ['/field-toolkit', '/emergency-mode', '/safety-center', '/sizing-tool', '/whatgas', '/resources'];
+const PRECACHE = ['/offline.html', '/manifest.webmanifest'];
+const SAVED_PAGES = ['/field-toolkit', '/safety-center', '/sizing-tool', '/whatgas', '/resources'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(STATIC_CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -100,7 +100,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(networkThenSaved(request, url));
     return;
   }
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/ocr/') || url.pathname.startsWith('/emergency-safety/')) {
+  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/ocr/')) {
     event.respondWith(savedThenNetwork(request));
   }
 });

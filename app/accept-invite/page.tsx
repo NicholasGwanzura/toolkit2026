@@ -93,7 +93,7 @@ function AcceptInviteContent() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#FAFAF9] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F4EF] px-4">
       <div className="w-full rounded-xl max-w-md border border-[#E5E0DB] bg-white p-8 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
           <div className="p-2.5" style={{ backgroundColor: 'rgba(180,83,9,0.10)', color: '#B45309' }}>
@@ -125,7 +125,7 @@ function AcceptInviteContent() {
 
         {!loading && invite && (
           <>
-            <div className="mb-5 border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm">
+            <div className="mb-5 border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm">
               <p className="text-[#78716C]">You&apos;re accepting an invite for</p>
               <p className="mt-1 font-semibold text-[#1C1917]">{invite.email}</p>
               <p className="mt-0.5 text-xs text-[#78716C]">

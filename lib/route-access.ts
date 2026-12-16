@@ -19,7 +19,6 @@ export const PROTECTED_ROUTE_PREFIXES = [
   '/health-safety',
   '/technician-registry',
   '/refrigerants',
-  '/emergency-mode',
   '/contractor-onboarding',
   '/field-operations',
   '/supplier-onboarding',
@@ -63,12 +62,11 @@ export const ROUTE_ROLE_RULES: readonly RouteRoleRule[] = [
   { prefix: '/safety-center', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin', 'student'] },
   { prefix: '/safety', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin', 'student'] },
   { prefix: '/health-safety', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'org_admin', 'student'] },
-  { prefix: '/emergency-mode', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'student'] },
   { prefix: '/dashboard', roles: ['technician', 'trainer', 'lecturer', 'vendor', 'org_admin', 'student', 'contractor', 'nou_officer'] },
   { prefix: '/contractor-onboarding', roles: ['contractor', 'org_admin'] },
   { prefix: '/refrigerants', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'org_admin', 'student', 'nou_officer'] },
   { prefix: '/events', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'org_admin', 'student'] },
-  { prefix: '/certificate-verification', roles: ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'org_admin', 'student'] },
+  { prefix: '/certificate-verification', roles: ['contractor', 'trainer', 'lecturer', 'vendor', 'org_admin'] },
 ];
 
 export function matchesPath(pathname: string, prefix: string): boolean {

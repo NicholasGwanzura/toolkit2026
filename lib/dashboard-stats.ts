@@ -5,6 +5,7 @@
 // (pending approvals, certificates on record) always show "right now", and say so in their note.
 
 import { rangeMsFor, type SimpleDateRange } from '@/lib/dateRange';
+import { emissionsAvoidedTonnes } from '@/lib/recovery-emissions';
 
 export interface StatCard {
   label: string;
@@ -37,7 +38,7 @@ function kg(value: number): string {
 export function technicianCards(input: {
   jobs: Array<{ scheduledDate: string; status: string }>;
   cocRequests: Array<{ status: string; expiryDate?: string }>;
-  gasLogs: Array<{ timestamp: string; actionType: string; amount: number; firstCharge?: boolean }>;
+  gasLogs: Array<{ timestamp: string; actionType: string; amount: number; firstCharge?: boolean; gwp?: number }>;
   range: SimpleDateRange;
   now: number;
 }): StatCard[] {
@@ -46,6 +47,9 @@ export function technicianCards(input: {
   const recovered = input.gasLogs
     .filter((log) => log.actionType === 'Recovery' && inPeriod(log.timestamp, range, now))
     .reduce((sum, log) => sum + (Number.isFinite(log.amount) ? log.amount : 0), 0);
+  // The catalogue is server-only, so this uses the GWP stored on each log. Logs without one add nothing.
+  const recoveryLogs = input.gasLogs.filter((log) => log.actionType === 'Recovery' && inPeriod(log.timestamp, range, now));
+  const tco2e = emissionsAvoidedTonnes(recoveryLogs.map((log) => ({ refrigerant: '', kg: log.amount, gwp: log.gwp ?? null })), () => undefined);
   const firstCharges = input.gasLogs.filter((log) => log.actionType === 'Charge' && log.firstCharge === true && inPeriod(log.timestamp, range, now));
   const firstChargeKg = firstCharges.reduce((sum, log) => sum + (Number.isFinite(log.amount) ? log.amount : 0), 0);
   const pending = input.cocRequests.filter((coc) => coc.status === 'submitted').length;
@@ -71,8 +75,8 @@ export function technicianCards(input: {
     {
       label: 'Refrigerant Recovered',
       value: kg(recovered),
-      note: periodLabel(range),
-      definition: 'Total of your recovery entries in the refrigerant log whose time falls in the selected period.',
+      note: tco2e > 0 ? `${periodLabel(range)} · ≈ ${tco2e.toLocaleString('en-GB', { maximumFractionDigits: 1 })} t CO₂e kept out of the atmosphere` : periodLabel(range),
+      definition: 'Total of your recovery entries in the refrigerant log whose time falls in the selected period. CO₂e is kg × the gas\'s global warming potential ÷ 1,000, using the GWP stored on each log; logs without one are left out.',
     },
     {
       label: 'First-Time Charges',

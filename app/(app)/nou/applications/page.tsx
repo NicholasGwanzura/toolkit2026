@@ -185,7 +185,7 @@ export default function NouApplicationsPage() {
             onClick={() => setFilter(f.id)}
             aria-pressed={filter === f.id}
             className={`inline-flex items-center gap-1.5 border px-3.5 py-1.5 text-xs font-medium transition ${
-              filter === f.id ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#57534E] hover:bg-[#FAFAF9]'
+              filter === f.id ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#57534E] hover:bg-[#F7F4EF]'
             }`}
           >
             <f.icon className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export default function NouApplicationsPage() {
       ) : loading ? (
         <div className="p-8 text-sm text-[#78716C]">Loading...</div>
       ) : visible.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-8 text-center text-sm text-[#78716C]">Nothing is waiting for the National Ozone Unit.</div>
+        <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-8 text-center text-sm text-[#78716C]">Nothing is waiting for the National Ozone Unit.</div>
       ) : (
         <ul className="divide-y divide-[#E5E0DB] overflow-hidden rounded-lg border border-[#E5E0DB] bg-white">
           {visible.map((row) => (
@@ -208,7 +208,7 @@ export default function NouApplicationsPage() {
               <button
                 type="button"
                 onClick={() => setSelected(row.id)}
-                className="grid w-full grid-cols-1 gap-1 px-4 py-3 text-left transition hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,1.2fr)] md:items-center md:gap-4"
+                className="grid w-full grid-cols-1 gap-1 px-4 py-3 text-left transition hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.4fr)_minmax(0,1.2fr)] md:items-center md:gap-4"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-[#1C1917]">{row.name}</span>
@@ -248,7 +248,7 @@ export default function NouApplicationsPage() {
       >
         {selectedRow && (
           <div className="space-y-6">
-            <div className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2.5 text-sm leading-6 text-[#44403C]">
+            <div className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2.5 text-sm leading-6 text-[#44403C]">
               <p className="text-xs font-medium text-[#78716C]">HEVACRAZ Recommendation</p>
               <DetailList items={recommendationItems(selectedRow)} columns={1} className="mt-2" />
             </div>

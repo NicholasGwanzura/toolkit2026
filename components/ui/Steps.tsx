@@ -37,7 +37,7 @@ export function Steps({ steps, current, onStepClick, className }: StepsProps) {
                 <span
                   className={cn(
                     'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-xs',
-                    done && 'border-[#5A7D5A] bg-[#5A7D5A] text-white',
+                    done && 'border-[#7A6A54] bg-[#7A6A54] text-white',
                     active && 'border-[#1C1917] bg-[#1C1917] text-white',
                     !done && !active && 'border-[#D6D3D1] text-[#78716C]',
                   )}
@@ -54,7 +54,7 @@ export function Steps({ steps, current, onStepClick, className }: StepsProps) {
           );
           const barClass = cn(
             'flex h-full w-full flex-col border-t-2 pt-2 text-left',
-            done ? 'border-[#5A7D5A]' : active ? 'border-[#1C1917]' : 'border-[#E5E0DB]',
+            done ? 'border-[#7A6A54]' : active ? 'border-[#1C1917]' : 'border-[#E5E0DB]',
           );
           return (
             <li key={step.id} aria-current={active ? 'step' : undefined} className={cn(active ? 'min-w-0 flex-1 sm:flex-1' : 'flex-none sm:min-w-0 sm:flex-1')}>

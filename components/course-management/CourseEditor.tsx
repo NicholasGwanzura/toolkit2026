@@ -220,7 +220,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
         </div>
       )}
       {readOnly && (
-        <div className="flex gap-3 border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#1C1917]">
+        <div className="flex gap-3 border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#1C1917]">
           <Lock className="mt-0.5 h-5 w-5 shrink-0 text-[#78716C]" aria-hidden="true" />
           <p><span className="font-semibold">{STATUS_META[course.status].label}.</span> {STATUS_META[course.status].hint}</p>
         </div>
@@ -289,7 +289,7 @@ export function CourseEditor({ courseId }: { courseId: string }) {
               <ul className="space-y-2">
                 {readiness.items.map((item) => (
                   <li key={item.id} className="flex items-start gap-2.5 text-sm">
-                    {item.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-label="Done" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-label="Still to do" />}
+                    {item.ok ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7A6A54]" aria-label="Done" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-label="Still to do" />}
                     <span className={item.ok ? 'text-[#57534E]' : 'font-medium text-[#1C1917]'}>
                       {item.label}
                       {!item.ok && editable && <button type="button" onClick={() => setSection(item.section)} className="ml-2 font-semibold text-[#B45309] underline">Fix</button>}
@@ -298,13 +298,13 @@ export function CourseEditor({ courseId }: { courseId: string }) {
                 ))}
               </ul>
               {editable && (readiness.ready
-                ? <p className="flex items-center gap-2 text-sm font-medium text-[#2F4A2F]"><Check className="h-4 w-4" aria-hidden="true" /> Everything is in place. You can submit it for approval.</p>
+                ? <p className="flex items-center gap-2 text-sm font-medium text-[#5C4F3C]"><Check className="h-4 w-4" aria-hidden="true" /> Everything is in place. You can submit it for approval.</p>
                 : <p className="text-sm text-[#57534E]">Finish the items above, then the Submit button becomes available.</p>)}
               <p className="text-xs text-[#78716C]">Once submitted, the course is locked while an administrator reviews it. If they send it back, you will see why here.</p>
             </section>
             <section aria-labelledby="preview-heading" className="space-y-3">
               <h2 id="preview-heading" className="text-lg font-semibold text-[#1C1917]">What Learners Will See</h2>
-              <div className="space-y-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+              <div className="space-y-3 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                 <p className="font-semibold text-[#1C1917]">{draft.title.trim() || 'Untitled course'}</p>
                 <p className="whitespace-pre-line text-sm leading-6 text-[#44403C]">{draft.description.trim() || 'No description yet.'}</p>
                 <ol className="space-y-2">
@@ -332,7 +332,7 @@ function SaveIndicator({ state }: { state: SaveState }) {
   return (
     <p className="text-sm" role="status" aria-live="polite">
       {state.kind === 'saving' && <span className="inline-flex items-center gap-1.5 text-[#57534E]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Saving…</span>}
-      {state.kind === 'saved' && <span className="inline-flex items-center gap-1.5 text-[#2F4A2F]"><Check className="h-4 w-4" aria-hidden="true" /> Saved {state.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
+      {state.kind === 'saved' && <span className="inline-flex items-center gap-1.5 text-[#5C4F3C]"><Check className="h-4 w-4" aria-hidden="true" /> Saved {state.at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>}
       {state.kind === 'waiting' && <span className="inline-flex items-center gap-1.5 text-amber-700"><AlertTriangle className="h-4 w-4" aria-hidden="true" /> {state.reason}</span>}
       {state.kind === 'error' && <span className="inline-flex items-center gap-1.5 text-red-700"><AlertTriangle className="h-4 w-4" aria-hidden="true" /> Not saved: {state.message}</span>}
     </p>

@@ -117,7 +117,13 @@ export type RefrigerantFilters = {
   isODP?: boolean;
   hasKigaliValue?: boolean;
   isCtrlMontrealProtocol?: boolean;
+  /** ASHRAE 34 safety group, e.g. A1, A2L. */
+  safetyClass?: string;
+  /** HFO, HC or Natural (HFC, HCFC, CFC and Blend use the flags above). */
+  category?: 'HFO' | 'HC' | 'Natural';
 };
+
+const NATURAL_CODES = ['R717', 'R744', 'R718', 'R729', 'R290', 'R600', 'R600A', 'R1270', 'R170', 'R1150'];
 
 const HIGH_GWP_THRESHOLD = 1000;
 
@@ -139,6 +145,18 @@ function buildFilterConditions(filters: RefrigerantFilters) {
   if (filters.isODP !== undefined) conditions.push(eq(refrigerants.isODP, filters.isODP));
   if (filters.isCtrlMontrealProtocol !== undefined) {
     conditions.push(eq(refrigerants.isCtrlMontrealProtocol, filters.isCtrlMontrealProtocol));
+  }
+  if (filters.safetyClass) {
+    conditions.push(sql`upper(${refrigerants.ashraeSafetyGroup}) = ${filters.safetyClass.toUpperCase()}`);
+  }
+  if (filters.category === 'HFO') {
+    conditions.push(sql`(${refrigerants.chemicalType} ILIKE '%olefin%' OR upper(${refrigerants.ashraeCode}) ~ '^R-?(1234|1233|1336|1243)')`);
+  }
+  if (filters.category === 'HC') {
+    conditions.push(sql`(${refrigerants.chemicalType} ILIKE '%hydrocarbon%' AND ${refrigerants.chemicalType} NOT ILIKE '%fluoro%' AND ${refrigerants.chemicalType} NOT ILIKE '%chloro%')`);
+  }
+  if (filters.category === 'Natural') {
+    conditions.push(sql`regexp_replace(upper(coalesce(${refrigerants.ashraeCode}, '')), '[^A-Z0-9]', '', 'g') IN (${sql.join(NATURAL_CODES.map((c) => sql`${c}`), sql`, `)})`);
   }
   if (filters.hasKigaliValue) {
     conditions.push(sql`${refrigerants.kigaliGwpValue} IS NOT NULL AND ${refrigerants.kigaliGwpValue} != '' AND ${refrigerants.kigaliGwpValue} != '0'`);

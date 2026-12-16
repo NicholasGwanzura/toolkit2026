@@ -27,10 +27,10 @@ import { BADGE_SIZE } from '@/components/ui/compact';
 const PAGE_SIZE = 20;
 
 const STATUS_STYLE: Record<SupplierComplianceApplication['status'], string> = {
-  draft: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#44403C]',
+  draft: 'border-[#E5E0DB] bg-[#F7F4EF] text-[#44403C]',
   submitted: 'border-amber-200 bg-amber-50 text-[#B45309]',
   'under-review': 'border-amber-200 bg-amber-50 text-[#B45309]',
-  approved: 'border-[#5A7D5A] bg-[#F1F5F1] text-[#3F5A3F]',
+  approved: 'border-[#7A6A54] bg-[#F1F5F1] text-[#3F5A3F]',
   rejected: 'border-red-200 bg-red-50 text-red-700',
 };
 
@@ -104,7 +104,7 @@ export default function AdminSupplierCompliancePage() {
               role="tab"
               aria-selected={active}
               onClick={() => { setFilter(tab.key); setPage(1); }}
-              className={`min-h-11 rounded-lg border px-4 text-sm font-semibold ${FOCUS_RING} ${active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]'}`}
+              className={`min-h-11 rounded-lg border px-4 text-sm font-semibold ${FOCUS_RING} ${active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#F7F4EF]'}`}
             >
               {tab.label} ({counts[tab.key]})
             </button>
@@ -127,7 +127,7 @@ export default function AdminSupplierCompliancePage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+              <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
                 <tr>
                   <th scope="col" className="px-4 py-3">Supplier</th>
                   <th scope="col" className="px-4 py-3">Certificate Type</th>
@@ -152,7 +152,7 @@ export default function AdminSupplierCompliancePage() {
                       <button
                         type="button"
                         onClick={() => { setOpenId(entry.id); setActionError(null); }}
-                        className={`min-h-11 rounded-lg border border-[#E5E0DB] px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] ${FOCUS_RING}`}
+                        className={`min-h-11 rounded-lg border border-[#E5E0DB] px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] ${FOCUS_RING}`}
                       >
                         Review<span className="sr-only"> {entry.supplierName}, {entry.monthCoverage}</span>
                       </button>
@@ -189,7 +189,7 @@ export default function AdminSupplierCompliancePage() {
             </dl>
             <div>
               <p className="text-xs font-semibold text-[#57534E]">Supporting Summary</p>
-              <p className="mt-1 whitespace-pre-wrap rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#1C1917]">
+              <p className="mt-1 whitespace-pre-wrap rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm text-[#1C1917]">
                 {selected.supportingSummary || 'No summary was given.'}
               </p>
             </div>

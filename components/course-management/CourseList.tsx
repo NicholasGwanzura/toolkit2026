@@ -113,7 +113,7 @@ export function CourseList() {
             type="button"
             onClick={() => { setFilter(status); setPage(1); }}
             aria-pressed={filter === status}
-            className={`rounded-lg border p-4 text-left transition hover:bg-[#FAFAF9] ${filter === status ? 'border-[#D97706] bg-amber-50/50' : 'border-[#E5E0DB] bg-white'}`}
+            className={`rounded-lg border p-4 text-left transition hover:bg-[#F7F4EF] ${filter === status ? 'border-[#D97706] bg-amber-50/50' : 'border-[#E5E0DB] bg-white'}`}
           >
             <p className="text-sm font-medium text-[#57534E]">{STATUS_META[status].label}</p>
             <p className="mt-1 text-3xl font-bold text-[#1C1917]">{counts[status]}</p>
@@ -146,7 +146,7 @@ export function CourseList() {
       {deleteError && <p role="alert" className="text-sm font-medium text-red-700">{deleteError}</p>}
 
       {visible.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#FAFAF9] px-6 py-12 text-center">
+        <div className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#F7F4EF] px-6 py-12 text-center">
           <BookOpen className="mx-auto h-9 w-9 text-[#A8A29E]" aria-hidden="true" />
           <p className="mt-3 font-semibold text-[#1C1917]">{courses.length === 0 ? 'You have not created a course yet.' : 'No courses match.'}</p>
           <p className="mt-1 text-sm text-[#57534E]">{courses.length === 0 ? 'A course is a set of modules learners work through, then an exam.' : 'Change the filter or the search.'}</p>
@@ -167,7 +167,7 @@ export function CourseList() {
               {rows.map((course) => {
                 const entry = statsById.get(course.id);
                 return (
-                  <TableRow key={course.id} id={course.id} textValue={course.title} className="cursor-pointer hover:bg-[#FAFAF9]">
+                  <TableRow key={course.id} id={course.id} textValue={course.title} className="cursor-pointer hover:bg-[#F7F4EF]">
                     <TableCell>
                       <p className="max-w-xs truncate font-semibold text-[#1C1917]">{course.title}</p>
                       <p className="max-w-xs truncate text-xs text-[#78716C]">{isAdmin ? `${course.lecturerName}. ` : ''}{course.description}</p>

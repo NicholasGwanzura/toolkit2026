@@ -23,6 +23,7 @@ import {
 } from '@/lib/verification-status';
 import type { CertificateRecord } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
+import { PUBLIC_SERVICES, RAC_SUBSECTORS } from '@/lib/rac-subsectors';
 
 type SearchMode = 'registration' | 'name' | 'certificate';
 
@@ -37,6 +38,21 @@ type SearchOutcome =
 /** Name search is capped on the server too. */
 const MAX_NAME_RESULTS = 5;
 const MIN_NAME_LENGTH = 3;
+
+const SECTOR_OPTIONS = [
+  { value: '', label: 'Any Sector' },
+  { value: 'domestic', label: 'Domestic' },
+  { value: 'commercial', label: 'Commercial' },
+  { value: 'industrial', label: 'Industrial' },
+];
+
+const SUBSECTOR_OPTIONS = [{ value: '', label: 'Any Sub-Sector' }, ...RAC_SUBSECTORS.map(({ value, label }) => ({ value, label }))];
+const SERVICE_OPTIONS = [{ value: '', label: 'Any Service' }, ...PUBLIC_SERVICES.map(({ value, label }) => ({ value, label }))];
+
+type NameFilters = { sector: string; subSector: string; service: string };
+const NO_FILTERS: NameFilters = { sector: '', subSector: '', service: '' };
+
+const sectorLabel = (value: string) => SECTOR_OPTIONS.find((o) => o.value === value)?.label ?? value;
 
 const MODES: Array<{ value: SearchMode; label: string }> = [
   { value: 'registration', label: 'Registration' },
@@ -68,8 +84,8 @@ function getInitialPortalState(): InitialState {
     searchMode,
     searchQuery: query,
     verificationToken: token,
-    autoCertificate: searchMode === 'certificate' && Boolean(query && token),
-    incompleteLink: searchMode === 'certificate' && Boolean(query || token) && !(query && token),
+    autoCertificate: searchMode === 'certificate' && Boolean(query),
+    incompleteLink: false,
   };
 }
 
@@ -79,16 +95,22 @@ async function readError(response: Response) {
   return body.error ?? 'Verification is unavailable right now. Try again shortly.';
 }
 
-async function runLookup(query: string, mode: SearchMode, token: string): Promise<SearchOutcome> {
+async function runLookup(query: string, mode: SearchMode, token: string, filters: NameFilters = NO_FILTERS): Promise<SearchOutcome> {
   try {
     if (mode === 'certificate') {
-      const params = new URLSearchParams({ q: query.trim(), token: token.trim() });
+      const params = new URLSearchParams({ q: query.trim() });
+      if (token.trim()) params.set('token', token.trim());
       const response = await fetch(`/api/public/certificates?${params}`);
       if (!response.ok) return { kind: 'error', message: await readError(response) };
       const [certificate] = await response.json() as CertificateLookup[];
       return certificate ? { kind: 'certificate', certificate } : { kind: 'none', mode };
     }
     const params = new URLSearchParams({ q: query.trim(), mode });
+    if (mode === 'name') {
+      if (filters.sector) params.set('sector', filters.sector);
+      if (filters.subSector) params.set('subSector', filters.subSector);
+      if (filters.service) params.set('service', filters.service);
+    }
     const response = await fetch(`/api/public/technicians?${params}`);
     if (!response.ok) return { kind: 'error', message: await readError(response) };
     const matches = matchTechnicians(query, mode, await response.json() as PublicTechnicianRecord[]);
@@ -102,7 +124,7 @@ async function runLookup(query: string, mode: SearchMode, token: string): Promis
 const NOT_FOUND_COPY: Record<SearchMode, string> = {
   registration: 'Not found. Check the number, or this person may not be registered.',
   name: 'Not found. Check the spelling, or this person may not be registered.',
-  certificate: 'Not found. Check the certificate number and token, or this certificate may not exist.',
+  certificate: 'Not found. Check the certificate number, or this certificate may not exist.',
 };
 
 const INPUT = controlClass('input');
@@ -112,32 +134,39 @@ interface TechnicianVerificationPortalProps {
   variant?: 'public' | 'embedded';
   heading?: string;
   description?: string;
+  /** Public page opened from a QR or share link: show that result with a way back to the directory, no search form. */
+  deepLink?: boolean;
 }
 
 export default function TechnicianVerificationPortal({
   variant = 'public',
-  heading = 'Verify a Technician or Certificate',
-  description = 'Check that a technician is registered, by registration number or name. A HEVACRAZ / CertifyZim training certificate can also be checked by its number or QR share link.',
-}: TechnicianVerificationPortalProps) {
+  heading = 'Find a Certified Technician',
+  description = 'Find a certified refrigeration and air conditioning technician near you by sector, sub-sector, service and area.',
+  deepLink = false,
+}:
+ TechnicianVerificationPortalProps) {
   const [initialState] = useState(getInitialPortalState);
   const [searchQuery, setSearchQuery] = useState(initialState.searchQuery);
   const [searchMode, setSearchMode] = useState<SearchMode>(initialState.searchMode);
-  const [verificationToken, setVerificationToken] = useState(initialState.verificationToken);
+  
   const [linkMode, setLinkMode] = useState(initialState.autoCertificate);
   const [outcome, setOutcome] = useState<SearchOutcome | null>(null);
   const [checkedAt, setCheckedAt] = useState<Date | null>(null);
   const [searchedFor, setSearchedFor] = useState('');
   const [isSearching, setIsSearching] = useState(initialState.autoCertificate);
-  const [fieldErrors, setFieldErrors] = useState<{ query?: string; token?: string }>({});
+  const [sector, setSector] = useState('');
+  const [subSector, setSubSector] = useState('');
+  const [service, setService] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{ query?: string }>({});
 
   const isPublic = variant === 'public';
 
-  // Certificate records are fetched only for an exact number + secret token. Never
+  // Certificate records are fetched only for an exact number. Never
   // download the full issued-certificate registry into a public browser.
-  const search = useCallback(async (query: string, mode: SearchMode, token: string) => {
+  const search = useCallback(async (query: string, mode: SearchMode, token: string, filters: NameFilters = NO_FILTERS) => {
     setIsSearching(true);
     setOutcome(null);
-    const next = await runLookup(query, mode, token);
+    const next = await runLookup(query, mode, token, filters);
     setSearchedFor(query.trim());
     setCheckedAt(new Date());
     setOutcome(next);
@@ -154,21 +183,18 @@ export default function TechnicianVerificationPortal({
 
   const handleSearch = (event: React.FormEvent) => {
     event.preventDefault();
-    const errors: { query?: string; token?: string } = {};
+    const errors: { query?: string } = {};
     if (!searchQuery.trim()) {
       errors.query = searchMode === 'name' ? 'Enter a technician name.' : searchMode === 'registration' ? 'Enter a registration number.' : 'Enter the certificate number.';
     } else if (searchMode === 'name' && searchQuery.trim().length < MIN_NAME_LENGTH) {
       errors.query = `Enter at least ${MIN_NAME_LENGTH} characters of the name.`;
     }
-    if (searchMode === 'certificate' && !verificationToken.trim()) {
-      errors.token = 'Enter the verification token from the certificate link or QR code.';
-    }
     setFieldErrors(errors);
-    if (errors.query || errors.token) {
-      document.getElementById(errors.query ? 'verify-query' : 'verify-token')?.focus();
+    if (errors.query) {
+      document.getElementById('verify-query')?.focus();
       return;
     }
-    void search(searchQuery, searchMode, verificationToken);
+    void search(searchQuery, searchMode, '', { sector, subSector, service });
   };
 
   const switchMode = (mode: SearchMode) => {
@@ -183,7 +209,7 @@ export default function TechnicianVerificationPortal({
   const technician = outcome?.kind === 'technicians' ? outcome.selected : null;
   const certificate = outcome?.kind === 'certificate' ? outcome.certificate : null;
   const now = checkedAt ?? new Date();
-  const certificateLink = certificate
+  const certificateLink = certificate?.verificationToken
     ? `${typeof window === 'undefined' ? SITE_URL : window.location.origin}/verify-technician?mode=certificate&q=${encodeURIComponent(certificate.certificateNumber)}&token=${certificate.verificationToken}`
     : '';
 
@@ -203,7 +229,13 @@ export default function TechnicianVerificationPortal({
       <div className={isPublic ? 'mx-auto max-w-3xl px-4 py-10 sm:px-6 md:py-14' : 'mx-auto max-w-3xl'}>
         <VerifyPageHeader heading={heading} description={description} centered={isPublic} compact={!isPublic} />
 
-        {linkMode ? (
+        {deepLink ? (
+          <p className="mb-6">
+            <a href="/verify-technician" className="inline-flex min-h-11 items-center text-sm font-semibold text-[#B45309] underline-offset-4 hover:underline">
+              Back to Find a Certified Technician
+            </a>
+          </p>
+        ) : linkMode ? (
           <Card className="mb-8 h-auto" padding="md">
             <p className="text-sm text-[#57534E]">
               {isSearching ? 'Checking the certificate from your link...' : 'Certificate checked from your link.'}
@@ -215,7 +247,6 @@ export default function TechnicianVerificationPortal({
                   setLinkMode(false);
                   setOutcome(null);
                   setSearchQuery('');
-                  setVerificationToken('');
                 }}
               >
                 Check Another Certificate
@@ -226,15 +257,8 @@ export default function TechnicianVerificationPortal({
           <Card className="mb-8 h-auto" padding="md">
             <form onSubmit={handleSearch} noValidate>
               <div className="flex flex-col gap-5">
-                {initialState.incompleteLink && !outcome && (
-                  <p role="status" className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#1C1917]">
-                    This link is incomplete. A certificate check needs both the certificate number and its verification
-                    token. Ask whoever sent it for the full link, or enter the missing detail below.
-                  </p>
-                )}
-
                 <div
-                  className="grid grid-cols-3 gap-1 rounded-lg bg-[#F5F5F4] p-1"
+                  className="grid h-7 grid-cols-3 border border-[#E5E0DB] bg-white"
                   role="group"
                   aria-label="Search by"
                 >
@@ -244,8 +268,8 @@ export default function TechnicianVerificationPortal({
                       type="button"
                       aria-pressed={searchMode === option.value}
                       onClick={() => switchMode(option.value)}
-                      className={`min-h-11 rounded-md px-2 text-center text-sm font-semibold leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${
-                        searchMode === option.value ? 'bg-[#1C1917] text-white shadow-sm' : 'text-[#57534E] hover:bg-white'
+                      className={`px-2 text-center text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${
+                        searchMode === option.value ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]'
                       }`}
                     >
                       {option.label}
@@ -278,20 +302,22 @@ export default function TechnicianVerificationPortal({
                   {fieldErrors.query && <p id="verify-query-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.query}</p>}
                 </div>
 
-                {searchMode === 'certificate' && (
-                  <div>
-                    <label htmlFor="verify-token" className="block text-sm font-medium text-[#1C1917] mb-1.5">Verification Token</label>
-                    <input
-                      id="verify-token"
-                      type="text"
-                      value={verificationToken}
-                      onChange={(event) => setVerificationToken(event.target.value)}
-                      aria-invalid={fieldErrors.token ? true : undefined}
-                      aria-describedby={fieldErrors.token ? 'verify-token-error' : undefined}
-                      autoComplete="off"
-                      className={`${INPUT} px-4 font-mono`}
-                    />
-                    {fieldErrors.token && <p id="verify-token-error" role="alert" className="mt-1.5 text-sm text-red-700">{fieldErrors.token}</p>}
+                {searchMode === 'name' && (
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    {([
+                      ['verify-sector', 'Sector', sector, setSector, SECTOR_OPTIONS],
+                      ['verify-subsector', 'Sub-Sector', subSector, setSubSector, SUBSECTOR_OPTIONS],
+                      ['verify-service', 'Service', service, setService, SERVICE_OPTIONS],
+                    ] as const).map(([id, label, value, setValue, options]) => (
+                      <div key={id}>
+                        <label htmlFor={id} className="block text-sm font-medium text-[#1C1917] mb-1.5">{label}</label>
+                        <select id={id} value={value} onChange={(event) => setValue(event.target.value)} className={`${INPUT} px-4`}>
+                          {options.map((option) => (
+                            <option key={option.value} value={option.value}>{option.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
                   </div>
                 )}
 
@@ -304,7 +330,7 @@ export default function TechnicianVerificationPortal({
 
             <p id="verify-help" className="mt-5 border-t border-[#E5E0DB] pt-5 text-sm text-[#57534E]">
               {searchMode === 'certificate'
-                ? 'Certificate and ID card checks need the exact number and its verification token. Both are in the QR code and share link printed on the document.'
+                ? 'Enter the certificate number exactly as printed on the certificate or ID card. Capital letters do not matter.'
                 : searchMode === 'name'
                   ? `Type at least ${MIN_NAME_LENGTH} characters of a first or last name. At most ${MAX_NAME_RESULTS} people are shown, so use the registration number if there are many matches.`
                   : 'Enter the full registration number exactly as printed on the technician’s card or certificate. Capital letters and spacing do not matter.'}
@@ -314,7 +340,7 @@ export default function TechnicianVerificationPortal({
 
         <div aria-live="polite" aria-atomic="false" className="space-y-6">
           {outcome?.kind === 'error' && checkedAt && (
-            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-5 text-[#1C1917]">{outcome.message}</p>
+            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-5 text-[#1C1917]">{outcome.message}</p>
           )}
 
           {outcome?.kind === 'none' && checkedAt && (
@@ -349,11 +375,14 @@ export default function TechnicianVerificationPortal({
                         type="button"
                         aria-pressed={outcome.selected?.id === match.id}
                         onClick={() => setOutcome({ ...outcome, selected: match })}
-                        className={`flex min-h-11 w-full flex-col gap-1 px-3 py-3 text-left hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
+                        className={`flex min-h-11 w-full flex-col gap-1 px-3 py-3 text-left hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
                       >
                         <span>
                           <span className="block font-semibold text-[#1C1917]">{match.name}</span>
                           <span className="block text-sm text-[#57534E]">{match.registrationNumber} · {match.province}</span>
+                          <span className="block text-sm text-[#57534E]">Works In: {match.sectors?.length ? match.sectors.map(sectorLabel).join(', ') : 'Not recorded'}</span>
+                          <span className="block text-sm text-[#57534E]">Sub-Sector: {match.subSector || 'Not recorded'}</span>
+                          <span className="block text-sm text-[#57534E]">Service: {match.service || 'Not recorded'}</span>
                         </span>
                         <span className="text-sm font-semibold text-[#1C1917]">{standing.verified ? 'Valid' : standing.label}</span>
                       </button>
@@ -376,6 +405,9 @@ export default function TechnicianVerificationPortal({
               <DetailGrid
                 items={[
                   ['Province', technician.province || 'Not recorded'],
+                  ['Works In', technician.sectors?.length ? technician.sectors.map(sectorLabel).join(', ') : 'Not recorded'],
+                  ['Sub-Sector', technician.subSector || 'Not recorded'],
+                  ['Service', technician.service || 'Not recorded'],
                   ['Registration Status', technician.status.charAt(0).toUpperCase() + technician.status.slice(1)],
                   ['Registration Expiry', <ExpiryLine key="exp" value={technician.expiryDate} now={now} />],
                 ]}
@@ -385,7 +417,7 @@ export default function TechnicianVerificationPortal({
                 {technician.licenceClasses.length > 0 ? (
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {technician.licenceClasses.map((name) => (
-                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
                     ))}
                   </ul>
                 ) : (
@@ -393,7 +425,7 @@ export default function TechnicianVerificationPortal({
                 )}
               </div>
               <p className="text-sm text-[#57534E]">
-                This checks the registry only. To check a training certificate, use the Certificate tab with its number and token.
+                This checks the registry only. To check a training certificate, use the Certificate tab with its number.
               </p>
             </VerificationResult>
           )}
@@ -424,14 +456,15 @@ export default function TechnicianVerificationPortal({
                   <h3 className="text-sm font-semibold text-[#57534E]">Licence Classes</h3>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {certificate.licenceClasses.map((name) => (
-                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
                     ))}
                   </ul>
                 </div>
               )}
+              {certificateLink && (
               <div className="grid gap-4 print:hidden sm:grid-cols-[auto_1fr] sm:items-start">
                 <CertificateQRCode value={certificateLink} title="Shareable Verification QR" />
-                <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                   <p className="text-sm font-semibold text-[#1C1917]">Shareable link</p>
                   <a
                     href={certificateLink}
@@ -444,6 +477,7 @@ export default function TechnicianVerificationPortal({
                   </a>
                 </div>
               </div>
+              )}
             </VerificationResult>
           )}
         </div>
@@ -451,13 +485,13 @@ export default function TechnicianVerificationPortal({
         <Card tone="dark" padding="lg" className="mt-12 h-auto" as="section">
           <div className="mb-6 flex items-center gap-3">
             <Info className="h-6 w-6 text-[#f5b66b]" aria-hidden="true" />
-            <h2 className="text-2xl font-bold">Why Verification Matters</h2>
+            <h2 className="text-2xl font-bold">Why Check Before You Hire</h2>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {[
-              { Icon: ShieldCheck, title: 'Consumer Protection', body: 'Check that your technician is listed in the national registry and carries the right credentials for the job.' },
-              { Icon: Award, title: 'Certificate Integrity', body: 'QR-backed verification helps confirm issued certificates and expiry dates before site work.' },
-              { Icon: CheckCircle, title: 'Compliance Confidence', body: 'Verified technicians and valid certificates reduce installation risk and strengthen audit-readiness for clients.' },
+              { Icon: ShieldCheck, title: 'Protect Your Equipment and Safety', body: 'Refrigerants and electrics are dangerous in untrained hands. A registered technician has been assessed for the work.' },
+              { Icon: Award, title: 'Know They Are Qualified for Your Job', body: 'See the licence classes and sectors a technician holds before you let them onto your site.' },
+              { Icon: CheckCircle, title: 'Proof for Insurance and Compliance', body: 'Keep a record of who did the work and that their registration was valid on the day you checked.' },
             ].map(({ Icon, title, body }) => (
               <div key={title} className="space-y-2">
                 <div className="w-fit rounded-lg bg-white/10 p-3">

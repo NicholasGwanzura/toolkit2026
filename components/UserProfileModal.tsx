@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserSession, useAuth } from '@/lib/auth';
 import { ZIMBABWE_PROVINCES } from '@/constants/registry';
 import { X, UserCircle, Mail, MapPin, ShieldCheck, KeyRound, Save, LogOut, Pencil } from 'lucide-react';
@@ -90,19 +90,28 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
     }
   };
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   if (!user) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md rounded-lg bg-white border border-[#E7E5E4] shadow-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between bg-[#1C1917] px-6 py-4">
-          <h2 className="text-lg font-semibold text-white">Profile Details</h2>
-          <button onClick={onClose} className="text-[#A8A29E] hover:text-white transition-colors">
-            <X className="w-5 h-5" />
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div role="dialog" aria-modal="true" aria-labelledby="my-profile-title" className="flex max-h-[100dvh] w-full max-w-md flex-col border border-[#E7E5E4] bg-white sm:max-h-[90vh]">
+        <div className="flex shrink-0 items-center justify-between bg-[#1C1917] px-4 py-3 sm:px-6">
+          <h2 id="my-profile-title" className="text-base font-semibold text-white">My Profile</h2>
+          <button type="button" onClick={onClose} aria-label="Close My Profile" className="inline-flex h-8 items-center gap-1.5 border border-white/20 px-2.5 text-xs font-medium text-white hover:bg-white/10">
+            <X className="h-3.5 w-3.5" aria-hidden="true" /> Close
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="flex items-center gap-4 mb-6 pb-6 border-b border-[#E5E0DB]">
             <div className="w-16 h-16 flex items-center justify-center bg-[#F5F5F4] rounded-full border-2 border-[#E5E0DB]">
               <UserCircle className="w-10 h-10 text-[#A8A29E]" />
@@ -114,7 +123,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
           </div>
 
           {editing ? (
-            <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+            <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-[#E5E0DB] bg-[#F7F4EF] p-4">
               <h3 className="text-sm font-bold text-[#1C1917]">Edit Your Profile</h3>
               <label className="block text-sm font-medium text-[#1C1917]">
                 Full name
@@ -137,7 +146,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
           ) : (
           <div className="space-y-4 mb-8">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 flex items-center justify-center bg-[#F5F5F4] rounded text-[#5A7D5A]">
+              <div className="w-8 h-8 flex items-center justify-center bg-[#F5F5F4] rounded text-[#7A6A54]">
                 <Mail className="w-4 h-4" />
               </div>
               <div>
@@ -155,28 +164,28 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 flex items-center justify-center bg-[#EEF3EE] rounded text-[#5A7D5A]">
+              <div className="w-8 h-8 flex items-center justify-center bg-[#F1ECE4] rounded text-[#7A6A54]">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#78716C]">Account Status</p>
-                <p className="text-sm font-medium text-[#2F4A2F]">Active & Verified</p>
+                <p className="text-sm font-medium text-[#5C4F3C]">Active & Verified</p>
               </div>
             </div>
-            {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-[#5A7D5A]">{profileMessage.text}</p>}
-            <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
+            {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-[#7A6A54]">{profileMessage.text}</p>}
+            <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">
               <Pencil className="h-4 w-4" aria-hidden="true" /> Edit Profile
             </button>
           </div>
           )}
 
-          <form onSubmit={handlePasswordReset} className="space-y-4 p-4 bg-[#FAFAF9] border border-[#E5E0DB] rounded-md">
+          <form onSubmit={handlePasswordReset} className="space-y-4 p-4 bg-[#F7F4EF] border border-[#E5E0DB] rounded-md">
             <h3 className="text-sm font-bold text-[#1C1917] flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-[#78716C]" />
               Reset Password
             </h3>
             {message && (
-              <p className={`text-xs font-semibold ${messageType === 'success' ? 'text-[#5A7D5A]' : 'text-red-600'}`}>
+              <p className={`text-xs font-semibold ${messageType === 'success' ? 'text-[#7A6A54]' : 'text-red-600'}`}>
                 {message}
               </p>
             )}
@@ -214,8 +223,16 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
             </button>
           </form>
 
-          <div className="mt-8 flex items-center justify-end border-t border-[#E5E0DB] pt-6">
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-[#E5E0DB] pt-6">
             <button
+              type="button"
+              onClick={onClose}
+              className="h-8 border border-[#E5E0DB] bg-white px-4 text-xs font-medium text-[#1C1917] hover:bg-[#F7F4EF]"
+            >
+              Close
+            </button>
+            <button
+              type="button"
               onClick={onLogout}
               className="px-6 py-2 bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-sm transition-colors border border-red-200"
             >

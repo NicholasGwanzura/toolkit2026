@@ -4,7 +4,6 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import type { AppLanguage } from '@/types/index';
 
 type Dictionary = {
-    emergencyMode: string;
     language: string;
     offlineProtocols: string;
     scanNameplate: string;
@@ -14,20 +13,18 @@ type Dictionary = {
 
 const DICTIONARY: Record<AppLanguage, Dictionary> = {
     en: {
-        emergencyMode: 'Emergency Mode',
         language: 'Language',
         offlineProtocols: 'Offline Safety Protocols',
         scanNameplate: 'Scan Nameplate',
         imageAnnotation: 'Image Annotation',
-        certifyZim: 'CertifyZim',
+        certifyZim: 'HEVACRAZ Certificates',
     },
     fr: {
-        emergencyMode: 'Mode d’urgence',
         language: 'Langue',
         offlineProtocols: 'Protocoles de securite hors ligne',
         scanNameplate: 'Scanner la plaque signaletique',
         imageAnnotation: 'Annotation d’image',
-        certifyZim: 'CertifyZim',
+        certifyZim: 'HEVACRAZ Certificates',
     },
 };
 

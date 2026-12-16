@@ -11,7 +11,7 @@ import { KIND_LABEL, formatLongDate, type NationalCertificateKind } from '@/lib/
 import { describeExpiry } from '@/lib/verification-status';
 
 const STATUS_STYLE: Record<NationalCertificateEntry['status'], string> = {
-  valid: 'bg-[#EEF3EE] text-[#2F4A2F]',
+  valid: 'bg-[#F1ECE4] text-[#5C4F3C]',
   expired: 'bg-red-100 text-red-800',
   revoked: 'bg-red-100 text-red-800',
   superseded: 'bg-[#F5F5F4] text-[#44403C]',
@@ -191,7 +191,7 @@ export function NationalCertificatesPanel({
               type="button"
               disabled={Boolean(blocked) || busy !== null}
               onClick={() => download(usable)}
-              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-3 py-2 text-sm font-semibold text-[#5A7D5A] hover:bg-[#F5F5F4] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-3 py-2 text-sm font-semibold text-[#7A6A54] hover:bg-[#F5F5F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy === `download-${kind}` ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Download
@@ -203,7 +203,7 @@ export function NationalCertificatesPanel({
               disabled={Boolean(blocked) || !hasEmail || busy !== null}
               title={hasEmail ? undefined : 'This technician has no email on file'}
               onClick={() => send(usable)}
-              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-3 py-2 text-sm font-semibold text-[#5A7D5A] hover:bg-[#F5F5F4] disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-3 py-2 text-sm font-semibold text-[#7A6A54] hover:bg-[#F5F5F4] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {busy === 'send' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
               Send

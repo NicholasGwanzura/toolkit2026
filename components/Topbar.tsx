@@ -25,7 +25,7 @@ export default function Topbar() {
       <div className="flex items-center gap-4 md:gap-6">
         {/* Network status; queued field logs sync from the Field Toolkit. */}
         <div className="hidden sm:flex items-center gap-2 text-xs font-bold text-[#78716C]" title={isOnline ? 'Connected to the internet' : 'Offline. Field logs will sync when you reconnect.'}>
-          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#5A7D5A]' : 'bg-amber-500'}`} aria-hidden="true" />
+          <span className={`h-2 w-2 rounded-full ${isOnline ? 'bg-[#7A6A54]' : 'bg-amber-500'}`} aria-hidden="true" />
           {isOnline ? 'Online' : 'Offline'}
           <div className="h-4 w-px bg-[#E5E0DB]"></div>
         </div>

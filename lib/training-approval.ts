@@ -15,7 +15,7 @@ export const APPROVED_STATUSES: readonly TrainingStatus[] = ['scheduled', 'open'
 /** Approved sessions that are still live: editing one of these sends it back for approval. */
 const LIVE_STATUSES: readonly TrainingStatus[] = ['scheduled', 'open', 'full'];
 
-export const REAPPROVAL_FIELDS = ['title', 'startDate', 'endDate', 'venue', 'feeUsd', 'seats'] as const;
+export const REAPPROVAL_FIELDS = ['title', 'startDate', 'endDate', 'venue', 'seats'] as const;
 export type ReapprovalField = (typeof REAPPROVAL_FIELDS)[number];
 
 export interface SessionOwnership {

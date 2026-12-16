@@ -49,6 +49,24 @@ describe('public certificate lookup for national certificates', () => {
     expect(state.failed).toBe(1);
   });
 
+  it('checks a certificate by its exact number alone, without exposing the token or a share link', async () => {
+    const res = await GET(new Request('http://x/api/public/certificates?q=hevacraz-nc-2026-000001'));
+    const body = await res.json() as Array<Record<string, unknown>>;
+    expect(res.status).toBe(200);
+    expect(body[0]).toMatchObject({ status: 'valid', technicianName: 'Tendai Moyo', certificateNumber: 'HEVACRAZ-NC-2026-000001' });
+    expect(body[0]).not.toHaveProperty('verificationToken');
+    expect(body[0]).not.toHaveProperty('verificationUrl');
+    expect(JSON.stringify(body)).not.toContain('secret-token');
+  });
+
+  it('still returns the token and link when the right token is supplied', async () => {
+    expect((await get('HEVACRAZ-NC-2026-000001', 'secret-token')).body[0]).toMatchObject({ verificationToken: 'secret-token' });
+  });
+
+  it('rejects a missing number', async () => {
+    expect((await GET(new Request('http://x/api/public/certificates'))).status).toBe(400);
+  });
+
   it('returns nothing for an unknown number', async () => {
     state.national = [];
     expect((await get('HEVACRAZ-NC-2026-000777', 'secret-token')).body).toEqual([]);

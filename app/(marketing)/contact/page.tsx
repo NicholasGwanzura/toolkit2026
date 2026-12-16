@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Mail, MapPin, Phone, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/marketing/Button';
-import { Card, CardBody, CardIcon, CardTitle } from '@/components/marketing/Card';
+import { Card, CardGrid, CardHeader, CardTitle } from '@/components/marketing/Card';
 import { FormField, FormProblems, useFieldErrors } from '@/components/marketing/FormField';
 import { emailError, required } from '@/lib/form-validation';
 import { controlClass } from '@/components/ui/field-styles';
@@ -69,81 +69,62 @@ export default function ContactPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Contact details */}
-            <div className="lg:col-span-1 space-y-6">
-              <Card className="!h-auto flex-row items-start gap-4">
-                <CardIcon className="">
-                  <MapPin />
-                </CardIcon>
-                <div>
-                  <CardTitle>Head Office</CardTitle>
-                <p className="mt-2 text-sm leading-6 text-gray-600">
+            <CardGrid cols={1} className="lg:col-span-1 self-start">
+              <Card cell>
+                <CardHeader icon={<MapPin />} />
+                <CardTitle>Head Office</CardTitle>
+                <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
                   661 Lorraine Drive<br />
                   Bluff Hill, Harare, Zimbabwe
                 </p>
-                </div>
               </Card>
 
-              <Card className="!h-auto flex-row items-start gap-4">
-                <CardIcon className="">
-                  <Mail />
-                </CardIcon>
-                <div>
-                  <CardTitle>Email</CardTitle>
-                <p className="mt-2 text-sm leading-6 text-gray-600">
+              <Card cell>
+                <CardHeader icon={<Mail />} />
+                <CardTitle>Email</CardTitle>
+                <p className="mt-2 break-words text-sm leading-relaxed text-[#57534E]">
                   <a href="mailto:info@hevacraz.co.zw" className="hover:underline">info@hevacraz.co.zw</a>
                 </p>
-                <p className="text-sm leading-6 text-gray-600">
+                <p className="break-words text-sm leading-relaxed text-[#57534E]">
                   <a href="mailto:compliance@hevacraz.co.zw" className="hover:underline">compliance@hevacraz.co.zw</a>
                 </p>
-                </div>
               </Card>
 
-              <Card className="!h-auto flex-row items-start gap-4">
-                <CardIcon className="">
-                  <Phone />
-                </CardIcon>
-                <div>
-                  <CardTitle>Phone</CardTitle>
-                <p className="mt-2 text-sm leading-6 text-gray-600">
+              <Card cell>
+                <CardHeader icon={<Phone />} />
+                <CardTitle>Phone</CardTitle>
+                <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
                   <a href="tel:+263772630517" className="hover:underline">+263 772 630 517</a>
                 </p>
-                <p className="text-sm leading-6 text-gray-600">
-                  <a href="tel:+263773034528" className="hover:underline">+263 773 034 528</a>
-                </p>
-                <p className="mt-1 text-xs text-gray-500">Mon-Fri, 08:00-17:00 CAT</p>
-                </div>
+                <p className="mt-1 font-mono text-xs text-[#78716C]">Mon-Fri, 08:00-17:00 CAT</p>
               </Card>
 
-              <Card className="!h-auto flex-row items-start gap-4">
-                <CardIcon className="">
-                  <MapPin />
-                </CardIcon>
-                <div>
-                  <CardTitle>National Ozone Unit</CardTitle>
-                <p className="mt-2 text-sm leading-6 text-gray-600">
+              <Card cell>
+                <CardHeader icon={<MapPin />} />
+                <CardTitle>National Ozone Unit</CardTitle>
+                <p className="mt-2 text-sm leading-relaxed text-[#57534E]">
                   Ministry of Environment, Climate and Wildlife<br />
                   12th Floor, Kaguvi Building, Central Avenue<br />
                   Private Bag 7753 Causeway<br />
                   Harare, Zimbabwe
                 </p>
-                <p className="mt-2 text-sm leading-6 text-gray-600">Tel: (263) 4 701551/701691/2</p>
-                <p className="text-sm leading-6 text-gray-600">
+                <p className="mt-2 text-sm leading-relaxed text-[#57534E]">Tel: (263) 4 701551/701691/2</p>
+                <p className="text-sm leading-relaxed text-[#57534E]">
                   <a href="tel:+263778410281" className="hover:underline">+263 778 410 281</a>
                 </p>
-                <p className="text-sm leading-6 text-gray-600">
-                  <a href="mailto:nou@environment.gov.zw" className="hover:underline">nou@environment.gov.zw</a>
+                <p className="break-words text-sm leading-relaxed text-[#57534E]">
+                  <a href="mailto:nouzimbabwe@gmail.com" className="hover:underline">nouzimbabwe@gmail.com</a>
                 </p>
-                </div>
               </Card>
-            </div>
+            </CardGrid>
 
             {/* Form */}
             <div className="lg:col-span-2">
               <Card padding="lg" className="!h-auto">
                 {submitted ? (
                   <div className="text-center py-12">
-                    <div className="inline-flex p-3 mb-4" style={{ backgroundColor: 'rgba(90,125,90,0.1)' }}>
-                      <CheckCircle className="h-10 w-10" style={{ color: '#5A7D5A' }} />
+                    <div className="inline-flex p-3 mb-4" style={{ backgroundColor: 'rgba(122,106,84,0.1)' }}>
+                      <CheckCircle className="h-10 w-10" style={{ color: '#7A6A54' }} />
                     </div>
                     <h2 className="text-2xl font-bold" style={{ color: '#1C1917' }}>Message Received</h2>
                     <p className="mt-3 text-gray-600 max-w-md mx-auto">

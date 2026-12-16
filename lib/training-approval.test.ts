@@ -34,11 +34,11 @@ describe('statusAfterEdit', () => {
 });
 
 describe('changedReapprovalFields', () => {
-  const base = { title: 'T', startDate: new Date('2026-11-02T08:00:00Z'), endDate: new Date('2026-11-03T08:00:00Z'), venue: 'V', feeUsd: 100, seats: 10 };
-  it('detects schedule, venue, fee, seats and title changes', () => {
+  const base = { title: 'T', startDate: new Date('2026-11-02T08:00:00Z'), endDate: new Date('2026-11-03T08:00:00Z'), venue: 'V', seats: 10 };
+  it('detects schedule, venue, seats and title changes', () => {
     expect(changedReapprovalFields(base, { ...base })).toEqual([]);
     expect(changedReapprovalFields(base, { ...base, startDate: new Date('2026-11-04T08:00:00Z') })).toEqual(['startDate']);
-    expect(changedReapprovalFields(base, { ...base, venue: 'W', feeUsd: 90, seats: 11, title: 'U' }).sort()).toEqual(['feeUsd', 'seats', 'title', 'venue']);
+    expect(changedReapprovalFields(base, { ...base, venue: 'W', seats: 11, title: 'U' }).sort()).toEqual(['seats', 'title', 'venue']);
   });
 });
 

@@ -4,7 +4,7 @@
 /** Row-level secondary button: outlined, 28px tall. */
 export const COMPACT_BUTTON =
   'inline-flex h-7 shrink-0 items-center justify-center gap-1.5 border border-[#E5E0DB] bg-white px-2.5 ' +
-  'text-xs font-semibold leading-none text-[#44403C] transition-colors hover:border-[#1C1917] hover:bg-[#FAFAF9] ' +
+  'text-xs font-semibold leading-none text-[#44403C] transition-colors hover:border-[#1C1917] hover:bg-[#F7F4EF] ' +
   'disabled:cursor-not-allowed disabled:opacity-50';
 
 /** Icon size for icons inside COMPACT_BUTTON. */

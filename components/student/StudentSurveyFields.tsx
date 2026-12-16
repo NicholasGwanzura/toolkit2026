@@ -1,8 +1,8 @@
 import type { StudentSurveyData } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
 
-const ACCENT = '#5A7D5A';
-const ACCENT_TINT = 'rgba(90,125,90,0.12)';
+const ACCENT = '#7A6A54';
+const ACCENT_TINT = 'rgba(122,106,84,0.12)';
 const BORDER = '#E5E0DB';
 
 const GENDER_OPTIONS: { value: NonNullable<StudentSurveyData['gender']>; label: string }[] = [

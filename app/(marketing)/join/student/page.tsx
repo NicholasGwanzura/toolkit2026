@@ -37,7 +37,7 @@ const FIELDS_OF_STUDY = [
 
 export default function JoinStudentPage() {
   if (!SELF_SIGNUP_OPEN.student) {
-    return <SignupClosedNotice title="Student Registration Is Closed" accent="#5A7D5A" />;
+    return <SignupClosedNotice title="Student Registration Is Closed" accent="#7A6A54" />;
   }
 
   return <JoinStudentForm />;
@@ -129,20 +129,20 @@ function JoinStudentForm() {
           </Link>
           <div className="flex items-start gap-4">
             <div
-              className="shrink-0 p-2.5 mt-1 rounded-md"
-              style={{ backgroundColor: 'rgba(90,125,90,0.12)', color: '#5A7D5A' }}
+              className="shrink-0 p-2.5 mt-1"
+              style={{ backgroundColor: 'rgba(122,106,84,0.12)', color: '#7A6A54' }}
             >
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[#5A7D5A] text-[11px] font-semibold mb-2">
+              <p className="text-[#7A6A54] text-[11px] font-semibold mb-2">
                 Student registration
               </p>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight " style={{ color: '#1C1917' }}>
                 Verify Your Polytechnic Enrolment
               </h1>
               <p className="mt-4 text-gray-600 leading-relaxed">
-                The $7/year Student plan is for currently enrolled Polytechnic students in Zimbabwe.
+                Student registration is for currently enrolled Polytechnic students in Zimbabwe.
                 Upload your student ID card or enrolment letter with your application so HEVACRAZ can see which college you are from. HEVACRAZ reviews every student application, usually within two working days.
               </p>
             </div>
@@ -152,15 +152,15 @@ function JoinStudentForm() {
 
       <section className="pb-20 sm:pb-24">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white border p-6 sm:p-8 rounded-lg" style={{ borderColor: '#E5E0DB' }}>
+          <div className="bg-white border p-6 sm:p-8" style={{ borderColor: '#E5E0DB' }}>
             {application ? (
               <ApplicationSubmittedNotice
                 name={application.firstName}
                 email={application.email}
                 reference={application.id}
                 role="student"
-                accent="#5A7D5A"
-                accentTint="rgba(90,125,90,0.12)"
+                accent="#7A6A54"
+                accentTint="rgba(122,106,84,0.12)"
               />
             ) : (
               <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">
@@ -329,7 +329,7 @@ function JoinStudentForm() {
                     )}
                   </Button>
                   <p className="text-xs text-gray-500">
-                    No payment is taken through this form. The HEVACRAZ team reviews every application.
+                    The HEVACRAZ team reviews every application.
                   </p>
                 </div>
               </form>

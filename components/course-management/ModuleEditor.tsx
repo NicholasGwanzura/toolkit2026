@@ -108,7 +108,7 @@ export function ModuleEditor({ courseId, module, index, count, readOnly, open, o
             {attachments.length === 0 && <p className="text-xs text-[#78716C]">No files attached. PDFs, images and documents work.</p>}
             <ul className="space-y-1.5">
               {attachments.map((attachment) => (
-                <li key={attachment.id} className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2">
+                <li key={attachment.id} className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2">
                   <span className="flex min-w-0 items-center gap-2 text-sm text-[#1C1917]">
                     <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" aria-hidden="true" />
                     <span className="truncate">{attachment.fileName}</span>

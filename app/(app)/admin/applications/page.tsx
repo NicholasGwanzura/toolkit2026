@@ -78,7 +78,7 @@ const STATUS_FILTERS: Array<{ id: StatusFilter; label: string }> = [
 ];
 
 const LANE_META: Record<Lane, { label: string; icon: React.ComponentType<{ className?: string }>; accent: string }> = {
-  students: { label: 'Students', icon: GraduationCap, accent: 'text-[#2F4A2F] bg-[#EEF3EE] border-[#5A7D5A]/30' },
+  students: { label: 'Students', icon: GraduationCap, accent: 'text-[#5C4F3C] bg-[#F1ECE4] border-[#7A6A54]/30' },
   technicians: { label: 'Technicians', icon: Wrench, accent: 'text-[#44403C] bg-[#F5F5F4] border-[#E5E0DB]' },
   professionals: { label: 'Trainers, Lecturers & Contractors', icon: UserRoundCog, accent: 'text-[#44403C] bg-[#F5F5F4] border-[#E5E0DB]' },
   suppliers: { label: 'Suppliers', icon: Building2, accent: 'text-amber-700 bg-amber-50 border-amber-200' },
@@ -88,7 +88,7 @@ const STATUS_BADGE: Record<ApplicationStatus, string> = {
   submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'pending-nou': 'bg-amber-50 text-amber-800 border-amber-200',
-  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
   rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
 
@@ -375,7 +375,7 @@ function ApplicationsQueue() {
               className={`inline-flex items-center gap-1.5  border px-3.5 py-1.5 text-xs font-medium transition ${
                 statusFilter === option.id
                   ? 'border-[#1C1917] bg-[#1C1917] text-white'
-                  : 'border-[#E5E0DB] bg-white text-[#57534E] hover:bg-[#FAFAF9]'
+                  : 'border-[#E5E0DB] bg-white text-[#57534E] hover:bg-[#F7F4EF]'
               }`}
             >
               {option.label}
@@ -413,7 +413,7 @@ function ApplicationsQueue() {
               <button
                 type="button"
                 onClick={() => setSelected(row.id)}
-                className="grid w-full grid-cols-1 gap-1 px-4 py-3 text-left transition hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_8rem] md:items-center md:gap-4"
+                className="grid w-full grid-cols-1 gap-1 px-4 py-3 text-left transition hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.6fr)_minmax(0,1.2fr)_8rem] md:items-center md:gap-4"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-[#1C1917]">{row.name}</span>
@@ -516,7 +516,7 @@ function LaneSection({
   }
   if (count === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-8 text-center text-sm text-[#78716C]">
+      <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-8 text-center text-sm text-[#78716C]">
         {empty}
       </div>
     );
@@ -758,7 +758,7 @@ function ApplicantDrawer({
     >
       {row && (
         <div className="space-y-6">
-          <div className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2.5 text-sm leading-6 text-[#44403C]">
+          <div className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2.5 text-sm leading-6 text-[#44403C]">
             <p className="text-xs font-medium text-[#78716C]">Why It&apos;s Waiting</p>
             <p>{row.waiting}</p>
             {blocked && (
@@ -793,7 +793,7 @@ function ApplicantDrawer({
           {row.recommendation && row.recommendation.length > 0 && <DetailList items={row.recommendation} columns={2} />}
 
           {row.status === 'rejected' && (
-            <div className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2 text-sm text-[#44403C]">
+            <div className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2 text-sm text-[#44403C]">
               <span className="font-medium">Reason:</span> {row.reviewNote || 'No reason recorded.'}
             </div>
           )}

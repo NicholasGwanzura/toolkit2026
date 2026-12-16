@@ -82,7 +82,7 @@ export default function TechnicianDetailsPage() {
 
   const getStatusBadge = (status: string) => {
     const styles = {
-      active: 'bg-[#EEF3EE] text-[#2F4A2F]',
+      active: 'bg-[#F1ECE4] text-[#5C4F3C]',
       inactive: 'bg-[#F5F5F4] text-[#1C1917]',
       suspended: 'bg-red-100 text-red-800',
       pending: 'bg-[#FEF3C7] text-[#92400E]'
@@ -151,7 +151,7 @@ export default function TechnicianDetailsPage() {
           onClick={() => photoInputRef.current?.click()}
           disabled={uploadingPhoto}
           title="Upload technician photo"
-          className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[#E5E0DB] bg-[#FAFAF9] disabled:cursor-wait"
+          className="group relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-[#E5E0DB] bg-[#F7F4EF] disabled:cursor-wait"
         >
           {technician.photoUrl ? (
             <img src={technician.photoUrl} alt={technician.name} className="h-full w-full object-cover" />
@@ -209,7 +209,7 @@ export default function TechnicianDetailsPage() {
                       type="button"
                       onClick={handleResendActivation}
                       disabled={resendingActivation}
-                      className="mt-2 min-h-10 border border-[#D6D3D1] bg-white px-3 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-50"
+                      className="mt-2 min-h-10 border border-[#D6D3D1] bg-white px-3 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] disabled:opacity-50"
                     >
                       {resendingActivation ? 'Sending…' : 'Resend Activation Email'}
                     </button>
@@ -276,7 +276,7 @@ export default function TechnicianDetailsPage() {
                           </div>
                         </div>
                       </div>
-                      <span className={`px-3 py-1 text-xs font-medium  ${cert.status === 'valid' ? 'bg-[#EEF3EE] text-[#2F4A2F]' :
+                      <span className={`px-3 py-1 text-xs font-medium  ${cert.status === 'valid' ? 'bg-[#F1ECE4] text-[#5C4F3C]' :
                           cert.status === 'expired' ? 'bg-red-100 text-red-800' :
                             'bg-[#FEF3C7] text-[#92400E]'
                         }`}>
@@ -373,7 +373,7 @@ export default function TechnicianDetailsPage() {
             <h3 className="text-lg font-semibold text-[#44403C] mb-4">Quick Actions</h3>
             <button
               onClick={() => window.print()}
-              className="w-full px-4 py-2 bg-white text-[#5A7D5A] border border-[#E5E0DB] hover:bg-[#F5F5F4] transition-colors"
+              className="w-full px-4 py-2 bg-white text-[#7A6A54] border border-[#E5E0DB] hover:bg-[#F5F5F4] transition-colors"
             >
               Print Full Profile
             </button>

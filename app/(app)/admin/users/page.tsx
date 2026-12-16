@@ -22,7 +22,7 @@ const STATUSES = [
 ];
 
 const STATUS_STYLES: Record<string, string> = {
-  active: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  active: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
   inactive: 'bg-[#F5F5F4] text-[#78716C] border-[#E5E0DB]',
   suspended: 'bg-red-50 text-red-700 border-red-200',
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
@@ -128,7 +128,7 @@ function UserRow({
                 </span>
               )}
               {user.role === 'org_admin' && (
-                <span className="shrink-0 border border-[#E5E0DB] bg-[#FAFAF9] px-1.5 py-0.5 text-[10px] font-bold text-[#57534E]">
+                <span className="shrink-0 border border-[#E5E0DB] bg-[#F7F4EF] px-1.5 py-0.5 text-[10px] font-bold text-[#57534E]">
                   Admin
                 </span>
               )}
@@ -173,7 +173,7 @@ function UserRow({
             <button
               type="button"
               onClick={() => setResetOpen((o) => !o)}
-              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition-colors hover:border-[#D6D3D1] hover:bg-[#FAFAF9]"
+              className="inline-flex items-center gap-1.5 border border-[#E5E0DB] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#44403C] transition-colors hover:border-[#D6D3D1] hover:bg-[#F7F4EF]"
             >
               {resetOpen ? <X className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
               Reset Password
@@ -195,10 +195,10 @@ function UserRow({
               {savingReset ? 'Sending…' : 'Send Reset Link'}
             </button>
             {resetError && <p className="w-full text-[11px] text-red-600">{resetError}</p>}
-            {resetNotice && <p className="w-full text-[11px] text-[#2F4A2F]">{resetNotice}</p>}
+            {resetNotice && <p className="w-full text-[11px] text-[#5C4F3C]">{resetNotice}</p>}
           </div>
         )}
-        {resetNotice && !resetOpen && <p className="mt-2 text-[11px] text-[#2F4A2F]">{resetNotice}</p>}
+        {resetNotice && !resetOpen && <p className="mt-2 text-[11px] text-[#5C4F3C]">{resetNotice}</p>}
         {dialog}
       </div>
     </div>
@@ -376,7 +376,7 @@ export default function AdminUsersPage() {
               type="button"
               onClick={() => void handleBulk('active')}
               disabled={bulkBusy !== null}
-              className="inline-flex items-center gap-1.5 rounded border border-[#5A7D5A]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#2F4A2F] transition-colors hover:bg-[#EEF3EE] disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded border border-[#7A6A54]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#5C4F3C] transition-colors hover:bg-[#F1ECE4] disabled:opacity-50"
             >
               <UserCheck className="h-3.5 w-3.5" />
               {bulkBusy === 'active' ? 'Reactivating…' : 'Reactivate Selected'}
@@ -385,7 +385,7 @@ export default function AdminUsersPage() {
               type="button"
               onClick={() => setSelected(new Set())}
               disabled={bulkBusy !== null}
-              className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#FAFAF9] disabled:opacity-50"
+              className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 text-xs font-semibold text-[#57534E] transition-colors hover:bg-[#F7F4EF] disabled:opacity-50"
             >
               Clear
             </button>
@@ -398,7 +398,7 @@ export default function AdminUsersPage() {
           className={`rounded-lg border px-4 py-3 text-sm ${
             bulkError
               ? 'border-red-200 bg-red-50 text-red-700'
-              : 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'
+              : 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]'
           }`}
         >
           {bulkError ?? bulkNotice}
@@ -458,7 +458,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => changePage(page - 1)}
                 disabled={page <= 1}
-                className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9] disabled:opacity-40"
+                className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 font-semibold text-[#44403C] transition-colors hover:bg-[#F7F4EF] disabled:opacity-40"
               >
                 Previous
               </button>
@@ -469,7 +469,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={() => changePage(page + 1)}
                 disabled={page >= totalPages}
-                className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9] disabled:opacity-40"
+                className="rounded border border-[#E5E0DB] bg-white px-3 py-1.5 font-semibold text-[#44403C] transition-colors hover:bg-[#F7F4EF] disabled:opacity-40"
               >
                 Next
               </button>
@@ -478,7 +478,7 @@ export default function AdminUsersPage() {
         )}
       </div>
 
-      <div className="flex items-start gap-2 border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-xs text-[#78716C]">
+      <div className="flex items-start gap-2 border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-xs text-[#78716C]">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#A8A29E]" />
         You can&apos;t change your own role away from org_admin or deactivate your own account here —
         that guard prevents accidental lockout. Bulk actions skip your own account and other administrators.

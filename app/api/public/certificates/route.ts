@@ -40,11 +40,17 @@ export async function GET(req: Request) {
   if (blocked) return blocked;
   const url = new URL(req.url);
   const q = url.searchParams.get('q');
-  const token = url.searchParams.get('token');
+  const token = url.searchParams.get('token') || null;
 
-  if (!q || !token || q.length > 100 || token.length > 200) {
-    return NextResponse.json({ error: 'An exact certificate number and verification token are required' }, { status: 400 });
+  if (!q || q.length > 100 || (token !== null && token.length > 200)) {
+    return NextResponse.json({ error: 'An exact certificate number is required' }, { status: 400 });
   }
+  // Without a token the number alone is checked, and the response never carries the token or a share link.
+  const withoutSecrets = <T extends { verificationToken?: string; verificationUrl?: string }>(record: T) => {
+    if (token) return record;
+    const { verificationToken: _t, verificationUrl: _u, ...rest } = record;
+    return rest;
+  };
 
   // National certificates and ID cards have their own numbers (HEVACRAZ-NC-... / HEVACRAZ-ID-...).
   if (isNationalCertificateNumber(q)) {
@@ -53,7 +59,7 @@ export async function GET(req: Request) {
       .from(nationalCertificates)
       .where(eq(nationalCertificates.certificateNumber, normaliseRegistrationNumber(q)))
       .limit(1);
-    if (!row || !certificateTokensMatch(token, row.verificationToken)) {
+    if (!row || (token && !certificateTokensMatch(token, row.verificationToken))) {
       await recordFailedLookup(req, 'certificates');
       return NextResponse.json([]);
     }
@@ -80,13 +86,13 @@ export async function GET(req: Request) {
       ...(row.revokedAt ? { revokedAt: row.revokedAt.toISOString(), revokedReason: row.revokedReason ?? undefined } : {}),
       holder: holder ?? null,
     };
-    return NextResponse.json([record]);
+    return NextResponse.json([withoutSecrets(record)]);
   }
 
   const conditions = [
     eq(trainerCertificateRequests.status, 'issued'),
     eq(trainerCertificateRequests.certificateNumber, normaliseRegistrationNumber(q)),
-    eq(trainerCertificateRequests.verificationToken, token),
+    ...(token ? [eq(trainerCertificateRequests.verificationToken, token)] : []),
   ];
 
   const rows = await db
@@ -105,6 +111,6 @@ export async function GET(req: Request) {
       .from(technicians)
       .where(eq(technicians.id, record.technicianId))
       .limit(1);
-    return { ...record, holder: holder ?? null };
+    return { ...withoutSecrets(record), holder: holder ?? null };
   })));
 }

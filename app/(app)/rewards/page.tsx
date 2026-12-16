@@ -18,7 +18,7 @@ export default function RewardsPage() {
         return (
             <div className="space-y-6">
                 <div>
-                    <h1 className="text-2xl font-bold text-[#1C1917]">Rewards</h1>
+                    <h1 className="text-2xl font-bold text-[#1C1917]">My Rewards</h1>
                     <p className="text-[#78716C] mt-1">Earn points through training and job activity, then redeem for tools, vouchers and courses.</p>
                 </div>
                 <RewardsHub adminView={false} />

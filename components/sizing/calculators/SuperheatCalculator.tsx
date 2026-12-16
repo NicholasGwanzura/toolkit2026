@@ -3,7 +3,12 @@
 import { PT_REFRIGERANTS, pressureRangeGauge, saturationTempC, type PtRefrigerant } from '@/lib/pt-data';
 import { subcoolingK, subcoolingStatus, superheatK, superheatStatus, type RangeStatus } from '@/lib/refrigeration-field-calcs';
 import type { SuperheatInputs } from '@/lib/sizing-session';
+import { PSI_PER_BAR } from '@/lib/unit-conversion';
 import { BigNumber, Field, GroupTitle, HelpNote, Notice, Panel, SelectField } from '../fields';
+
+/** Pressures are kept in bar gauge (the NIST table's unit); the screen shows and takes psi gauge. */
+const toPsi = (bar: number) => Math.round(bar * PSI_PER_BAR * 10) / 10;
+const fromPsi = (psi: number) => psi / PSI_PER_BAR;
 
 const STATUS_LABEL: Record<RangeStatus, string> = { low: 'Low', optimal: 'Optimal', high: 'High', check: 'Check Pressure' };
 
@@ -16,7 +21,7 @@ interface Props {
 
 export function SuperheatCalculator({ refrigerant, onRefrigerantChange, inputs, onInputsChange }: Props) {
   const range = pressureRangeGauge(refrigerant);
-  const outOfRange = `Outside the ${refrigerant} table (${range.min.toFixed(1)} to ${range.max.toFixed(1)} bar g)`;
+  const outOfRange = `Outside the ${refrigerant} table (${toPsi(range.min).toFixed(0)} to ${toPsi(range.max).toFixed(0)} psig)`;
   const satLow = saturationTempC(refrigerant, inputs.suctionPressure);
   const satHigh = saturationTempC(refrigerant, inputs.liquidPressure);
   const superheat = superheatK(inputs.suctionTemp, satLow);
@@ -40,7 +45,7 @@ export function SuperheatCalculator({ refrigerant, onRefrigerantChange, inputs, 
       <Panel className="space-y-5">
         <GroupTitle hint="Enter gauge pressures as read on the manifold.">Superheat and Subcooling</GroupTitle>
         <HelpNote>
-          Saturation data: NIST, assuming sea-level atmosphere (1.013 bar). At altitude a gauge reads higher for the same absolute pressure, about 0.15 bar higher at Harare, so subtract that before entering.
+          Saturation data: NIST, assuming sea-level atmosphere (14.7 psi). At altitude a gauge reads higher for the same absolute pressure, about 2 psi higher at Harare, so subtract that before entering.
         </HelpNote>
         <SelectField
           label="Reference Refrigerant"
@@ -49,9 +54,9 @@ export function SuperheatCalculator({ refrigerant, onRefrigerantChange, inputs, 
           options={PT_REFRIGERANTS.map((code) => ({ value: code, label: code }))}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Suction Pressure" unit="bar g" value={inputs.suctionPressure} onChange={(v) => set({ suctionPressure: v })} />
+          <Field label="Suction Pressure" unit="psig" value={toPsi(inputs.suctionPressure)} onChange={(v) => set({ suctionPressure: fromPsi(v) })} />
           <Field label="Suction Temp" unit="°C" value={inputs.suctionTemp} onChange={(v) => set({ suctionTemp: v })} />
-          <Field label="Liquid Pressure" unit="bar g" value={inputs.liquidPressure} onChange={(v) => set({ liquidPressure: v })} />
+          <Field label="Liquid Pressure" unit="psig" value={toPsi(inputs.liquidPressure)} onChange={(v) => set({ liquidPressure: fromPsi(v) })} />
           <Field label="Liquid Temp" unit="°C" value={inputs.liquidTemp} onChange={(v) => set({ liquidTemp: v })} />
         </div>
       </Panel>

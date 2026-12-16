@@ -24,7 +24,7 @@ function plainLabel(value: string) {
 
 const STATUS_STYLE: Record<string, string> = {
     submitted: 'bg-amber-50 text-amber-700 border-amber-200',
-    approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+    approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
     rejected: 'bg-red-50 text-red-700 border-red-200',
 };
 
@@ -245,7 +245,7 @@ function CocReviewDrilldown({ request }: { request: CocRequest }) {
     const [enlarged, setEnlarged] = useState<number | null>(null);
 
     return (
-        <div className="mt-4 rounded-xl border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+        <div className="mt-4 rounded-xl border border-[#E5E0DB] bg-[#F7F4EF] p-4">
             <div className="grid gap-4 lg:grid-cols-3">
                 <div className="rounded-lg border border-white bg-white p-4 shadow-sm">
                     <p className="text-xs font-bold text-[#78716C]">Application drilldown</p>
@@ -262,7 +262,7 @@ function CocReviewDrilldown({ request }: { request: CocRequest }) {
 
                 <div className="rounded-lg border border-white bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
-                        <ListChecks className="h-4 w-4 text-[#5A7D5A]" />
+                        <ListChecks className="h-4 w-4 text-[#7A6A54]" />
                         <p className="text-xs font-bold text-[#78716C]">Checklist evidence</p>
                     </div>
                     {request.checklistSnapshot ? (
@@ -272,7 +272,7 @@ function CocReviewDrilldown({ request }: { request: CocRequest }) {
                             <p className="mt-1 text-xs text-[#78716C]">Saved {formatDate(request.checklistSnapshot.completedAt)}</p>
                             <ul className="mt-3 max-h-48 space-y-1 overflow-auto text-xs text-[#57534E]" tabIndex={0} aria-label={`All ${total} checklist items`}>
                                 {request.checklistSnapshot.items.map(item => (
-                                    <li key={item.id} className={item.checked ? 'text-[#2F4A2F]' : 'text-[#78716C]'}>
+                                    <li key={item.id} className={item.checked ? 'text-[#5C4F3C]' : 'text-[#78716C]'}>
                                         {item.checked ? '✓' : '○'} {item.text}
                                     </li>
                                 ))}
@@ -285,7 +285,7 @@ function CocReviewDrilldown({ request }: { request: CocRequest }) {
 
                 <div className="rounded-lg border border-white bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
-                        <ImageIcon className="h-4 w-4 text-[#5A7D5A]" />
+                        <ImageIcon className="h-4 w-4 text-[#7A6A54]" />
                         <p className="text-xs font-bold text-[#78716C]">Evidence images</p>
                     </div>
                     {request.evidenceImages?.length ? (

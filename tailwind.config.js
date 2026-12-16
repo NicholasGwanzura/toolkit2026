@@ -17,7 +17,7 @@ export default {
         hevac: {
           primary:    '#2C2420', // Rich charcoal
           secondary:  '#D4A574', // Warm terracotta
-          accent:     '#5A7D5A', // Sage green
+          accent:     '#7A6A54', // Taupe (from brand card #9D8B73, darkened for contrast)
           highlight:  '#FF6B35', // Electric orange (CTAs)
           bg:         '#FDF8F3', // Warm off-white (page background)
         },

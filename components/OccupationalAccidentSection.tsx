@@ -3,21 +3,17 @@
 import React, { useMemo, useState } from 'react';
 import { ReviewModal } from '@/components/admin/ReviewModal';
 import {
-    Activity,
-    AlertOctagon,
-    AlertTriangle,
-    CalendarDays,
-    CheckCircle2,
+    ArrowLeft,
+    ArrowRight,
+    ChevronDown,
     ClipboardCheck,
     Download,
     Eye,
     FileWarning,
     Filter,
-    MapPin,
+    Info,
     Plus,
     Search,
-    ShieldCheck,
-    User,
     X,
 } from 'lucide-react';
 import { OccupationalAccident, RootCauseCategories, SeverityCategories } from '../types';
@@ -28,7 +24,13 @@ import { MIN_INCIDENT_DESCRIPTION, useIncidentQueue } from '@/lib/incident-queue
 import { WaitingToSync } from '@/components/field-toolkit/WaitingToSync';
 import { useToast } from '@/components/ui/Toast';
 import { controlClass } from '@/components/ui/field-styles';
-import { BADGE_SIZE } from '@/components/ui/compact';
+import { BADGE_SIZE, COMPACT_BUTTON, COMPACT_ICON } from '@/components/ui/compact';
+import { Drawer } from '@/components/ui/Drawer';
+import { Modal } from '@/components/ui/Modal';
+import { Steps } from '@/components/ui/Steps';
+import { DetailList } from '@/components/ui/DetailList';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Checkbox, FieldGrid, Input, Select, Textarea } from '@/components/ui/Field';
 
 type InvestigationStatus = 'Open' | 'Under Investigation' | 'Closed';
 
@@ -45,6 +47,35 @@ interface OccupationalAccidentSectionProps {
     isAdmin?: boolean;
 }
 
+export type IncidentPeriod = 'all' | '7d' | '30d' | '90d' | 'year';
+
+export const INCIDENT_PERIODS: { value: IncidentPeriod; label: string }[] = [
+    { value: 'all', label: 'All Time' },
+    { value: '7d', label: 'Last 7 Days' },
+    { value: '30d', label: 'Last 30 Days' },
+    { value: '90d', label: 'Last 3 Months' },
+    { value: 'year', label: 'This Year' },
+];
+
+/** Whether an incident date (YYYY-MM-DD or ISO) falls in the chosen period, counted back from now. */
+export function withinPeriod(date: string, period: IncidentPeriod, now: Date = new Date()): boolean {
+    if (period === 'all') return true;
+    const when = new Date(date);
+    if (Number.isNaN(when.getTime())) return false;
+    if (period === 'year') return when.getFullYear() === now.getFullYear() && when <= now;
+    const days = period === '7d' ? 7 : period === '30d' ? 30 : 90;
+    const from = new Date(now);
+    from.setHours(0, 0, 0, 0);
+    from.setDate(from.getDate() - (days - 1));
+    return when >= from && when <= now;
+}
+
+const INCIDENT_STEPS = [
+    { id: 'what', label: 'What Happened' },
+    { id: 'refrigerant', label: 'Refrigerant and Notification' },
+    { id: 'review', label: 'Review' },
+] as const;
+
 const severityOrder: Record<OccupationalAccident['severity'], number> = {
     Critical: 0,
     High: 1,
@@ -52,17 +83,11 @@ const severityOrder: Record<OccupationalAccident['severity'], number> = {
     Low: 3,
 };
 
-const statusStyles: Record<InvestigationStatus, string> = {
-    Open: 'border-red-200 bg-red-50 text-red-700',
-    'Under Investigation': 'border-amber-200 bg-amber-50 text-amber-700',
-    Closed: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
-};
-
 const severityStyles: Record<OccupationalAccident['severity'], string> = {
     Critical: 'border-red-200 bg-red-50 text-red-700',
     High: 'border-[#B45309]/30 bg-[#FEF3C7] text-[#92400E]',
     Medium: 'border-amber-200 bg-amber-50 text-amber-700',
-    Low: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
+    Low: 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]',
 };
 
 function emptyInvestigation(): InvestigationData {
@@ -111,6 +136,10 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
     const { success, error: toastError } = useToast();
     const { data: accidents = [] } = useOccupationalAccidents();
     const [showForm, setShowForm] = useState(false);
+    const [formStep, setFormStep] = useState(0);
+    const [formErrors, setFormErrors] = useState<IncidentFormErrors>({});
+    const [filtersOpen, setFiltersOpen] = useState(false);
+    const [guideOpen, setGuideOpen] = useState(false);
     const { user } = useAuth();
     const queue = useIncidentQueue(user?.id);
     const [isInvestigating, setIsInvestigating] = useState(false);
@@ -120,6 +149,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
     const [selectedRegion, setSelectedRegion] = useState('all');
     const [selectedSeverity, setSelectedSeverity] = useState<'all' | OccupationalAccident['severity']>('all');
     const [selectedStatus, setSelectedStatus] = useState<'all' | InvestigationStatus>('all');
+    const [selectedPeriod, setSelectedPeriod] = useState<IncidentPeriod>('all');
     const [investigationData, setInvestigationData] = useState<InvestigationData>(emptyInvestigation);
     const [formData, setFormData] = useState({
         date: new Date().toISOString().split('T')[0],
@@ -157,7 +187,8 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                     matchesSearch &&
                     (selectedRegion === 'all' || region === selectedRegion) &&
                     (selectedSeverity === 'all' || accident.severity === selectedSeverity) &&
-                    (selectedStatus === 'all' || status === selectedStatus)
+                    (selectedStatus === 'all' || status === selectedStatus) &&
+                    withinPeriod(accident.date, selectedPeriod)
                 );
             })
             .sort((a, b) => {
@@ -165,7 +196,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                 if (severityDelta !== 0) return severityDelta;
                 return new Date(b.date).getTime() - new Date(a.date).getTime();
             });
-    }, [accidents, searchTerm, selectedRegion, selectedSeverity, selectedStatus]);
+    }, [accidents, searchTerm, selectedRegion, selectedSeverity, selectedStatus, selectedPeriod]);
 
     const summary = useMemo(() => {
         const open = filteredAccidents.filter(item => accidentStatus(item) !== 'Closed');
@@ -180,9 +211,37 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
 
     const newestOpen = filteredAccidents.filter(item => accidentStatus(item) !== 'Closed').slice(0, 8);
 
-    function handleSubmit(e: React.FormEvent) {
-        e.preventDefault();
+    function validateWhatHappened(): boolean {
+        const errors: IncidentFormErrors = {};
+        if (!formData.date) errors.date = 'Enter the incident date.';
+        if (!formData.jobSite.trim()) errors.jobSite = 'Enter the job site or location.';
+        if (!formData.clientName.trim()) errors.clientName = 'Enter the client or site owner.';
         if (formData.description.trim().length < MIN_INCIDENT_DESCRIPTION) {
+            errors.description = `Add at least ${MIN_INCIDENT_DESCRIPTION} characters describing what happened.`;
+        }
+        setFormErrors(errors);
+        return Object.keys(errors).length === 0;
+    }
+
+    function openForm() {
+        setFormStep(0);
+        setFormErrors({});
+        setShowForm(true);
+    }
+
+    function closeForm() {
+        setShowForm(false);
+    }
+
+    function goNext() {
+        if (formStep === 0 && !validateWhatHappened()) return;
+        setFormErrors({});
+        setFormStep(step => Math.min(step + 1, INCIDENT_STEPS.length - 1));
+    }
+
+    function handleSubmit() {
+        if (!validateWhatHappened()) {
+            setFormStep(0);
             toastError(`Add at least ${MIN_INCIDENT_DESCRIPTION} characters describing what happened.`);
             return;
         }
@@ -200,6 +259,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
         });
         success(navigator.onLine ? 'Incident report saved. Sending it now.' : 'Incident report saved on this device. It will send when you are back online.');
         setShowForm(false);
+        setFormStep(0);
         setFormData({
             date: new Date().toISOString().split('T')[0],
             jobSite: '',
@@ -290,191 +350,328 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
         setInvestigationData(investigationFromAccident(accident));
     }
 
-    return (
-        <section className="overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
-            <div className="border-b border-stone-200 bg-stone-950 px-5 py-5 text-white">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex items-start gap-3">
-                        <div className="rounded-lg bg-red-500/15 p-2 text-red-200">
-                            <FileWarning className="h-5 w-5" />
-                        </div>
-                        <div>
-                            <p className="text-xs font-semibold text-[#78716C]">
-                                {isAdmin ? 'Incident command desk' : 'Field incident log'}
-                            </p>
-                            <h2 className="mt-1 text-xl font-semibold">
-                                {isAdmin ? 'Accident Triage & Investigations' : 'Report an Occupational Accident'}
-                            </h2>
-                            <p className="mt-1 max-w-2xl text-sm leading-6 text-stone-300">
-                                {isAdmin
-                                    ? 'Prioritise critical cases, track open investigations, and keep NOU notification visibility close to the review queue.'
-                                    : 'Capture site incidents, near misses, refrigerant involvement, and any NOU notification while details are still fresh.'}
-                            </p>
-                        </div>
-                    </div>
+    const filterCount =
+        (selectedSeverity !== 'all' ? 1 : 0) +
+        (selectedPeriod !== 'all' ? 1 : 0) +
+        (isAdmin && selectedRegion !== 'all' ? 1 : 0) +
+        (isAdmin && selectedStatus !== 'all' ? 1 : 0);
+    const periodLabel = INCIDENT_PERIODS.find(option => option.value === selectedPeriod)?.label ?? '';
+    const chips: Array<{ key: string; label: string; clear: () => void }> = [];
+    if (selectedSeverity !== 'all') chips.push({ key: 'severity', label: `Severity: ${selectedSeverity}`, clear: () => setSelectedSeverity('all') });
+    if (selectedPeriod !== 'all') chips.push({ key: 'period', label: `Time: ${periodLabel}`, clear: () => setSelectedPeriod('all') });
+    if (isAdmin && selectedRegion !== 'all') chips.push({ key: 'region', label: `Region: ${selectedRegion}`, clear: () => setSelectedRegion('all') });
+    if (isAdmin && selectedStatus !== 'all') chips.push({ key: 'status', label: `Status: ${selectedStatus}`, clear: () => setSelectedStatus('all') });
 
-                    <div className="flex flex-wrap gap-2">
-                        {isAdmin && accidents.length > 0 && (
-                            <button
-                                type="button"
-                                onClick={exportPDF}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus:outline-none focus:ring-2 focus:ring-white/40"
-                            >
-                                <Download className="h-4 w-4" />
-                                Export
-                            </button>
-                        )}
-                        {!isAdmin && (
-                            <button
-                                type="button"
-                                onClick={() => setShowForm(current => !current)}
-                                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-200"
-                            >
-                                {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                                {showForm ? 'Close Form' : 'New Incident'}
-                            </button>
-                        )}
-                    </div>
+    function clearFilters() {
+        setSearchTerm('');
+        setSelectedRegion('all');
+        setSelectedSeverity('all');
+        setSelectedStatus('all');
+        setSelectedPeriod('all');
+    }
+
+    const reportButton = (
+        <button
+            type="button"
+            onClick={openForm}
+            className="inline-flex h-8 w-full items-center justify-center gap-1.5 border border-[#1C1917] bg-[#1C1917] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#292524] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-1 sm:w-auto"
+        >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Report Incident
+        </button>
+    );
+
+    const totalSteps = INCIDENT_STEPS.length;
+    const isLastStep = formStep === totalSteps - 1;
+
+    return (
+        <section className="space-y-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                    <h2 className="text-lg font-semibold text-[#1C1917]">{isAdmin ? 'Incident Reports' : 'My Incident Reports'}</h2>
+                    <p className="mt-0.5 text-sm text-[#57534E]">
+                        {isAdmin
+                            ? 'Triage accidents and near misses, and track open investigations.'
+                            : 'Log accidents and near misses on site, including any refrigerant involved.'}
+                    </p>
+                </div>
+                <div className="flex gap-2 sm:shrink-0">
+                    {isAdmin && accidents.length > 0 && (
+                        <button type="button" onClick={exportPDF} className={`${COMPACT_BUTTON} h-8 flex-1 sm:flex-none`}>
+                            <Download className={COMPACT_ICON} aria-hidden="true" />
+                            Export
+                        </button>
+                    )}
+                    {!isAdmin && reportButton}
                 </div>
             </div>
 
             {isAdmin && (
-                <div className="grid gap-3 border-b border-stone-200 bg-stone-50 p-4 sm:grid-cols-2 xl:grid-cols-5">
-                    <SummaryTile label="Incidents" value={summary.total} icon={Activity} tone="stone" />
-                    <SummaryTile label="Critical / High" value={summary.urgent} icon={AlertOctagon} tone="red" />
-                    <SummaryTile label="Open Cases" value={summary.open} icon={ClipboardCheck} tone="amber" />
-                    <SummaryTile label="Near Misses" value={summary.nearMisses} icon={ShieldCheck} tone="blue" />
-                    <SummaryTile label="NOU Notified" value={summary.nouNotified} icon={CheckCircle2} tone="emerald" />
+                <div className="grid grid-cols-2 gap-px border border-[#E5E0DB] bg-[#E5E0DB] sm:grid-cols-3 lg:grid-cols-5">
+                    <SummaryTile label="Incidents" value={summary.total} />
+                    <SummaryTile label="Critical / High" value={summary.urgent} />
+                    <SummaryTile label="Open Cases" value={summary.open} />
+                    <SummaryTile label="Near Misses" value={summary.nearMisses} />
+                    <SummaryTile label="NOU Notified" value={summary.nouNotified} />
                 </div>
-            )}
-
-            {isAdmin && (
-                <div className="border-b border-stone-200 bg-white p-4">
-                    <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-stone-800">
-                        <Filter className="h-4 w-4 text-stone-500" />
-                        Triage filters
-                    </div>
-                    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
-                        <label className="space-y-1">
-                            <span className="text-xs font-semibold text-stone-500">Search</span>
-                            <span className="relative block">
-                                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
-                                <input
-                                    value={searchTerm}
-                                    onChange={event => setSearchTerm(event.target.value)}
-                                    placeholder="Site, client, technician, refrigerant..."
-                                    className={controlClass('input', { className: 'pl-10 pr-3' })}
-                                />
-                            </span>
-                        </label>
-                        <FilterSelect
-                            label="Region"
-                            value={selectedRegion}
-                            onChange={setSelectedRegion}
-                            options={['all', ...ZIMBABWE_PROVINCES.map(province => province.name), 'Other']}
-                        />
-                        <FilterSelect
-                            label="Severity"
-                            value={selectedSeverity}
-                            onChange={value => setSelectedSeverity(value as 'all' | OccupationalAccident['severity'])}
-                            options={['all', 'Critical', 'High', 'Medium', 'Low']}
-                        />
-                        <FilterSelect
-                            label="Status"
-                            value={selectedStatus}
-                            onChange={value => setSelectedStatus(value as 'all' | InvestigationStatus)}
-                            options={['all', 'Open', 'Under Investigation', 'Closed']}
-                        />
-                    </div>
-                </div>
-            )}
-
-            {showForm && (
-                <IncidentForm
-                    formData={formData}
-                    setFormData={setFormData}
-                    onSubmit={handleSubmit}
-                />
             )}
 
             {!isAdmin && (queue.items.length > 0 || queue.storageProblem) && (
-                <div className="border-b border-stone-200 p-4">
-                    <WaitingToSync
-                        label="Incident Reports"
-                        items={queue.items.map(item => ({ ref: item.ref, title: item.payload.jobSite, detail: `${item.payload.severity}, ${item.payload.clientName}`, savedAt: item.savedAt, problem: queue.failed[item.ref] }))}
-                        isOnline={queue.isOnline}
-                        syncing={queue.syncing}
-                        storageProblem={queue.storageProblem}
-                        onRetry={queue.retry}
-                        onRetryItem={queue.retryFailed}
-                        onDiscard={queue.discard}
-                    />
-                </div>
+                <WaitingToSync
+                    label="Incident Reports"
+                    items={queue.items.map(item => ({ ref: item.ref, title: item.payload.jobSite, detail: `${item.payload.severity}, ${item.payload.clientName}`, savedAt: item.savedAt, problem: queue.failed[item.ref] }))}
+                    isOnline={queue.isOnline}
+                    syncing={queue.syncing}
+                    storageProblem={queue.storageProblem}
+                    onRetry={queue.retry}
+                    onRetryItem={queue.retryFailed}
+                    onDiscard={queue.discard}
+                />
             )}
 
-            <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <div className="min-w-0 divide-y divide-stone-100">
-                    {filteredAccidents.length === 0 ? (
-                        <div className="px-6 py-14 text-center">
-                            <AlertTriangle className="mx-auto h-9 w-9 text-stone-300" />
-                            <p className="mt-3 text-sm font-semibold text-stone-700">No incidents match this view.</p>
-                            <p className="mt-1 text-sm text-stone-500">
-                                {isAdmin ? 'Adjust the filters to widen the triage queue.' : 'Use New Incident when an event needs to be logged.'}
-                            </p>
-                        </div>
-                    ) : (
-                        filteredAccidents.map(accident => (
-                            <AccidentRow
-                                key={accident.id}
-                                accident={accident}
-                                isAdmin={isAdmin}
-                                onInvestigate={() => openInvestigation(accident)}
-                            />
-                        ))
-                    )}
+            <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                    <div className="relative min-w-0 flex-1">
+                        <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#78716C]" aria-hidden="true" />
+                        <input
+                            type="search"
+                            aria-label="Search incidents"
+                            value={searchTerm}
+                            onChange={event => setSearchTerm(event.target.value)}
+                            placeholder="Search site, client, refrigerant"
+                            className={controlClass('input', { size: 'sm', className: 'pl-8 pr-2.5' })}
+                        />
+                    </div>
+                    <button
+                        type="button"
+                        aria-expanded={filtersOpen}
+                        aria-controls="incident-filters"
+                        onClick={() => setFiltersOpen(open => !open)}
+                        className={`${COMPACT_BUTTON} ${filtersOpen ? 'border-[#1C1917]' : ''}`}
+                    >
+                        <Filter className={COMPACT_ICON} aria-hidden="true" />
+                        Filters
+                        {filterCount > 0 && (
+                            <span className="bg-[#1C1917] px-1 font-mono text-[11px] leading-4 text-white">{filterCount}</span>
+                        )}
+                    </button>
                 </div>
 
-                <aside className="border-t border-stone-200 bg-stone-50 p-4 lg:border-l lg:border-t-0">
-                    <h3 className="text-sm font-semibold text-stone-900">
-                        {isAdmin ? 'Open Priority Queue' : 'Severity Guide'}
-                    </h3>
-                    {isAdmin ? (
-                        <div className="mt-3 space-y-2">
-                            {newestOpen.length === 0 ? (
-                                <p className="rounded-lg border border-[#5A7D5A]/30 bg-[#EEF3EE] p-3 text-sm text-[#2F4A2F]">
-                                    No open investigations in this view.
-                                </p>
+                {filtersOpen && (
+                    <div id="incident-filters" className="grid grid-cols-2 gap-3 border border-[#E5E0DB] bg-[#F7F4EF] p-3 lg:grid-cols-4">
+                        <div>
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-medium text-[#78716C]">Severity</span>
+                                <button
+                                    type="button"
+                                    onClick={() => setGuideOpen(true)}
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-[#57534E] underline-offset-2 hover:text-[#1C1917] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+                                >
+                                    <Info className="h-3 w-3" aria-hidden="true" />
+                                    Guide
+                                </button>
+                            </div>
+                            <select
+                                aria-label="Severity"
+                                value={selectedSeverity}
+                                onChange={event => setSelectedSeverity(event.target.value as 'all' | OccupationalAccident['severity'])}
+                                className={`${controlClass('select', { size: 'sm' })} mt-1`}
+                            >
+                                {['all', 'Critical', 'High', 'Medium', 'Low'].map(option => (
+                                    <option key={option} value={option}>{option === 'all' ? 'All Severities' : option}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <label className="block">
+                            <span className="text-xs font-medium text-[#78716C]">Time</span>
+                            <select
+                                value={selectedPeriod}
+                                onChange={event => setSelectedPeriod(event.target.value as IncidentPeriod)}
+                                className={`${controlClass('select', { size: 'sm' })} mt-1`}
+                            >
+                                {INCIDENT_PERIODS.map(option => (
+                                    <option key={option.value} value={option.value}>{option.label}</option>
+                                ))}
+                            </select>
+                        </label>
+                        {isAdmin && (
+                            <FilterSelect
+                                label="Region"
+                                value={selectedRegion}
+                                onChange={setSelectedRegion}
+                                options={['all', ...ZIMBABWE_PROVINCES.map(province => province.name), 'Other']}
+                            />
+                        )}
+                        {isAdmin && (
+                            <FilterSelect
+                                label="Status"
+                                value={selectedStatus}
+                                onChange={value => setSelectedStatus(value as 'all' | InvestigationStatus)}
+                                options={['all', 'Open', 'Under Investigation', 'Closed']}
+                            />
+                        )}
+                    </div>
+                )}
+
+                {(chips.length > 0 || searchTerm.trim()) && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {chips.map(chip => (
+                            <button
+                                key={chip.key}
+                                type="button"
+                                onClick={chip.clear}
+                                aria-label={`Remove filter ${chip.label}`}
+                                className="inline-flex h-6 items-center gap-1 border border-[#E5E0DB] bg-white px-2 text-xs text-[#44403C] hover:border-[#1C1917] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+                            >
+                                {chip.label}
+                                <X className="h-3 w-3" aria-hidden="true" />
+                            </button>
+                        ))}
+                        <button
+                            type="button"
+                            onClick={clearFilters}
+                            className="inline-flex h-6 items-center px-1.5 text-xs font-medium text-[#57534E] underline-offset-2 hover:text-[#1C1917] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+                        >
+                            Clear All
+                        </button>
+                    </div>
+                )}
+
+                <p className="font-mono text-xs text-[#57534E]" aria-live="polite">
+                    {filteredAccidents.length} {filteredAccidents.length === 1 ? 'incident' : 'incidents'}
+                </p>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+                <div className="min-w-0">
+                    {filteredAccidents.length === 0 ? (
+                        <div className="border border-[#E5E0DB] bg-white">
+                            {accidents.length === 0 ? (
+                                <EmptyState
+                                    icon={FileWarning}
+                                    title="No incidents reported yet."
+                                    action={!isAdmin ? reportButton : undefined}
+                                />
                             ) : (
-                                newestOpen.map(accident => (
-                                    <button
-                                        key={accident.id}
-                                        type="button"
-                                        onClick={() => openInvestigation(accident)}
-                                        className="block min-h-11 w-full rounded-lg border border-stone-200 bg-white p-3 text-left transition-colors hover:border-red-200 hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-100"
-                                    >
-                                        <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>
-                                            {accident.severity}
-                                        </span>
-                                        <span className="mt-2 block truncate text-sm font-semibold text-stone-900">{accident.jobSite}</span>
-                                        <span className="mt-0.5 block text-xs text-stone-500">{formatDate(accident.date)} · {accidentStatus(accident)}</span>
-                                    </button>
-                                ))
+                                <EmptyState
+                                    icon={FileWarning}
+                                    title="No incidents match these filters."
+                                    action={
+                                        <button type="button" onClick={clearFilters} className={`${COMPACT_BUTTON} h-8`}>
+                                            Clear Filters
+                                        </button>
+                                    }
+                                />
                             )}
                         </div>
                     ) : (
-                        <div className="mt-3 space-y-2">
-                            {Object.entries(SeverityCategories).map(([key, category]) => (
-                                <div key={key} className="rounded-lg border border-stone-200 bg-white p-3">
-                                    <p className="text-sm font-semibold" style={{ color: category.color }}>
-                                        {category.label}
-                                    </p>
-                                    <p className="mt-1 text-xs leading-5 text-stone-600">{category.description}</p>
-                                </div>
+                        <div className="divide-y divide-[#E5E0DB] border border-[#E5E0DB] bg-white">
+                            {filteredAccidents.map(accident => (
+                                <AccidentRow
+                                    key={accident.id}
+                                    accident={accident}
+                                    isAdmin={isAdmin}
+                                    onInvestigate={() => openInvestigation(accident)}
+                                />
                             ))}
                         </div>
                     )}
-                </aside>
+
+                    <details className="group mt-4 border border-[#E5E0DB] bg-white">
+                        <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 px-3 text-sm font-medium text-[#1C1917] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309] [&::-webkit-details-marker]:hidden">
+                            What Do the Severity Levels Mean?
+                            <ChevronDown className="h-4 w-4 text-[#78716C] transition-transform group-open:rotate-180" aria-hidden="true" />
+                        </summary>
+                        <div className="border-t border-[#E5E0DB] p-3">
+                            <SeverityGuide />
+                        </div>
+                    </details>
+                </div>
+
+                {isAdmin && (
+                    <aside className="border border-[#E5E0DB] bg-white">
+                        <h3 className="border-b border-[#E5E0DB] px-3 py-2 text-sm font-semibold text-[#1C1917]">Open Priority Queue</h3>
+                        {newestOpen.length === 0 ? (
+                            <p className="px-3 py-3 text-sm text-[#57534E]">No open investigations in this view.</p>
+                        ) : (
+                            <ul className="divide-y divide-[#E5E0DB]">
+                                {newestOpen.map(accident => (
+                                    <li key={accident.id}>
+                                        <button
+                                            type="button"
+                                            onClick={() => openInvestigation(accident)}
+                                            className="block min-h-11 w-full px-3 py-2 text-left transition-colors hover:bg-[#F7F4EF] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
+                                        >
+                                            <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>{accident.severity}</span>
+                                            <span className="mt-1.5 block truncate text-sm font-semibold text-[#1C1917]">{accident.jobSite}</span>
+                                            <span className="mt-0.5 block text-xs text-[#57534E]">
+                                                <span className="font-mono">{formatDate(accident.date)}</span> · {accidentStatus(accident)}
+                                            </span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </aside>
+                )}
             </div>
+
+            <Modal open={guideOpen} onClose={() => setGuideOpen(false)} title="Severity Levels" size="md">
+                <SeverityGuide />
+            </Modal>
+
+            <Drawer
+                open={showForm}
+                onClose={closeForm}
+                title="Report Incident"
+                description={`Step ${formStep + 1} of ${totalSteps}`}
+                size="lg"
+                footer={
+                    <div className="flex items-center justify-between gap-3">
+                        <button
+                            type="button"
+                            onClick={formStep === 0 ? closeForm : () => { setFormErrors({}); setFormStep(formStep - 1); }}
+                            className={`${COMPACT_BUTTON} h-9 px-3`}
+                        >
+                            {formStep === 0 ? 'Cancel' : (<><ArrowLeft className={COMPACT_ICON} aria-hidden="true" />Back</>)}
+                        </button>
+                        {isLastStep ? (
+                            <button
+                                type="button"
+                                onClick={handleSubmit}
+                                className="inline-flex h-9 items-center justify-center gap-1.5 border border-[#1C1917] bg-[#1C1917] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#292524] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-1"
+                            >
+                                <FileWarning className="h-3.5 w-3.5" aria-hidden="true" />
+                                Submit Report
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={goNext}
+                                className="inline-flex h-9 items-center justify-center gap-1.5 border border-[#1C1917] bg-[#1C1917] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#292524] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-1"
+                            >
+                                Next
+                                <ArrowRight className={COMPACT_ICON} aria-hidden="true" />
+                            </button>
+                        )}
+                    </div>
+                }
+            >
+                <div className="space-y-6">
+                    <Steps
+                        steps={INCIDENT_STEPS}
+                        current={formStep}
+                        onStepClick={index => { setFormErrors({}); setFormStep(index); }}
+                    />
+                    <IncidentFormSteps
+                        step={formStep}
+                        formData={formData}
+                        setFormData={setFormData}
+                        errors={formErrors}
+                        clearError={key => setFormErrors(current => ({ ...current, [key]: undefined }))}
+                    />
+                </div>
+            </Drawer>
 
             {selectedAccident && closing && (
                 <ReviewModal
@@ -518,34 +715,24 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
     );
 }
 
-function SummaryTile({
-    label,
-    value,
-    icon: Icon,
-    tone,
-}: {
-    label: string;
-    value: number;
-    icon: typeof Activity;
-    tone: 'stone' | 'red' | 'amber' | 'blue' | 'emerald';
-}) {
-    const tones = {
-        stone: 'bg-stone-100 text-stone-700',
-        red: 'bg-red-100 text-red-700',
-        amber: 'bg-amber-100 text-amber-700',
-        blue: 'bg-[#F5F5F4] text-[#44403C]',
-        emerald: 'bg-[#EEF3EE] text-[#2F4A2F]',
-    };
-
+function SeverityGuide() {
     return (
-        <div className="rounded-lg border border-stone-200 bg-white p-4">
-            <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold text-stone-500">{label}</p>
-                <span className={`rounded-lg p-2 ${tones[tone]}`}>
-                    <Icon className="h-4 w-4" />
-                </span>
-            </div>
-            <p className="mt-2 text-2xl font-semibold text-stone-950">{value}</p>
+        <div className="grid gap-px border border-[#E5E0DB] bg-[#E5E0DB] sm:grid-cols-2">
+            {Object.entries(SeverityCategories).map(([key, category]) => (
+                <div key={key} className="bg-white p-3">
+                    <p className="text-sm font-semibold" style={{ color: category.color }}>{category.label}</p>
+                    <p className="mt-1 text-xs leading-5 text-[#57534E]">{category.description}</p>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+function SummaryTile({ label, value }: { label: string; value: number }) {
+    return (
+        <div className="bg-white px-3 py-2.5">
+            <p className="text-xs font-medium text-[#78716C]">{label}</p>
+            <p className="mt-1 font-mono text-xl font-semibold text-[#1C1917]">{value}</p>
         </div>
     );
 }
@@ -562,12 +749,12 @@ function FilterSelect({
     options: string[];
 }) {
     return (
-        <label className="space-y-1">
-            <span className="text-xs font-semibold text-stone-500">{label}</span>
+        <label className="block">
+            <span className="text-xs font-medium text-[#78716C]">{label}</span>
             <select
                 value={value}
                 onChange={event => onChange(event.target.value)}
-                className={controlClass('select')}
+                className={`${controlClass('select', { size: 'sm' })} mt-1`}
             >
                 {options.map(option => (
                     <option key={option} value={option}>
@@ -579,137 +766,127 @@ function FilterSelect({
     );
 }
 
-function IncidentForm({
+type IncidentFormData = {
+    date: string;
+    jobSite: string;
+    clientName: string;
+    severity: OccupationalAccident['severity'];
+    description: string;
+    refrigerantInvolved: string;
+    nearMissFlag: boolean;
+    nouNotified: boolean;
+};
+
+type IncidentFormErrors = Partial<Record<'date' | 'jobSite' | 'clientName' | 'description', string>>;
+
+function IncidentFormSteps({
+    step,
     formData,
     setFormData,
-    onSubmit,
+    errors,
+    clearError,
 }: {
-    formData: {
-        date: string;
-        jobSite: string;
-        clientName: string;
-        severity: OccupationalAccident['severity'];
-        description: string;
-        refrigerantInvolved: string;
-        nearMissFlag: boolean;
-        nouNotified: boolean;
-    };
-    setFormData: React.Dispatch<React.SetStateAction<{
-        date: string;
-        jobSite: string;
-        clientName: string;
-        severity: OccupationalAccident['severity'];
-        description: string;
-        refrigerantInvolved: string;
-        nearMissFlag: boolean;
-        nouNotified: boolean;
-    }>>;
-    onSubmit: (event: React.FormEvent) => void;
+    step: number;
+    formData: IncidentFormData;
+    setFormData: React.Dispatch<React.SetStateAction<IncidentFormData>>;
+    errors: IncidentFormErrors;
+    clearError: (key: keyof IncidentFormErrors) => void;
 }) {
     const length = formData.description.trim().length;
-    return (
-        <form onSubmit={onSubmit} className="border-b border-red-100 bg-red-50/60 p-4">
-            <div className="mb-4 flex items-start gap-3 rounded-lg border border-red-200 bg-white p-4">
-                <AlertTriangle className="mt-0.5 h-5 w-5 text-red-600" />
-                <div>
-                    <p className="text-sm font-semibold text-red-900">Capture only factual incident details.</p>
-                    <p className="mt-1 text-sm text-red-700">
-                        Use the description for what happened, immediate harm or near miss, equipment involved, and any first response taken.
-                    </p>
-                </div>
-            </div>
 
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                <Field label="Incident Date">
-                    <input
+    if (step === 0) {
+        return (
+            <div className="space-y-4">
+                <p className="text-sm text-[#57534E]">Capture only factual details: what happened, who was affected and the first response taken.</p>
+                <FieldGrid cols={2}>
+                    <Input
+                        label="Incident Date"
                         type="date"
-                        required
                         value={formData.date}
-                        onChange={event => setFormData(current => ({ ...current, date: event.target.value }))}
-                        className={controlClass('input')}
+                        error={errors.date}
+                        onChange={event => { clearError('date'); setFormData(current => ({ ...current, date: event.target.value })); }}
                     />
-                </Field>
-                <Field label="Severity" hint={SeverityCategories[formData.severity]?.description}>
-                    <select
+                    <Select
+                        label="Severity"
+                        hint={SeverityCategories[formData.severity]?.description}
                         value={formData.severity}
                         onChange={event => setFormData(current => ({ ...current, severity: event.target.value as OccupationalAccident['severity'] }))}
-                        className={controlClass('select')}
                     >
                         {Object.keys(SeverityCategories).map(key => (
                             <option key={key} value={key}>{key}</option>
                         ))}
-                    </select>
-                </Field>
-                <Field label="Job Site / Location">
-                    <input
-                        required
+                    </Select>
+                    <Input
+                        label="Job Site / Location"
                         value={formData.jobSite}
-                        onChange={event => setFormData(current => ({ ...current, jobSite: event.target.value }))}
+                        error={errors.jobSite}
                         placeholder="Harare cold-room site"
-                        className={controlClass('input')}
+                        onChange={event => { clearError('jobSite'); setFormData(current => ({ ...current, jobSite: event.target.value })); }}
                     />
-                </Field>
-                <Field label="Client / Site Owner">
-                    <input
-                        required
+                    <Input
+                        label="Client / Site Owner"
                         value={formData.clientName}
-                        onChange={event => setFormData(current => ({ ...current, clientName: event.target.value }))}
+                        error={errors.clientName}
                         placeholder="Client name"
-                        className={controlClass('input')}
+                        onChange={event => { clearError('clientName'); setFormData(current => ({ ...current, clientName: event.target.value })); }}
                     />
-                </Field>
+                </FieldGrid>
+                <Textarea
+                    label="Description"
+                    rows={5}
+                    value={formData.description}
+                    error={errors.description}
+                    hint={length >= MIN_INCIDENT_DESCRIPTION ? `${length} characters` : `At least ${MIN_INCIDENT_DESCRIPTION} characters (${length} so far)`}
+                    placeholder="What happened, who was affected, what equipment was involved, and what immediate action was taken?"
+                    onChange={event => { clearError('description'); setFormData(current => ({ ...current, description: event.target.value })); }}
+                />
             </div>
+        );
+    }
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_260px]">
-                <Field label="Description" hint={length >= MIN_INCIDENT_DESCRIPTION ? `${length} characters` : `At least ${MIN_INCIDENT_DESCRIPTION} characters (${length} so far)`}>
-                    <textarea
-                        required
-                        minLength={MIN_INCIDENT_DESCRIPTION}
-                        rows={5}
-                        value={formData.description}
-                        onChange={event => setFormData(current => ({ ...current, description: event.target.value }))}
-                        placeholder="What happened, who was affected, what equipment/refrigerant was involved, and what immediate action was taken?"
-                        className={controlClass('textarea')}
+    if (step === 1) {
+        return (
+            <div className="space-y-4">
+                <Input
+                    label="Refrigerant Involved"
+                    optional
+                    value={formData.refrigerantInvolved}
+                    placeholder="R-32, R-290"
+                    onChange={event => setFormData(current => ({ ...current, refrigerantInvolved: event.target.value }))}
+                />
+                <div className="space-y-3 border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                    <Checkbox
+                        label="Near miss, no injury"
+                        checked={formData.nearMissFlag}
+                        onChange={event => setFormData(current => ({ ...current, nearMissFlag: event.target.checked }))}
                     />
-                </Field>
-                <div className="space-y-4">
-                    <Field label="Refrigerant Involved">
-                        <input
-                            value={formData.refrigerantInvolved}
-                            onChange={event => setFormData(current => ({ ...current, refrigerantInvolved: event.target.value }))}
-                            placeholder="R-32, R-290..."
-                            className={controlClass('input')}
-                        />
-                    </Field>
-                    <label className="flex min-h-11 items-center gap-3 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700">
-                        <input
-                            type="checkbox"
-                            checked={formData.nearMissFlag}
-                            onChange={event => setFormData(current => ({ ...current, nearMissFlag: event.target.checked }))}
-                            className="h-4 w-4 rounded border-stone-300 text-red-600 focus:ring-red-500"
-                        />
-                        Near miss, no injury
-                    </label>
-                    <label className="flex min-h-11 items-center gap-3 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700">
-                        <input
-                            type="checkbox"
-                            checked={formData.nouNotified}
-                            onChange={event => setFormData(current => ({ ...current, nouNotified: event.target.checked }))}
-                            className="h-4 w-4 rounded border-stone-300 text-red-600 focus:ring-red-500"
-                        />
-                        NOU has been notified
-                    </label>
+                    <Checkbox
+                        label="NOU has been notified"
+                        checked={formData.nouNotified}
+                        onChange={event => setFormData(current => ({ ...current, nouNotified: event.target.checked }))}
+                    />
                 </div>
             </div>
+        );
+    }
 
-            <button
-                type="submit"
-                className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
-            >
-                <FileWarning className="h-4 w-4" />
-                Submit Incident Report
-            </button>
-        </form>
+    return (
+        <div className="space-y-4">
+            <DetailList
+                columns={2}
+                items={[
+                    { label: 'Incident Date', value: formatDate(formData.date), mono: true },
+                    { label: 'Severity', value: formData.severity },
+                    { label: 'Job Site / Location', value: formData.jobSite.trim() },
+                    { label: 'Client / Site Owner', value: formData.clientName.trim() },
+                    { label: 'Refrigerant Involved', value: formData.refrigerantInvolved.trim() || 'None given' },
+                    { label: 'Near Miss', value: formData.nearMissFlag ? 'Yes, no injury' : 'No' },
+                    { label: 'NOU Notified', value: formData.nouNotified ? 'Yes' : 'No' },
+                ]}
+            />
+            <DetailList columns={1} items={[{ label: 'Description', value: <span className="whitespace-pre-wrap">{formData.description.trim()}</span> }]} />
+            <p className="text-xs text-[#57534E]">The report is saved on this device first and sent when you are online.</p>
+        </div>
     );
 }
 
@@ -736,55 +913,32 @@ function AccidentRow({
     const region = getRegionForAccident(accident);
 
     return (
-        <article className="bg-white px-4 py-4 transition-colors hover:bg-stone-50 sm:px-5">
-            <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+        <article className="px-3 py-3 transition-colors hover:bg-[#F7F4EF] sm:px-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                        <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>
-                            {accident.severity}
-                        </span>
-                        <span className={`${BADGE_SIZE} ${statusStyles[status]}`}>
-                            {status}
-                        </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>{accident.severity}</span>
+                        <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]`}>{status}</span>
                         {accident.nearMissFlag && (
-                            <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]`}>
-                                Near miss
-                            </span>
+                            <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-white text-[#44403C]`}>Near Miss</span>
                         )}
                         {accident.nouNotified && (
-                            <span className={`${BADGE_SIZE} border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]`}>
-                                NOU notified
-                            </span>
+                            <span className={`${BADGE_SIZE} border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]`}>NOU Notified</span>
                         )}
                     </div>
-                    <h3 className="mt-3 truncate text-base font-semibold text-stone-950">{accident.jobSite}</h3>
-                    <p className="mt-1 line-clamp-2 text-sm leading-6 text-stone-600">{accident.description}</p>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs text-stone-500">
-                        <span className="inline-flex items-center gap-1.5">
-                            <CalendarDays className="h-3.5 w-3.5" />
-                            {formatDate(accident.date)}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="h-3.5 w-3.5" />
-                            {region}
-                        </span>
-                        <span className="inline-flex items-center gap-1.5">
-                            <User className="h-3.5 w-3.5" />
-                            {isAdmin ? accident.technicianName : accident.clientName}
-                        </span>
-                        {accident.refrigerantInvolved && (
-                            <span className="font-semibold text-stone-700">Refrigerant: {accident.refrigerantInvolved}</span>
-                        )}
-                    </div>
+                    <h3 className="mt-2 truncate text-sm font-semibold text-[#1C1917]">{accident.jobSite}</h3>
+                    <p className="mt-0.5 line-clamp-2 text-sm text-[#57534E]">{accident.description}</p>
+                    <p className="mt-1.5 break-words text-xs text-[#78716C]">
+                        <span className="font-mono">{formatDate(accident.date)}</span>
+                        {' · '}{region}
+                        {' · '}{isAdmin ? accident.technicianName : accident.clientName}
+                        {accident.refrigerantInvolved && <> · <span className="font-mono">{accident.refrigerantInvolved}</span></>}
+                    </p>
                 </div>
 
                 {isAdmin && (
-                    <button
-                        type="button"
-                        onClick={onInvestigate}
-                        className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 py-2 text-sm font-semibold text-stone-800 transition-colors hover:border-[#1C1917] hover:bg-[#F5F5F4] hover:text-[#B45309] focus:outline-none focus:ring-2 focus:ring-[#E5E0DB]"
-                    >
-                        {status === 'Closed' ? <Eye className="h-4 w-4" /> : <ClipboardCheck className="h-4 w-4" />}
+                    <button type="button" onClick={onInvestigate} className={`${COMPACT_BUTTON} self-start`}>
+                        {status === 'Closed' ? <Eye className={COMPACT_ICON} aria-hidden="true" /> : <ClipboardCheck className={COMPACT_ICON} aria-hidden="true" />}
                         {status === 'Closed' ? 'Review' : 'Investigate'}
                     </button>
                 )}

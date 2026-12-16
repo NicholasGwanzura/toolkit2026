@@ -14,10 +14,10 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
       <p className="text-sm leading-6 text-[#57534E]">
         The page could not be shown. Your information has not been lost. Try again, and if it keeps happening contact HEVACRAZ and quote the code below.
       </p>
-      {error.digest && <p className="rounded border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1 font-mono text-xs text-[#57534E]">Reference: {error.digest}</p>}
+      {error.digest && <p className="rounded border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1 font-mono text-xs text-[#57534E]">Reference: {error.digest}</p>}
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" onClick={reset} className="min-h-11 bg-[#1C1917] px-5 py-2 text-sm font-semibold text-white hover:bg-[#44403C]">Try Again</button>
-        <Link href="/dashboard" className="inline-flex min-h-11 items-center border border-[#D6D3D1] px-5 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">Go to Dashboard</Link>
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center border border-[#D6D3D1] px-5 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">Go to Dashboard</Link>
       </div>
     </main>
   );

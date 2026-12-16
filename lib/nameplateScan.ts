@@ -6,7 +6,9 @@ export interface OcrWord {
 }
 
 export type FieldKey = 'manufacturer' | 'model' | 'serialNumber' | 'refrigerantCode';
-export type FieldConfidence = Partial<Record<FieldKey, number>>;
+/** Plate numbers read by lib/nameplate-extra, each editable on the review step. */
+export type PlateNumberKey = 'gwp' | 'co2eTonnes' | 'ratedCurrentA' | 'frequencyHz' | 'psLowBar' | 'psHighBar';
+export type FieldConfidence = Partial<Record<FieldKey | 'voltageV' | 'ratedPowerKw' | 'powerInputKw' | 'coolingCapacityKw' | PlateNumberKey, number>>;
 
 export const LOW_CONFIDENCE = 70;
 
@@ -88,10 +90,27 @@ export interface SerialDecision {
  * near match for the OCR serial (the OCR was just slightly off), or when OCR found nothing.
  * Barcodes that equal the model number are excluded, since plates usually barcode both.
  */
-export function reconcileSerial(ocrSerial: string | undefined, model: string | undefined, barcodes: string[]): SerialDecision {
+/**
+ * True for a retail product barcode (EAN-8, UPC-A, EAN-13, GTIN-14): all digits with a valid check digit.
+ * These identify the product line, not the unit, so they are never a serial.
+ */
+export function isProductBarcode(value: string): boolean {
+    const digits = value.trim();
+    if (!/^\d+$/.test(digits) || ![8, 12, 13, 14].includes(digits.length)) return false;
+    const body = digits.slice(0, -1);
+    const sum = [...body].reverse().reduce((total, char, index) => total + Number(char) * (index % 2 === 0 ? 3 : 1), 0);
+    return (10 - (sum % 10)) % 10 === Number(digits[digits.length - 1]);
+}
+
+export function reconcileSerial(ocrSerial: string | undefined, model: string | undefined, barcodes: string[], modelLike: string[] = []): SerialDecision {
     const modelKey = model ? normalize(model) : '';
+    // `modelLike` are model-looking codes printed on the plate. A barcode within two characters of one is the model's barcode
+    // even when the model itself was misread, so it is never offered as a serial.
+    const modelKeys = modelLike.map(normalize).filter(Boolean);
     const candidates = [...new Set(barcodes.map((value) => value.trim()).filter(Boolean))]
-        .filter((value) => normalize(value) !== modelKey);
+        .filter((value) => normalize(value) !== modelKey)
+        .filter((value) => !modelKeys.some((key) => editDistance(normalize(value), key) <= 2))
+        .filter((value) => !isProductBarcode(value));
 
     if (ocrSerial) {
         const ocrKey = normalize(ocrSerial);
@@ -103,7 +122,9 @@ export function reconcileSerial(ocrSerial: string | undefined, model: string | u
         if (near) {
             return { serial: near, source: 'barcode', suggestions: candidates.filter((value) => value !== near) };
         }
-        return { serial: ocrSerial, source: 'ocr', suggestions: candidates };
+        // A barcode that encodes only part of the printed serial (e.g. 18H02062 inside CH-18H02062-KKKKXX)
+        // confirms it rather than offering a shorter replacement.
+        return { serial: ocrSerial, source: 'ocr', suggestions: candidates.filter((value) => !ocrKey.includes(normalize(value))) };
     }
 
     if (candidates.length === 1) {

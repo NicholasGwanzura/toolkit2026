@@ -20,7 +20,7 @@ import { BADGE_SIZE } from '@/components/ui/compact';
 
 const STATUS_STYLES: Record<WhatGasSyncLog['status'], string> = {
   running: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
-  success: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  success: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
   partial: 'bg-amber-50 text-amber-700 border-amber-200',
   failed: 'bg-red-50 text-red-700 border-red-200',
 };
@@ -100,13 +100,13 @@ export default function AdminRefrigerantsPage() {
         <div>
           <h1 className="text-2xl font-bold text-[#1C1917]">Refrigerant Sync</h1>
           <p className="mt-1 text-[#78716C]">
-            UNEP OzonAction WhatGas is the authoritative source for refrigerant reference data.
+            UNEP OzonAction (WhatGas and the Gas Card) is the authoritative source for refrigerant reference data.
           </p>
         </div>
         <div className="flex gap-3">
           <a
             href="/admin/refrigerant-analytics"
-            className="rounded-lg inline-flex items-center gap-2 border border-[#E5E0DB] bg-white px-4 py-2.5 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9]"
+            className="rounded-lg inline-flex items-center gap-2 border border-[#E5E0DB] bg-white px-4 py-2.5 text-sm font-semibold text-[#44403C] transition hover:bg-[#F7F4EF]"
           >
             View Analytics
           </a>
@@ -129,7 +129,7 @@ export default function AdminRefrigerantsPage() {
 
       {!syncLoading && whatGasCatalogueStale(lastSync?.finishedAt, new Date()) && (
         <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-          The catalogue has not updated from WhatGas in over a day. It updates itself daily and retries hourly. Choose Sync Now to try straight away, and check Sync History below if it fails.
+          The catalogue has not updated from UNEP OzonAction in over a day. It updates itself daily and retries hourly. Choose Sync Now to try straight away, and check Sync History below if it fails.
         </p>
       )}
 
@@ -138,14 +138,14 @@ export default function AdminRefrigerantsPage() {
         <div className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-[#78716C]">Total Refrigerants</p>
-            <span className="bg-[#F5F5F4] p-2 text-[#5A7D5A]"><Database className="h-4 w-4" /></span>
+            <span className="bg-[#F5F5F4] p-2 text-[#7A6A54]"><Database className="h-4 w-4" /></span>
           </div>
           <p className="mt-3 text-3xl font-bold text-[#1C1917]">{syncStatus?.totalRefrigerants ?? '—'}</p>
         </div>
         <div className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <p className="text-sm font-semibold text-[#78716C]">Last Successful Sync</p>
-            <span className="bg-[#EEF3EE] p-2 text-[#5A7D5A]"><CheckCircle2 className="h-4 w-4" /></span>
+            <span className="bg-[#F1ECE4] p-2 text-[#7A6A54]"><CheckCircle2 className="h-4 w-4" /></span>
           </div>
           <p className="mt-3 text-base font-bold text-[#1C1917]">{formatDateTime(lastSync?.finishedAt ?? null)}</p>
           <p className="text-xs text-[#78716C]">{lastSync?.syncType ?? 'No sync yet'}</p>
@@ -176,7 +176,7 @@ export default function AdminRefrigerantsPage() {
         </div>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[#E5E0DB]">
-            <thead className="bg-[#FAFAF9]">
+            <thead className="bg-[#F7F4EF]">
               <tr>
                 <th className="px-5 py-3 text-left text-xs font-semibold text-[#78716C]">Status</th>
                 <th className="px-5 py-3 text-left text-xs font-semibold text-[#78716C]">Type</th>
@@ -196,7 +196,7 @@ export default function AdminRefrigerantsPage() {
               {logs.map((log) => {
                 const Icon = STATUS_ICONS[log.status];
                 return (
-                  <tr key={log.id} className="hover:bg-[#FAFAF9]/80">
+                  <tr key={log.id} className="hover:bg-[#F7F4EF]/80">
                     <td className="px-5 py-3">
                       <span className={`${BADGE_SIZE} gap-1.5 ${STATUS_STYLES[log.status]}`}>
                         <Icon className="h-3.5 w-3.5" /> {log.status}
@@ -273,7 +273,7 @@ export default function AdminRefrigerantsPage() {
       <div className="overflow-hidden rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[#E5E0DB]">
-            <thead className="bg-[#FAFAF9]">
+            <thead className="bg-[#F7F4EF]">
               <tr>
                 <th className="px-5 py-3 text-left text-xs font-semibold text-[#78716C]">Refrigerant</th>
                 <th className="px-5 py-3 text-left text-xs font-semibold text-[#78716C]">Chemical Type</th>
@@ -290,7 +290,7 @@ export default function AdminRefrigerantsPage() {
                 <tr><td colSpan={5} className="px-5 py-8 text-center text-sm text-[#78716C]">No refrigerants match the current filters.</td></tr>
               )}
               {refrigerantsData?.data.map((r) => (
-                <tr key={r.id} className="hover:bg-[#FAFAF9]/80">
+                <tr key={r.id} className="hover:bg-[#F7F4EF]/80">
                   <td className="px-5 py-3">
                     <a href={`/refrigerants/${r.id}`} className="font-semibold text-[#1C1917] hover:text-[#D97706]">
                       {refrigerantLabel(r)}

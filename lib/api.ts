@@ -1260,7 +1260,10 @@ export function useTrainingSessions(enabled = true) {
   return useSWR<TrainingSession[]>(enabled ? '/api/training-sessions' : null, fetcher);
 }
 
-export type TrainingSessionInput = Omit<TrainingSession, 'id' | 'trainerName' | 'trainerEmail' | 'seatsRemaining' | 'status'>;
+export type TrainingSessionInput = Omit<TrainingSession, 'id' | 'trainerName' | 'trainerEmail' | 'seatsRemaining' | 'status' | 'host'> & {
+  /** HEVACRAZ admins only; ignored for trainers. */
+  host?: TrainingSession['host'];
+};
 
 export async function createTrainingSession(body: TrainingSessionInput): Promise<TrainingSession> {
   const result = await post<TrainingSession>('/api/training-sessions', body);
@@ -1352,6 +1355,8 @@ export type RefrigerantFilterParams = {
   highGwp?: boolean;
   kigali?: boolean;
   montreal?: boolean;
+  safetyClass?: string;
+  category?: 'HFO' | 'HC' | 'Natural';
 };
 
 function buildRefrigerantQuery(params: RefrigerantFilterParams): string {
@@ -1362,6 +1367,8 @@ function buildRefrigerantQuery(params: RefrigerantFilterParams): string {
   for (const key of ['isHFC', 'isHCFC', 'isCFC', 'isSingle', 'isODP', 'highGwp', 'kigali', 'montreal'] as const) {
     if (params[key] !== undefined) qs.set(key, String(params[key]));
   }
+  if (params.safetyClass) qs.set('safetyClass', params.safetyClass);
+  if (params.category) qs.set('category', params.category);
   return qs.toString();
 }
 

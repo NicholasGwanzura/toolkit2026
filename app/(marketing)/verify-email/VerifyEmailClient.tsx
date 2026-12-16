@@ -57,7 +57,7 @@ export function VerifyEmailClient() {
   const info = view.kind === 'verified' && view.role && isApplicantRole(view.role) ? APPLICANT_ROLES[view.role] : null;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FAFAF9] px-4 py-24">
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F4EF] px-4 py-24">
       <div className="w-full max-w-lg border border-[#E5E0DB] bg-white p-8 text-center">
         {view.kind === 'checking' && (
           <>
@@ -68,7 +68,7 @@ export function VerifyEmailClient() {
 
         {view.kind === 'verified' && (
           <>
-            <CheckCircle className="mx-auto h-10 w-10 text-[#5A7D5A]" />
+            <CheckCircle className="mx-auto h-10 w-10 text-[#7A6A54]" />
             <h1 className="mt-4 text-xl font-bold text-[#1C1917]">
               {view.already ? 'Your Email Is Already Confirmed' : 'Email Confirmed'}
             </h1>
@@ -94,7 +94,7 @@ export function VerifyEmailClient() {
               {view.expired ? 'Confirmation links work for 48 hours.' : 'It may be incomplete, or a newer link may have replaced it.'} Enter the email you applied with and we will send a fresh link.
             </p>
             {resend === 'sent' ? (
-              <p className="mt-5 text-sm font-semibold text-[#5A7D5A]">
+              <p className="mt-5 text-sm font-semibold text-[#7A6A54]">
                 If that address has an application waiting, a new link is on its way.
               </p>
             ) : (

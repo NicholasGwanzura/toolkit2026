@@ -1,17 +1,17 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight,
   Award,
   BookOpen,
-  Clock,
-  FileText,
   Send,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
+import { DetailList } from '@/components/ui/DetailList';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { CertificateQRCode } from '@/components/CertificateQRCode';
 import { CertificateRequestsPanel } from '@/components/certifications/CertificateRequestsPanel';
 import { RevokeCertificateDialog } from '@/components/admin/RevokeCertificateDialog';
@@ -205,12 +205,12 @@ export default function CertificationsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 border border-[#E5E0DB] bg-[#F5F5F4] px-4 py-2">
-            <ShieldCheck className="h-5 w-5 text-[#5A7D5A]" />
+            <ShieldCheck className="h-5 w-5 text-[#7A6A54]" />
             <span className="text-sm font-semibold text-[#44403C]">Admin Approval Gate</span>
           </div>
         </div>
 
-        {notice && <p role="status" className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
+        {notice && <p role="status" className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
         {revoking && (
           <RevokeCertificateDialog
             certificateNumber={revoking.certificateNumber}
@@ -244,9 +244,9 @@ export default function CertificationsPage() {
               Mark registered technicians, submit certificate requests for admin approval, and issue certificates once approved.
             </p>
           </div>
-          <div className="flex items-center gap-2 border border-[#5A7D5A]/30 bg-[#EEF3EE] px-4 py-2">
-            <UserCheck className="h-5 w-5 text-[#5A7D5A]" />
-            <span className="text-sm font-semibold text-[#2F4A2F]">Trainer Marking View</span>
+          <div className="flex items-center gap-2 border border-[#7A6A54]/30 bg-[#F1ECE4] px-4 py-2">
+            <UserCheck className="h-5 w-5 text-[#7A6A54]" />
+            <span className="text-sm font-semibold text-[#5C4F3C]">Trainer Marking View</span>
           </div>
         </div>
 
@@ -358,7 +358,7 @@ export default function CertificationsPage() {
             </button>
 
             {notice && (
-              <div className="mt-4 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
+              <div className="mt-4 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#44403C]">
                 {notice}
               </div>
             )}
@@ -382,14 +382,14 @@ export default function CertificationsPage() {
                   <ScoreCard label="Overall" value={`${request.overallScore}%`} />
                 </div>
                 {request.certificateNumber && (
-                  <p className="mt-4 text-sm font-semibold text-[#2F4A2F]">
+                  <p className="mt-4 text-sm font-semibold text-[#5C4F3C]">
                     Certificate issued: {request.certificateNumber}
                   </p>
                 )}
                 {request.status === 'admin-approved' && (
                   <button
                     onClick={() => handleReviewRequest(request.id, 'issue')}
-                    className="mt-4 rounded-lg bg-[#5A7D5A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2F4A2F]"
+                    className="mt-4 rounded-lg bg-[#7A6A54] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5C4F3C]"
                   >
                     Issue Certificate
                   </button>
@@ -418,182 +418,187 @@ export default function CertificationsPage() {
     );
   }
 
+  const DAY = 1000 * 60 * 60 * 24;
+  const qualificationRows = registryQualifications.map(item => {
+    const label = item.status.toLowerCase();
+    const days = item.expiryDate ? Math.ceil((new Date(item.expiryDate).getTime() - nowRef) / DAY) : null;
+    const state: 'expired' | 'expiring' | 'valid' | 'other' =
+      label.includes('expired') || label.includes('revoked') || (days !== null && days <= 0) ? 'expired'
+        : days !== null && days <= 90 ? 'expiring'
+          : label === 'valid' || label === 'active' ? 'valid' : 'other';
+    return { ...item, days, state };
+  });
+  const awaitingCount = pendingCerts.length;
+
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#1C1917]">Certifications</h1>
-          <p className="text-[#57534E] mt-1">Your issued certificates, training history &amp; available assessments</p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-[#1C1917]">My Certifications</h1>
+        <p className="mt-1 text-sm text-[#57534E]">Your certificates, registry qualifications and training record.</p>
+        <dl className="mt-4 grid grid-cols-3 gap-px border border-[#E5E0DB] bg-[#E5E0DB]">
+          {[
+            { label: 'Certificates', value: issuedCerts.length },
+            { label: 'Qualifications', value: registryQualifications.length },
+            { label: 'Awaiting Certificate', value: awaitingCount },
+          ].map(stat => (
+            <div key={stat.label} className="min-w-0 bg-white px-3 py-3">
+              <dt className="text-xs font-medium text-[#78716C]">{stat.label}</dt>
+              <dd className="mt-1 font-mono text-lg font-semibold text-[#1C1917]">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
-      {/* Issued Certificates */}
-      <div>
-        <h2 className="text-lg font-bold text-[#1C1917] flex items-center gap-2 mb-4">
-          <Award className="h-5 w-5 text-amber-500" />
-          Certificates Issued from Course Exams
-        </h2>
-        {notice && <p role="status" className="mb-3 break-all rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
-        {pendingCerts.length > 0 && (
-          <ul className="mb-4 space-y-2">
-            {pendingCerts.map(item => (
-              <li key={item.examSubmissionId} className="rounded-lg border border-amber-300 bg-amber-50 p-4">
-                <p className="text-sm font-bold text-[#1C1917]">
-                  Exam passed: {item.courseTitle}{item.score !== undefined ? ` (${item.score}%)` : ''}
-                </p>
-                <p className="mt-1 text-sm text-amber-900">No certificate yet. {item.next}</p>
+      {notice && <p role="status" className="break-all border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
+
+      {/* Registry Qualifications */}
+      <section>
+        <SectionHeader title="Registry Qualifications" helper="Recorded on your technician registry entry. These are separate from course certificates." />
+        {qualificationRows.length === 0 ? (
+          <div className="border border-[#E5E0DB] bg-white">
+            <EmptyState icon={ShieldCheck} title="No qualifications recorded" description="Qualifications appear here once they are added to your registry record." />
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#E5E0DB] border border-[#E5E0DB] bg-white">
+            {qualificationRows.map(item => (
+              <li key={`${item.name}-${item.expiryDate}`} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 font-medium text-[#1C1917]">{item.name}</p>
+                  {item.state === 'expired' ? <StatusBadge status="rejected" label="Expired" />
+                    : item.state === 'expiring' ? <StatusBadge status="pending" label="Expiring Soon" />
+                      : item.state === 'valid' ? <StatusBadge status="approved" label="Valid" />
+                        : <StatusBadge status="inactive" label={item.status.charAt(0).toUpperCase() + item.status.slice(1)} />}
+                </div>
+                <DetailList
+                  className="mt-3"
+                  items={[{ label: 'Expires', value: item.expiryDate ? formatDate(item.expiryDate) : 'No expiry date', mono: Boolean(item.expiryDate) }]}
+                />
               </li>
             ))}
           </ul>
         )}
-        {issuedCerts.length === 0 ? (pendingCerts.length > 0 ? null : (
-          <div className="bg-white border border-dashed border-[#E5E0DB] p-8 text-center">
-            <Award className="h-10 w-10 text-[#A8A29E] mx-auto mb-3" />
-            <p className="text-sm font-semibold text-[#44403C]">No certificates issued yet</p>
-            <p className="text-sm text-[#57534E] mt-1">Pass a course exam in the Learning Hub. Your trainer then requests your certificate.</p>
+      </section>
+
+      {/* Course Certificates */}
+      <section>
+        <SectionHeader title="Course Certificates" helper="Issued after you pass a course exam and your trainer requests the certificate." />
+        {issuedCerts.length === 0 && pendingCerts.length === 0 ? (
+          <div className="border border-[#E5E0DB] bg-white">
+            <EmptyState
+              icon={Award}
+              title="No certificates yet"
+              description="Pass a course exam in the Learning Hub. Your trainer then requests your certificate."
+              action={<Link href="/learn" className={SECONDARY_BUTTON}>Open Learning Hub</Link>}
+            />
           </div>
-        )) : (
-          <div className="grid gap-4">
+        ) : (
+          <ul className="divide-y divide-[#E5E0DB] border border-[#E5E0DB] bg-white">
+            {pendingCerts.map(item => (
+              <li key={item.examSubmissionId} className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 font-medium text-[#1C1917]">{item.courseTitle}</p>
+                  <StatusBadge status="pending" label="Pending" />
+                </div>
+                <p className="mt-1 text-sm text-[#78716C]">{item.next}</p>
+                {item.score !== undefined && (
+                  <DetailList className="mt-3" items={[{ label: 'Exam Score', value: `${item.score}%`, mono: true }]} />
+                )}
+              </li>
+            ))}
             {issuedCerts.map(cert => {
               const issueDate = cert.issuedAt ?? cert.submittedAt;
               const expiry = storedCertificateExpiry({ issuedAt: issueDate, expiresAt: cert.expiresAt });
-              const daysLeft = Math.ceil((expiry.getTime() - nowRef) / (1000 * 60 * 60 * 24));
+              const daysLeft = Math.ceil((expiry.getTime() - nowRef) / DAY);
               const isRevoked = Boolean(cert.revokedAt);
               const isExpired = isRevoked || daysLeft <= 0;
-              const isExpiringSoon = daysLeft > 0 && daysLeft <= 30;
+              const isExpiringSoon = daysLeft > 0 && daysLeft <= 90;
               return (
-                <div key={cert.id} className="bg-white border border-[#E5E0DB] p-5 shadow-sm flex flex-col sm:flex-row sm:items-center gap-4">
-                  <div className={`p-3  flex-shrink-0 ${isExpired ? 'bg-red-100' : isExpiringSoon ? 'bg-amber-100' : 'bg-[#EEF3EE]'}`}>
-                    <ShieldCheck className={`h-6 w-6 ${isExpired ? 'text-red-600' : isExpiringSoon ? 'text-amber-600' : 'text-[#5A7D5A]'}`} />
+                <li key={cert.id} className="p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="min-w-0 font-medium text-[#1C1917]">{cert.courseTitle}</p>
+                    {isRevoked ? <StatusBadge status="rejected" label="Revoked" />
+                      : isExpired ? <StatusBadge status="rejected" label="Expired" />
+                        : isExpiringSoon ? <StatusBadge status="pending" label="Expiring Soon" />
+                          : <StatusBadge status="approved" label="Valid" />}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <p className="font-bold text-[#1C1917]">{cert.courseTitle}</p>
-                      <span className={`text-xs font-semibold px-2 py-0.5  ${isExpired ? 'bg-red-50 text-red-700' : isExpiringSoon ? 'bg-amber-50 text-amber-700' : 'bg-[#EEF3EE] text-[#2F4A2F]'}`}>
-                        {isRevoked ? 'Revoked' : isExpired ? 'Expired' : isExpiringSoon ? `${daysLeft} days left` : 'Valid'}
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#78716C]">HEVACRAZ · No. {cert.certificateNumber}</p>
-                    <div className="flex flex-wrap gap-4 mt-2 text-xs text-[#78716C]">
-                      <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> Issued: {formatDate(issueDate)}</span>
-                      <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> Expires: {formatDate(expiry.toISOString())}</span>
-                    </div>
-                  </div>
+                  <DetailList
+                    className="mt-3"
+                    columns={3}
+                    items={[
+                      { label: 'Certificate No.', value: cert.certificateNumber, mono: true },
+                      { label: 'Issued', value: formatDate(issueDate), mono: true },
+                      { label: 'Expires', value: formatDate(expiry.toISOString()), mono: true },
+                    ]}
+                  />
                   {cert.verificationUrl && (
-                    <div className="flex flex-shrink-0 flex-wrap items-center gap-3">
-                      <button type="button" onClick={() => void copyProofLink(cert.verificationUrl!)}
-                        className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-3 text-xs font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
-                        Copy Proof Link
-                      </button>
-                      <a href={cert.verificationUrl} target="_blank" rel="noreferrer"
-                        className="flex items-center gap-1 text-xs font-semibold text-[#B45309] hover:text-[#B45309] transition-colors">
-                        Verify <ArrowRight className="h-3 w-3" />
-                      </a>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <a href={cert.verificationUrl} target="_blank" rel="noreferrer" className={SECONDARY_BUTTON}>View</a>
+                      <button type="button" onClick={() => void copyProofLink(cert.verificationUrl!)} className={SECONDARY_BUTTON}>Share</button>
                     </div>
                   )}
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
-      </div>
+      </section>
 
-      {registryQualifications.length > 0 && (
-        <div>
-          <h2 className="text-lg font-bold text-[#1C1917] mb-1">Qualifications on Your Registry Record</h2>
-          <p className="mb-4 text-sm text-[#57534E]">Recorded on your technician registry entry. These are separate from the course certificates above.</p>
-          <ul className="divide-y divide-[#E5E0DB] rounded-lg border border-[#E5E0DB] bg-white">
-            {registryQualifications.map(item => (
-              <li key={`${item.name}-${item.expiryDate}`} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
-                <span className="font-semibold text-[#1C1917]">{item.name}</span>
-                <span className="text-[#57534E]">
-                  <span className="capitalize">{item.status}</span>
-                  {item.expiryDate ? ` · expires ${formatDate(item.expiryDate)}` : ''}
-                </span>
+      {/* Training History */}
+      <section>
+        <SectionHeader title="Training History" helper="Courses you have completed with an issued certificate." />
+        {issuedCerts.length === 0 ? (
+          <div className="border border-[#E5E0DB] bg-white">
+            <EmptyState
+              icon={BookOpen}
+              title="No completed training yet"
+              description={pendingCerts.length > 0 ? 'A passed course appears here once its certificate is issued.' : 'Completed courses appear here.'}
+              action={<Link href="/learn" className={SECONDARY_BUTTON}>Browse Courses</Link>}
+            />
+          </div>
+        ) : (
+          <ul className="divide-y divide-[#E5E0DB] border border-[#E5E0DB] bg-white">
+            {issuedCerts.map(r => (
+              <li key={r.id} className="p-4">
+                <p className="font-medium text-[#1C1917]">{r.courseTitle}</p>
+                <DetailList
+                  className="mt-3"
+                  columns={3}
+                  items={[
+                    { label: 'Trainer', value: r.trainerName },
+                    { label: 'Exam Date', value: r.examDate, mono: true },
+                    { label: 'Score', value: `${r.overallScore}%`, mono: true },
+                  ]}
+                />
               </li>
             ))}
           </ul>
-        </div>
-      )}
-
-      {/* Training History */}
-      <div>
-        <h2 className="text-lg font-bold text-[#1C1917] flex items-center gap-2 mb-4">
-          <BookOpen className="h-5 w-5 text-[#5A7D5A]" />
-          Training History
-        </h2>
-        {issuedCerts.length === 0 ? (
-          <div className="bg-white border border-dashed border-[#E5E0DB] p-6 text-center">
-            <p className="text-sm text-[#57534E]">
-              {pendingCerts.length > 0 ? 'A passed course appears here once its certificate is issued.' : 'No completed training records found.'}
-            </p>
-          </div>
-        ) : (
-          <div className="rounded-lg overflow-x-auto bg-white border border-[#E5E0DB] shadow-sm">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9]">
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-[#57534E]">Course / Assessment</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-[#57534E]">Trainer</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-[#57534E]">Exam Date</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-[#57534E]">Score</th>
-                  <th className="text-left px-5 py-3 text-xs font-semibold text-[#57534E]">Certificate</th>
-                </tr>
-              </thead>
-              <tbody>
-                {issuedCerts.map(r => (
-                  <tr key={r.id} className="border-b border-[#E5E0DB] hover:bg-[#FAFAF9] transition-colors">
-                    <td className="px-5 py-3 font-medium text-[#1C1917]">{r.courseTitle}</td>
-                    <td className="px-5 py-3 text-[#78716C]">{r.trainerName}</td>
-                    <td className="px-5 py-3 text-[#78716C]">{r.examDate}</td>
-                    <td className="px-5 py-3">
-                      <span className={`font-bold ${r.overallScore >= 70 ? 'text-[#5A7D5A]' : 'text-red-600'}`}>{r.overallScore}%</span>
-                    </td>
-                    <td className="px-5 py-3">
-                      {r.certificateNumber ? (
-                        <span className="font-mono text-xs bg-[#EEF3EE] text-[#2F4A2F] px-2 py-0.5 font-semibold">{r.certificateNumber}</span>
-                      ) : (
-                        <span className="text-xs text-[#78716C]">—</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         )}
-      </div>
+      </section>
 
-      {/* Certification Documents */}
-      {session?.role === 'technician' && (
-        <div>
-          <div className="border border-[#E5E0DB] bg-white p-6 shadow-sm">
-            <CertificationDocumentsPanel />
-          </div>
-        </div>
-      )}
+      {/* Documents */}
+      {session?.role === 'technician' && <CertificationDocumentsPanel />}
+    </div>
+  );
+}
 
-      {/* Exams */}
-      <div>
-        <h2 className="text-lg font-bold text-[#1C1917] flex items-center gap-2 mb-4">
-          <FileText className="h-5 w-5 text-[#78716C]" />
-          Exams
-        </h2>
-        <div className="border border-[#E5E0DB] bg-white p-6 shadow-sm">
-          <p className="text-sm leading-6 text-[#44403C]">Each course has its own exam, set by your trainer. Start a course in the Learning Hub, work through its modules, then choose <strong>Take the exam</strong> on the course card. Multiple-choice answers are marked straight away.</p>
-          <Link href="/learn" className="mt-4 inline-flex items-center gap-2 bg-[#1C1917] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#292524]">
-            Open the Learning Hub
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
+const SECONDARY_BUTTON =
+  'inline-flex h-8 items-center justify-center border border-[#E5E0DB] bg-white px-3 text-sm font-semibold text-[#44403C] transition-colors hover:border-[#1C1917] hover:bg-[#F7F4EF]';
+
+function SectionHeader({ title, helper, action }: { title: string; helper?: string; action?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-[#1C1917]">{title}</h2>
+        {helper && <p className="mt-0.5 text-sm text-[#57534E]">{helper}</p>}
       </div>
+      {action}
     </div>
   );
 }
 
 function ScoreCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+    <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
       <p className="text-xs font-semibold text-[#57534E]">{label}</p>
       <p className="mt-2 text-sm font-semibold text-[#1C1917]">{value}</p>
     </div>

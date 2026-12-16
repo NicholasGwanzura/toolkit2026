@@ -30,7 +30,7 @@ export default function LearnPage() {
                     <h1 className="text-2xl font-bold text-[#1C1917]">{isTrainer ? 'Training Sessions' : isAdmin ? 'Training Operations' : 'My Learning'}</h1>
                     <p className="text-[#78716C] mt-1">
                         {managesTraining
-                            ? 'Schedule in-person sessions with a date, venue and fee'
+                            ? 'Schedule in-person sessions with a date and venue'
                             : 'Continue your RAC safety, compliance, and certification courses'}
                     </p>
                     {isTrainer && (

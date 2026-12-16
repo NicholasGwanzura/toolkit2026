@@ -139,7 +139,7 @@ const SizingTool: React.FC = () => {
               aria-current={active ? 'page' : undefined}
               onClick={() => setActiveCalculator(tab.id)}
               className={`inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
+                active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -183,17 +183,17 @@ const SizingTool: React.FC = () => {
               const reachable = s.num <= step || validation.valid;
               const active = step === s.num;
               return (
-                <li key={s.num}>
+                <li key={s.num} className="flex">
                   <button
                     type="button"
                     disabled={!reachable}
                     aria-current={active ? 'step' : undefined}
                     onClick={() => goToStep(s.num)}
-                    className={`flex min-h-14 w-full flex-col items-start rounded-md border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-                      active ? 'border-[#1C1917] bg-white' : 'border-[#E5E0DB] bg-[#FAFAF9]'
+                    className={`flex h-full min-h-14 w-full flex-col items-start justify-start border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+                      active ? 'border-[#1C1917] bg-white' : 'border-[#E5E0DB] bg-[#F7F4EF]'
                     }`}
                   >
-                    <span className={`text-xs font-semibold ${s.num < step ? 'text-[#5A7D5A]' : 'text-[#78716C]'}`}>Step {s.num}{s.num < step ? ' · Done' : ''}</span>
+                    <span className={`text-xs font-semibold ${s.num < step ? 'text-[#7A6A54]' : 'text-[#78716C]'}`}>Step {s.num}{s.num < step ? ' · Done' : ''}</span>
                     <span className="text-sm font-semibold leading-tight">{s.label}</span>
                   </button>
                 </li>
@@ -251,7 +251,7 @@ const SizingTool: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(Math.max(1, step - 1))}
-                    className={`inline-flex min-h-12 items-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 text-sm font-semibold hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${step === 1 ? 'invisible' : ''}`}
+                    className={`inline-flex min-h-12 items-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 text-sm font-semibold hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${step === 1 ? 'invisible' : ''}`}
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     Back

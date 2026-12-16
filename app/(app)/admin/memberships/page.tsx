@@ -15,8 +15,8 @@ import { controlClass } from '@/components/ui/field-styles';
 import { BADGE_SIZE } from '@/components/ui/compact';
 
 const STATUS_BADGE: Record<MembershipStatus, string> = {
-  active: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
-  expired: 'bg-[#FAFAF9] text-[#57534E] border-[#E5E0DB]',
+  active: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
+  expired: 'bg-[#F7F4EF] text-[#57534E] border-[#E5E0DB]',
   suspended: 'bg-amber-50 text-amber-800 border-amber-200',
   revoked: 'bg-red-50 text-red-800 border-red-200',
 };
@@ -169,7 +169,7 @@ export default function MembershipsAdminPage() {
             </button>
           )}
           {(provinceFilter || statusFilter || searchTerm || expiryFilter) && (
-            <button onClick={resetFilters} className="rounded-lg border border-[#E5E0DB] px-3 py-2 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">
+            <button onClick={resetFilters} className="rounded-lg border border-[#E5E0DB] px-3 py-2 text-xs font-semibold text-[#57534E] hover:bg-[#F7F4EF]">
               Clear Filters
             </button>
           )}
@@ -188,7 +188,7 @@ export default function MembershipsAdminPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#78716C]">
+                <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-left text-xs font-semibold text-[#78716C]">
                   <th className="px-5 py-3">Member</th>
                   <th className="px-5 py-3">Membership #</th>
                   <th className="px-5 py-3">Province</th>
@@ -201,7 +201,7 @@ export default function MembershipsAdminPage() {
                 {filtered.map((m) => {
                   const technician = technicianById.get(m.technicianId);
                   return (
-                    <tr key={m.id} className="hover:bg-[#FAFAF9]">
+                    <tr key={m.id} className="hover:bg-[#F7F4EF]">
                       <td className="px-5 py-3">
                         <Link href={`/technician-registry/${m.technicianId}`} className="font-medium text-[#B45309] hover:underline">
                           {technician?.name ?? 'Unknown Technician'}

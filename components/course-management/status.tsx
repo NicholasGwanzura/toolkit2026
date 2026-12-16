@@ -6,7 +6,7 @@ import { BADGE_SIZE } from '@/components/ui/compact';
 export const STATUS_META: Record<CourseStatus, { label: string; hint: string; className: string; icon: typeof Clock }> = {
   draft: { label: 'Draft', hint: 'Only you can see it. Not yet submitted.', className: 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]', icon: FileEdit },
   pending_nou: { label: 'Awaiting Admin Approval', hint: 'An administrator is reviewing it. You cannot edit it meanwhile.', className: 'border-amber-200 bg-amber-50 text-amber-800', icon: Clock },
-  approved: { label: 'Approved', hint: 'Live for learners. Ask an administrator if it needs changing.', className: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]', icon: CheckCircle2 },
+  approved: { label: 'Approved', hint: 'Live for learners. Ask an administrator if it needs changing.', className: 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]', icon: CheckCircle2 },
   rejected: { label: 'Needs Changes', hint: 'An administrator sent it back. Fix what they asked for and submit again.', className: 'border-red-200 bg-red-50 text-red-800', icon: RotateCcw },
 };
 

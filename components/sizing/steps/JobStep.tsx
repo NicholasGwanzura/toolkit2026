@@ -46,10 +46,10 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
                 aria-checked={selected}
                 onClick={() => setInputs(applyJobType(inputs, type))}
                 className={`flex min-h-16 items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                  selected ? 'border-[#1C1917] bg-[#FAFAF9] ring-1 ring-[#1C1917]' : 'border-[#E5E0DB] bg-white hover:bg-[#FAFAF9]'
+                  selected ? 'border-[#1C1917] bg-[#F7F4EF] ring-1 ring-[#1C1917]' : 'border-[#E5E0DB] bg-white hover:bg-[#F7F4EF]'
                 }`}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${selected ? 'bg-[#5A7D5A] text-white' : 'bg-[#F5F5F4] text-[#57534E]'}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${selected ? 'bg-[#7A6A54] text-white' : 'bg-[#F5F5F4] text-[#57534E]'}`}>
                   <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -75,7 +75,7 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
                 aria-checked={selected}
                 onClick={() => setInputs(applyProcessingMode(inputs, mode))}
                 className={`min-h-16 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                  selected ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
+                  selected ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
                 }`}
               >
                 <span className="block text-sm font-semibold">{ProcessingModeLabels[mode]}</span>
@@ -116,8 +116,12 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
           <Field label="Floor Insulation" unit="mm" list="panel-thicknesses" step={5} min={limit.floorInsulationMm.min} max={limit.floorInsulationMm.max} value={inputs.floorInsulationMm} onChange={(v) => setInputs(applyPanels(inputs, { floorInsulationMm: v }))} error={errors.floorInsulationMm} hint={`U ≈ ${inputs.floorUValue.toFixed(3)} W/m²·K`} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Temperature Above The Ceiling" unit="°C" value={inputs.ceilingBoundaryTempC} onChange={(v) => update({ ceilingBoundaryTempC: v })} error={errors.ceilingBoundaryTempC} hint="Roof space or plant room, not the sky." />
           <Field label="Ground Temperature Under The Floor" unit="°C" value={inputs.floorBoundaryTempC} onChange={(v) => update({ floorBoundaryTempC: v })} error={errors.floorBoundaryTempC} />
+          <div>
+            <p className="text-sm font-semibold text-[#1C1917]">Temperature Above The Ceiling</p>
+            <p className="mt-1.5 flex min-h-11 items-center border border-[#E5E0DB] bg-[#F7F4EF] px-3 font-mono text-sm tabular-nums text-[#44403C]">{inputs.ambientTemp}°C</p>
+            <p className="mt-1 text-sm leading-5 text-[#78716C]">Uses the outdoor air temperature from the Conditions step.</p>
+          </div>
         </div>
         <HelpNote>Joints, thermal bridges and door panels are not modelled separately.</HelpNote>
       </section>

@@ -325,7 +325,7 @@ export default function LogSaleFlow({ session, application, supplierName, refrig
                                     ))}
                                 </Select>
                                 {selectedTechnician ? (
-                                    <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                                    <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                                         <DetailList
                                             columns={2}
                                             items={[
@@ -462,7 +462,7 @@ export default function LogSaleFlow({ session, application, supplierName, refrig
                 {step === 2 && (
                     <div className="space-y-4">
                         <p className="text-sm text-[#57534E]">Check the figures. Once saved, this entry feeds your quota and NOU reporting.</p>
-                        <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                        <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                             <DetailList items={reviewItems} />
                         </div>
                     </div>

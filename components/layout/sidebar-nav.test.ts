@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { routeRuleFor } from '@/lib/route-access';
-import { ADMIN_NAV_SECTIONS, NAV_SECTIONS, activeHref, roleName, sectionsForRole, showsEmergencyMode } from './sidebar-nav';
+import { ADMIN_NAV_SECTIONS, NAV_SECTIONS, activeHref, roleName, sectionsForRole } from './sidebar-nav';
 
 const ROLES = ['technician', 'contractor', 'trainer', 'lecturer', 'vendor', 'student', 'org_admin', 'nou_officer'];
 const allItems = [...NAV_SECTIONS, ...ADMIN_NAV_SECTIONS].flatMap((section) => section.items);
@@ -65,15 +65,6 @@ describe('activeHref', () => {
     expect(activeHref(admin, '/admin')).toBe('/admin');
     expect(activeHref(admin, '/admin/users/1')).toBe('/admin/users');
     expect(activeHref(admin, '/admin/unknown')).toBeNull();
-  });
-});
-
-describe('showsEmergencyMode', () => {
-  it('is hidden from suppliers, administrators and NOU officers', () => {
-    expect(showsEmergencyMode('nou_officer')).toBe(false);
-    expect(showsEmergencyMode('vendor')).toBe(false);
-    expect(showsEmergencyMode('org_admin')).toBe(false);
-    expect(showsEmergencyMode('technician')).toBe(true);
   });
 });
 

@@ -136,13 +136,13 @@ function TechnicianRegistryContent() {
             <>
               <Link
                 href="/technician-registry/add"
-                className="inline-flex items-center gap-2 border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition-colors hover:bg-[#FAFAF9]"
+                className="inline-flex items-center gap-2 border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition-colors hover:bg-[#F7F4EF]"
               >
                 Add Technician
               </Link>
               <Link
                 href="/technician-registry/manage"
-                className="inline-flex items-center gap-2 border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition-colors hover:bg-[#FAFAF9]"
+                className="inline-flex items-center gap-2 border border-[#D6D3D1] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition-colors hover:bg-[#F7F4EF]"
               >
                 Manage Registry
               </Link>

@@ -145,7 +145,7 @@ export default function ApplicationReview({ application, open, onClose, canRevie
         )}
 
         {application.reviewNote && (
-          <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
+          <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#44403C]">
             <p className="font-semibold text-[#1C1917]">Review note</p>
             <p className="mt-1">{application.reviewNote}</p>
             {application.reviewedAt && <p className="mt-2 text-xs text-[#57534E]">Updated <Meta>{formatDate(application.reviewedAt)}</Meta></p>}

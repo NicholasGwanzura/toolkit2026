@@ -5,12 +5,11 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { AlertTriangle, ChevronDown, LifeBuoy, UserCircle, WifiOff, X } from 'lucide-react';
+import { ChevronDown, UserCircle, X } from 'lucide-react';
 import { useAuth, logout } from '@/lib/auth';
-import { useEmergencyMode } from '@/lib/emergencyMode';
 import { UserProfileModal } from '@/components/UserProfileModal';
 import { useAdminActionQueue, type AdminActionItem } from '@/lib/api';
-import { activeHref, roleName, sectionsForRole, showsEmergencyMode, type BadgeKey, type NavItem, type NavSection } from './sidebar-nav';
+import { activeHref, roleName, sectionsForRole, type BadgeKey, type NavItem, type NavSection } from './sidebar-nav';
 
 interface SidebarProps {
     onClose?: () => void;
@@ -70,8 +69,8 @@ function NavLink({
                 isActive ? 'bg-white/10 font-semibold text-white' : 'font-medium text-[#D6D3D1] hover:bg-white/5 hover:text-white'
             )}
         >
-            {isActive && <span className="absolute inset-y-1 left-0 w-0.5  bg-[#A3BFA3]" aria-hidden="true" />}
-            <item.icon className={cn('h-4 w-4 flex-shrink-0', isActive ? 'text-[#A3BFA3]' : 'text-[#A8A29E] group-hover:text-white')} aria-hidden="true" />
+            {isActive && <span className="absolute inset-y-1 left-0 w-0.5  bg-[#CBBBA3]" aria-hidden="true" />}
+            <item.icon className={cn('h-4 w-4 flex-shrink-0', isActive ? 'text-[#CBBBA3]' : 'text-[#A8A29E] group-hover:text-white')} aria-hidden="true" />
             <span className="line-clamp-2 leading-tight">{item.name}</span>
             {badgeCount > 0 && (
                 <span
@@ -143,7 +142,6 @@ export function Sidebar({ className, onClose }: SidebarProps & { className?: str
     const { user } = useAuth();
     // No role yet means still loading: show nothing rather than guessing the wrong menu.
     const role = user?.role ?? null;
-    const { emergencyMode, toggleEmergencyMode } = useEmergencyMode();
     const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
     // Sections render only once the role is known (after sign-in resolves on the client), so reading
     // the saved state here cannot disagree with the server render.
@@ -232,37 +230,6 @@ export function Sidebar({ className, onClose }: SidebarProps & { className?: str
                     })}
                 </div>
             </nav>
-
-            {/* Emergency Mode: for people on site or teaching it, not suppliers or admin oversight */}
-            {role && showsEmergencyMode(role) && (
-                <div className="flex-shrink-0 space-y-1 border-t border-[#292524] px-2 py-2">
-                    {emergencyMode && (
-                        <Link href="/emergency-mode" onClick={onClose} className={cn('flex min-h-9 items-center gap-2.5 rounded-md px-3 py-1.5 text-[13px] font-semibold text-[#F5F5F4] transition-colors hover:bg-white/5', FOCUS)}>
-                            <LifeBuoy className="h-4 w-4 flex-shrink-0 text-[#F59E0B]" aria-hidden="true" />
-                            Open Emergency Guide
-                        </Link>
-                    )}
-                    <button
-                        type="button"
-                        onClick={toggleEmergencyMode}
-                        aria-pressed={emergencyMode}
-                        className={cn(
-                            'flex min-h-9 w-full items-center gap-2.5 rounded-md border px-3 py-1.5 text-[13px] font-semibold transition-colors',
-                            FOCUS,
-                            emergencyMode
-                                ? 'border-red-700 bg-red-700 text-white hover:bg-red-800'
-                                : 'border-white/15 bg-transparent text-[#D6D3D1] hover:border-white/40 hover:text-white'
-                        )}
-                    >
-                        {emergencyMode
-                            ? <AlertTriangle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                            : <WifiOff className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                        }
-                        <span className="truncate">{emergencyMode ? 'Emergency Active' : 'Emergency Mode'}</span>
-                        {emergencyMode && <span className="ml-auto h-2 w-2 flex-shrink-0 animate-pulse bg-white" aria-hidden="true" />}
-                    </button>
-                </div>
-            )}
 
             {/* User / Logout */}
             <div className="flex-shrink-0 border-t border-[#292524] p-2">

@@ -11,6 +11,7 @@ export function applyJobType(inputs: SizingInputs, jobType: JobType): SizingInpu
     jobType,
     processingMode,
     productTargetTempC: targetTemp,
+    productTargetTempToC: undefined,
     ...(processingMode === 'HOLDING' ? { holdTargetTemp: targetTemp } : { freezeStorageTemp: targetTemp }),
     loadingTimeHours: defaultLoadingTime,
   };
@@ -19,13 +20,13 @@ export function applyJobType(inputs: SizingInputs, jobType: JobType): SizingInpu
 export function applyProcessingMode(inputs: SizingInputs, mode: ProcessingMode): SizingInputs {
   const jobTarget = JobTypeDefaults[inputs.jobType].targetTemp;
   if (mode === 'BLASTING') {
-    return { ...inputs, processingMode: mode, blastAirTemp: -35, productTargetTempC: -18, loadingTimeHours: 4 };
+    return { ...inputs, processingMode: mode, blastAirTemp: -35, productTargetTempC: -18, productTargetTempToC: undefined, loadingTimeHours: 4 };
   }
   if (mode === 'FREEZING') {
     const temp = jobTarget <= 0 ? jobTarget : -18;
-    return { ...inputs, processingMode: mode, freezeStorageTemp: temp, productTargetTempC: temp, loadingTimeHours: 12 };
+    return { ...inputs, processingMode: mode, freezeStorageTemp: temp, productTargetTempC: temp, productTargetTempToC: undefined, loadingTimeHours: 12 };
   }
-  return { ...inputs, processingMode: mode, holdTargetTemp: jobTarget, productTargetTempC: jobTarget, loadingTimeHours: 24 };
+  return { ...inputs, processingMode: mode, holdTargetTemp: jobTarget, productTargetTempC: jobTarget, productTargetTempToC: undefined, loadingTimeHours: 24 };
 }
 
 /** Changes the panel type or thicknesses and recomputes the U-values that follow from them. */

@@ -11,6 +11,7 @@ import { Input, Select, Textarea } from '@/components/ui/Field';
 import { Notice } from '@/components/dashboard/DashboardCard';
 import { BTN_PRIMARY, BTN_SECONDARY } from '@/components/supplier/styles';
 import { validateTrainingSession, TRAINING_LIMITS } from '@/lib/training-session';
+import { DEFAULT_TRAINING_TYPE, TRAINING_TYPES, TRAINING_TYPE_LABELS, isTrainingType, EVENT_HOST_LABELS } from '@/lib/event-types';
 import type { TrainingSession } from '@/types/index';
 
 const STEPS = [
@@ -21,13 +22,13 @@ const STEPS = [
 
 interface FormState {
     title: string;
+    trainingType: string;
     summary: string;
     startDate: string;
     endDate: string;
     venue: string;
     province: string;
     seats: string;
-    feeUsd: string;
 }
 
 type Errors = Partial<Record<keyof FormState, string>>;
@@ -43,12 +44,12 @@ const when = (value: string) =>
 function initial(existing: TrainingSession | undefined, region: string): FormState {
     if (existing) {
         return {
-            title: existing.title, summary: existing.summary, venue: existing.venue, province: existing.province,
+            title: existing.title, trainingType: existing.trainingType, summary: existing.summary, venue: existing.venue, province: existing.province,
             startDate: toDateTimeInput(existing.startDate), endDate: toDateTimeInput(existing.endDate),
-            seats: String(existing.seats), feeUsd: String(existing.feeUsd),
+            seats: String(existing.seats),
         };
     }
-    return { title: '', summary: '', venue: '', province: region, startDate: '', endDate: '', seats: '20', feeUsd: '120' };
+    return { title: '', trainingType: DEFAULT_TRAINING_TYPE, summary: '', venue: '', province: region, startDate: '', endDate: '', seats: '20' };
 }
 
 export interface PlanTrainingFlowProps {
@@ -79,6 +80,7 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
         if (index === 0) {
             if (!form.title.trim()) next.title = 'Enter a title.';
             else if (form.title.trim().length > TRAINING_LIMITS.title) next.title = `Keep the title under ${TRAINING_LIMITS.title} characters.`;
+            if (!isTrainingType(form.trainingType)) next.trainingType = 'Choose a type of training.';
             if (!form.summary.trim()) next.summary = 'Describe what learners will cover.';
             else if (form.summary.trim().length > TRAINING_LIMITS.summary) next.summary = `Keep the summary under ${TRAINING_LIMITS.summary} characters.`;
         }
@@ -86,7 +88,7 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
             const result = validateTrainingSession({
                 title: 'x', summary: 'x', venue: form.venue, province: form.province,
                 startDate: new Date(form.startDate), endDate: new Date(form.endDate),
-                feeUsd: Number(form.feeUsd), seats: Number(form.seats),
+                seats: Number(form.seats), trainingType: form.trainingType,
             });
             if (!result.ok) {
                 const e = result.error;
@@ -94,7 +96,6 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
                 else if (/province/i.test(e)) next.province = e;
                 else if (/start/i.test(e) || /end date must/i.test(e)) next.startDate = e;
                 else if (/end/i.test(e)) next.endDate = e;
-                else if (/fee/i.test(e)) next.feeUsd = e;
                 else next.seats = e;
             }
         }
@@ -119,7 +120,7 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
         const payload = {
             title: form.title.trim(), summary: form.summary.trim(), venue: form.venue.trim(), province: form.province,
             startDate: new Date(form.startDate).toISOString(), endDate: new Date(form.endDate).toISOString(),
-            feeUsd: Number(form.feeUsd), seats: Number(form.seats),
+            seats: Number(form.seats), trainingType: form.trainingType as TrainingSession['trainingType'],
         };
         try {
             if (existing) {
@@ -170,7 +171,7 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
                 <Steps steps={STEPS} current={step} onStepClick={(index) => { setSubmitError(''); setStep(index); }} />
 
                 {editingApproved && !isAdmin && (
-                    <Notice tone="warning">This training is approved. Changing the title, dates, venue, fee or seats sends it back to HEVACRAZ for approval.</Notice>
+                    <Notice tone="warning">This training is approved. Changing the title, dates, venue or seats sends it back to HEVACRAZ for approval.</Notice>
                 )}
                 {existing?.status === 'rejected' && existing.reviewNote && (
                     <Notice tone="danger">HEVACRAZ said: {existing.reviewNote}</Notice>
@@ -179,6 +180,10 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
                 {step === 0 && (
                     <div className="space-y-5">
                         <Input id="plan-title" label="Training Title" value={form.title} onChange={set('title')} error={errors.title} maxLength={TRAINING_LIMITS.title} />
+                        <Select id="plan-type" label="Type Of Training" value={form.trainingType} onChange={set('trainingType')} error={errors.trainingType}>
+                            <option value="">Choose a type</option>
+                            {TRAINING_TYPES.map((t) => <option key={t} value={t}>{TRAINING_TYPE_LABELS[t]}</option>)}
+                        </Select>
                         <Textarea id="plan-summary" label="Summary And Learner Outcomes" rows={5} value={form.summary} onChange={set('summary')} error={errors.summary} hint="What learners will be able to do afterwards." />
                     </div>
                 )}
@@ -194,7 +199,6 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
                             {ZIMBABWE_PROVINCES.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
                         </Select>
                         <Input id="plan-seats" label="Seats" type="number" min="1" step="1" inputMode="numeric" mono value={form.seats} onChange={set('seats')} error={errors.seats} />
-                        <Input id="plan-fee" label="Fee (USD)" type="number" min="0" step="1" inputMode="decimal" mono value={form.feeUsd} onChange={set('feeUsd')} error={errors.feeUsd} />
                     </div>
                 )}
 
@@ -205,16 +209,17 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
                             columns={2}
                             items={[
                                 { label: 'Title', value: form.title.trim() },
+                                { label: 'Type Of Training', value: isTrainingType(form.trainingType) ? TRAINING_TYPE_LABELS[form.trainingType] : '—' },
+                                { label: 'Host', value: EVENT_HOST_LABELS[existing?.host ?? 'hevacraz'] },
                                 { label: 'Province', value: form.province },
                                 { label: 'Starts', value: when(form.startDate), mono: true },
                                 { label: 'Ends', value: when(form.endDate), mono: true },
                                 { label: 'Venue', value: form.venue.trim() },
                                 { label: 'Seats', value: form.seats, mono: true },
-                                { label: 'Fee', value: `$${Number(form.feeUsd).toLocaleString('en-GB')}`, mono: true },
                                 { label: 'Summary', value: <span className="whitespace-pre-line">{form.summary.trim()}</span> },
                             ]}
                         />
-                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                        <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                             <p className="text-sm font-semibold text-[#1C1917]">Approval Path</p>
                             <p className="mt-1 text-sm text-[#44403C]">
                                 {isAdmin ? 'As HEVACRAZ, your plan goes straight onto the calendar.' : 'HEVACRAZ reviews the plan. It appears on the public calendar only once approved, and you are notified of the decision.'}

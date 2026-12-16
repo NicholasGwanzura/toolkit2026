@@ -81,7 +81,7 @@ export function SummaryStep(props: Props) {
       <details className="rounded-lg border border-[#E5E0DB] bg-white">
         <summary className="flex min-h-12 cursor-pointer items-center px-4 text-sm font-semibold">How The Total Is Calculated</summary>
         <div className="space-y-2 border-t border-[#E5E0DB] p-4 text-sm leading-6 text-[#57534E]">
-          <p>Subtotal = transmission + product + infiltration + internal loads + daily-average defrost = {results.subtotalKw.toFixed(2)} kW.</p>
+          <p>Subtotal = transmission + product + internal loads + daily-average defrost (door and air-leakage load is not included) = {results.subtotalKw.toFixed(2)} kW.</p>
           <p>Total design load = subtotal + {results.designMarginPct.toFixed(1)}% margin ({results.designMarginKw.toFixed(2)} kW) = <strong className="text-[#1C1917]">{results.totalKw.toFixed(2)} kW</strong>.</p>
           {inputs.processingMode === 'FREEZING' && <p>Freezing time is not estimated. It needs product geometry and a heat-transfer coefficient for the real airflow.</p>}
           <HelpNote>This is an average load, not a peak capacity selection. Check input quality, load coincidence and design period with a refrigeration designer.</HelpNote>

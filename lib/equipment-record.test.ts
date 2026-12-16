@@ -19,8 +19,27 @@ describe('validateNewEquipment', () => {
   });
   it('names what is missing', () => {
     expect(validateNewEquipment({ ...good, equipmentId: '' })).toEqual({ ok: false, error: 'Enter an equipment ID.' });
-    expect(validateNewEquipment({ ...good, ashraeSafetyClass: 'X' })).toEqual({ ok: false, error: 'Choose the refrigerant safety class.' });
+    expect(validateNewEquipment({ ...good, refrigerantType: 'R-9999', ashraeSafetyClass: 'X' })).toEqual({ ok: false, error: 'Choose the refrigerant safety class.' });
     expect(validateNewEquipment(null).ok).toBe(false);
+  });
+  it('does not need a refrigerant', () => {
+    const result = validateNewEquipment({ ...good, refrigerantType: '', ashraeSafetyClass: '' });
+    expect(result.ok && result.equipment.refrigerantType).toBe('');
+    expect(result.ok && result.equipment.ashraeSafetyClass).toBeUndefined();
+  });
+  it('needs a class when a gas with none on record is given', () => {
+    expect(validateNewEquipment({ ...good, refrigerantType: 'R-9999', ashraeSafetyClass: '' })).toEqual({ ok: false, error: 'Choose the refrigerant safety class.' });
+  });
+  it('keeps optional electrical figures and drops blanks', () => {
+    const result = validateNewEquipment({ ...good, chargeKg: '1.5', ratedPowerKw: 3.2, voltageV: 400, phase: 'three', coolingCapacityKw: '' });
+    expect(result.ok && result.equipment).toMatchObject({ chargeKg: 1.5, ratedPowerKw: 3.2, voltageV: 400, phase: 'three' });
+    expect(result.ok && result.equipment.coolingCapacityKw).toBeUndefined();
+  });
+  it('rejects figures that are zero, negative, absurd or not numbers', () => {
+    for (const bad of [0, -1, 'abc', 1e9]) expect(validateNewEquipment({ ...good, ratedPowerKw: bad }).ok).toBe(false);
+    expect(validateNewEquipment({ ...good, voltageV: 50_000 }).ok).toBe(false);
+    expect(validateNewEquipment({ ...good, chargeKg: 20_000 }).ok).toBe(false);
+    expect(validateNewEquipment({ ...good, phase: 'dual' })).toEqual({ ok: false, error: 'Phase must be single or three.' });
   });
   it('rejects bad dates', () => {
     expect(validateNewEquipment({ ...good, lastServiceDate: 'soon' }).ok).toBe(false);

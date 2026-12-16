@@ -74,17 +74,17 @@ export default function FieldToolkit() {
   }, [checklistKey]);
   const [scanned, setScanned] = useState<{ code: string; amountKg?: number } | undefined>();
 
-  // A voice command opens the register with details in the address. They are read once, checked, and cleared.
-  const voicePrefill = useMemo<GasRegisterPrefill | undefined>(() => {
+  // A link can open the register with details in the address. They are read once, checked, and cleared.
+  const linkPrefill = useMemo<GasRegisterPrefill | undefined>(() => {
     const amountRaw = searchParams.get('amount');
     const amount = amountRaw !== null ? Number(amountRaw) : NaN;
     const action = ACTIONS.find(item => item === searchParams.get('action'));
     const code = searchParams.get('refrigerant')?.match(/^R-\d{2,4}[A-Z]{0,2}$/i)?.[0].toUpperCase();
     const client = searchParams.get('client')?.trim().slice(0, 80) || undefined;
     if (!(amount > 0 && amount <= 10000) && !action && !code && !client) return undefined;
-    return { source: 'voice', code, action, client, amount: amount > 0 && amount <= 10000 ? String(amount) : undefined };
+    return { source: 'link', code, action, client, amount: amount > 0 && amount <= 10000 ? String(amount) : undefined };
   }, [searchParams]);
-  const prefill: GasRegisterPrefill | undefined = voicePrefill ?? (scanned ? { source: 'scan', code: scanned.code, amount: scanned.amountKg ? String(scanned.amountKg) : undefined } : undefined);
+  const prefill: GasRegisterPrefill | undefined = linkPrefill ?? (scanned ? { source: 'scan', code: scanned.code, amount: scanned.amountKg ? String(scanned.amountKg) : undefined } : undefined);
 
   const go = useCallback((tab: ToolkitTab) => {
     router.replace(`${pathname}?tab=${tab}`, { scroll: false });
@@ -120,7 +120,7 @@ export default function FieldToolkit() {
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="text-sm font-semibold tracking-tight">Field Toolkit</h1>
+            <h1 className="text-sm font-semibold tracking-tight">My Field Toolkit</h1>
             <p className="text-xs text-[#78716C]">Refrigerant work, checklists and site records</p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function FieldToolkit() {
       <div
         role="tablist"
         aria-label="Field toolkit"
-        className="flex gap-1.5 overflow-x-auto border-b border-[#E7E5E4] bg-[#FAFAF9] px-2 py-2.5"
+        className="flex gap-1.5 overflow-x-auto border-b border-[#E7E5E4] bg-[#F7F4EF] px-2 py-2.5"
       >
         {TABS.map((tab, index) => {
           const Icon = tab.icon;
@@ -200,13 +200,13 @@ export default function FieldToolkit() {
             prefill={prefill}
             onPrefillConsumed={() => {
               setScanned(undefined);
-              if (voicePrefill) router.replace(`${pathname}?tab=register`, { scroll: false });
+              if (linkPrefill) router.replace(`${pathname}?tab=register`, { scroll: false });
             }}
           />
         )}
         {active === 'photos' && (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-4">
+            <div className="flex items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#F7F4EF] p-4">
               <Camera className="mt-0.5 h-5 w-5 shrink-0 text-[#78716C]" aria-hidden="true" />
               <p className="text-sm leading-6 text-[#57534E]">
                 Saved field evidence is linked to your account and available when you sign in on another device. With no signal, it is kept on this device and sent when you are back online.

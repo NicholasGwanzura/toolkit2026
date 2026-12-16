@@ -101,14 +101,14 @@ const TRAINER_ACTIONS: QuickAction[] = [
     { href: '/learn/manage', title: 'Manage Courses', detail: 'Author and submit courses for approval', icon: BookOpen },
     { href: '/technician-registry', title: 'Technician Registry', detail: 'Look up registered technicians', icon: Users },
     { href: '/certifications', title: 'Certificate Requests', detail: 'Submit exam results for admin approval', icon: Award },
-    { href: '/whatgas', title: 'WhatGas Registry', detail: 'Refrigerant reference for course content', icon: Droplets },
+    { href: '/refrigerants', title: 'Refrigerant Database', detail: 'Refrigerant reference for course content', icon: Droplets },
     { href: '/resources', title: 'Resources', detail: 'Standards and references behind the toolkit', icon: BookOpen },
 ];
 const STUDENT_ACTIONS: QuickAction[] = [
     { href: '/learn', title: 'My Learning', detail: 'Enrolled courses and exams', icon: BookOpen },
     { href: '/certifications', title: 'Certifications', detail: 'View issued certificates', icon: Award },
-    { href: '/whatgas', title: 'WhatGas Registry', detail: 'Refrigerant reference lookup', icon: Droplets },
-    { href: '/safety-center', title: 'Safety Center', detail: 'Guidance and safety resources', icon: ShieldAlert },
+    { href: '/refrigerants', title: 'Refrigerant Database', detail: 'Refrigerant reference lookup', icon: Droplets },
+    { href: '/safety-center', title: 'Safety and Incident Reports', detail: 'Guidance and safety resources', icon: ShieldAlert },
 ];
 
 export default function DashboardPage() {
@@ -291,14 +291,14 @@ export default function DashboardPage() {
     );
 
     const periodToggle = (
-        <div role="group" aria-label="Reporting period" className="inline-flex items-center gap-0.5  border border-[#E5E0DB] bg-white p-0.5">
+        <div role="group" aria-label="Reporting period" className="inline-flex h-7 items-stretch border border-[#E5E0DB] bg-white">
             {(['today', 'week', 'month'] as const).map((range) => (
                 <button
                     key={range}
                     type="button"
                     aria-pressed={dateRange === range}
                     onClick={() => setDateRange(range)}
-                    className={`min-h-9  px-3.5 text-sm font-medium transition-colors ${FOCUS_RING} ${
+                    className={`px-3 text-xs font-medium transition-colors ${FOCUS_RING} ${
                         dateRange === range ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F5F5F4]'
                     }`}
                 >
@@ -341,12 +341,12 @@ export default function DashboardPage() {
             ) : (
                 <DashboardHeader title="My Dashboard" subtitle={`Welcome back, ${session.name}`}>
                     {isTechnician && (
-                        <Link href="/field-toolkit?tab=register" className={`inline-flex min-h-11 items-center rounded-lg bg-[#1C1917] px-5 text-sm font-semibold text-white hover:bg-[#292524] ${FOCUS_RING}`}>
+                        <Link href="/field-toolkit?tab=register" className={`inline-flex h-7 items-center bg-[#1C1917] px-3 text-xs font-medium text-white hover:bg-[#292524] ${FOCUS_RING}`}>
                             Log Gas
                         </Link>
                     )}
                     {isTechnician && (
-                        <Link href="/field-operations?tab=planner" className={`inline-flex min-h-11 items-center rounded-lg border border-[#E5E0DB] bg-white px-5 text-sm font-semibold text-[#1C1917] hover:border-[#1C1917] ${FOCUS_RING}`}>
+                        <Link href="/field-operations?tab=planner" className={`inline-flex h-7 items-center border border-[#E5E0DB] bg-white px-3 text-xs font-medium text-[#1C1917] hover:border-[#1C1917] ${FOCUS_RING}`}>
                             Open Jobs
                         </Link>
                     )}

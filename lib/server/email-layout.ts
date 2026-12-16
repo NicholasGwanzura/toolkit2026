@@ -81,7 +81,7 @@ export function emailShell(bodyHtml: string, preview = 'NOU / HEVACRAZ Zimbabwe 
             <p style="margin: 0; color: #D6D3D1; font-size: 12px; line-height: 1.8;">
               <a href="mailto:info@hevacraz.co.zw" style="color: #D6D3D1; text-decoration: none;">info@hevacraz.co.zw</a>
               &nbsp;&middot;&nbsp;
-              <a href="mailto:nou@environment.gov.zw" style="color: #D6D3D1; text-decoration: none;">nou@environment.gov.zw</a>
+              <a href="mailto:nouzimbabwe@gmail.com" style="color: #D6D3D1; text-decoration: none;">nouzimbabwe@gmail.com</a>
             </p>
             <p style="margin: 8px 0 0; font-size: 12px;">
               <a href="${site}" style="color: ${BRAND.amber}; font-weight: 700; text-decoration: none;">${escapeHtml(site.replace(/^https?:\/\//, ''))}</a>

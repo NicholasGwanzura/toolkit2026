@@ -48,6 +48,14 @@ describe('technicianCards', () => {
     expect(byLabel(technicianCards({ ...base, range: 'month' }), 'Refrigerant Recovered').value).toBe('14.3 kg');
   });
 
+  it('adds the CO2e kept out of the atmosphere when logs carry a GWP', () => {
+    const gasLogs = [{ timestamp: hoursAgo(1), actionType: 'Recovery', amount: 10, gwp: 2088 }, { timestamp: hoursAgo(1), actionType: 'Recovery', amount: 5 }];
+    const card = byLabel(technicianCards({ ...base, gasLogs, range: 'today' }), 'Refrigerant Recovered');
+    expect(card.value).toBe('15 kg');
+    expect(card.note).toContain('≈ 20.9 t CO₂e');
+    expect(byLabel(technicianCards({ ...base, range: 'today' }), 'Refrigerant Recovered').note).not.toContain('CO₂e');
+  });
+
   it('keeps state cards independent of the period', () => {
     for (const range of ['today', 'week', 'month'] as const) {
       const cards = technicianCards({ ...base, range });

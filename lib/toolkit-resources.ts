@@ -1,7 +1,7 @@
 // One list of every reference the toolkit relies on. The Commercial Refrigeration Sizing Tool report, the Field Toolkit
 // checklists and the Resources page all read from here so a link is fixed in one place.
 
-export type ToolkitTool = 'Commercial Refrigeration Sizing Tool' | 'Field Toolkit' | 'WhatGas' | 'Safety Center';
+export type ToolkitTool = 'Commercial Refrigeration Sizing Tool' | 'Field Toolkit' | 'Refrigerant Database' | 'Safety and Incident Reports';
 
 export type ResourceCategory = 'Load and sizing' | 'Equipment selection' | 'Standards and regulation' | 'Refrigerant data';
 
@@ -71,7 +71,7 @@ export const TOOLKIT_RESOURCES: ToolkitResource[] = [
     description: 'Refrigeration-system safety and refrigerant designation and classification; check current editions and applicable local rules.',
     url: 'https://www.ashrae.org/technical-resources/bookstore/ashrae-refrigeration-resources',
     category: 'Standards and regulation',
-    usedIn: ['Commercial Refrigeration Sizing Tool', 'Safety Center'],
+    usedIn: ['Commercial Refrigeration Sizing Tool', 'Safety and Incident Reports'],
   },
   {
     id: 'sans-sabs',
@@ -111,7 +111,7 @@ export const TOOLKIT_RESOURCES: ToolkitResource[] = [
     description: 'Controlled substances, phase-down schedules and country information behind the classification flags.',
     url: 'https://ozone.unep.org',
     category: 'Standards and regulation',
-    usedIn: ['WhatGas'],
+    usedIn: ['Refrigerant Database'],
   },
   {
     id: 'nist-refprop',
@@ -124,10 +124,10 @@ export const TOOLKIT_RESOURCES: ToolkitResource[] = [
   {
     id: 'ozonaction',
     name: 'UNEP OzonAction',
-    description: 'Source of the trade-name and refrigerant data that WhatGas synchronises.',
+    description: 'Source of the trade-name and refrigerant data that the Refrigerant Database draws on.',
     url: 'https://www.unep.org/ozonaction',
     category: 'Refrigerant data',
-    usedIn: ['WhatGas'],
+    usedIn: ['Refrigerant Database'],
   },
 ];
 

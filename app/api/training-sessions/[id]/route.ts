@@ -11,7 +11,7 @@ import { notifyRole } from '@/lib/server/notifications';
 import type { TrainingSession } from '@/types/index';
 
 type EditableFields = Partial<
-  Pick<TrainingSession, 'title' | 'summary' | 'venue' | 'province' | 'startDate' | 'endDate' | 'feeUsd' | 'seats'>
+  Pick<TrainingSession, 'title' | 'summary' | 'venue' | 'province' | 'startDate' | 'endDate' | 'seats' | 'trainingType' | 'host'>
 >;
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -37,8 +37,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     province: body.province ?? row.province,
     startDate: body.startDate !== undefined ? new Date(body.startDate) : row.startDate,
     endDate: body.endDate !== undefined ? new Date(body.endDate) : row.endDate,
-    feeUsd: body.feeUsd !== undefined ? Number(body.feeUsd) : Number(row.feeUsd),
     seats: body.seats !== undefined ? Number(body.seats) : row.seats,
+    trainingType: body.trainingType ?? row.trainingType,
+    // Only HEVACRAZ admins can change the host; anyone else's value is ignored.
+    host: session.role === 'org_admin' ? (body.host ?? row.host) : row.host,
   });
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
 
@@ -49,8 +51,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const changed = changedReapprovalFields(
-    { title: row.title, startDate: row.startDate, endDate: row.endDate, venue: row.venue, feeUsd: Number(row.feeUsd), seats: row.seats },
-    { title: values.title, startDate: values.startDate, endDate: values.endDate, venue: values.venue, feeUsd: values.feeUsd, seats: values.seats },
+    { title: row.title, startDate: row.startDate, endDate: row.endDate, venue: row.venue, seats: row.seats },
+    { title: values.title, startDate: values.startDate, endDate: values.endDate, venue: values.venue, seats: values.seats },
   );
   const outcome = statusAfterEdit(row.status, session.role, changed.length > 0);
   const resubmitted = session.role !== 'org_admin' && outcome.status === 'pending_approval' && row.status !== 'pending_approval';
@@ -68,8 +70,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       province: values.province,
       startDate: values.startDate,
       endDate: values.endDate,
-      feeUsd: values.feeUsd.toString(),
       seats: values.seats,
+      trainingType: values.trainingType,
+      host: values.host ?? row.host,
       seatsRemaining: values.seats - booked,
     })
     .where(eq(trainingSessions.id, id))

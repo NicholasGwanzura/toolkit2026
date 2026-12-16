@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {
   BadgeCheck,
-  BookOpen,
   ChevronRight,
   Briefcase,
   CalendarDays,
@@ -15,8 +14,9 @@ import {
   Phone,
   ShieldCheck,
   Store,
+  GraduationCap,
   UserPlus,
-  Users,
+  Wrench,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -28,18 +28,18 @@ const COLUMNS: {
     heading: 'Organisation',
     links: [
       { href: '/about', label: 'About', icon: Info },
-      { href: '/membership', label: 'Membership', icon: Users },
-      { href: '/training', label: 'Training', icon: CalendarDays },
+      { href: '/training', label: 'Events', icon: CalendarDays },
       { href: '/contact', label: 'Contact', icon: MessageSquare },
     ],
   },
   {
     heading: 'Information',
     links: [
-      { href: '/library', label: 'Resources', icon: BookOpen },
       { href: '/faq', label: 'FAQ', icon: HelpCircle },
-      { href: '/for-businesses', label: 'For Businesses', icon: Briefcase },
+      { href: '/for-technicians', label: 'For Technicians', icon: Wrench },
+      { href: '/for-contractors', label: 'For Contractors', icon: Briefcase },
       { href: '/for-suppliers', label: 'For Suppliers', icon: Store },
+      { href: '/for-students', label: 'For Students', icon: GraduationCap },
     ],
   },
   {
@@ -49,7 +49,7 @@ const COLUMNS: {
       { href: '/join', label: 'Join', icon: UserPlus },
       {
         href: '/verify-technician',
-        label: 'Verify a Technician',
+        label: 'Find a Certified Technician',
         icon: BadgeCheck,
       },
       { href: '/verify-coc', label: 'Verify a CoC', icon: FileCheck2 },
@@ -78,8 +78,8 @@ const CONTACTS: {
     icon: ShieldCheck,
     links: [
       {
-        href: 'mailto:compliance@hevacraz.co.zw',
-        text: 'compliance@hevacraz.co.zw',
+        href: 'mailto:nouzimbabwe@gmail.com',
+        text: 'nouzimbabwe@gmail.com',
       },
     ],
   },
@@ -88,7 +88,6 @@ const CONTACTS: {
     icon: Phone,
     links: [
       { href: 'tel:+263772630517', text: '+263 772 630 517' },
-      { href: 'tel:+263773034528', text: '+263 773 034 528' },
     ],
   },
   {
@@ -142,7 +141,7 @@ export function SiteFooter() {
               {CONTACTS.map((c) => (
                 <div key={c.label} className="flex gap-3">
                   <span
-                    className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-[#A3BFA3]"
+                    className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-[#CBBBA3]"
                     aria-hidden="true"
                   >
                     <c.icon className="h-4 w-4" />
@@ -170,7 +169,7 @@ export function SiteFooter() {
                   {col.links.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className={`${linkClass} group gap-2.5`}>
-                        <l.icon className="h-4 w-4 shrink-0 text-[#A3BFA3]" aria-hidden="true" />
+                        <l.icon className="h-4 w-4 shrink-0 text-[#CBBBA3]" aria-hidden="true" />
                         {l.label}
                         <ChevronRight
                           className="ml-auto h-3.5 w-3.5 shrink-0 text-gray-500 transition-colors group-hover:text-[#D97706]"

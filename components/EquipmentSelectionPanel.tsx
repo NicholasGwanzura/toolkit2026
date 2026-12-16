@@ -9,6 +9,7 @@ import {
   type EquipmentSettings,
   type SelectableRefrigerant,
 } from '@/lib/equipment-selection';
+import { PSI_PER_BAR } from '@/lib/unit-conversion';
 
 interface Props {
   loadKw: number;
@@ -19,7 +20,7 @@ interface Props {
   sel: EquipmentSelection | null;
 }
 
-const controlClass = 'block h-11 w-full border border-[#E5E0DB] bg-white px-3 text-base text-[#1C1917] outline-none focus:border-[#5A7D5A] focus:ring-2 focus:ring-[#B45309] sm:text-sm';
+const controlClass = 'block h-11 w-full border border-[#E5E0DB] bg-white px-3 text-base text-[#1C1917] outline-none focus:border-[#7A6A54] focus:ring-2 focus:ring-[#B45309] sm:text-sm';
 
 // Label, control and hint in fixed rows so every field lines up, whatever the hint length.
 const Field = ({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) => (
@@ -84,7 +85,7 @@ const EquipmentSelectionPanel: React.FC<Props> = ({ loadKw, roomTempC, ambientTe
       {sel && (
         <>
           <p className="text-xs leading-5 text-[#1C1917]">
-            Design point: evaporating {sel.evaporatingC.toFixed(0)} °C ({sel.evaporatingBar.toFixed(1)} bar abs), condensing {sel.condensingC.toFixed(0)} °C ({sel.condensingBar.toFixed(1)} bar abs), pressure ratio {sel.pressureRatio.toFixed(1)}.
+            Design point: evaporating {sel.evaporatingC.toFixed(0)} °C ({(sel.evaporatingBar * PSI_PER_BAR).toFixed(0)} psia), condensing {sel.condensingC.toFixed(0)} °C ({(sel.condensingBar * PSI_PER_BAR).toFixed(0)} psia), pressure ratio {sel.pressureRatio.toFixed(1)}.
             Required capacity {sel.designCapacityKw.toFixed(1)} kW (average load {loadKw.toFixed(1)} kW over {runtime} h/day).
           </p>
           <div className="grid gap-3 md:grid-cols-2">

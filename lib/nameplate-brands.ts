@@ -38,6 +38,7 @@ export const BRANDS: Brand[] = [
   { name: 'Midea', category: 'air-conditioning', common: true, aliases: ['Midea Group'] },
   { name: 'Gree', category: 'air-conditioning', common: true, aliases: ['Gree Electric'] },
   { name: 'Hisense', category: 'air-conditioning', common: true },
+  { name: 'Unitherm', category: 'air-conditioning' },
   { name: 'Haier', category: 'air-conditioning', common: true, aliases: ['Haier Group'] },
   { name: 'TCL', category: 'air-conditioning', common: true, aliases: ['TCL Electronics'] },
   { name: 'Toshiba', category: 'air-conditioning', common: true, aliases: ['Toshiba Carrier'] },

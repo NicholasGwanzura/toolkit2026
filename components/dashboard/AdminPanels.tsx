@@ -27,7 +27,7 @@ export function ReviewQueuePanel({ items, total, loading, failed }: { items?: Ad
     >
       {(
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+          <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
             <tr>
               <th scope="col" className="px-5 py-2 sm:px-6">Item</th>
               <th scope="col" className="px-3 py-2 text-right">Waiting</th>
@@ -43,7 +43,7 @@ export function ReviewQueuePanel({ items, total, loading, failed }: { items?: Ad
                 </td>
                 <td className={`px-3 py-2.5 text-right font-mono text-base font-semibold tabular-nums ${URGENT_KEYS.has(item.key) ? 'text-[#B45309]' : 'text-[#1C1917]'}`}>{item.count}</td>
                 <td className="px-5 py-1 text-right sm:px-6">
-                  <Link href={item.href} aria-label={`Review: ${item.label}`} className={`inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-[#2F4A2F] hover:underline ${FOCUS_RING}`}>
+                  <Link href={item.href} aria-label={`Review: ${item.label}`} className={`inline-flex min-h-11 items-center rounded px-2 text-sm font-semibold text-[#5C4F3C] hover:underline ${FOCUS_RING}`}>
                     Review
                   </Link>
                 </td>
@@ -129,7 +129,7 @@ export function RecentActivityPanel({ page, loading, failed, now }: { page?: Aud
               <p className="text-sm text-[#1C1917]">
                 <span className="font-medium capitalize">{words(entry.action)}</span>
                 {entry.recordLabel && (entry.recordHref
-                  ? <> · <Link href={entry.recordHref} className={`rounded text-[#2F4A2F] hover:underline ${FOCUS_RING}`}>{entry.recordLabel}</Link></>
+                  ? <> · <Link href={entry.recordHref} className={`rounded text-[#5C4F3C] hover:underline ${FOCUS_RING}`}>{entry.recordLabel}</Link></>
                   : <> · {entry.recordLabel}</>)}
               </p>
               <p className="text-xs text-[#78716C]">

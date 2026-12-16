@@ -8,8 +8,8 @@ const valid = {
   province: 'Harare',
   startDate: new Date('2026-11-02T08:00:00Z'),
   endDate: new Date('2026-11-03T16:00:00Z'),
-  feeUsd: 120,
   seats: 20,
+  trainingType: 'course',
 };
 
 describe('validateTrainingSession', () => {
@@ -31,11 +31,9 @@ describe('validateTrainingSession', () => {
     expect(result.ok).toBe(false);
   });
 
-  it('requires whole positive seats and a non-negative finite fee', () => {
+  it('requires whole positive seats', () => {
     expect(validateTrainingSession({ ...valid, seats: 0 }).ok).toBe(false);
     expect(validateTrainingSession({ ...valid, seats: 2.5 }).ok).toBe(false);
-    expect(validateTrainingSession({ ...valid, feeUsd: -1 }).ok).toBe(false);
-    expect(validateTrainingSession({ ...valid, feeUsd: Number.NaN }).ok).toBe(false);
   });
 
   it('requires the end date to be after the start date', () => {
@@ -45,5 +43,21 @@ describe('validateTrainingSession', () => {
 
   it('rejects invalid dates', () => {
     expect(validateTrainingSession({ ...valid, startDate: new Date('not-a-date') }).ok).toBe(false);
+  });
+
+  it('requires a known training type', () => {
+    expect(validateTrainingSession({ ...valid, trainingType: undefined }).ok).toBe(false);
+    expect(validateTrainingSession({ ...valid, trainingType: 'seminar' }).ok).toBe(false);
+    for (const t of ['course', 'practical', 'online', 'exam', 'awareness']) {
+      expect(validateTrainingSession({ ...valid, trainingType: t }).ok).toBe(true);
+    }
+  });
+
+  it('accepts only known hosts and leaves an omitted host undefined', () => {
+    expect(validateTrainingSession({ ...valid, host: 'nou' }).ok).toBe(true);
+    expect(validateTrainingSession({ ...valid, host: 'ministry' }).ok).toBe(false);
+    const result = validateTrainingSession(valid);
+    expect(result.ok && result.value.host).toBeUndefined();
+    expect(result.ok && result.value.trainingType).toBe('course');
   });
 });

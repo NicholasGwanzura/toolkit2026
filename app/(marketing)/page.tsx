@@ -2,24 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Button, ButtonLink } from '@/components/marketing/Button';
-import { Card, CardBody, CardIcon, CardTitle } from '@/components/marketing/Card';
+import { Card, CardBody, CardGrid, CardHeader, CardMeta, CardTitle } from '@/components/marketing/Card';
 import Image from 'next/image';
 import {
-  CheckCircle,
   Landmark,
   UserCheck,
   Globe,
-  Wrench,
-  Mic,
-  GitBranch,
-  LayoutDashboard,
-  QrCode,
   Search,
   Briefcase,
   ExternalLink,
-  Pause,
-  Play,
+  ArrowUpRight,
+  Calculator,
+  ShoppingCart,
+  ShieldCheck,
+  CalendarCheck,
+  Award,
+  GraduationCap,
 } from 'lucide-react';
 
 const HERO_TAGS = [
@@ -57,9 +55,9 @@ const WHY = [
   },
   {
     icon: <UserCheck />,
-    eyebrow: 'For Technicians',
+    eyebrow: 'For the RAC Industry',
     body:
-      'Digital certifications, AI safety guidance, refrigerant tracking, a job planner and client reports. Works on any device.',
+      'Technicians, students and suppliers on one platform: digital certifications, training, refrigerant tracking from supplier to site, a job planner and client reports. Works on any device.',
   },
   {
     icon: <Globe />,
@@ -72,43 +70,62 @@ const WHY = [
 const FEATURES = [
   {
     icon: <Search />,
-    title: 'National Registry',
-    body: 'Every certified refrigerant handler in Zimbabwe, verifiable by QR code.',
+    title: 'Get Found and Trusted',
+    tag: 'Registry',
+    body: 'Your name on the National Registry and a QR-verified digital certificate show clients and suppliers you are certified. One scan and they know they can hire you or sell to you.',
   },
   {
-    icon: <Wrench />,
-    title: 'Field Toolkit',
-    body: 'Installation records, CoC generation and refrigerant tracking for each job.',
+    icon: <ShoppingCart />,
+    title: 'Buy Refrigerant Without Delays',
+    tag: 'Suppliers',
+    body: 'Approved suppliers check your registration at the counter, so legitimate purchases go through first time.',
   },
   {
-    icon: <Mic />,
-    title: 'Voice Assistant',
-    body:
-      'Safety guidance based on ASHRAE 15, ASHRAE 34 and UNEP-ASHRAE procedures.',
+    icon: <CalendarCheck />,
+    title: 'Plan and Track Every Job',
+    tag: 'Job Planner',
+    body: 'Schedule service visits, keep an equipment register for each client and issue Certificates of Conformity for commercial and industrial jobs from the job record.',
   },
   {
-    icon: <GitBranch />,
-    title: 'Supply Chain Tracking',
-    body: 'Refrigerant tracked from approved supplier to technician to field use.',
+    icon: <Calculator />,
+    title: 'Commercial Refrigeration Sizing Tool',
+    tag: 'Tool',
+    body: 'Size cold rooms and freezers, choose matching equipment and give your client a PDF report.',
   },
   {
-    icon: <LayoutDashboard />,
-    title: 'NOU Compliance Dashboard',
-    body: 'Regulatory oversight and automated UNEP reporting.',
+    icon: <ShieldCheck />,
+    title: 'Compliance Without Paperwork',
+    tag: 'Compliance',
+    body: 'Your records feed the national reports, so meeting SI 49 of 2023 and Montreal Protocol duties takes no extra forms.',
   },
   {
-    icon: <QrCode />,
-    title: 'Certifications',
-    body: 'Digital, QR-verified certificates that replace paper.',
+    icon: <GraduationCap />,
+    title: 'Education and Training Resources',
+    tag: 'Training',
+    body: 'Online courses, exam preparation, a technical library and training events to keep your skills current on low-GWP and flammable refrigerants.',
+  },
+  {
+    icon: <Award />,
+    title: 'Rewards for Compliance',
+    tag: 'Rewards',
+    body: 'Earn points for compliant job records, passed exams and completed training, and redeem them in the rewards catalogue.',
   },
 ];
 
+// Each paired button opens one combined page for both roles.
+const HERO_ROLE_PAIRS = [
+  { label: 'RAC Technicians / Students', href: '/for-technicians-and-students' },
+  { label: 'Suppliers / Contractors', href: '/for-suppliers-and-contractors' },
+  // End users (clients hiring a technician) need no account: they check registration directly.
+  { label: 'End Users', href: '/verify-technician' },
+];
+
 const PARTNERS = [
-  { icon: <Landmark />, name: 'National Ozone Unit Zimbabwe' },
-  { logo: '/logos/hevacraz-logo.jpeg', name: 'HEVACRAZ' },
-  { icon: <Globe />, name: 'UNEP OzonAction' },
-  { logo: '/logos/ministry-of-environment.jpeg', name: 'Ministry of Environment, Climate and Wildlife' },
-  { icon: <Briefcase />, name: 'Multilateral Fund for the Implementation of the Montreal Protocol' },
+  { logo: '/logos/nou-seal.png', name: 'National Ozone Unit Zimbabwe', role: 'Regulator' },
+  { logo: '/logos/hevacraz-logo.jpeg', name: 'HEVACRAZ', role: 'Industry association' },
+  { logo: '/logos/ministry-of-environment.jpeg', name: 'Ministry of Environment, Climate and Wildlife', role: 'Parent ministry' },
+  { logo: '/logos/unep-emblem.png', name: 'UNEP OzonAction', role: 'Technical support' },
+  { icon: <Briefcase />, name: 'Multilateral Fund', role: 'Montreal Protocol funding' },
 ];
 
 const INSTITUTIONAL_LINKS: {
@@ -117,8 +134,7 @@ const INSTITUTIONAL_LINKS: {
   external?: boolean;
 }[] = [
   { label: 'About the Platform', href: '/about' },
-  { label: 'Verify a Technician', href: '/verify-technician' },
-  { label: 'HEVACRAZ', href: '/membership' },
+  { label: 'Find a Certified Technician', href: '/verify-technician' },
   { label: 'UNEP OzonAction', href: 'https://www.unep.org/ozonaction', external: true },
   { label: 'Contact', href: '/contact' },
 ];
@@ -128,10 +144,9 @@ export default function HomePage() {
   // How far the carousel has got: slides up to the next one are loaded, and stay loaded so they can fade out.
   const [loadedSlides, setLoadedSlides] = useState(2);
 
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const timer = window.setInterval(() => {
       setActiveHeroSlide((current) => {
         const next = (current + 1) % HERO_SLIDES.length;
@@ -141,7 +156,7 @@ export default function HomePage() {
     }, 5500);
 
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: '#ffffff' }}>
@@ -167,7 +182,7 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-black/75" />
         </div>
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-28 sm:py-36 md:py-40">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-48 sm:pt-36 sm:pb-40 md:pt-40 md:pb-40">
           <div className="max-w-5xl">
             <p className="text-[#D97706] text-xs sm:text-sm font-semibold mb-5">
               National Ozone Unit Platform
@@ -177,34 +192,32 @@ export default function HomePage() {
               Zimbabwe’s <span className="whitespace-nowrap">HVAC-R</span> Registration System
             </h1>
             <p className="text-white/80 text-base sm:text-lg md:text-xl mb-8 sm:mb-10 leading-relaxed max-w-2xl">
-              Check that a refrigeration or air-conditioning technician is registered, apply to join,
-              or sign in to your account. Operated by the National Ozone Unit. Supported by HEVACRAZ.
+              Operated by the National Ozone Unit with industry support from HEVACRAZ. Aligned with the Kigali
+              Amendment and Montreal Protocol obligations.
             </p>
-
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <ButtonLink href="/verify-technician" variant="inverse" size="lg">
-                Check a Technician
-              </ButtonLink>
-              <ButtonLink href="/join" variant="inverse-outline" size="lg">
-                Register
-              </ButtonLink>
-              <ButtonLink href="/login" variant="inverse-outline" size="lg">
-                Sign In
-              </ButtonLink>
+            <div className="grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-[1fr_1fr_auto]">
+              {HERO_ROLE_PAIRS.map((role, index) => {
+                const solid = index === 0;
+                return (
+                  <Link
+                    key={role.href}
+                    href={role.href}
+                    className={`flex min-h-14 items-center justify-center gap-1.5 border px-3 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706] sm:text-lg ${index === 2 ? 'sm:col-span-2 lg:col-span-1' : ''} ${
+                      solid
+                        ? 'border-[#F5F5F4] bg-[#F5F5F4] text-[#1C1917] hover:bg-white'
+                        : 'border-white/60 text-white hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="whitespace-nowrap">{role.label}</span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </Link>
+                );
+              })}
             </div>
 
             <p className="mt-5 text-xs sm:text-sm text-white/60 tracking-wide">
               Aligned with the Kigali Amendment, the Montreal Protocol and SI 49 of 2023
             </p>
-
-            <Button
-              variant="inverse-outline"
-              onClick={() => setPaused((value) => !value)}
-              className="mt-4 motion-reduce:hidden"
-            >
-              {paused ? <Play className="h-3.5 w-3.5" aria-hidden="true" /> : <Pause className="h-3.5 w-3.5" aria-hidden="true" />}
-              {paused ? 'Play Photos' : 'Pause Photos'}
-            </Button>
 
           </div>
         </div>
@@ -212,14 +225,19 @@ export default function HomePage() {
         {/* Institutional trust bar */}
         <div className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10 bg-black/60">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
-            <div className="flex flex-wrap gap-x-6 gap-y-2 text-[11px] sm:text-xs font-medium text-white/70">
-              {HERO_TAGS.map((tag) => (
-                <span key={tag} className="inline-flex items-center gap-2">
-                  <CheckCircle className="h-4 w-4 text-[#D97706] shrink-0" />
+            <ul aria-label="Regulatory framework" className="grid grid-cols-2 gap-px bg-white/10 sm:grid-cols-5">
+              {HERO_TAGS.map((tag, index) => (
+                <li
+                  key={tag}
+                  className={`flex items-center justify-center gap-2 bg-black whitespace-nowrap px-2 py-2.5 text-center text-xs font-semibold text-white/85 ${
+                    index === HERO_TAGS.length - 1 && HERO_TAGS.length % 2 === 1 ? 'col-span-2 sm:col-span-1' : ''
+                  }`}
+                >
+                  <span className="h-1.5 w-1.5 shrink-0 bg-[#D97706]" aria-hidden="true" />
                   {tag}
-                </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </section>
@@ -233,15 +251,15 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {WHY.map((w) => (
-              <Card key={w.eyebrow}>
-                <CardIcon>{w.icon}</CardIcon>
+          <CardGrid cols={1} className="md:grid-cols-3">
+            {WHY.map((w, i) => (
+              <Card key={w.eyebrow} cell>
+                <CardHeader icon={w.icon} index={i + 1} />
                 <CardTitle as="p">{w.eyebrow}</CardTitle>
                 <CardBody>{w.body}</CardBody>
               </Card>
             ))}
-          </div>
+          </CardGrid>
         </div>
       </section>
 
@@ -250,19 +268,24 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-10 sm:mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
-              What the Platform Includes
+              Benefits of Registering
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {FEATURES.map((f) => (
-              <Card key={f.title}>
-                <CardIcon>{f.icon}</CardIcon>
+          <CardGrid cols={3}>
+            {FEATURES.map((f, i) => (
+              <Card
+                key={f.title}
+                cell
+                className={i === FEATURES.length - 1 && FEATURES.length % 3 === 1 ? 'sm:col-span-2 lg:col-span-3' : ''}
+              >
+                <CardHeader icon={f.icon} index={i + 1} />
                 <CardTitle>{f.title}</CardTitle>
                 <CardBody>{f.body}</CardBody>
+                <CardMeta>{f.tag}</CardMeta>
               </Card>
             ))}
-          </div>
+          </CardGrid>
         </div>
       </section>
 
@@ -271,24 +294,37 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-8 sm:mb-10">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>
-              Institutions
+              Partners
             </h2>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#57534E]">
+              The registry is run by the National Ozone Unit under the Ministry of Environment, Climate and Wildlife,
+              with HEVACRAZ reviewing applications for the industry. UNEP OzonAction and the Multilateral Fund support
+              Zimbabwe’s work to phase down ozone-depleting and high-GWP refrigerants.
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-            {PARTNERS.map((p) => (
-              <Card key={p.name} className="gap-3">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#5A7D5A]/10 text-[#5A7D5A] [&>svg]:h-5 [&>svg]:w-5">
+          <ul className="grid grid-cols-1 gap-px border border-[#E7E5E4] bg-[#E7E5E4] sm:grid-cols-2 lg:grid-cols-5">
+            {PARTNERS.map((p, index) => (
+              <li
+                key={p.name}
+                className={`flex items-center gap-3 bg-white p-4 lg:flex-col lg:items-start lg:p-5 ${
+                  index === PARTNERS.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''
+                }`}
+              >
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E7E5E4] bg-[#F7F4EF] text-[#7A6A54] [&>svg]:h-5 [&>svg]:w-5">
                   {p.logo ? (
-                    <Image src={p.logo} alt={p.name} width={20} height={20} className="h-5 w-5 rounded-full object-cover" />
+                    <Image src={p.logo} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-contain" />
                   ) : (
                     p.icon
                   )}
                 </span>
-                <p className="text-sm font-semibold leading-snug text-[#1C1917]">{p.name}</p>
-              </Card>
+                <span className="min-w-0">
+                  <span className="block text-sm font-semibold leading-snug text-[#1C1917]">{p.name}</span>
+                  <span className="mt-0.5 block font-mono text-[11px] uppercase tracking-wide text-[#78716C]">{p.role}</span>
+                </span>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <p className="mt-8 text-center text-xs sm:text-sm text-[#78716C] max-w-2xl mx-auto leading-relaxed">
             The platform supports Zimbabwe’s commitments under the Montreal Protocol and the Kigali

@@ -123,7 +123,7 @@ const COMPLIANCE_STATUS_LABELS = {
 
 function FlagsUnavailable({ state }: { state: 'loading' | 'error' }) {
   return (
-    <p role={state === 'error' ? 'alert' : 'status'} className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-6 text-sm text-[#44403C]">
+    <p role={state === 'error' ? 'alert' : 'status'} className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-6 text-sm text-[#44403C]">
       {state === 'error' ? 'Could not load the records needed for these checks. Reload the page to try again.' : 'Checking records…'}
     </p>
   );
@@ -174,7 +174,7 @@ function KpiTile({ label, value, note, attention = false, children }: { label: s
         type="button"
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className={`relative block w-full px-4 py-3.5 pr-10 text-left transition-colors hover:bg-[#FAFAF9] ${FOCUS_RING}`}
+        className={`relative block w-full px-4 py-3.5 pr-10 text-left transition-colors hover:bg-[#F7F4EF] ${FOCUS_RING}`}
       >
         <span className="block text-sm font-medium text-[#57534E]">{label}</span>
         <span className={`mt-1 block font-mono text-2xl font-semibold tabular-nums ${attention ? 'text-[#B45309]' : 'text-[#1C1917]'}`} aria-live="polite">{value}</span>
@@ -293,7 +293,7 @@ export default function NouDashboard() {
   );
   const supplierStatusStyles: Record<QuotaStatus, string> = {
     'no-quota': 'bg-[#E5E0DB] text-[#44403C]',
-    'within-quota': 'bg-[#EEF3EE] text-[#2F4A2F]',
+    'within-quota': 'bg-[#F1ECE4] text-[#5C4F3C]',
     'near-limit': 'bg-[#FEF3C7] text-[#78350F]',
     exceeded: 'bg-red-50 text-red-800',
   };
@@ -592,7 +592,7 @@ export default function NouDashboard() {
           <div className="h-4 w-80 rounded bg-[#E5E0DB]" />
           <div className="grid gap-4 md:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-28 bg-[#FAFAF9]" />
+              <div key={index} className="h-28 bg-[#F7F4EF]" />
             ))}
           </div>
         </div>
@@ -611,7 +611,7 @@ export default function NouDashboard() {
   const techniciansKpi = kpiByLabel('Registered Technicians');
   const alertCount = flagsState === 'ready' ? discrepancyAlerts.length + greyMarketAlerts.length : undefined;
   const panelClass = 'border border-[#E5E0DB] bg-white p-4 sm:p-6';
-  const emptyClass = 'border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]';
+  const emptyClass = 'border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#44403C]';
   const quotaDetails = (supplier: (typeof approvedSuppliers)[number]) => {
     const usage = supplier.usagePercent === null ? null : Math.round(supplier.usagePercent);
     return (
@@ -752,7 +752,7 @@ export default function NouDashboard() {
       <section>
         <article className="border border-[#E5E0DB] bg-white p-4 sm:p-6">
           <div className="mb-5 flex items-center gap-3">
-            <Activity className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+            <Activity className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
             <div>
               <h2 className="text-base font-semibold text-[#1C1917]">Pending NOU Actions</h2>
               <p className="text-sm text-[#57534E]">Items requiring NOU decision</p>
@@ -781,10 +781,10 @@ export default function NouDashboard() {
 
             <Link
               href="/nou/applications"
-              className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
+              className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
             >
               <div className="flex min-w-0 items-center gap-3">
-                <ShieldCheck className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+                <ShieldCheck className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Registration Approvals</p>
                   <p className="text-sm text-[#44403C]">
@@ -792,15 +792,15 @@ export default function NouDashboard() {
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
             </Link>
 
             <Link
               href="/suppliers/approvals"
-              className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
+              className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
             >
               <div className="flex min-w-0 items-center gap-3">
-                <PackageSearch className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+                <PackageSearch className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
                 <div>
                   <p className="font-semibold text-[#1C1917]">Reorder Approvals</p>
                   <p className="text-sm text-[#44403C]">
@@ -808,16 +808,16 @@ export default function NouDashboard() {
                   </p>
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
             </Link>
 
             {vendorReportingSummary.certificateQueue > 0 && (
               <Link
                 href="#supplier-compliance"
-                className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
+                className={`flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-left transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}
               >
                 <div className="flex items-center gap-3">
-                  <ShieldCheck className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
                   <div>
                     <p className="font-semibold text-[#1C1917]">Supplier Compliance Certificates</p>
                     <p className="text-sm text-[#44403C]">
@@ -863,7 +863,7 @@ export default function NouDashboard() {
           <p className="mt-2">This breakdown is year-to-date; the headline figure is based on all approved reorders returned by the API.</p>
         </KpiTile>
         <KpiTile label={emissionsKpi.label} value={emissionsKpi.value} note={emissionsKpi.hint}>
-          <p>Recovered kilograms × each gas&apos;s global warming potential, in tonnes of CO₂-equivalent to one decimal place. It counts both field recovery logs and supplier recovery returns, using the refrigerant catalogue. A gas with no known potential is left out of the total and named on the card.</p>
+          <p>Recovered kilograms × each gas&apos;s global warming potential, in tonnes of CO₂-equivalent to one decimal place. It counts both field recovery logs and supplier recovery returns, using the refrigerant database. A gas with no known potential is left out of the total and named on the card.</p>
         </KpiTile>
         <KpiTile label="Active Certifications" value={activeCertifications} note="Valid certificates in the registry">
           <p>Counts individual technician certification records marked valid. Technicians without a valid certification do not contribute to this count.</p>
@@ -890,7 +890,7 @@ export default function NouDashboard() {
       <Section title="Suppliers" count={supplierReviewQueue.length}>
         <article className={panelClass}>
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <Building2 className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+            <Building2 className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
             <div className="min-w-0">
               <h3 className="text-base font-semibold text-[#1C1917]">Supplier Review & Network</h3>
               <p className="text-sm text-[#57534E]">Queue intake, quota checks, and approved coverage</p>
@@ -898,7 +898,7 @@ export default function NouDashboard() {
             {isAdmin && (
               <button
                 onClick={() => router.push('/admin/suppliers/add')}
-                className="inline-flex min-h-11 items-center gap-2 border border-[#E5E0DB] bg-white px-3 text-xs font-semibold text-[#44403C] transition-colors hover:bg-[#FAFAF9] sm:ml-auto"
+                className="inline-flex min-h-11 items-center gap-2 border border-[#E5E0DB] bg-white px-3 text-xs font-semibold text-[#44403C] transition-colors hover:bg-[#F7F4EF] sm:ml-auto"
               >
                 <Building2 className="h-4 w-4" aria-hidden="true" />
                 Invite Supplier
@@ -913,7 +913,7 @@ export default function NouDashboard() {
               ['Approved', supplierStatusCounts.approved],
               ['Rejected', supplierStatusCounts.rejected],
             ].map(([label, n]) => (
-              <div key={label} className="border border-[#E5E0DB] bg-[#FAFAF9] p-3">
+              <div key={label} className="border border-[#E5E0DB] bg-[#F7F4EF] p-3">
                 <p className="text-xs text-[#57534E]">{label}</p>
                 <p className="mt-2 font-mono text-2xl font-semibold text-[#1C1917]">{n}</p>
               </div>
@@ -990,7 +990,7 @@ export default function NouDashboard() {
                 </ul>
                 <div className="hidden overflow-x-auto border border-[#E5E0DB] sm:block">
                   <div className="min-w-[500px]">
-                    <div className="grid grid-cols-[1.5fr_1fr_1fr_0.9fr] gap-3 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-xs font-semibold text-[#57534E]">
+                    <div className="grid grid-cols-[1.5fr_1fr_1fr_0.9fr] gap-3 border-b border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-xs font-semibold text-[#57534E]">
                       <span>Supplier</span>
                       <span>Refrigerants</span>
                       <span>Usage</span>
@@ -1019,7 +1019,7 @@ export default function NouDashboard() {
         <details id="supplier-compliance" className="group scroll-mt-20 border border-[#E5E0DB] bg-white">
           <summary className={`flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden ${FOCUS_RING}`}>
             <h3 className="flex items-center gap-3 text-base font-semibold text-[#1C1917]">
-              <ShieldCheck className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <ShieldCheck className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
               Supplier Compliance Certificates
             </h3>
             <span className="flex items-center gap-3">
@@ -1036,7 +1036,7 @@ export default function NouDashboard() {
               <div className={emptyClass}>No supplier compliance certificate requests have been submitted yet.</div>
             ) : (
               supplierComplianceApplications.slice(0, 4).map((entry) => (
-                <div key={entry.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                <div key={entry.id} className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold text-[#1C1917]">{entry.supplierName}</p>
@@ -1060,7 +1060,7 @@ export default function NouDashboard() {
 
         <article className={panelClass}>
           <div className="mb-5 flex items-center gap-3">
-            <BarChart3 className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+            <BarChart3 className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
             <div>
               <h3 className="text-base font-semibold text-[#1C1917]">Refrigerant Volumes Approved</h3>
               <p className="text-sm text-[#57534E]">Approved purchases grouped by gas type</p>
@@ -1082,7 +1082,7 @@ export default function NouDashboard() {
                           <span className="font-mono font-semibold text-[#1C1917]">{kg.toLocaleString()} kg</span>
                         </div>
                         <div className="h-3 bg-[#E5E0DB]">
-                          <div className="h-3 bg-[#5A7D5A]" style={{ width: `${(kg / maxKg) * 100}%` }} />
+                          <div className="h-3 bg-[#7A6A54]" style={{ width: `${(kg / maxKg) * 100}%` }} />
                         </div>
                       </div>
                     ));
@@ -1135,7 +1135,7 @@ export default function NouDashboard() {
                       <div className="h-3 bg-[#1C1917]" style={{ width: `${(point.purchasedKg / maxMonthKg) * 100}%` }} />
                     </div>
                     <div className="h-3 bg-[#E5E0DB]">
-                      <div className="h-3 bg-[#5A7D5A]" style={{ width: `${(point.usedKg / maxMonthKg) * 100}%` }} />
+                      <div className="h-3 bg-[#7A6A54]" style={{ width: `${(point.usedKg / maxMonthKg) * 100}%` }} />
                     </div>
                   </div>
                 </div>
@@ -1146,7 +1146,7 @@ export default function NouDashboard() {
 
         <article className={panelClass}>
           <div className="mb-4 flex items-center gap-3">
-            <FileDown className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+            <FileDown className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
             <div>
               <h3 className="text-base font-semibold text-[#1C1917]">Supplier-Linked Refrigerant Logs</h3>
               <p className="text-sm text-[#57534E]">Supplier sales tied to registered technicians</p>
@@ -1154,15 +1154,15 @@ export default function NouDashboard() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+            <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
               <p className="text-xs text-[#57534E]">Technician-linked sales</p>
               <p className="mt-2 font-mono text-3xl font-semibold text-[#1C1917]">{vendorReportingSummary.technicianLinkedSales.length}</p>
             </div>
-            <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+            <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
               <p className="text-xs text-[#57534E]">Reported to NOU</p>
               <p className="mt-2 font-mono text-3xl font-semibold text-[#1C1917]">{vendorReportingSummary.totalReportedKg} kg</p>
             </div>
-            <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+            <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
               <p className="text-xs text-[#57534E]">Pending supplier filings</p>
               <p className="mt-2 font-mono text-3xl font-semibold text-[#1C1917]">{vendorReportingSummary.pendingNou}</p>
             </div>
@@ -1180,7 +1180,7 @@ export default function NouDashboard() {
                     <li key={entry.id} className="border border-[#E5E0DB] p-4">
                       <div className="mb-3 flex items-start justify-between gap-3">
                         <p className="min-w-0 font-semibold text-[#1C1917]">{entry.counterpartyName}</p>
-                        <span className={`${BADGE_SIZE} border-transparent ${entry.reportedToNou ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
+                        <span className={`${BADGE_SIZE} border-transparent ${entry.reportedToNou ? 'bg-[#F1ECE4] text-[#5C4F3C]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
                           {entry.reportedToNou ? 'Filed' : 'Pending'}
                         </span>
                       </div>
@@ -1198,7 +1198,7 @@ export default function NouDashboard() {
                 </ul>
                 <div className="hidden overflow-x-auto border border-[#E5E0DB] sm:block">
                   <div className="min-w-[520px]">
-                    <div className="grid grid-cols-[1.2fr_1fr_0.8fr_0.8fr] gap-3 border-b border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-xs font-semibold text-[#57534E]">
+                    <div className="grid grid-cols-[1.2fr_1fr_0.8fr_0.8fr] gap-3 border-b border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-xs font-semibold text-[#57534E]">
                       <span>Technician</span>
                       <span>Supplier</span>
                       <span>Refrigerant</span>
@@ -1218,7 +1218,7 @@ export default function NouDashboard() {
                             <p className="font-mono text-xs text-[#57534E]">{entry.quantityKg} kg</p>
                           </div>
                           <div>
-                            <span className={`${BADGE_SIZE} border-transparent ${entry.reportedToNou ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
+                            <span className={`${BADGE_SIZE} border-transparent ${entry.reportedToNou ? 'bg-[#F1ECE4] text-[#5C4F3C]' : 'bg-[#FEF3C7] text-[#78350F]'}`}>
                               {entry.reportedToNou ? 'Filed' : 'Pending'}
                             </span>
                           </div>
@@ -1281,7 +1281,7 @@ export default function NouDashboard() {
             </div>
 
             {flagsState === 'ready' && reconciliation.unlinked.accounts > 0 && (
-              <p className="mb-3 border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2 text-xs text-[#44403C]">
+              <p className="mb-3 border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2 text-xs text-[#44403C]">
                 {reconciliation.unlinked.kg.toFixed(1)} kg of charges from {reconciliation.unlinked.accounts} account{reconciliation.unlinked.accounts === 1 ? '' : 's'} with no matching registry record {reconciliation.unlinked.accounts === 1 ? 'is' : 'are'} not checked here.
               </p>
             )}
@@ -1316,7 +1316,7 @@ export default function NouDashboard() {
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
           <article className={panelClass}>
             <div className="mb-5 flex items-center gap-3">
-              <Users className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <Users className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
               <div>
                 <h3 className="text-base font-semibold text-[#1C1917]">Recent System Activity</h3>
                 <p className="text-sm text-[#57534E]">Last 10 events across the platform</p>
@@ -1329,9 +1329,9 @@ export default function NouDashboard() {
               ) : (
                 recentActivity.map(event => {
                   const kindStyles: Record<typeof event.kind, string> = {
-                    registration: 'border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]',
+                    registration: 'border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]',
                     course: 'border-[#B45309]/40 bg-[#FEF3C7] text-[#78350F]',
-                    reorder: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#44403C]',
+                    reorder: 'border-[#E5E0DB] bg-[#F7F4EF] text-[#44403C]',
                     verification: 'border-red-300 bg-red-50 text-red-800',
                   };
                   const kindLabels: Record<typeof event.kind, string> = {
@@ -1357,7 +1357,7 @@ export default function NouDashboard() {
 
           <article className={panelClass}>
             <div className="mb-4 flex items-center gap-3">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#7A6A54]" aria-hidden="true" />
               <div>
                 <h3 className="text-base font-semibold text-[#1C1917]">Regional Snapshot</h3>
                 <p className="text-sm text-[#57534E]">Top technicians in the current dataset</p>
@@ -1369,7 +1369,7 @@ export default function NouDashboard() {
                 <div className={emptyClass}>No technicians registered yet.</div>
               ) : (
                 topTechnicians.map((tech, index) => (
-                  <div key={tech.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
+                  <div key={tech.id} className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="font-semibold text-[#1C1917]">

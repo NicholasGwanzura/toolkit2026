@@ -3,8 +3,8 @@ import { ButtonLink } from '@/components/marketing/Button';
 
 export function SignupClosedNotice({ title, accent = '#1C1917', message }: { title: string; accent?: string; message?: string }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FAFAF9] px-4 py-24">
-      <div className="w-full max-w-md rounded-lg border border-[#E5E0DB] bg-white p-8 text-center">
+    <main className="flex min-h-screen items-center justify-center bg-[#F7F4EF] px-4 py-24">
+      <div className="w-full max-w-md border border-[#E5E0DB] bg-white p-8 text-center">
         <div className="mx-auto mb-5 inline-flex h-12 w-12 items-center justify-center rounded-full" style={{ backgroundColor: `${accent}14` }}>
           <Lock className="h-5 w-5" style={{ color: accent }} />
         </div>

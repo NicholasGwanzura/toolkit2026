@@ -14,7 +14,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { ButtonLink, AnchorButton } from '@/components/marketing/Button';
-import { Card, CardBody, CardIcon, CardTitle } from '@/components/marketing/Card';
+import { Card, CardBody, CardGrid, CardHeader, CardIcon, CardTitle } from '@/components/marketing/Card';
 import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 import { APPLICANT_ROLES } from '@/lib/application-roles';
 
@@ -140,7 +140,7 @@ const STEPS = [
 
 export default function JoinPage() {
   return (
-    <main className="min-h-screen bg-[#FAFAF9]">
+    <main className="min-h-screen bg-[#F7F4EF]">
       <section className="relative overflow-hidden bg-[#1C1917] pt-28 text-white sm:pt-32">
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-16">
           <div className="max-w-2xl">
@@ -170,48 +170,48 @@ export default function JoinPage() {
               height={1071}
               sizes="(min-width: 1024px) 560px, 100vw"
               priority
-              className="w-full rounded-lg border border-white/15 object-cover aspect-[16/10]"
+              className="w-full border border-white/15 object-cover aspect-[16/10]"
             />
         </div>
       </section>
 
       <section id="join-paths" className="py-12 sm:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <CardGrid cols={3}>
             {PATHS.map((path) => {
               const isOpen = SELF_SIGNUP_OPEN[path.slug];
               return (
-              <Card key={path.slug} as="article">
+              <Card key={path.slug} as="article" cell>
                 <div className="flex items-start justify-between gap-4">
                   <CardIcon>{path.icon}</CardIcon>
                   {isOpen ? (
-                    <span className="text-xs font-semiboldr text-gray-500">
+                    <span className="text-xs font-semibold text-gray-500">
                       {path.eyebrow}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-[#FAFAF9] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semiboldr text-gray-500">
+                    <span className="inline-flex items-center gap-1 bg-[#F7F4EF] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semibold text-gray-500">
                       <Lock className="h-3 w-3" />
                       Closed
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs font-semiboldr text-[#5A7D5A]">{path.label}</p>
+                <p className="text-xs font-semibold text-[#7A6A54]">{path.label}</p>
                 <h2 className="mt-1 text-lg font-semibold leading-snug text-[#1C1917]">{path.title}</h2>
                 <CardBody>{path.audience}</CardBody>
 
                 <div className="mt-5 border-y border-[#E5E0DB] py-5">
-                  <p className="text-xs font-semiboldr text-gray-500">What it covers</p>
-                  <p className="mt-2 text-sm leading-6 text-gray-600">{path.outcome}</p>
+                  <p className="text-xs font-semibold text-gray-500">What it covers</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[#57534E]">{path.outcome}</p>
                 </div>
 
                 <div className="grid gap-3 pt-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  <div className="rounded-md bg-[#FAFAF9] p-3">
-                    <p className="text-xs font-semiboldr text-gray-500">Review</p>
+                  <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                    <p className="text-xs font-semibold text-gray-500">Review</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.timeline}</p>
                   </div>
-                  <div className="rounded-md bg-[#FAFAF9] p-3">
-                    <p className="text-xs font-semiboldr text-gray-500">Proof</p>
+                  <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                    <p className="text-xs font-semibold text-gray-500">Proof</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.proof}</p>
                   </div>
                 </div>
@@ -219,7 +219,7 @@ export default function JoinPage() {
                 <ul className="mt-5 space-y-2.5">
                   {path.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5 text-sm leading-6 text-gray-600">
-                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
                   ))}
@@ -238,7 +238,7 @@ export default function JoinPage() {
               </Card>
               );
             })}
-          </div>
+          </CardGrid>
         </div>
       </section>
 
@@ -249,18 +249,18 @@ export default function JoinPage() {
               <p className="text-xs font-bold text-[#B45309]">What happens next</p>
               <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917]">What Happens After You Apply</h2>
             </div>
-            <div className="grid gap-6 sm:grid-cols-3">
-              {STEPS.map((step) => (
-                <Card key={step.title}>
-                  <CardIcon>{step.icon}</CardIcon>
+            <CardGrid cols={1} className="sm:grid-cols-3">
+              {STEPS.map((step, i) => (
+                <Card key={step.title} cell>
+                  <CardHeader icon={step.icon} index={i + 1} />
                   <CardTitle>{step.title}</CardTitle>
                   <CardBody>{step.body}</CardBody>
                 </Card>
               ))}
-            </div>
+            </CardGrid>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-lg bg-[#1C1917] p-6 text-white sm:flex-row sm:items-center">
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 bg-[#1C1917] p-6 text-white sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-bold">Not sure which path applies?</p>
               <p className="mt-1 text-sm text-white/65">Send a message and HEVACRAZ will direct you to the correct application.</p>

@@ -57,7 +57,7 @@ export default function LedgerTable({ entries, total, loading, error, filtered, 
             <div className="overflow-x-auto">
                 <table className="w-full min-w-[860px] text-left text-sm">
                     <caption className="sr-only">Ledger entries matching the filters. Select a row to see every field.</caption>
-                    <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+                    <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
                         <tr>
                             <th scope="col" className="px-5 py-2.5">Date</th>
                             <th scope="col" className="px-3 py-2.5">Type</th>
@@ -70,7 +70,7 @@ export default function LedgerTable({ entries, total, loading, error, filtered, 
                     </thead>
                     <tbody className="divide-y divide-[#E5E0DB]">
                         {entries.map((entry) => (
-                            <tr key={entry.id} onClick={() => onOpen(entry)} className="cursor-pointer align-middle hover:bg-[#FAFAF9]">
+                            <tr key={entry.id} onClick={() => onOpen(entry)} className="cursor-pointer align-middle hover:bg-[#F7F4EF]">
                                 <td className="whitespace-nowrap px-5 py-2.5">
                                     <button
                                         type="button"

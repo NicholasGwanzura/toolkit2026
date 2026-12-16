@@ -4,7 +4,7 @@ import type { CoolingLoadResults } from '@/lib/sizing-calculations';
 import type { EquipmentSelection, EquipmentSettings } from '@/lib/equipment-selection';
 import { defaultEvaporatorTd } from '@/lib/equipment-selection';
 import { loadBreakdown } from '@/lib/sizing-results';
-import { kwToBtuh, kwToTr } from '@/lib/unit-conversion';
+import { PSI_PER_BAR, kwToBtuh, kwToTr } from '@/lib/unit-conversion';
 import { reportAssumptions, reportInputGroups } from '@/lib/sizing-report-rows';
 import { loadPdfFont } from '@/lib/pdf-font';
 
@@ -161,9 +161,8 @@ export async function downloadSizingReport(data: SizingReportData): Promise<void
     ['Product: latent heat of freezing', `${results.productLatentKw.toFixed(2)} kW`],
     ['Product: below freezing', `${results.productSensibleBelowFreezeKw.toFixed(2)} kW`],
     [`Walls: ${results.wallAreaM2.toFixed(1)} m² × ${inputs.wallUValue.toFixed(3)} × (${inputs.ambientTemp} − ${data.roomTempC})`, `${results.wallTransmissionKw.toFixed(2)} kW`],
-    [`Ceiling: ${results.floorAreaM2.toFixed(1)} m² × ${inputs.ceilingUValue.toFixed(3)} × (${inputs.ceilingBoundaryTempC} − ${data.roomTempC})`, `${results.ceilingTransmissionKw.toFixed(2)} kW`],
+    [`Ceiling: ${results.floorAreaM2.toFixed(1)} m² × ${inputs.ceilingUValue.toFixed(3)} × (${inputs.ambientTemp} − ${data.roomTempC})`, `${results.ceilingTransmissionKw.toFixed(2)} kW`],
     [`Floor: ${results.floorAreaM2.toFixed(1)} m² × ${inputs.floorUValue.toFixed(3)} × (${inputs.floorBoundaryTempC} − ${data.roomTempC})`, `${results.floorTransmissionKw.toFixed(2)} kW`],
-    [`Infiltration: ${results.dryAirMassFlowKgS.toFixed(4)} kg/s × (${results.outdoorAirEnthalpyKjKg.toFixed(1)} − ${results.roomAirEnthalpyKjKg.toFixed(1)}) kJ/kg`, `${results.infiltrationKw.toFixed(2)} kW`],
   ];
   autoTable(doc, { ...tableBase, startY: y, body: working, columnStyles: { 1: { halign: 'right', cellWidth: 26 } } });
   afterTable();
@@ -192,7 +191,7 @@ export async function downloadSizingReport(data: SizingReportData): Promise<void
     heading('Indicative Equipment And Line Sizes');
     const equipmentRows: Array<[string, string]> = [
       ['Refrigerant / run time', `${eq.refrigerant} · ${eq.runtimeHoursPerDay} h/day · evaporator TD ${evapTd} K · condenser TD ${eq.condenserTdK} K`],
-      ['Design point', `${equipment.evaporatingC.toFixed(0)}°C evaporating (${equipment.evaporatingBar.toFixed(1)} bar abs), ${equipment.condensingC.toFixed(0)}°C condensing (${equipment.condensingBar.toFixed(1)} bar abs)`],
+      ['Design point', `${equipment.evaporatingC.toFixed(0)}°C evaporating (${(equipment.evaporatingBar * PSI_PER_BAR).toFixed(0)} psia), ${equipment.condensingC.toFixed(0)}°C condensing (${(equipment.condensingBar * PSI_PER_BAR).toFixed(0)} psia)`],
       ['Required capacity', `${equipment.designCapacityKw.toFixed(1)} kW`],
       ['Compressor', `${equipment.compressor.sweptVolumeM3h.toFixed(0)} m³/h swept, about ${equipment.compressor.electricalKw.toFixed(1)} kW input (COP ${equipment.compressor.cop.toFixed(1)}). ${equipment.compressor.type}`],
       ['Condenser', `${equipment.condenser.heatRejectionKw.toFixed(1)} kW heat rejection at ${eq.condenserTdK} K above ${inputs.ambientTemp}°C`],

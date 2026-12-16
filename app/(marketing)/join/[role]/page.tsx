@@ -15,24 +15,24 @@ const PAGE: Record<RegistrationApplicationRole, {
   icon: React.ReactNode;
 }> = {
   trainer: {
-    accent: '#5A7D5A',
-    tint: 'rgba(90,125,90,0.10)',
+    accent: '#7A6A54',
+    tint: 'rgba(122,106,84,0.10)',
     eyebrow: 'Trainer Registration',
     heading: 'Apply to Train and Assess Technicians',
     intro: 'Tell us about your qualifications and assessment experience. Once approved you can create courses, grade learner exams and put technicians forward for certificates.',
     icon: <Presentation className="h-6 w-6" />,
   },
   lecturer: {
-    accent: '#5A7D5A',
-    tint: 'rgba(90,125,90,0.10)',
+    accent: '#7A6A54',
+    tint: 'rgba(122,106,84,0.10)',
     eyebrow: 'Lecturer Registration',
     heading: 'Apply to Publish Courses for Your Students',
     intro: 'Tell us where you teach and what you teach. Once approved you can create courses for approval, grade exams and schedule training sessions.',
     icon: <GraduationCap className="h-6 w-6" />,
   },
   contractor: {
-    accent: '#5A7D5A',
-    tint: 'rgba(90,125,90,0.10)',
+    accent: '#7A6A54',
+    tint: 'rgba(122,106,84,0.10)',
     eyebrow: 'Contractor Registration',
     heading: 'Register Your Contracting Business',
     intro: 'Tell us about your business and the work you do. Once approved you can plan jobs, log refrigerant use, request certificates for completed work and verify the technicians you hire.',
@@ -65,7 +65,7 @@ export default async function JoinRolePage({ params }: { params: Promise<{ role:
             Back to Paths
           </Link>
           <div className="flex items-start gap-4">
-            <div className="shrink-0 p-2.5 mt-1 rounded-md" style={{ backgroundColor: page.tint, color: page.accent }}>
+            <div className="shrink-0 p-2.5 mt-1" style={{ backgroundColor: page.tint, color: page.accent }}>
               {page.icon}
             </div>
             <div>

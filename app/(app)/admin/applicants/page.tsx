@@ -25,7 +25,7 @@ const STATUS_BADGE: Record<ApplicationStatus, string> = {
   submitted: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
   'pending-nou': 'bg-amber-50 text-amber-800 border-amber-200',
-  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
+  approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
   rejected: 'bg-[#F5F5F4] text-[#57534E] border-[#E5E0DB]',
 };
 
@@ -218,7 +218,7 @@ export default function ApplicantsAdminPage() {
               ))}
             </select>
             {(searchTerm || statusFilter || provinceFilter) && (
-              <button onClick={resetFilters} className="rounded-lg border border-[#E5E0DB] px-3 py-2 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">
+              <button onClick={resetFilters} className="rounded-lg border border-[#E5E0DB] px-3 py-2 text-xs font-semibold text-[#57534E] hover:bg-[#F7F4EF]">
                 Clear Filters
               </button>
             )}
@@ -234,7 +234,7 @@ export default function ApplicantsAdminPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#78716C]">
+                  <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-left text-xs font-semibold text-[#78716C]">
                     <SortHeader label="Name" active={sortKey === 'name'} dir={sortDir} onSort={() => toggleSort('name')} />
                     <th className="px-5 py-3">Type</th>
                     <SortHeader label="Province" active={sortKey === 'province'} dir={sortDir} onSort={() => toggleSort('province')} />
@@ -246,7 +246,7 @@ export default function ApplicantsAdminPage() {
                 </thead>
                 <tbody className="divide-y divide-[#E5E0DB]">
                   {pageItems.map((app: TechnicianApplication) => (
-                    <tr key={app.id} className="hover:bg-[#FAFAF9]">
+                    <tr key={app.id} className="hover:bg-[#F7F4EF]">
                       <td className="px-5 py-3 font-medium text-[#1C1917]">{app.name}</td>
                       <td className="px-5 py-3 text-[#78716C]">Technician</td>
                       <td className="px-5 py-3 text-[#78716C]">{app.province}</td>
@@ -296,7 +296,7 @@ export default function ApplicantsAdminPage() {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="Total Applicants" value={stats.total} icon={Users} accent="bg-[#F5F5F4] text-[#44403C]" />
         <KpiCard label="Pending" value={stats.pending} icon={Clock} accent="bg-[#F5F5F4] text-[#B45309]" />
-        <KpiCard label="Approved" value={stats.approved} icon={CheckCircle2} accent="bg-[#EEF3EE] text-[#2F4A2F]" />
+        <KpiCard label="Approved" value={stats.approved} icon={CheckCircle2} accent="bg-[#F1ECE4] text-[#5C4F3C]" />
         <KpiCard label="Rejected" value={stats.rejected} icon={XCircle} accent="bg-[#F5F5F4] text-[#57534E]" />
         <KpiCard label="Total Technicians" value={stats.totalTechnicians} icon={Wrench} accent="bg-[#F5F5F4] text-[#44403C]" />
         <KpiCard label="Active Memberships" value={stats.activeMemberships} icon={Award} accent="bg-[#F5F5F4] text-[#44403C]" />

@@ -71,6 +71,16 @@ export const refrigerants = pgTable('refrigerants', {
   // names, CAS) so free-text search is a single ILIKE instead of N jsonb containment checks.
   searchText: text('search_text').notNull().default(''),
 
+  // UNEP OzonAction Gas Card enrichment (scripts/import-gascard.ts). The WhatGas sync never writes these.
+  components: jsonb('components').notNull().default([]),
+  montrealControls: text('montreal_controls'),
+  mainUsage: text('main_usage'),
+  temperatureRange: text('temperature_range'),
+  temperatureGlide: text('temperature_glide'),
+  dangers: text('dangers'),
+  gascardLogos: jsonb('gascard_logos').notNull().default([]),
+  gascardSyncedAt: timestamp('gascard_synced_at', { withTimezone: true }),
+
   detailFetchedAt: timestamp('detail_fetched_at', { withTimezone: true }),
   lastUpdated: timestamp('last_updated', { withTimezone: true }),
 

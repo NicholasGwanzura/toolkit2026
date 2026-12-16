@@ -5,7 +5,7 @@ import type { SafetyAlertColor } from '@/types/index';
 import { BADGE_SIZE } from '@/components/ui/compact';
 
 const TONE: Record<SafetyAlertColor, string> = {
-    green: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
+    green: 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]',
     orange: 'border-amber-200 bg-amber-50 text-amber-700',
     red: 'border-red-200 bg-red-50 text-red-700',
     blue: 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]',

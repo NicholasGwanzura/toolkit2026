@@ -164,8 +164,14 @@ export interface EquipmentRecord {
   refrigerantId?: number;
   refrigerantType: string;
   refrigerantClass?: RefrigerantSafetyClass;
-  ashraeSafetyClass: RefrigerantSafetyClass;
+  /** Absent when no refrigerant has been recorded. */
+  ashraeSafetyClass?: RefrigerantSafetyClass;
   serialNumber?: string;
+  chargeKg?: number;
+  ratedPowerKw?: number;
+  voltageV?: number;
+  phase?: 'single' | 'three';
+  coolingCapacityKw?: number;
   healthStatus?: 'healthy' | 'watch' | 'critical';
   lastServiceDate: string;
   nextServiceDue: string;
@@ -517,6 +523,8 @@ export interface SizingInputs {
   sitePressureKpa: number;
   productTemp: number;
   productTargetTempC: number;
+  /** Other end of the final product temperature range. Unset means a single value; the load uses the midpoint. */
+  productTargetTempToC?: number;
   productMass: number;
   productCp: number;
   productCpFrozen: number;
@@ -572,12 +580,13 @@ export interface TrainingSession {
   province: string;
   startDate: string;
   endDate: string;
-  feeUsd: number;
   seats: number;
   seatsRemaining: number;
   trainerName: string;
   trainerEmail: string;
   status: 'scheduled' | 'open' | 'completed' | 'full' | 'pending_approval' | 'rejected' | 'cancelled';
+  trainingType: 'course' | 'practical' | 'online' | 'exam' | 'awareness';
+  host: 'hevacraz' | 'nou' | 'partner';
   /** Approval trail: only returned to the owning trainer and to HEVACRAZ. */
   submittedAt?: string;
   reviewedBy?: string;
@@ -971,6 +980,46 @@ export interface OcrScanRecord {
   serialNumber?: string;
   /** Factory refrigerant charge in kg, when the plate states one. Not saved with the scan; used to prefill the gas register. */
   chargeKg?: number;
+  /** Read from the plate when stated; each is left empty rather than guessed. */
+  voltageV?: number;
+  /** Says which value was taken when the plate gave a voltage range. */
+  voltageNote?: string;
+  phase?: 'single' | 'three';
+  /** Set when the phase was inferred from a 220-240 V supply instead of printed. */
+  phaseNote?: string;
+  ratedPowerKw?: number;
+  /** Plain (nominal) power input, as opposed to the rated one. */
+  powerInputKw?: number;
+  coolingCapacityKw?: number;
+  /** Numbers as printed, for confidence lookup. Not saved. */
+  electricalEvidence?: { voltageV?: string; ratedPowerKw?: string; powerInputKw?: string; coolingCapacityKw?: string };
+  /** ASHRAE 34 class: 'read' when printed on the plate, 'catalogue' when filled from the matched refrigerant. */
+  safetyClass?: string;
+  safetyClassSource?: 'read' | 'catalogue';
+  safetyClassNote?: string;
+  /** Scan-only for now: not part of the equipment record. */
+  chargeNote?: string;
+  gwp?: number;
+  gwpSource?: 'plate' | 'catalogue';
+  /** Reference GWP for the refrigerant, set only when the plate figure differs from it by more than 5%. */
+  gwpReference?: number;
+  gwpNote?: string;
+  co2eTonnes?: number;
+  /** 'computed' means the plate gave no tCO2e and it was worked out from charge x GWP. */
+  co2eSource?: 'read' | 'computed';
+  co2eNote?: string;
+  efficiency?: Array<{ metric: 'EER' | 'COP' | 'SEER' | 'SCOP' | 'ESEER' | 'IPLV'; value: number; computed?: boolean }>;
+  energyClass?: string;
+  energyConsumption?: { value: number; unit: 'kWh/year' | 'kWh/24h' };
+  ratedCurrentA?: number;
+  frequencyHz?: number;
+  psLowBar?: number;
+  psHighBar?: number;
+  ipRating?: string;
+  /** YYYY-MM */
+  manufactureDate?: string;
+  /** Numbers as printed, for confidence lookup. Not saved. */
+  extraEvidence?: Record<string, string | undefined>;
   matchConfidence?: number;
   whatGasMatch?: WhatGasRefrigerantProfile | null;
 }
@@ -1168,6 +1217,16 @@ export interface Refrigerant {
   isSingle: boolean;
   hasIcon: boolean;
 
+  // UNEP OzonAction Gas Card enrichment
+  components: { component: string; percent: number | null }[];
+  montrealControls: string | null;
+  mainUsage: string | null;
+  temperatureRange: string | null;
+  temperatureGlide: string | null;
+  dangers: string | null;
+  gascardLogos: string[];
+  gascardSyncedAt: string | null;
+
   detailFetchedAt: string | null;
   lastUpdated: string | null;
   createdAt: string;
@@ -1248,9 +1307,11 @@ export interface ClassificationBreakdown {
 export interface RefrigerantAnalytics {
   mostUsed: RefrigerantUsageEntry[];
   mostInstalled: RefrigerantUsageEntry[];
-  mostRecovered: RefrigerantUsageEntry[];
+  /** Most recovered gases; `tco2e` is tonnes of CO2e kept out of the atmosphere (kg x GWP / 1000). */
+  mostRecovered: Array<RefrigerantUsageEntry & { tco2e: number }>;
+  recoverySummary: { totalKg: number; tco2e: number; unknownGwpGases: Array<{ gas: string; kg: number }> };
   classificationBreakdown: ClassificationBreakdown[];
-  monthlyTrend: { month: string; totalKg: number }[];
+  monthlyTrend: { month: string; totalKg: number; recoveredKg: number; recoveredTco2e: number }[];
   /** Gas logged under names that match no catalogue refrigerant. */
   unlinked: RefrigerantUsageEntry[];
 }

@@ -23,7 +23,7 @@ const sections: LegalSection[] = [
       'Supplier and business information, compliance applications, reorder quantities and purposes, ledger entries, and transaction references. Do not enter bank-card credentials into free-text fields.',
       'Work and safety records such as job details, installation locations, refrigerant handling logs, permits, Certificates of Compliance, incident reports, and uploaded supporting files or photographs.',
       'Messages and support requests, plus technical information needed to operate and protect the service, such as session, device, browser, and access-log data.',
-      'Information stored on your device by platform features, including session/profile cache, language and emergency-mode preferences, saved sizing cases, checklists, and pending offline records.',
+      'Information stored on your device by platform features, including session/profile cache, language preferences, saved sizing cases, checklists, and pending offline records.',
     ],
   },
   {
@@ -57,7 +57,7 @@ const sections: LegalSection[] = [
     title: 'Cookies and Device Storage',
     id: 'cookies',
     paragraphs: [
-      'The platform uses an authentication session cookie to keep a signed-in session and browser local storage for limited app functions. Local storage can include a cached user profile for display, language and emergency-mode preferences, and feature data such as offline queues, checklists, or saved sizing cases. Offline records may remain on the device until synchronised or cleared. Clearing browser storage can sign you out or remove unsynchronised or locally saved data.',
+      'The platform uses an authentication session cookie to keep a signed-in session and browser local storage for limited app functions. Local storage can include a cached user profile for display, language preferences, and feature data such as offline queues, checklists, or saved sizing cases. Offline records may remain on the device until synchronised or cleared. Clearing browser storage can sign you out or remove unsynchronised or locally saved data.',
       'Your browser can restrict or clear cookies and local storage. Some sign-in, offline, and preference features may then stop working. Hosting or security providers may also maintain technical logs; the exact log fields and retention period depend on the deployed service configuration.',
     ],
   },

@@ -51,7 +51,7 @@ export function NewCourseDialog({ isOpen, onOpenChange }: { isOpen: boolean; onO
           <label htmlFor="new-course-description" className="block text-sm font-medium text-[#1C1917]">What will learners get from it?</label>
           <textarea id="new-course-description" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={textareaClass} />
         </div>
-        <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">
+        <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm text-[#44403C]">
           <p className="font-semibold text-[#1C1917]">Before an administrator can approve it, the course needs</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             <li>at least one module with a title, content and a time</li>

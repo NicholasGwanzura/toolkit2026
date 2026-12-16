@@ -40,7 +40,7 @@ describe('sizing validation', () => {
     expect(validateSizingInputs(withInputs({ loadingTimeHours: 0 })).fieldErrors.loadingTimeHours).toBeDefined();
     const blast = applyProcessingMode(DEFAULT_SIZING_INPUTS, 'BLASTING');
     expect(validateSizingInputs({ ...blast, loadingTimeHours: 0 }).valid).toBe(true);
-    expect(validateSizingInputs({ ...blast, blastCycleDurationMinutes: 0 }).fieldErrors.blastCycleDurationMinutes).toBeDefined();
+    expect(validateSizingInputs({ ...blast, blastCycleDurationMinutes: 0 }).fieldErrors.blastCycleDurationMinutes).toBe('Blast cycle duration must be between 0.1 and 24 h.');
   });
   it('rejects defrost that adds up to more than a day', () => {
     expect(validateSizingInputs(withInputs({ holdDefrostCyclesPerDay: 24, holdDefrostDurationMin: 120 })).valid).toBe(false);
@@ -57,8 +57,14 @@ describe('sizing validation', () => {
     const v = validateSizingInputs(withInputs({ productTargetTempC: -18 }));
     expect(v.warnings.join(' ')).toMatch(/colder than the room/);
   });
-  it('warns about zero infiltration', () => {
-    expect(validateSizingInputs(DEFAULT_SIZING_INPUTS).warnings.join(' ')).toMatch(/Infiltration airflow is zero/);
-    expect(validateSizingInputs(withInputs({ infiltrationAirflowM3h: 400 })).warnings.join(' ')).not.toMatch(/Infiltration airflow is zero/);
+  it('no longer asks for infiltration airflow', () => {
+    expect(validateSizingInputs(DEFAULT_SIZING_INPUTS).warnings.join(' ')).not.toMatch(/nfiltration/);
+  });
+  it('checks the limits at both ends of a final product range', () => {
+    expect(validateSizingInputs(withInputs({ productTargetTempToC: -130 })).fieldErrors.productTargetTempC).toMatch(/both ends of the range/);
+    expect(validateSizingInputs(withInputs({ productTargetTempC: 2, productTargetTempToC: 1 })).fieldErrors.productTargetTempC).toBeUndefined();
+  });
+  it('refuses a range whose warm end is above the entering temperature', () => {
+    expect(validateSizingInputs(withInputs({ productTemp: 20, productTargetTempC: 2, productTargetTempToC: 25 })).fieldErrors.productTargetTempC).toMatch(/warmer than the entering/);
   });
 });

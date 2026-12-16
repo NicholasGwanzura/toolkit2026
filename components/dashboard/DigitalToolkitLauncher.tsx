@@ -3,7 +3,7 @@ import {
   Briefcase,
   CalendarRange,
   Calculator,
-  Siren,
+  GraduationCap,
   WifiOff,
   type LucideIcon,
 } from 'lucide-react';
@@ -20,10 +20,10 @@ interface Tool {
 
 /** The tools a technician reaches for on site, first, so the dashboard opens straight onto the work. */
 export const FIELD_TOOLS: Tool[] = [
-  { href: '/field-operations?tab=planner', title: 'Field Job Planner', detail: 'Plan, start and complete jobs', icon: CalendarRange },
+  { href: '/field-operations?tab=planner', title: 'My Job Planner', detail: 'Plan, start and complete jobs', icon: CalendarRange },
   { href: '/field-toolkit', title: 'Field Toolkit', detail: 'Log gas, checklists, installations and evidence', icon: Briefcase },
-  { href: '/sizing-tool', title: 'Sizing Tool', detail: 'Cold room and freezer loads', icon: Calculator },
-  { href: '/emergency-mode', title: 'Emergency Mode', detail: 'Safety steps that work offline', icon: Siren, offline: true },
+  { href: '/sizing-tool', title: 'Commercial Refrigeration Sizing Tool', detail: 'Cold room and freezer loads', icon: Calculator },
+  { href: '/learn', title: 'Learning Hub', detail: 'Courses, exams and CPD', icon: GraduationCap },
 ]
 
 export function DigitalToolkitLauncher() {
@@ -38,7 +38,7 @@ export function DigitalToolkitLauncher() {
           icon={tool.icon}
           compact
           offline={tool.offline && (
-            <span className={`${BADGE_SIZE} mt-1.5 gap-1 border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]`}>
+            <span className={`${BADGE_SIZE} mt-1.5 gap-1 border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]`}>
               <WifiOff className="h-3 w-3" aria-hidden="true" /> Works offline
             </span>
           )}

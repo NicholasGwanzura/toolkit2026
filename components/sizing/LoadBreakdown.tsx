@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { SizingInputs } from '@/types/index';
 import type { CoolingLoadResults } from '@/lib/sizing-calculations';
-import { loadBreakdown } from '@/lib/sizing-results';
+import { loadBreakdown, productTargetRangeOf } from '@/lib/sizing-results';
 
 interface Props {
   inputs: SizingInputs;
@@ -17,13 +17,14 @@ const kw = (value: number) => `${value.toFixed(2)} kW`;
 /** A scannable bar list of the load, with the working for each part one tap away. */
 export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
   const items = loadBreakdown(results);
+  const target = productTargetRangeOf(inputs);
   const max = Math.max(...items.map((item) => item.kw), 0.0001);
   const details: Record<string, ReactNode> = {
     transmission: (
       <>
         <p>Walls {results.wallAreaM2.toFixed(1)} m²; ceiling and floor {results.floorAreaM2.toFixed(1)} m² each. Each surface is area × U × temperature difference ÷ 1000.</p>
         <Line label={`Walls (U ${inputs.wallUValue.toFixed(3)}, ${inputs.ambientTemp} to ${roomTempC}°C)`} value={results.wallTransmissionKw} />
-        <Line label={`Ceiling (U ${inputs.ceilingUValue.toFixed(3)}, ${inputs.ceilingBoundaryTempC} to ${roomTempC}°C)`} value={results.ceilingTransmissionKw} />
+        <Line label={`Ceiling (U ${inputs.ceilingUValue.toFixed(3)}, ${inputs.ambientTemp} to ${roomTempC}°C)`} value={results.ceilingTransmissionKw} />
         <Line label={`Floor (U ${inputs.floorUValue.toFixed(3)}, ${inputs.floorBoundaryTempC} to ${roomTempC}°C)`} value={results.floorTransmissionKw} />
         <p>A surface at or below the room temperature adds no load.</p>
       </>
@@ -33,13 +34,7 @@ export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
         <Line label="Sensible Heat Above Freezing" value={results.productSensibleAboveFreezeKw} />
         <Line label="Latent Heat Of Freezing" value={results.productLatentKw} />
         <Line label="Sensible Heat Below Freezing" value={results.productSensibleBelowFreezeKw} />
-        <p>{inputs.productMass} kg from {inputs.productTemp}°C to {inputs.productTargetTempC}°C over {results.productLoadHours.toFixed(2)} h, {results.productEnergyKjKg.toFixed(1)} kJ/kg in total.</p>
-      </>
-    ),
-    infiltration: (
-      <>
-        <p>{inputs.infiltrationAirflowM3h} m³/h at {inputs.sitePressureKpa} kPa gives {results.dryAirMassFlowKgS.toFixed(4)} kg/s of dry air.</p>
-        <p>Outdoor air {inputs.ambientTemp}°C / {inputs.ambientRH}% is {results.outdoorAirEnthalpyKjKg.toFixed(1)} kJ/kg; room air {roomTempC}°C / {inputs.holdRH}% is {results.roomAirEnthalpyKjKg.toFixed(1)} kJ/kg. Load is mass flow × the enthalpy difference, so it includes moisture.</p>
+        <p>{inputs.productMass} kg from {inputs.productTemp}°C to {target.isRange ? `${target.mid}°C (midpoint of ${target.warm} to ${target.cold}°C)` : `${target.mid}°C`} over {results.productLoadHours.toFixed(2)} h, {results.productEnergyKjKg.toFixed(1)} kJ/kg in total.</p>
       </>
     ),
     internal: <p>Your combined allowance for lights, people and equipment: {inputs.internalLoadKw} kW.</p>,
@@ -68,7 +63,7 @@ export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
                 </span>
                 <span className="block h-2 w-full rounded-sm bg-[#F5F5F4]" aria-hidden="true">
                   <span
-                    className={`block h-2 rounded-sm ${item.id === 'margin' ? 'bg-[#B45309]' : 'bg-[#5A7D5A]'}`}
+                    className={`block h-2 rounded-sm ${item.id === 'margin' ? 'bg-[#B45309]' : 'bg-[#7A6A54]'}`}
                     style={{ width: `${Math.max(item.kw > 0 ? 2 : 0, (item.kw / max) * 100)}%` }}
                   />
                 </span>
@@ -78,7 +73,7 @@ export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-3 text-sm font-semibold">
+      <div className="flex items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-3 text-sm font-semibold">
         <span>Total Design Load</span>
         <span className="tabular-nums">{kw(results.totalKw)}</span>
       </div>

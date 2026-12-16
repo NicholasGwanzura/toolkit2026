@@ -12,7 +12,7 @@ function QuotaCell({ supplier }: { supplier: ApprovedSupplier }) {
   const tone =
     supplier.quotaStatus === 'exceeded' ? { bar: 'bg-red-700', text: 'text-red-800', label: 'Quota Exceeded' }
     : supplier.quotaStatus === 'near-limit' ? { bar: 'bg-[#B45309]', text: 'text-[#B45309]', label: 'Near Limit' }
-    : { bar: 'bg-[#5A7D5A]', text: 'text-[#2F4A2F]', label: 'Within Quota' };
+    : { bar: 'bg-[#7A6A54]', text: 'text-[#5C4F3C]', label: 'Within Quota' };
   return (
     <div className="min-w-44">
       <div className="flex items-baseline justify-between gap-2 text-xs">
@@ -41,7 +41,7 @@ export default function ApprovedSuppliersPanel({ suppliers }: { suppliers: Appro
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+            <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
               <tr>
                 <th scope="col" className="px-5 py-3">Supplier</th>
                 <th scope="col" className="px-3 py-3">Refrigerants</th>

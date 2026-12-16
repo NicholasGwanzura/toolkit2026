@@ -10,6 +10,9 @@ export const trainingSessionStatusEnum = pgEnum('training_session_status', [
   'cancelled',
 ]);
 
+export const trainingTypeEnum = pgEnum('training_type', ['course', 'practical', 'online', 'exam', 'awareness']);
+export const eventHostEnum = pgEnum('event_host', ['hevacraz', 'nou', 'partner']);
+
 export const trainingSessions = pgTable('training_sessions', {
   id: uuid('id').primaryKey().defaultRandom(),
   title: text('title').notNull(),
@@ -24,6 +27,8 @@ export const trainingSessions = pgTable('training_sessions', {
   trainerName: text('trainer_name').notNull(),
   trainerEmail: text('trainer_email').notNull(),
   status: trainingSessionStatusEnum('status').notNull().default('scheduled'),
+  trainingType: trainingTypeEnum('training_type').notNull().default('course'),
+  host: eventHostEnum('host').notNull().default('hevacraz'),
   // Trainer-planned sessions go live only after HEVACRAZ approves them.
   createdBy: uuid('created_by'),
   submittedAt: timestamp('submitted_at', { withTimezone: true }),

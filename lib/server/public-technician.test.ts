@@ -26,12 +26,27 @@ const row = {
   qrToken: 'qr-secret',
 } as unknown as typeof technicians.$inferSelect;
 
+describe('toPublicLookupTechnician sectors', () => {
+  it('defaults to no sectors and de-duplicates the ones given', () => {
+    expect(toPublicLookupTechnician(row).sectors).toEqual([]);
+    expect(toPublicLookupTechnician(row, ['commercial', 'commercial', 'industrial']).sectors).toEqual(['commercial', 'industrial']);
+  });
+});
+
+describe('toPublicLookupTechnician sub-sector and service', () => {
+  it('returns the stored specialisation and a service label', () => {
+    expect(toPublicLookupTechnician(row)).toMatchObject({ subSector: 'Air conditioning', service: 'Not recorded' });
+    const withSkills = { ...row, technicianSkills: 'both', specialization: '' } as typeof row;
+    expect(toPublicLookupTechnician(withSkills)).toMatchObject({ subSector: '', service: 'Both Local Assembly, Installation and Servicing' });
+  });
+});
+
 describe('toPublicLookupTechnician', () => {
   const output = toPublicLookupTechnician(row);
   const text = JSON.stringify(output);
 
   it('returns only name, number, province, status, expiry and licence classes', () => {
-    expect(Object.keys(output).sort()).toEqual(['expiryDate', 'id', 'licenceClasses', 'name', 'province', 'registrationNumber', 'status']);
+    expect(Object.keys(output).sort()).toEqual(['expiryDate', 'id', 'licenceClasses', 'name', 'province', 'registrationNumber', 'sectors', 'service', 'status', 'subSector']);
     expect(output).toMatchObject({ name: 'Tendai Moyo', registrationNumber: 'ZIM/TECH/2023/001', province: 'Harare', status: 'active', expiryDate: '2027-01-01' });
   });
 

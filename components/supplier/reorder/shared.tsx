@@ -29,7 +29,7 @@ export const STATUS_TONE: Record<ReorderStatus, PillTone> = {
 export const typeLabel = (type: SupplierReorder['reorderType']) => (type === 'recovery' ? 'Recovery Return' : 'Purchase');
 
 const DOT: Record<StageState, string> = {
-    done: 'border-[#5A7D5A] bg-[#5A7D5A]',
+    done: 'border-[#7A6A54] bg-[#7A6A54]',
     current: 'border-[#1C1917] bg-white',
     upcoming: 'border-[#D6D3D1] bg-white',
     rejected: 'border-red-700 bg-red-700',
@@ -47,7 +47,7 @@ export function ReorderTimeline({ reorder }: { reorder: SupplierReorder }) {
     return (
         <ol className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4" aria-label="Reorder progress">
             {stages.map((stage) => (
-                <li key={stage.key} className="min-w-0 border-t-2 pt-2" style={{ borderColor: stage.state === 'done' ? '#5A7D5A' : stage.state === 'rejected' ? '#B91C1C' : stage.state === 'current' ? '#1C1917' : '#E5E0DB' }}>
+                <li key={stage.key} className="min-w-0 border-t-2 pt-2" style={{ borderColor: stage.state === 'done' ? '#7A6A54' : stage.state === 'rejected' ? '#B91C1C' : stage.state === 'current' ? '#1C1917' : '#E5E0DB' }}>
                     <span className="flex items-center gap-2">
                         <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full border', DOT[stage.state])} aria-hidden="true" />
                         <span className={cn('text-xs font-semibold', LABEL[stage.state])}>{stage.label}</span>

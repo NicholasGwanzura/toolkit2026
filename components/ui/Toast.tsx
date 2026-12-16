@@ -31,14 +31,14 @@ const ICONS: Record<ToastType, typeof CheckCircle> = {
 };
 
 const STYLES: Record<ToastType, string> = {
-  success: 'bg-white border-l-4 border-[#5A7D5A] text-[#1C1917]',
+  success: 'bg-white border-l-4 border-[#7A6A54] text-[#1C1917]',
   error:   'bg-white border-l-4 border-red-500 text-[#1C1917]',
   warning: 'bg-white border-l-4 border-[#FF6B35] text-[#1C1917]',
   info:    'bg-white border-l-4 border-[#2C2420] text-[#1C1917]',
 };
 
 const ICON_STYLES: Record<ToastType, string> = {
-  success: 'text-[#5A7D5A]',
+  success: 'text-[#7A6A54]',
   error:   'text-red-500',
   warning: 'text-[#FF6B35]',
   info:    'text-[#2C2420]',

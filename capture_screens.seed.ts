@@ -175,9 +175,21 @@ export async function seed() {
     });
     await db.insert(s.trainingSessions).values({
       title: 'Hydrocarbon Safety Workshop', summary: 'One day practical session.', venue: 'Example Training Centre', province: 'Harare',
-      startDate: day(14), endDate: day(15), feeUsd: '25', seats: 20, seatsRemaining: 12, trainerName: who.trainer.name,
-      trainerEmail: who.trainer.email, status: 'open',
+      startDate: day(14), endDate: day(15), feeUsd: '0', seats: 20, seatsRemaining: 12, trainerName: who.trainer.name,
+      trainerEmail: who.trainer.email, status: 'open', trainingType: 'practical', host: 'hevacraz',
     });
+    await db.insert(s.trainingSessions).values([
+      {
+        title: 'Refrigerant Phase-Down Briefing', summary: 'Half day briefing on the HFC phase-down schedule.', venue: 'Example Ministry Boardroom', province: 'Harare',
+        startDate: day(21), endDate: day(21.25), feeUsd: '0', seats: 60, seatsRemaining: 40, trainerName: who.trainer.name,
+        trainerEmail: who.trainer.email, status: 'open', trainingType: 'awareness', host: 'nou',
+      },
+      {
+        title: 'Heat Pump Servicing Course', summary: 'Classroom course at a partner polytechnic.', venue: 'Example Polytechnic', province: 'Bulawayo',
+        startDate: day(28), endDate: day(30), feeUsd: '0', seats: 25, seatsRemaining: 25, trainerName: who.trainer.name,
+        trainerEmail: who.trainer.email, status: 'open', trainingType: 'course', host: 'partner',
+      },
+    ]);
     await db.insert(s.trainerCertificateRequests).values({
       technicianId: uid(102), technicianName: 'Brian Placeholder', technicianRegistrationNumber: 'ZIM/TECH/2026/003',
       technicianCompany: 'Example Cooling (Pvt) Ltd', trainerName: who.trainer.name, trainerEmail: who.trainer.email,

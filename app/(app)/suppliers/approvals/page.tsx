@@ -65,7 +65,7 @@ function ReorderTable({
     return (
         <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left text-sm">
-                <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
+                <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
                     <tr>
                         <th scope="col" className="px-5 py-3">Supplier</th>
                         <th scope="col" className="px-3 py-3">Request</th>
@@ -299,7 +299,7 @@ export default function ApprovalsPage() {
                                 { label: 'NOU review', value: opened.nouReviewedAt ? `${formatDateTime(opened.nouReviewedAt)}${opened.nouReviewerName ? `, ${opened.nouReviewerName}` : ''}` : 'Not reviewed yet', mono: true },
                             ]}
                         />
-                        <p className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">{supplierHistory(reorders, opened)}</p>
+                        <p className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm text-[#44403C]">{supplierHistory(reorders, opened)}</p>
                     </div>
                 </Drawer>
             )}

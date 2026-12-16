@@ -70,7 +70,7 @@ export function GradingQueue() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#FAFAF9] px-6 py-12 text-center">
+        <div className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#F7F4EF] px-6 py-12 text-center">
           <ClipboardCheck className="mx-auto h-9 w-9 text-[#A8A29E]" aria-hidden="true" />
           <p className="mt-3 font-semibold text-[#1C1917]">{filter === 'pending' && counts.pending === 0 ? 'Nothing is waiting to be graded.' : 'No submissions match.'}</p>
           <p className="mt-1 text-sm text-[#57534E]">Learners appear here when they submit an exam for one of your approved courses.</p>
@@ -87,13 +87,13 @@ export function GradingQueue() {
             </TableHeader>
             <TableBody>
               {rows.map((item) => (
-                <TableRow key={item.id} id={item.id} textValue={`${item.studentName}, ${item.courseTitle}`} className="cursor-pointer hover:bg-[#FAFAF9]">
+                <TableRow key={item.id} id={item.id} textValue={`${item.studentName}, ${item.courseTitle}`} className="cursor-pointer hover:bg-[#F7F4EF]">
                   <TableCell><span className="font-semibold text-[#1C1917]">{item.studentName}</span></TableCell>
                   <TableCell><span className="block max-w-xs truncate text-sm text-[#44403C]">{item.courseTitle}</span></TableCell>
                   <TableCell><span className="whitespace-nowrap text-xs text-[#57534E]">{formatDate(item.submittedAt)}</span></TableCell>
                   <TableCell>
                     {item.status === 'graded'
-                      ? <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${item.passed ? 'text-[#2F4A2F]' : 'text-red-700'}`}><CheckCircle2 className="h-4 w-4" aria-hidden="true" />{item.score}%, {item.passed ? 'passed' : outOfAttempts(item) ? 'not passed, attempts used' : 'not passed'}</span>
+                      ? <span className={`inline-flex items-center gap-1.5 text-sm font-semibold ${item.passed ? 'text-[#5C4F3C]' : 'text-red-700'}`}><CheckCircle2 className="h-4 w-4" aria-hidden="true" />{item.score}%, {item.passed ? 'passed' : outOfAttempts(item) ? 'not passed, attempts used' : 'not passed'}</span>
                       : <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-amber-700"><Clock className="h-4 w-4" aria-hidden="true" />Waiting</span>}
                   </TableCell>
                   <TableCell><span className="text-sm font-semibold text-[#B45309]">{item.status === 'graded' ? 'View' : 'Grade'}</span></TableCell>
@@ -158,9 +158,9 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
         <section aria-label="Answers" className="space-y-2">
           <h3 className="text-sm font-semibold text-[#1C1917]">Answers ({submission.answers.length})</h3>
           {submission.answers.map((entry, index) => (
-            <div key={index} className={`rounded-lg border p-3 ${entry.correct === true ? 'border-[#5A7D5A]/30 bg-[#EEF3EE]' : entry.correct === false ? 'border-red-200 bg-red-50' : 'border-[#E5E0DB] bg-[#FAFAF9]'}`}>
+            <div key={index} className={`rounded-lg border p-3 ${entry.correct === true ? 'border-[#7A6A54]/30 bg-[#F1ECE4]' : entry.correct === false ? 'border-red-200 bg-red-50' : 'border-[#E5E0DB] bg-[#F7F4EF]'}`}>
               <p className="text-sm font-semibold text-[#1C1917]">{index + 1}. {entry.question}</p>
-              {entry.correct != null && <p className={`text-xs font-semibold ${entry.correct ? 'text-[#2F4A2F]' : 'text-red-700'}`}>{entry.correct ? 'Correct' : 'Incorrect'}</p>}
+              {entry.correct != null && <p className={`text-xs font-semibold ${entry.correct ? 'text-[#5C4F3C]' : 'text-red-700'}`}>{entry.correct ? 'Correct' : 'Incorrect'}</p>}
               <p className="mt-1 whitespace-pre-line text-sm text-[#44403C]">{entry.answer}</p>
             </div>
           ))}
@@ -173,7 +173,7 @@ function GradeDialog({ submission, passMark, canGrade, canReset, onClose }: { su
           </div>
           <div>
             <p className="text-sm font-medium text-[#1C1917]">Result (pass mark {passMark}%)</p>
-            <p className={`mt-2 inline-flex  px-3 py-1 text-sm font-semibold ${!valid ? 'bg-[#F5F5F4] text-[#78716C]' : passed ? 'bg-[#EEF3EE] text-[#2F4A2F]' : 'bg-red-50 text-red-700'}`}>{!valid ? 'Enter a score' : passed ? 'Pass' : 'Not passed'}</p>
+            <p className={`mt-2 inline-flex  px-3 py-1 text-sm font-semibold ${!valid ? 'bg-[#F5F5F4] text-[#78716C]' : passed ? 'bg-[#F1ECE4] text-[#5C4F3C]' : 'bg-red-50 text-red-700'}`}>{!valid ? 'Enter a score' : passed ? 'Pass' : 'Not passed'}</p>
           </div>
         </div>
         <div className="space-y-1.5">

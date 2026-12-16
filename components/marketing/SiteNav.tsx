@@ -9,9 +9,7 @@ import { SELF_SIGNUP_OPEN } from '@/lib/signup-config';
 
 const PRIMARY_LINKS = [
   { name: 'About', href: '/about' },
-  { name: 'Membership', href: '/membership' },
-  { name: 'Training', href: '/training' },
-  { name: 'Resources', href: '/library' },
+  { name: 'Events', href: '/training' },
   { name: 'FAQ', href: '/faq' },
   { name: 'Contact', href: '/contact' },
 ];
@@ -34,8 +32,9 @@ export function SiteNav() {
 
   useEffect(() => {
     if (!navRef.current) return;
+    // contentRect leaves out the nav's padding and bottom border, which put the drawer over the logos.
     const observer = new ResizeObserver(([entry]) => {
-      setNavHeight(entry.contentRect.height);
+      setNavHeight(entry.target.getBoundingClientRect().height);
     });
     observer.observe(navRef.current);
     return () => observer.disconnect();
@@ -135,7 +134,15 @@ export function SiteNav() {
             {/* Right CTAs (desktop). The homepage hero carries Join and Sign in, so its header offers verification. */}
             <div className="hidden lg:flex items-center gap-2">
               {pathname === '/' ? (
-              <ButtonLink href="/verify-technician">Verify a Technician</ButtonLink>
+              <>
+              <Link
+                href="/login"
+                className="font-medium text-sm px-3 py-2 rounded-sm transition-colors text-[#1C1917]/90 hover:text-[#1C1917] hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97706] focus-visible:ring-offset-2"
+              >
+                Sign In
+              </Link>
+              <ButtonLink href="/verify-technician">Find a Certified Technician</ButtonLink>
+              </>
               ) : (
               <>
               <Link
@@ -207,7 +214,7 @@ export function SiteNav() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="flex items-center justify-between py-4 font-medium text-base text-[#1C1917]"
                   >
-                    <span>Verify a Technician</span>
+                    <span>Find a Certified Technician</span>
                   </Link>
                 </li>
                 <li>

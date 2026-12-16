@@ -24,7 +24,7 @@ export const APPLICANT_ROLES: Record<ApplicantRole, ApplicantRoleInfo> = {
     afterApproval: [
       'Browse approved courses in the Learning Hub and enrol',
       'Download course materials and sit course exams',
-      'Look up refrigerants and safety guidance',
+      'Look up refrigerants and their safety data',
     ],
   },
   technician: {
@@ -34,7 +34,7 @@ export const APPLICANT_ROLES: Record<ApplicantRole, ApplicantRoleInfo> = {
     reviewTime: 'about 5 working days',
     afterApproval: [
       'Appear in the national technician registry with a verifiable credential',
-      'Plan jobs, log refrigerant use and request Certificates of Conformity',
+      'Plan jobs, log refrigerant use and request Certificates of Conformity for commercial and industrial work',
       'Take courses and track your certifications and renewals',
     ],
   },
@@ -67,7 +67,7 @@ export const APPLICANT_ROLES: Record<ApplicantRole, ApplicantRoleInfo> = {
     reviewTime: 'about 5 working days',
     afterApproval: [
       'Plan jobs, log installations and refrigerant use',
-      'Request Certificates of Conformity for completed work',
+      'Request Certificates of Conformity for completed commercial and industrial work',
       'Verify technician certificates before you hire',
     ],
   },

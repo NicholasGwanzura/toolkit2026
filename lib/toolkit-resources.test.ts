@@ -21,7 +21,7 @@ describe('TOOLKIT_RESOURCES', () => {
 
 describe('filterResources', () => {
   it('filters by tool, category and text', () => {
-    expect(filterResources(TOOLKIT_RESOURCES, { tool: 'WhatGas' }).every((r) => r.usedIn.includes('WhatGas'))).toBe(true);
+    expect(filterResources(TOOLKIT_RESOURCES, { tool: 'Refrigerant Database' }).every((r) => r.usedIn.includes('Refrigerant Database'))).toBe(true);
     expect(filterResources(TOOLKIT_RESOURCES, { category: 'Refrigerant data' }).every((r) => r.category === 'Refrigerant data')).toBe(true);
     expect(filterResources(TOOLKIT_RESOURCES, { query: ' copeland ' }).map((r) => r.id)).toEqual(['copeland-selection']);
     expect(filterResources(TOOLKIT_RESOURCES, { query: 'zzzz' })).toEqual([]);

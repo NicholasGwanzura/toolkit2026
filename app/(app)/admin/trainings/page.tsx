@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from 'react';
 import { CalendarCheck, Clock } from 'lucide-react';
-import { useTrainingSessions, approveTrainingSession, rejectTrainingSession } from '@/lib/api';
+import { useTrainingSessions, approveTrainingSession, rejectTrainingSession, updateTrainingSession } from '@/lib/api';
 import type { TrainingSession } from '@/types/index';
 import { ReviewModal } from '@/components/admin/ReviewModal';
 import { TrainingApprovalBadge } from '@/components/training/TrainingApprovalBadge';
 import { useToast } from '@/components/ui/Toast';
 import { COMPACT_PRIMARY, COMPACT_BUTTON } from '@/components/ui/compact';
+import { controlClass } from '@/components/ui/field-styles';
+import { EVENT_HOSTS, EVENT_HOST_LABELS, TRAINING_TYPE_LABELS, isEventHost, type EventHost } from '@/lib/event-types';
 import { canReview } from '@/lib/training-approval';
 
 const dateTime = (iso: string) =>
@@ -22,9 +24,20 @@ function waitingReason(session: TrainingSession) {
 }
 
 export default function AdminTrainingsPage() {
-    const { data, isLoading } = useTrainingSessions();
+    const { data, isLoading, mutate } = useTrainingSessions();
     const [reviewing, setReviewing] = useState<TrainingSession | null>(null);
-    const { success } = useToast();
+    const [hostDraft, setHostDraft] = useState<EventHost>('hevacraz');
+    const { success, error: toastError } = useToast();
+
+    const changeHost = async (session: TrainingSession, host: EventHost) => {
+        try {
+            await updateTrainingSession(session.id, { host });
+            await mutate();
+            success(`Host set to ${EVENT_HOST_LABELS[host]}.`);
+        } catch (err) {
+            toastError(err instanceof Error ? err.message : 'The host could not be changed.');
+        }
+    };
 
     const { pending, others } = useMemo(() => {
         const all = data ?? [];
@@ -35,6 +48,7 @@ export default function AdminTrainingsPage() {
     }, [data]);
 
     const decide = async (session: TrainingSession, decision: 'approve' | 'reject', reason: string) => {
+        if (hostDraft !== session.host) await updateTrainingSession(session.id, { host: hostDraft });
         if (decision === 'approve') await approveTrainingSession(session.id, reason);
         else await rejectTrainingSession(session.id, reason);
         success(decision === 'approve' ? 'Training approved and added to the calendar.' : 'Training rejected. The trainer has been told why.');
@@ -62,7 +76,7 @@ export default function AdminTrainingsPage() {
                 ) : (
                     <ul className="divide-y divide-[#E5E0DB]">
                         {pending.map((s) => (
-                            <TrainingRow key={s.id} session={s} action={<button type="button" onClick={() => setReviewing(s)} className={COMPACT_PRIMARY}>Review</button>} />
+                            <TrainingRow key={s.id} session={s} action={<button type="button" onClick={() => { setReviewing(s); setHostDraft(s.host); }} className={COMPACT_PRIMARY}>Review</button>} />
                         ))}
                     </ul>
                 )}
@@ -81,7 +95,7 @@ export default function AdminTrainingsPage() {
                             <TrainingRow
                                 key={s.id}
                                 session={s}
-                                action={s.reviewNote ? <span className={`${COMPACT_BUTTON} cursor-default hover:border-[#E5E0DB] hover:bg-white`} title={s.reviewNote}>Has Reason</span> : null}
+                                action={<div className="flex flex-wrap items-center gap-2"><HostSelect session={s} onChange={(host) => void changeHost(s, host)} />{s.reviewNote ? <span className={`${COMPACT_BUTTON} cursor-default hover:border-[#E5E0DB] hover:bg-white`} title={s.reviewNote}>Has Reason</span> : null}</div>}
                             />
                         ))}
                     </ul>
@@ -100,16 +114,29 @@ export default function AdminTrainingsPage() {
                         { label: 'Trainer', value: `${reviewing.trainerName}${reviewing.trainerEmail ? ` (${reviewing.trainerEmail})` : ''}` },
                         { label: 'Starts', value: dateTime(reviewing.startDate), mono: true },
                         { label: 'Ends', value: dateTime(reviewing.endDate), mono: true },
+                        { label: 'Type Of Training', value: TRAINING_TYPE_LABELS[reviewing.trainingType] ?? reviewing.trainingType },
+                        {
+                            label: 'Host',
+                            value: (
+                                <select
+                                    aria-label="Host"
+                                    value={hostDraft}
+                                    onChange={(e) => { if (isEventHost(e.target.value)) setHostDraft(e.target.value); }}
+                                    className={controlClass('select', { size: 'sm', className: '!w-auto' })}
+                                >
+                                    {EVENT_HOSTS.map((h) => <option key={h} value={h}>{EVENT_HOST_LABELS[h]}</option>)}
+                                </select>
+                            ),
+                        },
                         { label: 'Venue', value: reviewing.venue },
                         { label: 'Province', value: reviewing.province },
                         { label: 'Seats', value: String(reviewing.seats), mono: true },
-                        { label: 'Fee', value: `$${reviewing.feeUsd.toLocaleString('en-GB')}`, mono: true },
                         { label: 'Summary', value: <span className="whitespace-pre-line">{reviewing.summary}</span> },
                     ]}
                     checks={[
                         { id: 'accredited', label: 'The trainer is accredited for this content.' },
                         { id: 'venue', label: 'The venue and dates are suitable.' },
-                        { id: 'fee', label: 'The fee and seat count are reasonable.' },
+                        { id: 'seats', label: 'The seat count is reasonable.' },
                     ]}
                     approveLabel="Approve Training"
                     rejectLabel="Reject Training"
@@ -134,7 +161,9 @@ function TrainingRow({ session, action }: { session: TrainingSession; action: Re
                         { label: 'Trainer', value: session.trainerName, mono: false },
                         { label: 'Venue', value: `${session.venue}, ${session.province}`, mono: false },
                         { label: 'Starts', value: dateTime(session.startDate), mono: true },
-                        { label: 'Fee And Seats', value: `$${session.feeUsd}, ${session.seats} seats`, mono: true },
+                        { label: 'Seats', value: `${session.seats} seats`, mono: true },
+                        { label: 'Type', value: TRAINING_TYPE_LABELS[session.trainingType] ?? session.trainingType, mono: false },
+                        { label: 'Host', value: EVENT_HOST_LABELS[session.host] ?? session.host, mono: false },
                     ].map((item) => (
                         <div key={item.label} className="min-w-0">
                             <dt className="text-[11px] font-medium text-[#78716C]">{item.label}</dt>
@@ -146,5 +175,18 @@ function TrainingRow({ session, action }: { session: TrainingSession; action: Re
             </div>
             {action && <div className="shrink-0">{action}</div>}
         </li>
+    );
+}
+
+function HostSelect({ session, onChange }: { session: TrainingSession; onChange: (host: EventHost) => void }) {
+    return (
+        <select
+            aria-label={`Host for ${session.title}`}
+            value={session.host}
+            onChange={(e) => { if (isEventHost(e.target.value)) onChange(e.target.value); }}
+            className={controlClass('select', { size: 'sm', className: '!w-auto' })}
+        >
+            {EVENT_HOSTS.map((h) => <option key={h} value={h}>{EVENT_HOST_LABELS[h]}</option>)}
+        </select>
     );
 }
