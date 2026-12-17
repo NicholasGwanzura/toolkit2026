@@ -311,7 +311,7 @@ export default function HomePage() {
                   index === PARTNERS.length - 1 ? 'sm:col-span-2 lg:col-span-1' : ''
                 }`}
               >
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E7E5E4] bg-[#F7F4EF] text-[#7A6A54] [&>svg]:h-5 [&>svg]:w-5">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#E7E5E4] bg-[#FAFAF9] text-[#5A7D5A] [&>svg]:h-5 [&>svg]:w-5">
                   {p.logo ? (
                     <Image src={p.logo} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-contain" />
                   ) : (

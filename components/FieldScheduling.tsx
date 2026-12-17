@@ -26,7 +26,7 @@ type ViewScope = 'own' | 'fleet';
 function statusStyles(status: EquipmentStatus) {
     switch (status) {
         case 'normal':
-            return 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30';
+            return 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30';
         case 'due-soon':
             return 'bg-amber-100 text-amber-700 border-amber-200';
         case 'overdue':
@@ -284,7 +284,7 @@ export default function FieldScheduling() {
                                 <button
                                     type="button"
                                     onClick={() => setScope(prev => (prev === 'own' ? 'fleet' : 'own'))}
-                                    className="flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition hover:bg-white"
+                                    className="flex w-full items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-2.5 text-sm font-semibold text-[#1C1917] transition hover:bg-white"
                                 >
                                     {scope === 'own' ? 'Own Equipment' : 'Fleet View'}
                                     <TimerReset className="h-4 w-4 text-[#A8A29E]" />
@@ -342,7 +342,7 @@ export default function FieldScheduling() {
 
                         <div className="overflow-x-auto">
                             <table className="min-w-full divide-y divide-[#E5E0DB]">
-                                <thead className="bg-[#F7F4EF]">
+                                <thead className="bg-[#FAFAF9]">
                                     <tr>
                                         <th className="px-3 py-3 text-left text-xs font-semibold text-[#78716C]">Equipment ID</th>
                                         <th className="px-3 py-3 text-left text-xs font-semibold text-[#78716C]">Client</th>
@@ -350,12 +350,12 @@ export default function FieldScheduling() {
                                         <th className="px-3 py-3 text-left text-xs font-semibold text-[#78716C]">Last Service</th>
                                         <th className="px-3 py-3 text-left text-xs font-semibold text-[#78716C]">Next Due</th>
                                         <th className="px-3 py-3 text-left text-xs font-semibold text-[#78716C]">Status</th>
-                                        <th className="sticky right-0 bg-[#F7F4EF] px-3 py-3 text-right text-xs font-semibold text-[#78716C]">Actions</th>
+                                        <th className="sticky right-0 bg-[#FAFAF9] px-3 py-3 text-right text-xs font-semibold text-[#78716C]">Actions</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-[#E5E0DB] bg-white">
                                     {filteredRecords.map(record => (
-                                        <tr key={record.id} className="hover:bg-[#F7F4EF]/80">
+                                        <tr key={record.id} className="hover:bg-[#FAFAF9]/80">
                                             <td className="px-3 py-4 text-sm font-semibold text-[#1C1917]">{record.equipmentId}</td>
                                             <td className="px-3 py-4 text-sm text-[#44403C]">{record.clientName}</td>
                                             <td className="px-3 py-4 text-sm text-[#44403C]">{record.refrigerantType || <span className="text-[#78716C]">No refrigerant</span>}</td>
@@ -409,7 +409,7 @@ export default function FieldScheduling() {
                                 {records.length === 0 ? (
                                     <>
                                         <p>No equipment is on your register yet.</p>
-                                        <button type="button" onClick={() => setAdding(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] transition hover:bg-[#F7F4EF]">
+                                        <button type="button" onClick={() => setAdding(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] transition hover:bg-[#FAFAF9]">
                                             <Plus className="h-4 w-4" aria-hidden="true" /> Add Your First Equipment
                                         </button>
                                     </>
@@ -422,7 +422,7 @@ export default function FieldScheduling() {
                 <div className="space-y-6 xl:col-span-4">
                     <div className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
                         <div className="flex items-center gap-2">
-                            <BellRing className="h-5 w-5 text-[#7A6A54]" />
+                            <BellRing className="h-5 w-5 text-[#5A7D5A]" />
                             <div>
                                 <h2 className="text-lg font-bold text-[#1C1917]">Predictive Alerts</h2>
                                 <p className="text-sm text-[#78716C]">Issues that should move into the planner.</p>
@@ -431,7 +431,7 @@ export default function FieldScheduling() {
                         <div className="mt-4 space-y-3">
                             {alerts.length === 0 && <p className="text-sm text-[#78716C]">Nothing needs attention right now.</p>}
                             {alerts.map(alert => (
-                                <details key={alert.id} className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF]/80 p-4">
+                                <details key={alert.id} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9]/80 p-4">
                                     <summary className="cursor-pointer list-none">
                                         <div className="flex items-start justify-between gap-3">
                                         <div>
@@ -470,7 +470,7 @@ export default function FieldScheduling() {
                         <div className="rounded-lg border border-[#E5E0DB] bg-white p-5 shadow-sm">
                             <h2 className="text-lg font-bold text-[#1C1917]">Service History</h2>
                             <p className="text-sm text-[#78716C]">{selectedRecord.equipmentId}</p>
-                            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border border-[#E5E0DB] bg-[#F7F4EF] p-4 sm:grid-cols-3">
+                            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border border-[#E5E0DB] bg-[#FAFAF9] p-4 sm:grid-cols-3">
                                 {[
                                     { label: 'Refrigerant', value: selectedRecord.refrigerantType || undefined, empty: 'No refrigerant' },
                                     { label: 'Charge', value: selectedRecord.chargeKg, unit: 'kg' },
@@ -490,7 +490,7 @@ export default function FieldScheduling() {
                             <div className="mt-4 space-y-3">
                                 {selectedRecord.serviceHistory.length === 0 && <p className="text-sm text-[#78716C]">No services recorded yet. Completing a job for this equipment adds one here.</p>}
                                 {selectedRecord.serviceHistory.map(item => (
-                                    <div key={`${selectedRecord.id}-${item.date}`} className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                                    <div key={`${selectedRecord.id}-${item.date}`} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                                         <div className="flex items-center justify-between gap-3">
                                             <p className="text-sm font-semibold text-[#1C1917]">{item.notes}</p>
                                             <span className="text-xs text-[#78716C]">{item.date}</span>

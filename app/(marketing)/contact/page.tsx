@@ -123,8 +123,8 @@ export default function ContactPage() {
               <Card padding="lg" className="!h-auto">
                 {submitted ? (
                   <div className="text-center py-12">
-                    <div className="inline-flex p-3 mb-4" style={{ backgroundColor: 'rgba(122,106,84,0.1)' }}>
-                      <CheckCircle className="h-10 w-10" style={{ color: '#7A6A54' }} />
+                    <div className="inline-flex p-3 mb-4" style={{ backgroundColor: 'rgba(90,125,90,0.1)' }}>
+                      <CheckCircle className="h-10 w-10" style={{ color: '#5A7D5A' }} />
                     </div>
                     <h2 className="text-2xl font-bold" style={{ color: '#1C1917' }}>Message Received</h2>
                     <p className="mt-3 text-gray-600 max-w-md mx-auto">

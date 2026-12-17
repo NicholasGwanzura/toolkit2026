@@ -1,6 +1,7 @@
 // Turns the wizard's inputs into the numbers the screen, the saved case and the PDF report show.
 import type { SizingInputs } from '@/types/index';
 import { calculateCoolingLoads, type CoolingLoadInputs, type CoolingLoadResults } from '@/lib/sizing-calculations';
+import { batchCapacity, otherHeatIncluded } from '@/lib/sizing-presets';
 
 export { kwToBtuh, kwToTr } from '@/lib/unit-conversion';
 
@@ -48,14 +49,16 @@ export function toCoolingLoadInputs(inputs: SizingInputs): CoolingLoadInputs {
     ambientTemp: inputs.ambientTemp,
     // The ceiling sees the outdoor air temperature; the stored ceilingBoundaryTempC is no longer asked for.
     ceilingBoundaryTempC: inputs.ambientTemp,
-    floorBoundaryTempC: inputs.floorBoundaryTempC,
+    // The floor is left out of the load: its boundary is set to the room temperature, so it adds nothing.
+    floorBoundaryTempC: roomTempOf(inputs),
     roomTempC: roomTempOf(inputs),
     ambientRH: inputs.ambientRH,
     roomRH: inputs.holdRH,
     sitePressureKpa: inputs.sitePressureKpa,
     // Door and air-leakage load is not part of this tool; any stored airflow is ignored.
     infiltrationAirflowM3h: 0,
-    productMass: inputs.productMass,
+    // C-series freezers are sized for their full permissible load.
+    productMass: batchCapacity(inputs)?.permissibleKg ?? inputs.productMass,
     productTemp: inputs.productTemp,
     // A range is calculated at its midpoint.
     productTargetTempC: productTargetRangeOf(inputs).mid,
@@ -64,8 +67,9 @@ export function toCoolingLoadInputs(inputs: SizingInputs): CoolingLoadInputs {
     productFreezingPointC: inputs.productFreezingPointC,
     productWaterFraction: inputs.productWaterFraction,
     productLoadHours: productLoadHoursOf(inputs),
-    internalLoadKw: inputs.internalLoadKw,
-    defrostHeaterPowerKw: inputs.defrostHeaterPowerKw,
+    // Other Heat Sources are optional, and left out for C-series freezers unless turned on.
+    internalLoadKw: otherHeatIncluded(inputs) ? inputs.internalLoadKw : 0,
+    defrostHeaterPowerKw: otherHeatIncluded(inputs) ? inputs.defrostHeaterPowerKw : 0,
     defrostDurationMin: inputs.holdDefrostDurationMin,
     defrostCyclesPerDay: inputs.holdDefrostCyclesPerDay,
     designMarginPct: inputs.designMarginPct,
@@ -97,7 +101,7 @@ export interface BreakdownItem {
 /** The load split into the parts a technician can act on. Shares add up to 100% of the design total. */
 export function loadBreakdown(results: CoolingLoadResults): BreakdownItem[] {
   const parts: Array<[BreakdownItem['id'], string, number]> = [
-    ['transmission', 'Transmission (Walls, Ceiling, Floor)', results.transmissionKw],
+    ['transmission', 'Transmission (Walls, Ceiling)', results.transmissionKw],
     ['product', 'Product Cooling', results.productKw],
     ['internal', 'Internal (Lights, People, Equipment)', results.internalKw],
     ['defrost', 'Defrost Heaters', results.defrostKw],

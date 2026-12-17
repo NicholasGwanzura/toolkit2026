@@ -115,7 +115,7 @@ const ComplianceDashboard: React.FC = () => {
               type="button"
               onClick={() => setPeriod(option)}
               aria-pressed={period === option}
-              className={`min-h-11 px-3 text-xs font-semibold transition-colors ${FOCUS_RING} ${period === option ? 'bg-[#1C1917] text-white' : 'text-[#44403C] hover:bg-[#F7F4EF]'}`}
+              className={`min-h-11 px-3 text-xs font-semibold transition-colors ${FOCUS_RING} ${period === option ? 'bg-[#1C1917] text-white' : 'text-[#44403C] hover:bg-[#FAFAF9]'}`}
             >
               {PERIOD_LABEL[option]}
             </button>
@@ -185,7 +185,7 @@ const ComplianceDashboard: React.FC = () => {
                 <XAxis dataKey="month" interval={0} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#57534E' }} />
                 <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#57534E' }} label={{ value: 'kg', angle: -90, position: 'insideLeft', fontSize: 12, fill: '#57534E' }} />
                 <Tooltip contentStyle={{ borderRadius: '8px', border: '1px solid #E5E0DB', boxShadow: 'none' }} />
-                <Bar dataKey="kg" name="Approved kg" fill="#7A6A54" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="kg" name="Approved kg" fill="#5A7D5A" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -198,14 +198,14 @@ const ComplianceDashboard: React.FC = () => {
               {leakRepairs.total} reported. Showing the latest {leakRepairs.alerts.length}.
             </p>
             {leakRepairs.alerts.length === 0 ? (
-              <div className="flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#44403C]">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
+              <div className="flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
                 <p>No leak repairs were reported in the last 30 days. They appear here when technicians log them in the Field Toolkit.</p>
               </div>
             ) : (
               <ul className="space-y-2">
                 {leakRepairs.alerts.map((log) => (
-                  <li key={log.id} className="flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm">
+                  <li key={log.id} className="flex items-start gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]" aria-hidden="true" />
                     <div>
                       <p className="font-semibold text-[#1C1917]">{log.technicianName} · {log.amountKg} kg {log.refrigerantType}</p>
@@ -221,13 +221,13 @@ const ComplianceDashboard: React.FC = () => {
             <h2 id="expiring-title" className="mb-1 text-base font-semibold text-[#1C1917]">Certificates Expiring Soon</h2>
             <p className="mb-4 text-xs text-[#57534E]">Active technicians, within 90 days or already expired.</p>
             {expiring.length === 0 ? (
-              <p className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3 text-sm text-[#44403C]">
+              <p className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3 text-sm text-[#44403C]">
                 No certificates are due for renewal in the next 90 days.
               </p>
             ) : (
               <ul className="space-y-2">
                 {expiring.map((row) => (
-                  <li key={`${row.technicianId}-${row.certificate}`} className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                  <li key={`${row.technicianId}-${row.certificate}`} className="flex items-center justify-between gap-3 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-[#1C1917]">{row.technicianName}</span>
                       <span className="block truncate text-xs text-[#57534E]">{row.certificate}</span>

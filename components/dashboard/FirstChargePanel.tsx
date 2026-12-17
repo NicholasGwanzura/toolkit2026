@@ -13,7 +13,7 @@ export function FirstChargePanel() {
   return (
     <section aria-labelledby="first-charges-title" className="rounded-lg border border-[#E5E0DB] bg-white p-6">
       <div className="mb-5 flex items-start gap-3">
-        <Sparkles className="mt-0.5 h-5 w-5 text-[#7A6A54]" aria-hidden="true" />
+        <Sparkles className="mt-0.5 h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
         <div>
           <h2 id="first-charges-title" className="text-base font-semibold text-[#1C1917]">First-Time Charges of New Systems</h2>
           <p className="text-sm text-[#57534E]">Refrigerant put into newly installed systems, reported separately from top-ups and repairs.</p>
@@ -73,7 +73,7 @@ export function FirstChargePanel() {
 
 function Figure({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+    <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
       <p className="text-sm font-medium text-[#57534E]">{label}</p>
       <p className="mt-1 text-2xl font-bold tabular-nums text-[#1C1917]">{value}</p>
       <p className="mt-1 text-xs text-[#57534E]">{hint}</p>

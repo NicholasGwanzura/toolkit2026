@@ -66,7 +66,7 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
                       checked={value.includes(gas.code)}
                       onChange={() => onToggle(gas.code)}
                       aria-invalid={invalid || undefined}
-                      wrapperClassName={`border p-3 ${value.includes(gas.code) ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white'}`}
+                      wrapperClassName={`border p-3 ${value.includes(gas.code) ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white'}`}
                       label={
                         <span>
                           <span className="font-mono">{gas.code}</span>
@@ -124,7 +124,7 @@ export function RefrigerantsSuppliedPicker({ value, onToggle, invalid }: { value
                   type="button"
                   onClick={() => onToggle(code)}
                   aria-label={`Remove ${code}`}
-                  className={`${BADGE_SIZE} gap-1.5 border-[#1C1917] bg-[#F7F4EF] font-mono text-[#1C1917] hover:bg-white`}
+                  className={`${BADGE_SIZE} gap-1.5 border-[#1C1917] bg-[#FAFAF9] font-mono text-[#1C1917] hover:bg-white`}
                 >
                   {code} <X className="h-3 w-3" aria-hidden="true" />
                 </button>

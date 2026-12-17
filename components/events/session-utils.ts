@@ -97,9 +97,9 @@ export function topicFromTitle(title: string): string {
 const TOPIC_COLOURS: Record<string, string> = {
   Hydrocarbons: '#B45309',
   Ammonia: '#1C1917',
-  'R-744 / CO2': '#7A6A54',
-  'Heat Pump': '#7A6A54',
-  'Low-GWP': '#7A6A54',
+  'R-744 / CO2': '#5A7D5A',
+  'Heat Pump': '#5A7D5A',
+  'Low-GWP': '#5A7D5A',
   'Cold Chain': '#78716C',
   Recovery: '#78716C',
 };

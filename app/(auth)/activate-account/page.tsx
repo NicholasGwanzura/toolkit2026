@@ -45,7 +45,7 @@ export default function ActivateAccountPage() {
         <form onSubmit={submit} className="mt-6 space-y-4">
           <Input id="activate-reg" type="text" required maxLength={40} autoComplete="off" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} label="Registration Number" icon={<Hash />} mono placeholder="As shown on your registry certificate" />
           <Input id="activate-email" type="email" required maxLength={254} autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} label="Email on Your Registry Record" icon={<Mail />} placeholder="name@example.com" />
-          {message && <p role="status" className="rounded border border-[#7A6A54]/30 bg-[#F1ECE4] px-3 py-2 text-sm text-[#5C4F3C]">{message}</p>}
+          {message && <p role="status" className="rounded border border-[#5A7D5A]/30 bg-[#EEF3EE] px-3 py-2 text-sm text-[#2F4A2F]">{message}</p>}
           {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
           <Button type="submit" disabled={submitting} fullWidth>
             {submitting ? 'Sending…' : 'Send Activation Link'}

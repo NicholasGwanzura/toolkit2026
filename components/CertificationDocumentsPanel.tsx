@@ -83,7 +83,7 @@ export function CertificationDocumentsPanel() {
         </div>
         <label
           className={`inline-flex h-8 shrink-0 items-center justify-center gap-1.5 border border-[#E5E0DB] bg-white px-3 text-sm font-semibold text-[#44403C] transition-colors ${
-            full || busy ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-[#1C1917] hover:bg-[#F7F4EF]'
+            full || busy ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-[#1C1917] hover:bg-[#FAFAF9]'
           }`}
           title={full ? 'You have uploaded the maximum number of files' : undefined}
         >
@@ -134,7 +134,7 @@ export function CertificationDocumentsPanel() {
       {message && (
         <p
           role={message.tone === 'error' ? 'alert' : 'status'}
-          className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#5C4F3C]'}`}
+          className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#2F4A2F]'}`}
         >
           {message.text}
         </p>

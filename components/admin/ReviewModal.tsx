@@ -110,7 +110,7 @@ export function ReviewModal(props: ReviewModalProps) {
         type="button"
         onClick={() => (step === 0 ? onClose() : setStep((step - 1) as ReviewStep))}
         disabled={working}
-        className="border border-[#E5E0DB] bg-white px-4 py-2 text-sm font-medium text-[#57534E] transition hover:bg-[#F7F4EF] disabled:opacity-50"
+        className="border border-[#E5E0DB] bg-white px-4 py-2 text-sm font-medium text-[#57534E] transition hover:bg-[#FAFAF9] disabled:opacity-50"
       >
         {step === 0 ? 'Cancel' : 'Back'}
       </button>
@@ -164,7 +164,7 @@ export function ReviewModal(props: ReviewModalProps) {
                   const on = ticked.has(c.id);
                   return (
                     <li key={c.id}>
-                      <label className={cn('flex cursor-pointer items-start gap-3 border p-3 text-sm', on ? 'border-[#7A6A54] bg-[#F1ECE4]' : 'border-[#E5E0DB] bg-white')}>
+                      <label className={cn('flex cursor-pointer items-start gap-3 border p-3 text-sm', on ? 'border-[#5A7D5A] bg-[#EEF3EE]' : 'border-[#E5E0DB] bg-white')}>
                         <input
                           type="checkbox"
                           checked={on}
@@ -178,7 +178,7 @@ export function ReviewModal(props: ReviewModalProps) {
                           }
                           className="sr-only"
                         />
-                        <span className={cn('mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border', on ? 'border-[#7A6A54] bg-[#7A6A54] text-white' : 'border-[#A8A29E] bg-white')} aria-hidden="true">
+                        <span className={cn('mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center border', on ? 'border-[#5A7D5A] bg-[#5A7D5A] text-white' : 'border-[#A8A29E] bg-white')} aria-hidden="true">
                           {on && <Check className="h-3 w-3" />}
                         </span>
                         <span className="text-[#1C1917]">{c.label}</span>

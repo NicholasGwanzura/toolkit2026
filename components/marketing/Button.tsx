@@ -14,7 +14,7 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'border-[#1C1917] bg-[#1C1917] text-white hover:bg-[#292524] hover:border-[#292524]',
-  secondary: 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#F7F4EF]',
+  secondary: 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#FAFAF9]',
   inverse:
     'border-white bg-white text-[#1C1917] hover:bg-[#F5F5F4] focus-visible:ring-offset-[#1C1917]',
   'inverse-outline':

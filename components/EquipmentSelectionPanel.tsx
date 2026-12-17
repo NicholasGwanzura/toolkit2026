@@ -9,7 +9,8 @@ import {
   type EquipmentSettings,
   type SelectableRefrigerant,
 } from '@/lib/equipment-selection';
-import { PSI_PER_BAR } from '@/lib/unit-conversion';
+import { PIPE_JOINTS, PIPE_TESTING, suctionInsulation } from '@/lib/pipe-guide';
+import { PSI_PER_BAR, kwToHp, tradeCompressorHp } from '@/lib/unit-conversion';
 
 interface Props {
   loadKw: number;
@@ -20,7 +21,7 @@ interface Props {
   sel: EquipmentSelection | null;
 }
 
-const controlClass = 'block h-11 w-full border border-[#E5E0DB] bg-white px-3 text-base text-[#1C1917] outline-none focus:border-[#7A6A54] focus:ring-2 focus:ring-[#B45309] sm:text-sm';
+const controlClass = 'block h-11 w-full border border-[#E5E0DB] bg-white px-3 text-base text-[#1C1917] outline-none focus:border-[#5A7D5A] focus:ring-2 focus:ring-[#B45309] sm:text-sm';
 
 // Label, control and hint in fixed rows so every field lines up, whatever the hint length.
 const Field = ({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) => (
@@ -90,9 +91,10 @@ const EquipmentSelectionPanel: React.FC<Props> = ({ loadKw, roomTempC, ambientTe
           </p>
           <div className="grid gap-3 md:grid-cols-2">
             <Card title="Compressor">
+              <Row label="Compressor Size" value={tradeCompressorHp(sel.compressor.electricalKw)} note={`motor input about ${kwToHp(sel.compressor.electricalKw).toFixed(2)} hp`} />
               <Row label="Capacity Needed" value={`${sel.compressor.capacityKw.toFixed(1)} kW`} note={`at ${sel.evaporatingC.toFixed(0)} / ${sel.condensingC.toFixed(0)} °C`} />
               <Row label="Swept Volume" value={`${sel.compressor.sweptVolumeM3h.toFixed(0)} m³/h`} />
-              <Row label="Electrical Input" value={`about ${sel.compressor.electricalKw.toFixed(1)} kW`} note={`COP about ${sel.compressor.cop.toFixed(1)}`} />
+              <Row label="Electrical Input" value={`about ${kwToHp(sel.compressor.electricalKw).toFixed(2)} hp`} note={`COP about ${sel.compressor.cop.toFixed(1)}`} />
               <Row label="Type" value={sel.compressor.type} />
             </Card>
             <Card title="Condenser">
@@ -112,6 +114,12 @@ const EquipmentSelectionPanel: React.FC<Props> = ({ loadKw, roomTempC, ambientTe
             <Row label="Suction Line" value={sel.lines.suction.size} note={`${sel.lines.suction.velocityMs.toFixed(1)} m/s`} />
             <Row label="Discharge Line" value={sel.lines.discharge.size} note={`${sel.lines.discharge.velocityMs.toFixed(1)} m/s`} />
             <Row label="Liquid Line" value={sel.lines.liquid.size} note={`${sel.lines.liquid.velocityMs.toFixed(2)} m/s`} />
+          </Card>
+          <Card title="Pipe Type">
+            <Row label="Material" value="ACR copper tube" note="cleaned and capped, hard-drawn runs, soft coil up to 3/4 in" />
+            <Row label="Joints" value="Brazed under nitrogen" note={PIPE_JOINTS.split('. ')[1]?.replace(/\.$/, '')} />
+            <Row label="Suction Insulation" value={suctionInsulation(roomTempC).label} note={roomTempC > 0 ? 'closed-cell elastomeric, chiller or cold room' : 'closed-cell elastomeric, freezer'} />
+            <Row label="Test And Evacuate" value="Nitrogen test, 500 microns" note={PIPE_TESTING.replace('Pressure test with dry nitrogen, then evacuate to 500 microns (about 67 Pa) before charging.', 'about 67 Pa, before charging')} />
           </Card>
           {sel.warnings.length > 0 && (
             <ul role="note" className="list-disc space-y-1 border border-amber-200 bg-amber-50 py-3 pl-7 pr-4 text-xs leading-5 text-amber-900">

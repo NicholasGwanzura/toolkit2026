@@ -534,6 +534,8 @@ export interface SizingInputs {
   infiltrationAirflowM3h: number;
   internalLoadKw: number;
   defrostHeaterPowerKw: number;
+  /** Whether lights, people, equipment and defrost are counted. Left unset, C-series freezers leave them out. */
+  includeOtherHeat?: boolean;
   designMarginPct: number;
   // Blasting-specific parameters
   blastAirTemp: number;

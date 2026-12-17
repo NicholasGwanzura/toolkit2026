@@ -51,7 +51,7 @@ export function ExamEditor({ questions, readOnly, onChange, modules = [] }: Exam
 
   return (
     <div className="space-y-4">
-      <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#44403C]">
+      <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#44403C]">
         <p>Learners answer these questions after they have finished every module. <strong>Multiple choice is marked automatically</strong> when they submit, and the result counts straight away. <strong>Written questions</strong> wait for you to read and grade them.</p>
         <p className="mt-2 text-[#57534E]">Learners never see which option is correct. They get three attempts.</p>
       </div>
@@ -105,7 +105,7 @@ export function ExamEditor({ questions, readOnly, onChange, modules = [] }: Exam
                       className="h-5 w-5 shrink-0"
                     />
                     <input value={option} disabled={readOnly} onChange={(e) => setOption(qIndex, oIndex, e.target.value)} placeholder={`Option ${oIndex + 1}`} aria-label={`Question ${qIndex + 1} option ${oIndex + 1}`} className={field} />
-                    {question.correctIndex === oIndex && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#7A6A54]" aria-label="Correct answer" />}
+                    {question.correctIndex === oIndex && <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5A7D5A]" aria-label="Correct answer" />}
                     {!readOnly && (question.options?.length ?? 0) > MIN_OPTIONS && (
                       <button type="button" onClick={() => removeOption(qIndex, oIndex)} aria-label={`Remove option ${oIndex + 1}`} className="rounded p-2 text-[#78716C] hover:bg-[#F5F5F4] hover:text-red-700"><X className="h-4 w-4" aria-hidden="true" /></button>
                     )}
@@ -121,7 +121,7 @@ export function ExamEditor({ questions, readOnly, onChange, modules = [] }: Exam
         ))}
       </ol>
 
-      {questions.length === 0 && <p className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#F7F4EF] px-4 py-8 text-center text-sm text-[#57534E]">No questions yet. A course needs at least one before it can be submitted.</p>}
+      {questions.length === 0 && <p className="rounded-lg border border-dashed border-[#D6D3D1] bg-[#FAFAF9] px-4 py-8 text-center text-sm text-[#57534E]">No questions yet. A course needs at least one before it can be submitted.</p>}
 
       {!readOnly && (
         <div className="flex flex-wrap gap-2">

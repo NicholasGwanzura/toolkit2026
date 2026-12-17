@@ -38,7 +38,7 @@ export function DigitalToolkitLauncher() {
           icon={tool.icon}
           compact
           offline={tool.offline && (
-            <span className={`${BADGE_SIZE} mt-1.5 gap-1 border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]`}>
+            <span className={`${BADGE_SIZE} mt-1.5 gap-1 border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]`}>
               <WifiOff className="h-3 w-3" aria-hidden="true" /> Works offline
             </span>
           )}

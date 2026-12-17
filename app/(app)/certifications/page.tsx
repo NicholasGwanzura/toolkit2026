@@ -205,12 +205,12 @@ export default function CertificationsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 border border-[#E5E0DB] bg-[#F5F5F4] px-4 py-2">
-            <ShieldCheck className="h-5 w-5 text-[#7A6A54]" />
+            <ShieldCheck className="h-5 w-5 text-[#5A7D5A]" />
             <span className="text-sm font-semibold text-[#44403C]">Admin Approval Gate</span>
           </div>
         </div>
 
-        {notice && <p role="status" className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
+        {notice && <p role="status" className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
         {revoking && (
           <RevokeCertificateDialog
             certificateNumber={revoking.certificateNumber}
@@ -244,9 +244,9 @@ export default function CertificationsPage() {
               Mark registered technicians, submit certificate requests for admin approval, and issue certificates once approved.
             </p>
           </div>
-          <div className="flex items-center gap-2 border border-[#7A6A54]/30 bg-[#F1ECE4] px-4 py-2">
-            <UserCheck className="h-5 w-5 text-[#7A6A54]" />
-            <span className="text-sm font-semibold text-[#5C4F3C]">Trainer Marking View</span>
+          <div className="flex items-center gap-2 border border-[#5A7D5A]/30 bg-[#EEF3EE] px-4 py-2">
+            <UserCheck className="h-5 w-5 text-[#5A7D5A]" />
+            <span className="text-sm font-semibold text-[#2F4A2F]">Trainer Marking View</span>
           </div>
         </div>
 
@@ -358,7 +358,7 @@ export default function CertificationsPage() {
             </button>
 
             {notice && (
-              <div className="mt-4 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#44403C]">
+              <div className="mt-4 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
                 {notice}
               </div>
             )}
@@ -382,14 +382,14 @@ export default function CertificationsPage() {
                   <ScoreCard label="Overall" value={`${request.overallScore}%`} />
                 </div>
                 {request.certificateNumber && (
-                  <p className="mt-4 text-sm font-semibold text-[#5C4F3C]">
+                  <p className="mt-4 text-sm font-semibold text-[#2F4A2F]">
                     Certificate issued: {request.certificateNumber}
                   </p>
                 )}
                 {request.status === 'admin-approved' && (
                   <button
                     onClick={() => handleReviewRequest(request.id, 'issue')}
-                    className="mt-4 rounded-lg bg-[#7A6A54] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#5C4F3C]"
+                    className="mt-4 rounded-lg bg-[#5A7D5A] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2F4A2F]"
                   >
                     Issue Certificate
                   </button>
@@ -449,7 +449,7 @@ export default function CertificationsPage() {
         </dl>
       </div>
 
-      {notice && <p role="status" className="break-all border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
+      {notice && <p role="status" className="break-all border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#1C1917]">{notice}</p>}
 
       {/* Registry Qualifications */}
       <section>
@@ -582,7 +582,7 @@ export default function CertificationsPage() {
 }
 
 const SECONDARY_BUTTON =
-  'inline-flex h-8 items-center justify-center border border-[#E5E0DB] bg-white px-3 text-sm font-semibold text-[#44403C] transition-colors hover:border-[#1C1917] hover:bg-[#F7F4EF]';
+  'inline-flex h-8 items-center justify-center border border-[#E5E0DB] bg-white px-3 text-sm font-semibold text-[#44403C] transition-colors hover:border-[#1C1917] hover:bg-[#FAFAF9]';
 
 function SectionHeader({ title, helper, action }: { title: string; helper?: string; action?: ReactNode }) {
   return (
@@ -598,7 +598,7 @@ function SectionHeader({ title, helper, action }: { title: string; helper?: stri
 
 function ScoreCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+    <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
       <p className="text-xs font-semibold text-[#57534E]">{label}</p>
       <p className="mt-2 text-sm font-semibold text-[#1C1917]">{value}</p>
     </div>

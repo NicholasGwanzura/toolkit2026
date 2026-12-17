@@ -176,7 +176,7 @@ export function NewReorderFlow({ onClose, onSubmitted }: NewReorderFlowProps) {
                                                     onClick={() => { setGas(g); setErrors({}); }}
                                                     className={cn(
                                                         'flex flex-col gap-0.5 border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]',
-                                                        selected ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
+                                                        selected ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
                                                     )}
                                                 >
                                                     <span className="font-mono text-sm font-semibold text-[#1C1917]">{refrigerantLabel(g)}</span>
@@ -220,7 +220,7 @@ export function NewReorderFlow({ onClose, onSubmitted }: NewReorderFlowProps) {
                                         onClick={() => setReorderType(option.value)}
                                         className={cn(
                                             'flex flex-col gap-0.5 border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]',
-                                            reorderType === option.value ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
+                                            reorderType === option.value ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
                                         )}
                                     >
                                         <span className="text-sm font-semibold text-[#1C1917]">{option.title}</span>
@@ -305,7 +305,7 @@ export function NewReorderFlow({ onClose, onSubmitted }: NewReorderFlowProps) {
                                 { label: 'Supplier Notes', value: notes.trim() || 'None' },
                             ]}
                         />
-                        <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                             <p className="text-sm font-semibold text-[#1C1917]">Approval Path</p>
                             <p className="mt-1 text-sm text-[#44403C]">HEVACRAZ review, then NOU approval. You are notified at each stage.</p>
                         </div>

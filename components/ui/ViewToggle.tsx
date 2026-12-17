@@ -41,7 +41,7 @@ export function ViewToggle({ value, onChange, label = 'View' }: { value: ViewMod
           onClick={() => onChange(id)}
           className={cn(
             'inline-flex items-center gap-1.5  px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1C1917] focus-visible:ring-offset-1',
-            value === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
+            value === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
           )}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />

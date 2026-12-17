@@ -82,7 +82,7 @@ function ReviewPanel({
                         Modules ({course.modules.length})
                     </p>
                     {course.modules.map((mod, i) => (
-                        <div key={i} className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4 space-y-2">
+                        <div key={i} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4 space-y-2">
                             <div className="flex items-center justify-between gap-2">
                                 <p className="text-sm font-semibold text-[#1C1917]">
                                     {i + 1}. {mod.title}
@@ -110,15 +110,15 @@ function ReviewPanel({
                         </p>
                     )}
                     {questions.map((question, index) => (
-                        <div key={question.id} className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                        <div key={question.id} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                             <p className="text-sm font-semibold text-[#1C1917]">{index + 1}. {question.text}</p>
                             {question.type === 'written' ? (
                                 <p className="mt-1 text-xs text-[#78716C]">Written answer, graded by the trainer.</p>
                             ) : (
                                 <ul className="mt-2 space-y-1">
                                     {(question.options ?? []).map((option, optionIndex) => (
-                                        <li key={optionIndex} className={`flex items-start gap-2 text-sm ${optionIndex === question.correctIndex ? 'font-semibold text-[#5C4F3C]' : 'text-[#44403C]'}`}>
-                                            {optionIndex === question.correctIndex ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7A6A54]" aria-label="Correct answer" /> : <span className="w-4 shrink-0" aria-hidden="true" />}
+                                        <li key={optionIndex} className={`flex items-start gap-2 text-sm ${optionIndex === question.correctIndex ? 'font-semibold text-[#2F4A2F]' : 'text-[#44403C]'}`}>
+                                            {optionIndex === question.correctIndex ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-label="Correct answer" /> : <span className="w-4 shrink-0" aria-hidden="true" />}
                                             {option}
                                         </li>
                                     ))}
@@ -138,7 +138,7 @@ function ReviewPanel({
                             Start Review
                         </button>
                         {notice && (
-                            <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#44403C]">{notice}</div>
+                            <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">{notice}</div>
                         )}
                     </div>
                 )}
@@ -274,7 +274,7 @@ export default function LearnApprovalsPage() {
             </div>
 
             {outcome && (
-                <div role="status" className="flex items-start justify-between gap-3 rounded-lg border border-[#7A6A54]/30 bg-[#F1ECE4] px-4 py-3 text-sm font-medium text-[#5C4F3C]">
+                <div role="status" className="flex items-start justify-between gap-3 rounded-lg border border-[#5A7D5A]/30 bg-[#EEF3EE] px-4 py-3 text-sm font-medium text-[#2F4A2F]">
                     <span>{outcome}</span>
                     <button type="button" onClick={() => setOutcome('')} className="shrink-0 font-semibold underline">Dismiss</button>
                 </div>
@@ -291,14 +291,14 @@ export default function LearnApprovalsPage() {
             )}
 
             <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm overflow-x-auto">
-                <div className="border-b border-[#E5E0DB] bg-[#F7F4EF] px-5 py-3">
+                <div className="border-b border-[#E5E0DB] bg-[#FAFAF9] px-5 py-3">
                     <p className="text-xs font-semibold text-[#78716C]">
                         Pending Review {courses.length} course{courses.length !== 1 ? 's' : ''}
                     </p>
                 </div>
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF]">
+                        <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9]">
                             <th className="px-4 py-3 text-left text-xs font-semibold text-[#78716C]">Course Title</th>
                             <th className="px-4 py-3 text-left text-xs font-semibold text-[#78716C]">Lecturer</th>
                             <th className="px-4 py-3 text-left text-xs font-semibold text-[#78716C]">Submitted</th>
@@ -316,7 +316,7 @@ export default function LearnApprovalsPage() {
                             </tr>
                         )}
                         {courses.map(course => (
-                            <tr key={course.id} className="hover:bg-[#F7F4EF] transition">
+                            <tr key={course.id} className="hover:bg-[#FAFAF9] transition">
                                 <td className="px-4 py-3 font-medium text-[#1C1917]">{course.title}</td>
                                 <td className="px-4 py-3 text-[#57534E]">{course.lecturerName}</td>
                                 <td className="px-4 py-3 text-[#78716C]">{formatDate(course.updatedAt)}</td>
@@ -341,14 +341,14 @@ export default function LearnApprovalsPage() {
             {returning && <ReturnPanel course={returning} onClose={() => setReturning(null)} />}
 
             <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm overflow-x-auto">
-                <div className="border-b border-[#E5E0DB] bg-[#F7F4EF] px-5 py-3">
+                <div className="border-b border-[#E5E0DB] bg-[#FAFAF9] px-5 py-3">
                     <p className="text-xs font-semibold text-[#78716C]">
                         Approved {approvedCourses.length} course{approvedCourses.length !== 1 ? 's' : ''}
                     </p>
                 </div>
                 <table className="w-full text-sm">
                     <thead>
-                        <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF]">
+                        <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9]">
                             <th className="px-4 py-3 text-left text-xs font-semibold text-[#78716C]">Course Title</th>
                             <th className="px-4 py-3 text-left text-xs font-semibold text-[#78716C]">Lecturer</th>
                             <th className="px-4 py-3 text-left text-xs font-semibold text-[#78716C]">Last Updated</th>
@@ -362,7 +362,7 @@ export default function LearnApprovalsPage() {
                             </tr>
                         )}
                         {approvedCourses.map(course => (
-                            <tr key={course.id} className="hover:bg-[#F7F4EF] transition">
+                            <tr key={course.id} className="hover:bg-[#FAFAF9] transition">
                                 <td className="px-4 py-3 font-medium text-[#1C1917]">{course.title}</td>
                                 <td className="px-4 py-3 text-[#57534E]">{course.lecturerName}</td>
                                 <td className="px-4 py-3 text-[#78716C]">{formatDate(course.updatedAt)}</td>

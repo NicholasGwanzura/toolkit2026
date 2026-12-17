@@ -270,7 +270,7 @@ export default function AboutPage() {
           <CardGrid cols={1} className="lg:grid-cols-2">
             {OPERATORS.map((org) => (
               <article key={org.short} className="flex flex-col bg-white">
-                <header className="flex items-center gap-4 border-b border-[#E5E0DB] bg-[#F7F4EF] p-6 sm:p-7">
+                <header className="flex items-center gap-4 border-b border-[#E5E0DB] bg-[#FAFAF9] p-6 sm:p-7">
                   <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center border border-[#E5E0DB] bg-white">
                     <Image src={org.logo} alt="" width={44} height={44} className="h-11 w-11 rounded-full object-contain" />
                   </span>
@@ -296,7 +296,7 @@ export default function AboutPage() {
                             <ul className="space-y-1.5">
                               {fact.list.map((duty) => (
                                 <li key={duty} className="flex gap-2.5">
-                                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-[#7A6A54]" aria-hidden="true" />
+                                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-[#5A7D5A]" aria-hidden="true" />
                                   {duty}
                                 </li>
                               ))}

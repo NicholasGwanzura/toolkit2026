@@ -115,7 +115,7 @@ export default function VendorRewardsPanel({ session }: { session: UserSession }
                     ) : (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[420px] text-left text-sm">
-                                <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
+                                <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
                                     <tr>
                                         <th scope="col" className="px-5 py-3">Certificate</th>
                                         <th scope="col" className="px-3 py-3">Coverage</th>

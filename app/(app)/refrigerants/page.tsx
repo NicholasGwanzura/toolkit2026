@@ -53,8 +53,8 @@ function Metric({ label, value }: { label: string; value: string | null }) {
 
 function Tag({ children, tone = 'plain' }: { children: React.ReactNode; tone?: 'plain' | 'olive' | 'amber' }) {
   const tones = {
-    plain: 'border-[#E5E0DB] bg-[#F7F4EF] text-[#57534E]',
-    olive: 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]',
+    plain: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#57534E]',
+    olive: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
     amber: 'border-[#B45309]/30 bg-amber-50 text-[#B45309]',
   };
   return <span className={`${BADGE_SIZE} ${tones[tone]}`}>{children}</span>;

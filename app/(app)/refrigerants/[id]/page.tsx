@@ -110,7 +110,7 @@ export default function RefrigerantDetailPage({ params }: { params: Promise<{ id
         <div className="flex flex-wrap gap-1.5">
           {safetyClass && <span className={`${BADGE_SIZE} border-transparent ${SAFETY_BADGE_STYLES[safetyClass]}`}>{safetyClass}</span>}
           {(r.gascardLogos ?? []).map((logo) => (
-            <span key={logo} className={`${BADGE_SIZE} border-[#E5E0DB] bg-[#F7F4EF] text-[#57534E]`}>{logo}</span>
+            <span key={logo} className={`${BADGE_SIZE} border-[#E5E0DB] bg-[#FAFAF9] text-[#57534E]`}>{logo}</span>
           ))}
         </div>
       </div>

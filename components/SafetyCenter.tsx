@@ -60,7 +60,7 @@ export default function SafetyCenter() {
                                 onClick={() => router.push(`/safety-center?tab=${tab.id}`)}
                                 className={cn(
                                     'inline-flex items-center gap-1.5 px-3 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]',
-                                    isActive ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
+                                    isActive ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
                                 )}
                             >
                                 <Icon className="h-3.5 w-3.5" aria-hidden="true" />

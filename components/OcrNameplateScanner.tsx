@@ -508,7 +508,7 @@ export function OcrNameplateScanner({ onUseRefrigerant, onUseDetails, embedded =
                     <div
                         onDragOver={(event) => event.preventDefault()}
                         onDrop={handleDrop}
-                        className="border border-dashed border-[#E5E0DB] bg-[#F7F4EF] px-3 py-4"
+                        className="border border-dashed border-[#E5E0DB] bg-[#FAFAF9] px-3 py-4"
                     >
                         <p className={helper}>Drop a nameplate photo here, or use the buttons above. JPG or PNG, up to 10 MB.</p>
                         <ul className="mt-2 list-inside list-disc space-y-0.5 text-xs text-[#78716C]">
@@ -695,7 +695,7 @@ export function OcrNameplateScanner({ onUseRefrigerant, onUseDetails, embedded =
                         ) : null}
 
                         {result.whatGasMatch && risk && (
-                            <div className="flex flex-wrap items-start justify-between gap-3 border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                            <div className="flex flex-wrap items-start justify-between gap-3 border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                                 <div className="min-w-0">
                                     <p className="text-xs font-semibold text-[#78716C]">Matched refrigerant</p>
                                     <p className="mt-1 font-mono text-sm font-semibold text-[#1C1917]">{result.whatGasMatch.code}</p>
@@ -831,7 +831,7 @@ export function OcrNameplateScanner({ onUseRefrigerant, onUseDetails, embedded =
                                 <span className="font-mono">{scan.refrigerantCode || '-'}</span>
                                 <span className="min-w-0 truncate" title={scan.manufacturer || undefined}>{scan.model || scan.manufacturer || 'Unknown'}</span>
                                 <span className="min-w-0 truncate font-mono">{scan.serialNumber || '-'}</span>
-                                <span className={`${BADGE_SIZE} w-16 justify-center border-[#E5E0DB] bg-[#F7F4EF] text-[#44403C]`}>Saved</span>
+                                <span className={`${BADGE_SIZE} w-16 justify-center border-[#E5E0DB] bg-[#FAFAF9] text-[#44403C]`}>Saved</span>
                             </li>
                         ))}
                     </ul>
@@ -850,7 +850,7 @@ function ReadQuality({ value }: { value?: number }) {
     if (typeof value !== 'number') return null;
     const percent = Math.round(value * 100);
     const tone = percent >= 75
-        ? 'border-[#E5E0DB] bg-[#F7F4EF] text-[#44403C]'
+        ? 'border-[#E5E0DB] bg-[#FAFAF9] text-[#44403C]'
         : percent >= 45
             ? 'border-amber-200 bg-amber-50 text-amber-800'
             : 'border-red-200 bg-red-50 text-red-700';
@@ -865,7 +865,7 @@ function EditableDetail({ label, value, confidence, onChange, mono, tag }: { lab
         <label className="block min-w-0">
             <span className="flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold text-[#78716C]">{label}</span>
-                {tag && value !== '' && <span className="border border-[#E5E0DB] bg-[#F7F4EF] px-1.5 text-[11px] font-semibold leading-4 text-[#57534E]">{tag}</span>}
+                {tag && value !== '' && <span className="border border-[#E5E0DB] bg-[#FAFAF9] px-1.5 text-[11px] font-semibold leading-4 text-[#57534E]">{tag}</span>}
                 {unsure && <span className="border border-amber-200 bg-amber-50 px-1.5 text-[11px] font-semibold leading-4 text-amber-800">Check</span>}
             </span>
             <input

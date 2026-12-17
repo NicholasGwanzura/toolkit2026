@@ -23,10 +23,10 @@ import { confirmPasswordError, emailError, passwordError, required } from '@/lib
 import type { TechnicianApplication, TechnicianApplicationCertification, TechnicianSurveyData } from '@/types/index';
 import { controlClass } from '@/components/ui/field-styles';
 
-const ACCENT = '#7A6A54';
-const ACCENT_TINT = 'rgba(122,106,84,0.10)';
+const ACCENT = '#5A7D5A';
+const ACCENT_TINT = 'rgba(90,125,90,0.10)';
 const BORDER = '#E5E0DB';
-const BG_INPUT = '#F7F4EF';
+const BG_INPUT = '#FAFAF9';
 
 const REFRIGERANTS = ['R-290', 'R-32', 'R-744', 'R-410A', 'R-134a', 'R-22'];
 

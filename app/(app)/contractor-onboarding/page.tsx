@@ -157,7 +157,7 @@ export default function ContractorOnboardingPage() {
           <legend className="mb-2 block text-sm font-medium text-[#44403C]">Services Offered * (Select All That Apply)</legend>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {SERVICE_OPTIONS.map((service) => (
-              <label key={service} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] px-3 py-2 text-sm text-[#44403C] hover:bg-[#F7F4EF]">
+              <label key={service} className="flex items-center gap-2 rounded-lg border border-[#E5E0DB] px-3 py-2 text-sm text-[#44403C] hover:bg-[#FAFAF9]">
                 <input type="checkbox" checked={servicesOffered.includes(service)} onChange={() => toggleService(service)} className="rounded border-[#D6D3D1]" />
                 {service}
               </label>

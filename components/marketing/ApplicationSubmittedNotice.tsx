@@ -59,7 +59,7 @@ export function ApplicationSubmittedNotice({
 
       <ol className="mt-7 mx-auto max-w-md space-y-3 text-left">
         {steps.map((step, index) => (
-          <li key={step.title} className="flex gap-3 border p-3" style={{ borderColor: '#E5E0DB', backgroundColor: '#F7F4EF' }}>
+          <li key={step.title} className="flex gap-3 border p-3" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9' }}>
             <span
               className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center text-xs font-bold text-white"
               style={{ backgroundColor: accent }}
@@ -97,7 +97,7 @@ export function ApplicationSubmittedNotice({
         )}
       </div>
 
-      <div className="mt-5 inline-flex flex-col items-center gap-1 border px-4 py-3 text-xs" style={{ borderColor: '#E5E0DB', backgroundColor: '#F7F4EF' }}>
+      <div className="mt-5 inline-flex flex-col items-center gap-1 border px-4 py-3 text-xs" style={{ borderColor: '#E5E0DB', backgroundColor: '#FAFAF9' }}>
         <span className="text-gray-500 font-semibold">Reference</span>
         <span className="font-mono text-sm font-semibold" style={{ color: '#1C1917' }}>{reference.slice(0, 8).toUpperCase()}</span>
       </div>

@@ -71,7 +71,7 @@ function Detail({ technician, now }: { technician: PublicTechnicianRecord; now: 
         {technician.licenceClasses.length > 0 ? (
           <ul className="mt-2 flex flex-wrap gap-2">
             {technician.licenceClasses.map((name) => (
-              <li key={name} className="border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+              <li key={name} className="border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
             ))}
           </ul>
         ) : (
@@ -159,7 +159,7 @@ export default function TechnicianDirectory() {
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14">
         <VerifyPageHeader heading="Find a Certified Technician" description={DIRECTORY_DESCRIPTION} centered compact={false} />
 
-        <form onSubmit={(event) => event.preventDefault()} className="mb-8 border border-[#E5E0DB] bg-[#F7F4EF] p-4 sm:p-5" aria-label="Filter technicians">
+        <form onSubmit={(event) => event.preventDefault()} className="mb-8 border border-[#E5E0DB] bg-[#FAFAF9] p-4 sm:p-5" aria-label="Filter technicians">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Field id="dir-sector" label="Sector">
               <select id="dir-sector" value={filters.sector} onChange={(e) => change({ sector: e.target.value })} className={SELECT}>
@@ -213,10 +213,10 @@ export default function TechnicianDirectory() {
           ) : null}
         </div>
 
-        {error && <p role="alert" className="border border-[#E5E0DB] bg-[#F7F4EF] p-5 text-[#1C1917]">{error}</p>}
+        {error && <p role="alert" className="border border-[#E5E0DB] bg-[#FAFAF9] p-5 text-[#1C1917]">{error}</p>}
 
         {!error && data && data.items.length === 0 && !loading && (
-          <p className="border border-[#E5E0DB] bg-[#F7F4EF] p-5 text-[#1C1917]">No certified technicians match these filters. Try a wider area or fewer filters.</p>
+          <p className="border border-[#E5E0DB] bg-[#FAFAF9] p-5 text-[#1C1917]">No certified technicians match these filters. Try a wider area or fewer filters.</p>
         )}
 
         {!error && data && data.items.length > 0 && (
@@ -234,7 +234,7 @@ export default function TechnicianDirectory() {
                   <button
                     type="button"
                     onClick={() => setSelected(t)}
-                    className="group relative flex min-h-11 w-full min-w-0 flex-col gap-3 bg-white p-4 text-left transition-colors duration-150 hover:bg-[#F7F4EF] focus-visible:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706]"
+                    className="group relative flex min-h-11 w-full min-w-0 flex-col gap-3 bg-white p-4 text-left transition-colors duration-150 hover:bg-[#FAFAF9] focus-visible:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706]"
                   >
                     <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-[#D97706] transition-transform duration-200 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100" />
                     <span className="flex items-start gap-3">
@@ -243,7 +243,7 @@ export default function TechnicianDirectory() {
                         <span className="block break-words font-semibold text-[#1C1917]">{t.name}</span>
                         <span className="mt-0.5 block break-all font-mono text-xs text-[#57534E]">{t.registrationNumber}</span>
                       </span>
-                      <span className={`inline-flex h-6 shrink-0 items-center border px-2 text-xs font-semibold ${standing.verified ? 'border-[#7A6A54] text-[#7A6A54]' : 'border-[#D97706] text-[#D97706]'}`}>
+                      <span className={`inline-flex h-6 shrink-0 items-center border px-2 text-xs font-semibold ${standing.verified ? 'border-[#5A7D5A] text-[#5A7D5A]' : 'border-[#D97706] text-[#D97706]'}`}>
                         {standing.verified ? 'Valid' : standing.label}
                       </span>
                     </span>
@@ -256,7 +256,7 @@ export default function TechnicianDirectory() {
                     {chips.length > 0 && (
                       <span className="flex flex-wrap gap-1.5">
                         {chips.map((chip, i) => (
-                          <span key={`${chip}-${i}`} className="inline-flex h-6 items-center border border-[#E5E0DB] bg-[#F7F4EF] px-2 text-xs font-medium text-[#1C1917]">{chip}</span>
+                          <span key={`${chip}-${i}`} className="inline-flex h-6 items-center border border-[#E5E0DB] bg-[#FAFAF9] px-2 text-xs font-medium text-[#1C1917]">{chip}</span>
                         ))}
                       </span>
                     )}

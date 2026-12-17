@@ -145,7 +145,7 @@ export function FaqBrowser() {
                       requestAnimationFrame(() => document.getElementById('faq-results')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
                     }}
                     className={`flex w-full min-w-0 flex-col items-start gap-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706] p-6 sm:p-7 ${
-                      active ? 'bg-[#1C1917] text-white' : 'bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
+                      active ? 'bg-[#1C1917] text-white' : 'bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
                     }`}
                   >
                     <span className={`${MONO} ${active ? 'text-[#D6D3D1]' : 'text-[#B45309]'}`}>
@@ -168,7 +168,7 @@ export function FaqBrowser() {
                 <button
                   type="button"
                   onClick={toggleAll}
-                  className={`${MONO} min-h-9 border border-[#E7E5E4] bg-white px-3 text-[#44403C] hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]`}
+                  className={`${MONO} min-h-9 border border-[#E7E5E4] bg-white px-3 text-[#44403C] hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]`}
                 >
                   {allOpen ? 'Collapse All' : 'Expand All'}
                 </button>
@@ -176,7 +176,7 @@ export function FaqBrowser() {
             )}
 
             {!q && filter === null ? null : visible.length === 0 ? (
-              <div className="border border-[#E7E5E4] bg-[#F7F4EF] p-6 sm:p-8">
+              <div className="border border-[#E7E5E4] bg-[#FAFAF9] p-6 sm:p-8">
                 <p className="font-semibold text-[#1C1917]">No questions match</p>
                 <p className="mt-2 text-sm leading-6 text-[#44403C]">
                   Nothing found for &ldquo;{query.trim()}&rdquo;. Try a different word, or{' '}
@@ -208,7 +208,7 @@ export function FaqBrowser() {
                                 aria-expanded={isOpen}
                                 aria-controls={`faq-panel-${faq.id}`}
                                 onClick={() => toggle(faq.id)}
-                                className="flex w-full items-start justify-between gap-4 px-4 py-4 text-left transition-colors hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309] sm:px-6 sm:py-5"
+                                className="flex w-full items-start justify-between gap-4 px-4 py-4 text-left transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309] sm:px-6 sm:py-5"
                               >
                                 <span className="text-base font-semibold leading-snug text-[#1C1917]">{faq.question}</span>
                                 <span aria-hidden="true" className="mt-0.5 shrink-0 text-[#1C1917]">
@@ -250,7 +250,7 @@ export function FaqBrowser() {
                 </ButtonLink>
               </div>
               <dl className="mt-6 grid gap-px border border-[#E7E5E4] bg-[#E7E5E4] text-sm sm:grid-cols-2">
-                <div className="bg-[#F7F4EF] p-4">
+                <div className="bg-[#FAFAF9] p-4">
                   <dt className={`${MONO} text-[#78716C]`}>NOU</dt>
                   <dd className="mt-1 break-all">
                     <a href="mailto:nouzimbabwe@gmail.com" className="font-semibold text-[#B45309] underline underline-offset-4">
@@ -258,7 +258,7 @@ export function FaqBrowser() {
                     </a>
                   </dd>
                 </div>
-                <div className="bg-[#F7F4EF] p-4">
+                <div className="bg-[#FAFAF9] p-4">
                   <dt className={`${MONO} text-[#78716C]`}>HEVACRAZ</dt>
                   <dd className="mt-1 break-all">
                     <a href="mailto:info@hevacraz.co.zw" className="font-semibold text-[#B45309] underline underline-offset-4">

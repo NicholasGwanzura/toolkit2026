@@ -205,7 +205,7 @@ export function AddEquipmentDialog({ record, onClose, onSaved }: { record?: Equi
         </section>
         {error && <p role="alert" className="text-sm font-medium text-red-700">{error}</p>}
         <div className="flex justify-end gap-2 border-t border-[#E5E0DB] pt-4">
-          <button type="button" onClick={onClose} disabled={busy} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">Cancel</button>
+          <button type="button" onClick={onClose} disabled={busy} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">Cancel</button>
           <button type="submit" disabled={busy} className="min-h-11 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white hover:bg-[#92400E] disabled:opacity-60">{busy ? 'Saving…' : record ? 'Save Changes' : 'Add Equipment'}</button>
         </div>
       </form>

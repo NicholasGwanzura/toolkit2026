@@ -35,7 +35,7 @@ export function RejectApplicationDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="rounded-md border border-[#E5E0DB] px-4 py-2 text-sm font-medium text-[#57534E] transition hover:bg-[#F7F4EF]"
+            className="rounded-md border border-[#E5E0DB] px-4 py-2 text-sm font-medium text-[#57534E] transition hover:bg-[#FAFAF9]"
           >
             Cancel
           </button>

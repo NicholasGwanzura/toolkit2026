@@ -17,8 +17,8 @@ const CARD = PANEL;
 const STATE_STYLE: Record<RenewalState, string> = {
   expired: 'bg-red-50 text-red-800 border-red-300',
   'due-soon': 'bg-[#FEF3C7] text-[#78350F] border-[#B45309]/40',
-  ok: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/40',
-  unknown: 'bg-[#F7F4EF] text-[#44403C] border-[#E5E0DB]',
+  ok: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/40',
+  unknown: 'bg-[#FAFAF9] text-[#44403C] border-[#E5E0DB]',
 };
 
 function Header({ title, subtitle, action }: { title: string; subtitle?: string; action?: { href: string; label: string } }) {
@@ -35,7 +35,7 @@ function Header({ title, subtitle, action }: { title: string; subtitle?: string;
 
 /** A technician's registration, membership and certificates, with renewal warnings. */
 export function StandingPanel({ standing, now }: { standing: MyStanding | undefined; now: number }) {
-  if (!standing) return <div className="h-40 animate-pulse rounded-lg border border-[#E5E0DB] bg-[#F7F4EF]" aria-label="Loading your standing" />;
+  if (!standing) return <div className="h-40 animate-pulse rounded-lg border border-[#E5E0DB] bg-[#FAFAF9]" aria-label="Loading your standing" />;
   const { technician, membership } = standing;
 
   if (!technician && !membership) {
@@ -76,7 +76,7 @@ export function StandingPanel({ standing, now }: { standing: MyStanding | undefi
           <div className="flex items-center justify-between gap-4 px-5 sm:px-6 py-4">
             <Link href="/certifications" className="text-sm font-semibold text-[#1C1917] underline underline-offset-2">Qualifications on Your Registry Record</Link>
             <p className="text-xs text-[#44403C]">
-              <span className="font-semibold text-[#5C4F3C]">{certSummary.valid} valid</span>
+              <span className="font-semibold text-[#2F4A2F]">{certSummary.valid} valid</span>
               {certSummary.expiringSoon > 0 && <span className="ml-2 font-semibold text-[#78350F]">{certSummary.expiringSoon} expiring within 90 days</span>}
               {certSummary.expired > 0 && <span className="ml-2 font-semibold text-red-700">{certSummary.expired} expired</span>}
             </p>
@@ -116,7 +116,7 @@ export function GettingStartedChecklist({ items, storageKey }: { items: Checklis
   }
 
   return (
-    <section className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-5" aria-labelledby="getting-started-title">
+    <section className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-5" aria-labelledby="getting-started-title">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="getting-started-title" className="text-base font-semibold text-[#1C1917]">Getting Started</h2>
@@ -130,7 +130,7 @@ export function GettingStartedChecklist({ items, storageKey }: { items: Checklis
         {items.map((item) => (
           <li key={item.key}>
             <Link href={item.href} className={`flex min-h-11 items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-3 py-2 text-sm text-[#1C1917] hover:border-[#1C1917] ${FOCUS_RING}`}>
-              {item.done ? <CheckCircle2 className="h-4 w-4 text-[#7A6A54]" aria-hidden="true" /> : <Circle className="h-4 w-4 text-[#78716C]" aria-hidden="true" />}
+              {item.done ? <CheckCircle2 className="h-4 w-4 text-[#5A7D5A]" aria-hidden="true" /> : <Circle className="h-4 w-4 text-[#78716C]" aria-hidden="true" />}
               <span className={item.done ? 'line-through text-[#57534E]' : ''}>{item.label}</span>
             </Link>
           </li>
@@ -168,7 +168,7 @@ export function ReadyForCertificatePanel({ items }: { items: ReadyForCertificate
                 <span className="block text-sm font-semibold text-[#1C1917] truncate">{item.studentName}</span>
                 <span className="block text-xs text-[#57534E] truncate">{item.courseTitle}</span>
               </span>
-              <span className="shrink-0  bg-[#F1ECE4] px-2.5 py-1 text-xs font-semibold text-[#5C4F3C]">{item.score}%</span>
+              <span className="shrink-0  bg-[#EEF3EE] px-2.5 py-1 text-xs font-semibold text-[#2F4A2F]">{item.score}%</span>
             </li>
           ))}
         </ul>
@@ -188,9 +188,9 @@ export interface LearnerCourse {
 
 const EXAM_LABEL = { 'not-taken': 'Exam not taken', 'awaiting-grading': 'Awaiting grading', passed: 'Exam passed', failed: 'Exam not passed' } as const;
 const EXAM_STYLE = {
-  'not-taken': 'bg-[#F7F4EF] text-[#44403C] border-[#E5E0DB]',
+  'not-taken': 'bg-[#FAFAF9] text-[#44403C] border-[#E5E0DB]',
   'awaiting-grading': 'bg-[#FEF3C7] text-[#78350F] border-[#B45309]/40',
-  passed: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/40',
+  passed: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/40',
   failed: 'bg-red-50 text-red-800 border-red-300',
 } as const;
 
@@ -225,7 +225,7 @@ export function MyCoursesPanel({ courses, loading }: { courses: LearnerCourse[];
                 </div>
                 <div className="mt-2 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden  bg-[#E5E0DB]" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={`${course.title} progress`}>
-                    <div className="h-full  bg-[#7A6A54]" style={{ width: `${percent}%` }} />
+                    <div className="h-full  bg-[#5A7D5A]" style={{ width: `${percent}%` }} />
                   </div>
                   <span className="text-xs text-[#57534E] tabular-nums">{course.completedModules}/{course.moduleCount} modules</span>
                 </div>
@@ -289,7 +289,7 @@ export function VendorAttentionPanel({ items }: { items: AttentionItem[] }) {
 
 const QUOTA_BAR: Record<QuotaUsage['status'], string> = {
   'no-quota': 'bg-[#A8A29E]',
-  'within-quota': 'bg-[#7A6A54]',
+  'within-quota': 'bg-[#5A7D5A]',
   'near-limit': 'bg-[#B45309]',
   exceeded: 'bg-red-700',
 };
@@ -325,8 +325,8 @@ export function VendorQuotaPanel({ quota }: { quota: QuotaUsage }) {
 
 const REORDER_STAGE: Record<string, { label: string; style: string }> = {
   pending_hevacraz: { label: 'With HEVACRAZ', style: 'bg-[#FEF3C7] text-[#78350F] border-[#B45309]/40' },
-  pending_nou: { label: 'With NOU', style: 'bg-[#F7F4EF] text-[#1C1917] border-[#E5E0DB]' },
-  approved: { label: 'Approved', style: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/40' },
+  pending_nou: { label: 'With NOU', style: 'bg-[#FAFAF9] text-[#1C1917] border-[#E5E0DB]' },
+  approved: { label: 'Approved', style: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/40' },
   rejected: { label: 'Rejected', style: 'bg-red-50 text-red-800 border-red-300' },
 };
 
@@ -357,7 +357,7 @@ export function VendorReordersPanel({ reorders }: { reorders: ReorderRow[] }) {
       ) : (
         <ul className="divide-y divide-[#E5E0DB]">
           {reorders.slice(0, 5).map((reorder) => {
-            const stage = REORDER_STAGE[reorder.status] ?? { label: reorder.status.replace(/_/g, ' '), style: 'bg-[#F7F4EF] text-[#44403C] border-[#E5E0DB]' };
+            const stage = REORDER_STAGE[reorder.status] ?? { label: reorder.status.replace(/_/g, ' '), style: 'bg-[#FAFAF9] text-[#44403C] border-[#E5E0DB]' };
             return (
               <li key={reorder.id} className="px-5 sm:px-6 py-4">
                 <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
@@ -387,11 +387,11 @@ export function VendorReordersPanel({ reorders }: { reorders: ReorderRow[] }) {
 }
 
 const COMPLIANCE_STYLE: Record<string, string> = {
-  approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/40',
+  approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/40',
   rejected: 'bg-red-50 text-red-800 border-red-300',
   submitted: 'bg-[#FEF3C7] text-[#78350F] border-[#B45309]/40',
   'under-review': 'bg-[#FEF3C7] text-[#78350F] border-[#B45309]/40',
-  draft: 'bg-[#F7F4EF] text-[#44403C] border-[#E5E0DB]',
+  draft: 'bg-[#FAFAF9] text-[#44403C] border-[#E5E0DB]',
 };
 
 export interface ComplianceRow {

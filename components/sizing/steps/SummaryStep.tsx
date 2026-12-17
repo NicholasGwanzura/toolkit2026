@@ -52,6 +52,7 @@ export function SummaryStep(props: Props) {
         results={results}
         equipmentKw={equipment ? equipment.designCapacityKw : null}
         equipmentRuntimeH={equipmentSettings.runtimeHoursPerDay}
+        compressorElectricalKw={equipment ? equipment.compressor.electricalKw : null}
         siteText={props.siteText}
         title={props.jobLabel}
       />

@@ -58,7 +58,7 @@ html {
 
 /* Focus styles for accessibility brand accent color */
 :focus-visible:not(input):not(select):not(textarea) {
-  outline: 2px solid #7A6A54;
+  outline: 2px solid #5A7D5A;
   outline-offset: 2px;
 }
 

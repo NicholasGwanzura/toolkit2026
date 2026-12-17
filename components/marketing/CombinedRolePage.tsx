@@ -93,7 +93,7 @@ export function CombinedRolePage({ eyebrow, heading, lead, roles, closing }: Pro
                     aria-controls="role-panel"
                     onClick={() => select(role.id)}
                     className={`flex w-full flex-col items-start gap-2 min-w-0 p-6 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706] sm:p-7 ${
-                      isActive ? 'bg-[#1C1917] text-white' : 'bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
+                      isActive ? 'bg-[#1C1917] text-white' : 'bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
                     }`}
                   >
                     <span className={`${MONO} ${isActive ? 'text-[#D6D3D1]' : 'text-[#B45309]'}`}>

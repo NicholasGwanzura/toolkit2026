@@ -9,17 +9,17 @@ type StatusVariant =
   | string;
 
 const VARIANT_STYLES: Record<string, string> = {
-  active:        'bg-[#F1ECE4] text-[#5C4F3C] border border-[#7A6A54]/30',
+  active:        'bg-[#EEF3EE] text-[#2F4A2F] border border-[#5A7D5A]/30',
   inactive:      'bg-[#F5F5F4] text-[#57534E] border border-[#E5E0DB]',
   suspended:     'bg-red-50 text-red-700 border border-red-200',
-  approved:      'bg-[#F1ECE4] text-[#5C4F3C] border border-[#7A6A54]/30',
+  approved:      'bg-[#EEF3EE] text-[#2F4A2F] border border-[#5A7D5A]/30',
   rejected:      'bg-red-50 text-red-700 border border-red-200',
   pending:       'bg-amber-50 text-amber-700 border border-amber-200',
-  completed:     'bg-[#F1ECE4] text-[#5C4F3C] border border-[#7A6A54]/30',
+  completed:     'bg-[#EEF3EE] text-[#2F4A2F] border border-[#5A7D5A]/30',
   'in-progress': 'bg-[#F5F5F4] text-[#44403C] border border-[#E5E0DB]',
   scheduled:     'bg-[#F5F5F4] text-[#44403C] border border-[#E5E0DB]',
   cancelled:     'bg-[#F5F5F4] text-[#78716C] border border-[#E5E0DB]',
-  compliant:     'bg-[#F1ECE4] text-[#5C4F3C] border border-[#7A6A54]/30',
+  compliant:     'bg-[#EEF3EE] text-[#2F4A2F] border border-[#5A7D5A]/30',
   'non-compliant': 'bg-red-50 text-red-700 border border-red-200',
   'under-review':  'bg-amber-50 text-amber-700 border border-amber-200',
 };

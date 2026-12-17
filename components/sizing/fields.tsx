@@ -11,7 +11,7 @@ export const INPUT_BASE = controlClass('input', { className: 'font-medium' });
 export function Panel({ children, className = '', tone = 'default' }: { children: ReactNode; className?: string; tone?: 'default' | 'muted' | 'dark' }) {
   const tones = {
     default: 'border-[#E5E0DB] bg-white text-[#1C1917]',
-    muted: 'border-[#E5E0DB] bg-[#F7F4EF] text-[#1C1917]',
+    muted: 'border-[#E5E0DB] bg-[#FAFAF9] text-[#1C1917]',
     dark: 'border-[#1C1917] bg-[#1C1917] text-white',
   };
   return <div className={`rounded-lg border p-4 sm:p-6 ${tones[tone]} ${className}`}>{children}</div>;
@@ -29,8 +29,8 @@ export function GroupTitle({ children, hint }: { children: ReactNode; hint?: Rea
 /** One line of help in sentence case. */
 export function HelpNote({ children }: { children: ReactNode }) {
   return (
-    <p className="flex items-start gap-2 rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2 text-sm leading-6 text-[#57534E]">
-      <Info className="mt-1 h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
+    <p className="flex items-start gap-2 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2 text-sm leading-6 text-[#57534E]">
+      <Info className="mt-1 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
       <span>{children}</span>
     </p>
   );
@@ -121,7 +121,7 @@ export function SliderField({ label, value, min, max, step = 1, unit, onChange, 
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-11 w-full accent-[#7A6A54]"
+        className="h-11 w-full accent-[#5A7D5A]"
       />
       <div className="flex justify-between text-xs text-[#78716C]"><span>{min}{unit}</span><span>{max}{unit}</span></div>
       {hint && <p className="text-sm leading-5 text-[#78716C]">{hint}</p>}
@@ -151,7 +151,7 @@ export function ChipGroup<T extends string>({ label, value, options, onChange, c
               aria-checked={selected}
               onClick={() => onChange(option.value)}
               className={`min-h-12 rounded-md border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                selected ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
+                selected ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
               }`}
             >
               <span className="block">{option.label}</span>

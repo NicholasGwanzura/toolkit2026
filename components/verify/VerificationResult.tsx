@@ -61,7 +61,7 @@ export function DetailGrid({ items }: { items: Array<[string, ReactNode]> }) {
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
       {items.map(([label, value]) => (
-        <div key={label} className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+        <div key={label} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
           <dt className="text-xs font-semibold text-[#57534E]">{label}</dt>
           <dd className="mt-1.5 font-semibold text-[#1C1917]">{value}</dd>
         </div>
@@ -74,7 +74,7 @@ export function DetailGrid({ items }: { items: Array<[string, ReactNode]> }) {
 export function VerifyPageHeader({ heading, description, centered = true, compact = false }: { heading: string; description: string; centered?: boolean; compact?: boolean }) {
   return (
     <div className={`${compact ? 'mb-8' : 'mb-10'} ${centered ? 'text-center' : ''}`}>
-      <div className={`mb-5 flex h-14 w-14 items-center justify-center bg-[#7A6A54] ${centered ? 'mx-auto' : ''}`}>
+      <div className={`mb-5 flex h-14 w-14 items-center justify-center bg-[#5A7D5A] ${centered ? 'mx-auto' : ''}`}>
         <ShieldCheck className="h-7 w-7 text-white" aria-hidden="true" />
       </div>
       <h1 className={`font-bold tracking-tight text-[#1C1917] ${compact ? 'text-2xl' : 'text-3xl sm:text-4xl'}`}>{heading}</h1>

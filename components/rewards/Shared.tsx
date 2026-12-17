@@ -11,7 +11,7 @@ export function formatDate(value: string) {
 
 const STATUS = {
     requested: { label: 'Waiting for Review', icon: Clock3, style: 'bg-amber-50 text-amber-700' },
-    fulfilled: { label: 'Fulfilled', icon: CheckCircle2, style: 'bg-[#F1ECE4] text-[#5C4F3C]' },
+    fulfilled: { label: 'Fulfilled', icon: CheckCircle2, style: 'bg-[#EEF3EE] text-[#2F4A2F]' },
     rejected: { label: 'Not Approved', icon: XCircle, style: 'bg-red-50 text-red-700' },
 } as const;
 
@@ -64,7 +64,7 @@ export function RedemptionHistory({ redemptions }: { redemptions: RewardRedempti
 /** Tells the person how far they are from a reward instead of just greying the button out. */
 export function PointsHint({ available, cost, loading }: { available: number; cost: number; loading: boolean }) {
     if (loading) return <p className="text-xs text-[#78716C]">Checking your balance…</p>;
-    if (available >= cost) return <p className="text-xs font-medium text-[#5C4F3C]">You have enough points</p>;
+    if (available >= cost) return <p className="text-xs font-medium text-[#2F4A2F]">You have enough points</p>;
     const percent = Math.min(100, Math.round((available / cost) * 100));
     return (
         <div>
@@ -101,7 +101,7 @@ export function ConfirmModal({
                 <h3 className="text-base font-semibold text-[#1C1917]">{title}</h3>
                 <p className="mt-2 text-sm text-[#57534E]">{body}</p>
                 <div className="mt-5 flex justify-end gap-3">
-                    <button type="button" onClick={onCancel} className="border border-[#E5E0DB] px-4 py-2 text-sm font-semibold text-[#57534E] hover:bg-[#F7F4EF]">Cancel</button>
+                    <button type="button" onClick={onCancel} className="border border-[#E5E0DB] px-4 py-2 text-sm font-semibold text-[#57534E] hover:bg-[#FAFAF9]">Cancel</button>
                     <button type="button" autoFocus onClick={onConfirm} className="bg-[#1C1917] px-4 py-2 text-sm font-semibold text-white hover:bg-[#44403C]">{confirmLabel}</button>
                 </div>
             </div>
@@ -143,7 +143,7 @@ export function ReasonModal({
                     className={controlClass('textarea', { className: 'mt-4' })}
                 />
                 <div className="mt-4 flex justify-end gap-3">
-                    <button type="button" onClick={onCancel} className="border border-[#E5E0DB] px-4 py-2 text-sm font-semibold text-[#57534E] hover:bg-[#F7F4EF]">Cancel</button>
+                    <button type="button" onClick={onCancel} className="border border-[#E5E0DB] px-4 py-2 text-sm font-semibold text-[#57534E] hover:bg-[#FAFAF9]">Cancel</button>
                     <button type="button" disabled={reason.trim().length < 3} onClick={() => onConfirm(reason.trim())} className="bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50">
                         {confirmLabel}
                     </button>

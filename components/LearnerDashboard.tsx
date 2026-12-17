@@ -22,7 +22,7 @@ function statusLabel(submission: ExamSubmission) {
 
 function statusClasses(submission: ExamSubmission) {
   if (submission.status === 'pending') return 'border border-[#B45309]/40 bg-[#FEF3C7] text-[#78350F]';
-  return submission.passed ? 'border border-[#7A6A54]/40 bg-[#F1ECE4] text-[#5C4F3C]' : 'border border-red-300 bg-red-50 text-red-800';
+  return submission.passed ? 'border border-[#5A7D5A]/40 bg-[#EEF3EE] text-[#2F4A2F]' : 'border border-red-300 bg-red-50 text-red-800';
 }
 
 export default function LearnerDashboard({ session, children }: { session: UserSession; children?: ReactNode }) {
@@ -96,7 +96,7 @@ export default function LearnerDashboard({ session, children }: { session: UserS
         <div className="rounded-lg border border-[#E5E0DB] bg-white p-5">
           <div className="flex items-start justify-between gap-3">
             <h2 className="text-base font-semibold text-[#1C1917]">How It Works</h2>
-            <CheckCircle2 className="h-5 w-5 text-[#7A6A54]" aria-hidden="true" />
+            <CheckCircle2 className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
           </div>
           <p className="mt-2 text-sm leading-6 text-[#44403C]">Finish the modules, pass the exam, and your trainer requests your certificate. HEVACRAZ then reviews and issues it.</p>
           <Link href="/certifications" className={`mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#B45309] hover:underline ${FOCUS_RING}`}>

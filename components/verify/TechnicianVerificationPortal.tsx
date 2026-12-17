@@ -269,7 +269,7 @@ export default function TechnicianVerificationPortal({
                       aria-pressed={searchMode === option.value}
                       onClick={() => switchMode(option.value)}
                       className={`px-2 text-center text-xs font-medium leading-tight transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${
-                        searchMode === option.value ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]'
+                        searchMode === option.value ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]'
                       }`}
                     >
                       {option.label}
@@ -340,7 +340,7 @@ export default function TechnicianVerificationPortal({
 
         <div aria-live="polite" aria-atomic="false" className="space-y-6">
           {outcome?.kind === 'error' && checkedAt && (
-            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-5 text-[#1C1917]">{outcome.message}</p>
+            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-5 text-[#1C1917]">{outcome.message}</p>
           )}
 
           {outcome?.kind === 'none' && checkedAt && (
@@ -375,7 +375,7 @@ export default function TechnicianVerificationPortal({
                         type="button"
                         aria-pressed={outcome.selected?.id === match.id}
                         onClick={() => setOutcome({ ...outcome, selected: match })}
-                        className={`flex min-h-11 w-full flex-col gap-1 px-3 py-3 text-left hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
+                        className={`flex min-h-11 w-full flex-col gap-1 px-3 py-3 text-left hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:flex-row sm:items-center sm:justify-between ${outcome.selected?.id === match.id ? 'bg-[#FFF7ED]' : ''}`}
                       >
                         <span>
                           <span className="block font-semibold text-[#1C1917]">{match.name}</span>
@@ -417,7 +417,7 @@ export default function TechnicianVerificationPortal({
                 {technician.licenceClasses.length > 0 ? (
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {technician.licenceClasses.map((name) => (
-                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
                     ))}
                   </ul>
                 ) : (
@@ -456,7 +456,7 @@ export default function TechnicianVerificationPortal({
                   <h3 className="text-sm font-semibold text-[#57534E]">Licence Classes</h3>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {certificate.licenceClasses.map((name) => (
-                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
+                      <li key={name} className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm font-medium text-[#1C1917]">{name}</li>
                     ))}
                   </ul>
                 </div>
@@ -464,7 +464,7 @@ export default function TechnicianVerificationPortal({
               {certificateLink && (
               <div className="grid gap-4 print:hidden sm:grid-cols-[auto_1fr] sm:items-start">
                 <CertificateQRCode value={certificateLink} title="Shareable Verification QR" />
-                <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                   <p className="text-sm font-semibold text-[#1C1917]">Shareable link</p>
                   <a
                     href={certificateLink}

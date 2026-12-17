@@ -37,7 +37,7 @@ const FIELDS_OF_STUDY = [
 
 export default function JoinStudentPage() {
   if (!SELF_SIGNUP_OPEN.student) {
-    return <SignupClosedNotice title="Student Registration Is Closed" accent="#7A6A54" />;
+    return <SignupClosedNotice title="Student Registration Is Closed" accent="#5A7D5A" />;
   }
 
   return <JoinStudentForm />;
@@ -130,12 +130,12 @@ function JoinStudentForm() {
           <div className="flex items-start gap-4">
             <div
               className="shrink-0 p-2.5 mt-1"
-              style={{ backgroundColor: 'rgba(122,106,84,0.12)', color: '#7A6A54' }}
+              style={{ backgroundColor: 'rgba(90,125,90,0.12)', color: '#5A7D5A' }}
             >
               <GraduationCap className="h-6 w-6" />
             </div>
             <div>
-              <p className="text-[#7A6A54] text-[11px] font-semibold mb-2">
+              <p className="text-[#5A7D5A] text-[11px] font-semibold mb-2">
                 Student registration
               </p>
               <h1 className="text-3xl sm:text-4xl font-bold tracking-tight " style={{ color: '#1C1917' }}>
@@ -159,8 +159,8 @@ function JoinStudentForm() {
                 email={application.email}
                 reference={application.id}
                 role="student"
-                accent="#7A6A54"
-                accentTint="rgba(122,106,84,0.12)"
+                accent="#5A7D5A"
+                accentTint="rgba(90,125,90,0.12)"
               />
             ) : (
               <form onSubmit={handleSubmit} onBlur={fields.onBlur} noValidate className="space-y-6">

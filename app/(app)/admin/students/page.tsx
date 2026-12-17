@@ -14,7 +14,7 @@ import { BADGE_SIZE } from '@/components/ui/compact';
 const STATUS_BADGE: Record<string, string> = {
     submitted: 'bg-amber-50 text-amber-800 border-amber-200',
     'under-review': 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
-    approved: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
+    approved: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
     rejected: 'bg-red-50 text-red-800 border-red-200',
 };
 
@@ -134,7 +134,7 @@ export default function StudentDirectoryPage() {
                                             {student.firstName} {student.lastName}
                                         </Link>
                                     </h3>
-                                    <span className={`${BADGE_SIZE} capitalize ${STATUS_BADGE[student.status] || 'bg-[#F7F4EF] text-[#57534E]'}`}>
+                                    <span className={`${BADGE_SIZE} capitalize ${STATUS_BADGE[student.status] || 'bg-[#FAFAF9] text-[#57534E]'}`}>
                                         {student.status.replace('-', ' ')}
                                     </span>
                                 </div>
@@ -161,7 +161,7 @@ export default function StudentDirectoryPage() {
                                 </p>
                                 <ApplicationDocuments entityType="student_application" entityId={student.id} />
                                 {(student.status === 'submitted' || student.status === 'under-review') && (
-                                    <Link href={`/admin/applications?lane=students&q=${encodeURIComponent(student.email)}`} className="inline-flex rounded-lg border border-[#D6D3D1] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">
+                                    <Link href={`/admin/applications?lane=students&q=${encodeURIComponent(student.email)}`} className="inline-flex rounded-lg border border-[#D6D3D1] px-3 py-1.5 text-xs font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
                                         Review Application
                                     </Link>
                                 )}
@@ -175,7 +175,7 @@ export default function StudentDirectoryPage() {
                     </div>
                 ))}
                 {filteredStudents.length === 0 && (
-                    <div className="border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-12 text-center text-sm text-[#78716C]">
+                    <div className="border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-12 text-center text-sm text-[#78716C]">
                         <Users className="h-10 w-10 mx-auto mb-3 text-[#A8A29E]" />
                         No student records found.
                     </div>

@@ -38,7 +38,7 @@ export default function ObservanceDays() {
         {items.map((item) => (
           <Card as="li" key={item.name} cell>
             <div className="flex gap-4">
-              <div className="card-icon flex h-16 w-16 shrink-0 flex-col items-center justify-center border border-[#E5E0DB] bg-[#F7F4EF]">
+              <div className="card-icon flex h-16 w-16 shrink-0 flex-col items-center justify-center border border-[#E5E0DB] bg-[#FAFAF9]">
                 <span className="font-mono text-[11px] text-[#B45309]">
                   {item.date.toLocaleDateString('en-GB', { month: 'short' })}
                 </span>

@@ -219,7 +219,7 @@ export function PlanTrainingFlow({ existing, region, isAdmin, onClose, onDone }:
                                 { label: 'Summary', value: <span className="whitespace-pre-line">{form.summary.trim()}</span> },
                             ]}
                         />
-                        <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                             <p className="text-sm font-semibold text-[#1C1917]">Approval Path</p>
                             <p className="mt-1 text-sm text-[#44403C]">
                                 {isAdmin ? 'As HEVACRAZ, your plan goes straight onto the calendar.' : 'HEVACRAZ reviews the plan. It appears on the public calendar only once approved, and you are notified of the decision.'}

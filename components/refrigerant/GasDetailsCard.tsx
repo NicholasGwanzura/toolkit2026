@@ -150,7 +150,7 @@ export function GasDetailsCard({ refrigerantId, refrigerant, code, className, hi
 
   if (!gas) {
     return (
-      <div className={cn('border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm', className)} aria-live="polite">
+      <div className={cn('border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm', className)} aria-live="polite">
         {loading ? (
           <p className="flex items-center gap-2 text-[#57534E]"><Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> Loading gas details</p>
         ) : error ? (

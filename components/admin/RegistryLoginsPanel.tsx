@@ -86,7 +86,7 @@ export function RegistryLoginsPanel() {
             type="button"
             onClick={() => send(false)}
             disabled={sending}
-            className="min-h-11 border border-[#D6D3D1] bg-white px-4 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] disabled:opacity-50"
+            className="min-h-11 border border-[#D6D3D1] bg-white px-4 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-50"
           >
             {sending ? 'Sending…' : `Send to the ${(data.waiting - data.failedToResend).toLocaleString()} not yet emailed`}
           </button>

@@ -22,10 +22,9 @@ export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
   const details: Record<string, ReactNode> = {
     transmission: (
       <>
-        <p>Walls {results.wallAreaM2.toFixed(1)} m²; ceiling and floor {results.floorAreaM2.toFixed(1)} m² each. Each surface is area × U × temperature difference ÷ 1000.</p>
+        <p>Walls {results.wallAreaM2.toFixed(1)} m²; ceiling {results.floorAreaM2.toFixed(1)} m². Each surface is area × U × temperature difference ÷ 1000. The floor is not included.</p>
         <Line label={`Walls (U ${inputs.wallUValue.toFixed(3)}, ${inputs.ambientTemp} to ${roomTempC}°C)`} value={results.wallTransmissionKw} />
         <Line label={`Ceiling (U ${inputs.ceilingUValue.toFixed(3)}, ${inputs.ambientTemp} to ${roomTempC}°C)`} value={results.ceilingTransmissionKw} />
-        <Line label={`Floor (U ${inputs.floorUValue.toFixed(3)}, ${inputs.floorBoundaryTempC} to ${roomTempC}°C)`} value={results.floorTransmissionKw} />
         <p>A surface at or below the room temperature adds no load.</p>
       </>
     ),
@@ -63,7 +62,7 @@ export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
                 </span>
                 <span className="block h-2 w-full rounded-sm bg-[#F5F5F4]" aria-hidden="true">
                   <span
-                    className={`block h-2 rounded-sm ${item.id === 'margin' ? 'bg-[#B45309]' : 'bg-[#7A6A54]'}`}
+                    className={`block h-2 rounded-sm ${item.id === 'margin' ? 'bg-[#B45309]' : 'bg-[#5A7D5A]'}`}
                     style={{ width: `${Math.max(item.kw > 0 ? 2 : 0, (item.kw / max) * 100)}%` }}
                   />
                 </span>
@@ -73,7 +72,7 @@ export function LoadBreakdown({ inputs, results, roomTempC }: Props) {
           </li>
         ))}
       </ul>
-      <div className="flex items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-3 text-sm font-semibold">
+      <div className="flex items-center justify-between rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-3 text-sm font-semibold">
         <span>Total Design Load</span>
         <span className="tabular-nums">{kw(results.totalKw)}</span>
       </div>

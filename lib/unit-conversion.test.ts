@@ -30,3 +30,14 @@ describe('unit conversion', () => {
     expect(convertValue(42, 'pressure', 'bar', 'bar')).toBe(42);
   });
 });
+
+describe('compressor hp', () => {
+  it('rounds motor input up to a trade size', async () => {
+    const { tradeCompressorHp, kwToHp } = await import('./unit-conversion');
+    expect(kwToHp(0.7457)).toBeCloseTo(1, 5);
+    expect(tradeCompressorHp(0.3)).toBe('1/2 hp');
+    expect(tradeCompressorHp(0.7457)).toBe('1 hp');
+    expect(tradeCompressorHp(4)).toBe('6 hp');
+    expect(tradeCompressorHp(500)).toBe('671 hp');
+  });
+});

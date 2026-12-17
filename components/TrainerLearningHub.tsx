@@ -82,7 +82,7 @@ export default function TrainerLearningHub({ session }: { session: UserSession }
           {sessionsLoading && <p className="text-sm text-[#78716C]">Loading training sessions…</p>}
           {!sessionsLoading && ordered.length === 0 && <p className="text-sm text-[#78716C]">No trainings planned yet.</p>}
           {ordered.map((item) => (
-            <div key={item.id} className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+            <div key={item.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

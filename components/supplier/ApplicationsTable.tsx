@@ -71,7 +71,7 @@ export default function ApplicationsTable(props: ApplicationsTableProps) {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[600px] text-left text-sm">
-            <thead className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-xs font-semibold text-[#57534E]">
+            <thead className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-xs font-semibold text-[#57534E]">
               <tr>
                 <th scope="col" className="px-5 py-3">Company</th>
                 <th scope="col" className="px-3 py-3">Location</th>
@@ -84,7 +84,7 @@ export default function ApplicationsTable(props: ApplicationsTableProps) {
                 const name = application.tradingName || application.companyName;
                 const selected = application.id === selectedId;
                 return (
-                  <tr key={application.id} className={selected ? 'bg-[#F7F4EF]' : ''} aria-current={selected ? 'true' : undefined}>
+                  <tr key={application.id} className={selected ? 'bg-[#FAFAF9]' : ''} aria-current={selected ? 'true' : undefined}>
                     <td className="px-5 py-3">
                       <p className="font-semibold text-[#1C1917]">{name}</p>
                       <Meta>{application.registrationNumber}</Meta>

@@ -161,7 +161,7 @@ export default function SupplierComplianceHub({
                                 className={controlClass('input')}
                             />
                         </label>
-                        <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                             <p className="text-xs font-semibold text-[#78716C]">Applicant</p>
                             <p className="mt-2 text-sm font-semibold text-[#1C1917]">{supplierName}</p>
                             <p className="mt-1 text-xs text-[#78716C]">{application?.contactName ?? session.name}</p>
@@ -190,7 +190,7 @@ export default function SupplierComplianceHub({
                     {notice && (
                         <div
                             role={notice.kind === 'error' ? 'alert' : 'status'}
-                            className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]'}`}
+                            className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === 'error' ? 'border-red-300 bg-red-50 text-red-800' : 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'}`}
                         >
                             {notice.text}
                         </div>
@@ -203,12 +203,12 @@ export default function SupplierComplianceHub({
 
                     <div className="mt-4 space-y-3">
                         {supplierApplications.length === 0 ? (
-                            <div className="border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#57534E]">
+                            <div className="border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#57534E]">
                                 No certificate requests have been submitted yet.
                             </div>
                         ) : (
                             supplierApplications.map((entry) => (
-                                <div key={entry.id} className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                                <div key={entry.id} className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                                     <div className="flex items-start justify-between gap-3">
                                         <div>
                                             <p className="font-semibold text-[#1C1917]">{CERTIFICATE_TYPE_LABELS[entry.certificateType]}</p>

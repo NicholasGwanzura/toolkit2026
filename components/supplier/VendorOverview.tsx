@@ -101,7 +101,7 @@ export default function VendorOverview({
             {QUICK_LINKS.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={`flex min-h-11 items-center gap-3 rounded-lg border border-[#E5E0DB] px-3 py-2.5 text-sm font-medium text-[#1C1917] transition-colors hover:border-[#1C1917] ${FOCUS_RING}`}>
-                  <link.icon className="h-4 w-4 text-[#7A6A54]" aria-hidden="true" />
+                  <link.icon className="h-4 w-4 text-[#5A7D5A]" aria-hidden="true" />
                   {link.label}
                   <ArrowRight className="ml-auto h-4 w-4 text-[#78716C]" aria-hidden="true" />
                 </Link>

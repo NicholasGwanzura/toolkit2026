@@ -141,7 +141,7 @@ export function SiteFooter() {
               {CONTACTS.map((c) => (
                 <div key={c.label} className="flex gap-3">
                   <span
-                    className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-[#CBBBA3]"
+                    className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-white/5 text-[#A3BFA3]"
                     aria-hidden="true"
                   >
                     <c.icon className="h-4 w-4" />
@@ -169,7 +169,7 @@ export function SiteFooter() {
                   {col.links.map((l) => (
                     <li key={l.href}>
                       <Link href={l.href} className={`${linkClass} group gap-2.5`}>
-                        <l.icon className="h-4 w-4 shrink-0 text-[#CBBBA3]" aria-hidden="true" />
+                        <l.icon className="h-4 w-4 shrink-0 text-[#A3BFA3]" aria-hidden="true" />
                         {l.label}
                         <ChevronRight
                           className="ml-auto h-3.5 w-3.5 shrink-0 text-gray-500 transition-colors group-hover:text-[#D97706]"

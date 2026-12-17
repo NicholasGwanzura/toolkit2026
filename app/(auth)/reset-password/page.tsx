@@ -58,7 +58,7 @@ function ResetPasswordForm() {
         <h1 className="text-2xl font-semibold tracking-tight text-[#1C1917]">Choose a New Password</h1>
         {success ? (
           <div className="mt-4 space-y-4">
-            <p role="status" className="rounded border border-[#7A6A54]/30 bg-[#F1ECE4] px-3 py-2 text-sm text-[#5C4F3C]">
+            <p role="status" className="rounded border border-[#5A7D5A]/30 bg-[#EEF3EE] px-3 py-2 text-sm text-[#2F4A2F]">
               Your password was changed. You&apos;ve been signed out elsewhere, so sign in again.
             </p>
             <ButtonLink href="/login">

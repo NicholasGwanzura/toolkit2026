@@ -105,7 +105,7 @@ function VerifyCocContent() {
             className="flex flex-col gap-5"
           >
             {incompleteLink && !searched && (
-              <p role="status" className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#1C1917]">
+              <p role="status" className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#1C1917]">
                 This link is incomplete. A check needs both the certificate number and its verification token. Ask
                 whoever sent it for the full link, or enter the missing detail below.
               </p>
@@ -165,7 +165,7 @@ function VerifyCocContent() {
             />
           )}
           {searched && !loading && error && error !== NOT_FOUND && (
-            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-5 text-[#1C1917]">{error}</p>
+            <p role="alert" className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-5 text-[#1C1917]">{error}</p>
           )}
 
           {result && verdict && checkedAt && (

@@ -227,7 +227,7 @@ export function RequestCocFlow({ installations, initialInstallationId, onClose, 
                                                 onClick={() => { setInstallationId(i.id); setErrors({}); }}
                                                 className={cn(
                                                     'flex flex-col gap-2 border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]',
-                                                    on ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
+                                                    on ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white hover:border-[#1C1917]',
                                                 )}
                                             >
                                                 <span className="text-sm font-semibold text-[#1C1917]">{i.clientName}</span>
@@ -373,7 +373,7 @@ export function RequestCocFlow({ installations, initialInstallationId, onClose, 
                                 { label: 'Evidence Photos', value: String(photoTotal), mono: true },
                             ]}
                         />
-                        <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                        <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                             <Checkbox
                                 id="coc-certify"
                                 checked={certified}

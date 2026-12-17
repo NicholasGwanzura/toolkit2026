@@ -22,7 +22,7 @@ function Section({ title, children, tone = 'white' }: { title: string; children:
   return (
     <section
       className={`py-16 sm:py-20 ${tone === 'muted' ? 'border-y' : ''}`}
-      style={{ backgroundColor: tone === 'muted' ? '#F7F4EF' : '#ffffff', borderColor: '#E5E0DB' }}
+      style={{ backgroundColor: tone === 'muted' ? '#FAFAF9' : '#ffffff', borderColor: '#E5E0DB' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="mb-8 sm:mb-10 text-2xl sm:text-3xl font-bold tracking-tight" style={{ color: '#1C1917' }}>

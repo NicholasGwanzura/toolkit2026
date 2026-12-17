@@ -140,7 +140,7 @@ const STEPS = [
 
 export default function JoinPage() {
   return (
-    <main className="min-h-screen bg-[#F7F4EF]">
+    <main className="min-h-screen bg-[#FAFAF9]">
       <section className="relative overflow-hidden bg-[#1C1917] pt-28 text-white sm:pt-32">
         <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:px-8 lg:pb-16">
           <div className="max-w-2xl">
@@ -189,14 +189,14 @@ export default function JoinPage() {
                       {path.eyebrow}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 bg-[#F7F4EF] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semibold text-gray-500">
+                    <span className="inline-flex items-center gap-1 bg-[#FAFAF9] border border-[#E5E0DB] px-2 py-0.5 text-xs font-semibold text-gray-500">
                       <Lock className="h-3 w-3" />
                       Closed
                     </span>
                   )}
                 </div>
 
-                <p className="text-xs font-semibold text-[#7A6A54]">{path.label}</p>
+                <p className="text-xs font-semibold text-[#5A7D5A]">{path.label}</p>
                 <h2 className="mt-1 text-lg font-semibold leading-snug text-[#1C1917]">{path.title}</h2>
                 <CardBody>{path.audience}</CardBody>
 
@@ -206,11 +206,11 @@ export default function JoinPage() {
                 </div>
 
                 <div className="grid gap-3 pt-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                  <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                  <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <p className="text-xs font-semibold text-gray-500">Review</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.timeline}</p>
                   </div>
-                  <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                  <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <p className="text-xs font-semibold text-gray-500">Proof</p>
                     <p className="mt-1 text-sm font-semibold text-[#1C1917]">{path.proof}</p>
                   </div>
@@ -219,7 +219,7 @@ export default function JoinPage() {
                 <ul className="mt-5 space-y-2.5">
                   {path.features.map((feature) => (
                     <li key={feature} className="flex items-start gap-2.5 text-sm leading-6 text-gray-600">
-                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
+                      <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
                       <span>{feature}</span>
                     </li>
                   ))}

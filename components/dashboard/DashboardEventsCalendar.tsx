@@ -31,7 +31,7 @@ export default function DashboardEventsCalendar() {
             const topic = topicFromTitle(session.title);
             return (
               <li key={session.id}>
-                <Link href="/events" className="flex items-start gap-4 px-5 py-4 transition-colors hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] sm:px-6">
+                <Link href="/events" className="flex items-start gap-4 px-5 py-4 transition-colors hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917] sm:px-6">
                   <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-lg bg-[#1C1917] text-white" aria-hidden="true">
                     <span className="font-mono text-[10px] leading-none text-white/70">{monthShort(startKey)}</span>
                     <span className="mt-1 font-mono text-xl font-semibold leading-none">{parseKey(startKey).d}</span>

@@ -58,7 +58,7 @@ export function ApplicationDocuments({
             <a
               key={doc.id}
               href={`/api/admin/application-documents/${doc.id}`}
-              className="flex items-center gap-2 rounded border border-[#E5E0DB] bg-[#F7F4EF] px-2.5 py-1.5 text-xs text-[#1C1917] hover:border-[#1C1917] hover:bg-white"
+              className="flex items-center gap-2 rounded border border-[#E5E0DB] bg-[#FAFAF9] px-2.5 py-1.5 text-xs text-[#1C1917] hover:border-[#1C1917] hover:bg-white"
             >
               <FileText className="h-3.5 w-3.5 shrink-0 text-[#A8A29E]" />
               <span className="truncate">{doc.fileName}</span>

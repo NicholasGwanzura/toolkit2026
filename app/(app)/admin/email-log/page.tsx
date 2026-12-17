@@ -18,7 +18,7 @@ function formatDate(iso: string) {
 const STATUS_STYLE: Record<EmailStatus, string> = {
   sent: 'border-[#E5E0DB] bg-[#F5F5F4] text-[#44403C]',
   delayed: 'border-amber-200 bg-amber-50 text-amber-800',
-  delivered: 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]',
+  delivered: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
   failed: 'border-red-200 bg-red-50 text-red-800',
   bounced: 'border-red-200 bg-red-50 text-red-800',
   complained: 'border-red-200 bg-red-50 text-red-800',
@@ -34,7 +34,7 @@ function StatusBadge({ status }: { status: EmailStatus }) {
 }
 
 function SummaryCard({ label, value, note, tone }: { label: string; value: number; note: string; tone: 'neutral' | 'good' | 'bad' }) {
-  const color = tone === 'good' ? 'text-[#5C4F3C]' : tone === 'bad' && value > 0 ? 'text-red-700' : 'text-[#1C1917]';
+  const color = tone === 'good' ? 'text-[#2F4A2F]' : tone === 'bad' && value > 0 ? 'text-red-700' : 'text-[#1C1917]';
   return (
     <div className="rounded-lg border border-[#E5E0DB] bg-white p-4 shadow-sm">
       <p className="text-xs font-semibold text-[#78716C]">{label}</p>
@@ -182,7 +182,7 @@ export default function EmailLogAdminPage() {
       </div>
 
       {resendNote && (
-        <p role={resendNote.tone === 'error' ? 'alert' : 'status'} className={`text-sm ${resendNote.tone === 'error' ? 'text-red-700' : 'text-[#5C4F3C]'}`}>{resendNote.text}</p>
+        <p role={resendNote.tone === 'error' ? 'alert' : 'status'} className={`text-sm ${resendNote.tone === 'error' ? 'text-red-700' : 'text-[#2F4A2F]'}`}>{resendNote.text}</p>
       )}
 
       <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
@@ -197,13 +197,13 @@ export default function EmailLogAdminPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF] text-left text-xs font-semibold text-[#78716C]">
+                <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9] text-left text-xs font-semibold text-[#78716C]">
                   <th className="px-5 py-3">Email</th>
                   <th className="px-5 py-3">Recipient</th>
                   <th className="px-5 py-3">About</th>
                   <th className="px-5 py-3">Status</th>
                   <th className="px-5 py-3">Sent</th>
-                  <th className="sticky right-0 bg-[#F7F4EF] px-3 py-3"><span className="sr-only">Actions</span></th>
+                  <th className="sticky right-0 bg-[#FAFAF9] px-3 py-3"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E5E0DB]">
@@ -211,7 +211,7 @@ export default function EmailLogAdminPage() {
                   const link = relatedLink(e.relatedEntityType);
                   const aboutText = e.relatedLabel ?? (e.relatedEntityType ? e.relatedEntityType.replace(/_/g, ' ') : '—');
                   return (
-                    <tr key={e.id} className="align-top hover:bg-[#F7F4EF]">
+                    <tr key={e.id} className="align-top hover:bg-[#FAFAF9]">
                       <td className="px-5 py-3">
                         <p className="font-medium text-[#1C1917]">{typeLabel(e.emailType)}</p>
                         {e.subject && <p className="mt-0.5 max-w-xs truncate text-xs text-[#78716C]" title={e.subject}>{e.subject}</p>}

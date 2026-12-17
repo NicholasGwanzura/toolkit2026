@@ -45,7 +45,7 @@ export function BlastPanel({ inputs, update, errors }: PanelProps) {
           type="checkbox"
           checked={inputs.blastPharmaMode}
           onChange={(e) => update({ blastPharmaMode: e.target.checked, blastAirTemp: e.target.checked ? -80 : -35 })}
-          className="h-5 w-5 accent-[#7A6A54]"
+          className="h-5 w-5 accent-[#5A7D5A]"
         />
         <span>Pharmaceutical Mode <span className="font-normal text-[#78716C]">(-65°C to -120°C)</span></span>
       </label>
@@ -67,7 +67,7 @@ export function HoldPanel({ inputs, update, errors }: PanelProps) {
                 key={preset}
                 type="button"
                 onClick={() => update({ holdRH: rh, holdRHPreset: preset })}
-                className={`min-h-11 rounded-md border px-2 text-sm font-semibold ${inputs.holdRHPreset === preset && inputs.holdRH === rh ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white hover:bg-[#F7F4EF]'}`}
+                className={`min-h-11 rounded-md border px-2 text-sm font-semibold ${inputs.holdRHPreset === preset && inputs.holdRH === rh ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white hover:bg-[#FAFAF9]'}`}
               >
                 {label} ({rh}%)
               </button>
@@ -102,7 +102,7 @@ export function FreezePanel({ inputs, update, errors }: PanelProps) {
           type="checkbox"
           checked={inputs.freezeBioStorage}
           onChange={(e) => update({ freezeBioStorage: e.target.checked, freezeStorageTemp: e.target.checked ? -60 : -20 })}
-          className="h-5 w-5 accent-[#7A6A54]"
+          className="h-5 w-5 accent-[#5A7D5A]"
         />
         <span>Biological Or Medical Storage <span className="font-normal text-[#78716C]">(down to -80°C)</span></span>
       </label>

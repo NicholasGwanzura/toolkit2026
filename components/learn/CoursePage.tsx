@@ -112,7 +112,7 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
       {preview ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E0DB] bg-[#F5F5F4] p-4">
           <p className="max-w-2xl text-sm text-[#1C1917]">You are previewing this course as an administrator. Nothing here counts as learner progress.</p>
-          <Link href={`/learn/manage/${course.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">Manage Course</Link>
+          <Link href={`/learn/manage/${course.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">Manage Course</Link>
         </div>
       ) : (
         <div className="rounded-xl border border-[#E5E0DB] bg-white p-4 shadow-sm"><CourseStepper stage={stage} /></div>
@@ -136,15 +136,15 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
         <nav aria-label="Course modules" className="rounded-xl border border-[#E5E0DB] bg-white p-3 shadow-sm lg:sticky lg:top-4">
           <div className="mb-3 px-1">
             <div className="mb-1.5 flex justify-between text-xs font-medium text-[#57534E]"><span>{learning.completed.length}/{moduleCount} modules complete</span><span>{percent}%</span></div>
-            <div className="h-1.5 overflow-hidden  bg-[#F5F5F4]"><div className="h-full  bg-[#7A6A54] transition-[width] duration-200" style={{ width: `${percent}%` }} /></div>
+            <div className="h-1.5 overflow-hidden  bg-[#F5F5F4]"><div className="h-full  bg-[#5A7D5A] transition-[width] duration-200" style={{ width: `${percent}%` }} /></div>
           </div>
           <ol className="space-y-1">
             {course.modules.map((item, index) => {
               const done = learning.completed.includes(index);
               return (
                 <li key={index}>
-                  <button type="button" onClick={() => goTo(index)} aria-current={index === moduleIndex ? 'true' : undefined} className={`flex min-h-11 w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${index === moduleIndex ? 'bg-amber-50 font-semibold text-[#1C1917]' : 'text-[#44403C] hover:bg-[#F7F4EF]'}`}>
-                    {done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7A6A54]" aria-label="Complete" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#A8A29E]" aria-label="Not complete" />}
+                  <button type="button" onClick={() => goTo(index)} aria-current={index === moduleIndex ? 'true' : undefined} className={`flex min-h-11 w-full items-start gap-2.5 rounded-lg px-2 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] ${index === moduleIndex ? 'bg-amber-50 font-semibold text-[#1C1917]' : 'text-[#44403C] hover:bg-[#FAFAF9]'}`}>
+                    {done ? <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-label="Complete" /> : <Circle className="mt-0.5 h-4 w-4 shrink-0 text-[#A8A29E]" aria-label="Not complete" />}
                     <span className="min-w-0"><span className="block">{index + 1}. {item.title}</span><span className="block text-xs font-normal text-[#78716C]">{formatMinutes(item.minutes)}</span></span>
                   </button>
                 </li>
@@ -177,14 +177,14 @@ function CourseContent({ course, saved, enrolled, preview }: { course: ManagedCo
 
               {preview && (
                 <div className="mt-6 flex flex-wrap justify-between gap-2 border-t border-[#E5E0DB] pt-5">
-                  <button type="button" disabled={moduleIndex === 0} onClick={() => goTo(moduleIndex - 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D6D3D1] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] disabled:opacity-40"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Previous</button>
-                  <button type="button" disabled={isLast} onClick={() => goTo(moduleIndex + 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D6D3D1] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] disabled:opacity-40">Next <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+                  <button type="button" disabled={moduleIndex === 0} onClick={() => goTo(moduleIndex - 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D6D3D1] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-40"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Previous</button>
+                  <button type="button" disabled={isLast} onClick={() => goTo(moduleIndex + 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D6D3D1] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-40">Next <ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
                 </div>
               )}
               {enrolled && (
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E0DB] pt-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    {moduleIndex > 0 && <button type="button" onClick={() => goTo(moduleIndex - 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D6D3D1] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Previous</button>}
+                    {moduleIndex > 0 && <button type="button" onClick={() => goTo(moduleIndex - 1)} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-[#D6D3D1] bg-white px-3 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Previous</button>}
                     {isComplete && <button type="button" onClick={() => void learning.setModuleComplete(moduleIndex, false)} className="min-h-11 px-2 text-sm font-medium text-[#57534E] underline hover:text-[#1C1917]">Mark as Not Complete</button>}
                   </div>
                   <button type="button" onClick={() => void completeAndContinue()} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#B45309] px-4 text-sm font-semibold text-white transition hover:bg-[#92400E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:opacity-60">

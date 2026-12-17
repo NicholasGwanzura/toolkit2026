@@ -57,7 +57,7 @@ export default function AddContractorPage() {
           </select>
         </div>
         <div className="flex justify-end gap-3">
-          <button type="button" onClick={() => router.push('/admin/contractors')} className="rounded-lg border border-[#D6D3D1] px-5 py-2.5 text-sm font-semibold text-[#44403C] hover:bg-[#F7F4EF]">Cancel</button>
+          <button type="button" onClick={() => router.push('/admin/contractors')} className="rounded-lg border border-[#D6D3D1] px-5 py-2.5 text-sm font-semibold text-[#44403C] hover:bg-[#FAFAF9]">Cancel</button>
           <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60">
             <Mail className="h-4 w-4" /> {submitting ? 'Sending…' : 'Send Secure Invite'}
           </button>

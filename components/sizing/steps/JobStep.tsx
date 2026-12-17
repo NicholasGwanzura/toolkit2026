@@ -6,7 +6,7 @@ import {
   type JobType, type ProcessingMode, type SizingInputs,
 } from '@/types/index';
 import { COMMON_PANEL_THICKNESSES_MM, INSULATION_TYPES, type InsulationType } from '@/lib/panel-insulation';
-import { applyJobType, applyPanels, applyProcessingMode } from '@/lib/sizing-presets';
+import { applyJobType, applyPanels, applyProcessingMode, applyStandardSize, matchingStandardSize, STANDARD_SIZES } from '@/lib/sizing-presets';
 import { SIZING_LIMITS, type SizingValidation } from '@/lib/sizing-validation';
 import { Field, GroupTitle, HelpNote, SelectField } from '../fields';
 import { BlastPanel, FreezePanel, HoldPanel } from '../ModePanels';
@@ -46,10 +46,10 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
                 aria-checked={selected}
                 onClick={() => setInputs(applyJobType(inputs, type))}
                 className={`flex min-h-16 items-center gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                  selected ? 'border-[#1C1917] bg-[#F7F4EF] ring-1 ring-[#1C1917]' : 'border-[#E5E0DB] bg-white hover:bg-[#F7F4EF]'
+                  selected ? 'border-[#1C1917] bg-[#FAFAF9] ring-1 ring-[#1C1917]' : 'border-[#E5E0DB] bg-white hover:bg-[#FAFAF9]'
                 }`}
               >
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${selected ? 'bg-[#7A6A54] text-white' : 'bg-[#F5F5F4] text-[#57534E]'}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md ${selected ? 'bg-[#5A7D5A] text-white' : 'bg-[#F5F5F4] text-[#57534E]'}`}>
                   <Icon className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span className="min-w-0">
@@ -75,7 +75,7 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
                 aria-checked={selected}
                 onClick={() => setInputs(applyProcessingMode(inputs, mode))}
                 className={`min-h-16 rounded-lg border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                  selected ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
+                  selected ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
                 }`}
               >
                 <span className="block text-sm font-semibold">{ProcessingModeLabels[mode]}</span>
@@ -90,7 +90,21 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
       </section>
 
       <section className="space-y-3 border-t border-[#E5E0DB] pt-6">
-        <GroupTitle hint="Inside dimensions of the room.">Room Size</GroupTitle>
+        <GroupTitle hint="Pick a standard size, then change any dimension to suit the site.">Room Size</GroupTitle>
+        <label className="block text-xs font-semibold text-[#57534E]">
+          Standard Size
+          <select
+            className="mt-1 block h-7 w-full border border-[#E5E0DB] bg-white px-2.5 text-xs text-[#1C1917] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] sm:w-80"
+            value={matchingStandardSize(inputs)?.id ?? 'CUSTOM'}
+            onChange={(e) => { if (e.target.value !== 'CUSTOM') setInputs(applyStandardSize(inputs, e.target.value)); }}
+          >
+            {STANDARD_SIZES.map((s) => (
+              <option key={s.id} value={s.id}>{`${s.label} (${s.length} × ${s.width} × ${s.height} m)`}</option>
+            ))}
+            <option value="CUSTOM">Custom Size</option>
+          </select>
+          {matchingStandardSize(inputs) && <span className="mt-1 block font-normal text-[#78716C]">{matchingStandardSize(inputs)?.note}</span>}
+        </label>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Field label="Width" unit="m" min={limit.roomWidth.min} max={limit.roomWidth.max} value={inputs.roomWidth} onChange={(v) => update({ roomWidth: v })} error={errors.roomWidth} />
           <Field label="Length" unit="m" min={limit.roomLength.min} max={limit.roomLength.max} value={inputs.roomLength} onChange={(v) => update({ roomLength: v })} error={errors.roomLength} />
@@ -102,7 +116,7 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
       </section>
 
       <section className="space-y-3 border-t border-[#E5E0DB] pt-6">
-        <GroupTitle hint="Pick the panel type and enter the thickness as written on the panel or the quote. The U-value is worked out for you. Enter 0 for the floor if the slab has no insulation.">Insulation</GroupTitle>
+        <GroupTitle hint="Pick the panel type and enter the thickness as written on the panel or the quote. The U-value is worked out for you.">Insulation</GroupTitle>
         <SelectField
           label="Panel Type"
           value={inputs.insulationType}
@@ -110,20 +124,18 @@ export function JobStep({ inputs, setInputs, errors }: Props) {
           options={(Object.keys(INSULATION_TYPES) as InsulationType[]).map((type) => ({ value: type, label: INSULATION_TYPES[type].label }))}
         />
         <datalist id="panel-thicknesses">{COMMON_PANEL_THICKNESSES_MM.map((mm) => <option key={mm} value={mm} />)}</datalist>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Wall Panel" unit="mm" list="panel-thicknesses" step={5} min={limit.wallPanelMm.min} max={limit.wallPanelMm.max} value={inputs.wallPanelMm} onChange={(v) => setInputs(applyPanels(inputs, { wallPanelMm: v }))} error={errors.wallPanelMm} hint={`U ≈ ${inputs.wallUValue.toFixed(3)} W/m²·K`} />
           <Field label="Ceiling Panel" unit="mm" list="panel-thicknesses" step={5} min={limit.ceilingPanelMm.min} max={limit.ceilingPanelMm.max} value={inputs.ceilingPanelMm} onChange={(v) => setInputs(applyPanels(inputs, { ceilingPanelMm: v }))} error={errors.ceilingPanelMm} hint={`U ≈ ${inputs.ceilingUValue.toFixed(3)} W/m²·K`} />
-          <Field label="Floor Insulation" unit="mm" list="panel-thicknesses" step={5} min={limit.floorInsulationMm.min} max={limit.floorInsulationMm.max} value={inputs.floorInsulationMm} onChange={(v) => setInputs(applyPanels(inputs, { floorInsulationMm: v }))} error={errors.floorInsulationMm} hint={`U ≈ ${inputs.floorUValue.toFixed(3)} W/m²·K`} />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Ground Temperature Under The Floor" unit="°C" value={inputs.floorBoundaryTempC} onChange={(v) => update({ floorBoundaryTempC: v })} error={errors.floorBoundaryTempC} />
           <div>
-            <p className="text-sm font-semibold text-[#1C1917]">Temperature Above The Ceiling</p>
-            <p className="mt-1.5 flex min-h-11 items-center border border-[#E5E0DB] bg-[#F7F4EF] px-3 font-mono text-sm tabular-nums text-[#44403C]">{inputs.ambientTemp}°C</p>
-            <p className="mt-1 text-sm leading-5 text-[#78716C]">Uses the outdoor air temperature from the Conditions step.</p>
+            <p className="text-sm font-semibold text-[#1C1917]">Ambient Temperature (Above The Ceiling)</p>
+            <p className="mt-1.5 flex min-h-11 items-center border border-[#E5E0DB] bg-[#FAFAF9] px-3 font-mono text-sm tabular-nums text-[#44403C]">{inputs.ambientTemp}°C</p>
+            <p className="mt-1 text-sm leading-5 text-[#78716C]">Taken from the site's province and town, chosen in the Conditions step.</p>
           </div>
         </div>
-        <HelpNote>Joints, thermal bridges and door panels are not modelled separately.</HelpNote>
+        <HelpNote>The floor is not included in the load. Joints, thermal bridges and door panels are not modelled separately.</HelpNote>
       </section>
     </div>
   );

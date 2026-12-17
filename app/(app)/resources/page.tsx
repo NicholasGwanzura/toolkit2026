@@ -102,7 +102,7 @@ export default function ResourcesPage() {
           )}
           {documents.map((r) => (
             <li key={r.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center border border-[#E5E0DB] bg-[#F7F4EF]" aria-hidden="true">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center border border-[#E5E0DB] bg-[#FAFAF9]" aria-hidden="true">
                 <FileText className="h-5 w-5 text-[#78716C]" />
               </span>
               <div className="min-w-0 flex-1">
@@ -114,7 +114,7 @@ export default function ResourcesPage() {
                 href={r.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 border border-[#E5E0DB] bg-white px-3 text-xs font-medium text-[#1C1917] hover:bg-[#F7F4EF]"
+                className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 border border-[#E5E0DB] bg-white px-3 text-xs font-medium text-[#1C1917] hover:bg-[#FAFAF9]"
               >
                 Open PDF <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="sr-only">{r.name} (opens in a new tab)</span>
@@ -149,7 +149,7 @@ export default function ResourcesPage() {
                       <p className="mt-1 text-xs leading-5 text-[#57534E]">{r.description}</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {r.usedIn.map((t) => (
-                          <span key={t} className="border border-[#E5E0DB] bg-[#F7F4EF] px-1.5 py-0.5 text-[11px] font-medium text-[#57534E]">{t}</span>
+                          <span key={t} className="border border-[#E5E0DB] bg-[#FAFAF9] px-1.5 py-0.5 text-[11px] font-medium text-[#57534E]">{t}</span>
                         ))}
                       </div>
                     </div>

@@ -61,7 +61,7 @@ function StatusPill({ status }: { status: string }) {
             case 'completed':
             case 'approved':
             case 'Charge':
-                return 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]';
+                return 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]';
             case 'in-progress':
             case 'pending':
             case 'pending-review':
@@ -262,7 +262,7 @@ function SummaryCard({ label, value, onClick }: { label: string; value: number; 
     );
     if (!onClick) return <div className="rounded-xl border border-[#E5E0DB] bg-white p-5 shadow-sm">{content}</div>;
     return (
-        <button type="button" onClick={onClick} className="rounded-xl border border-[#E5E0DB] bg-white p-5 text-left shadow-sm transition hover:border-[#D6D3D1] hover:bg-[#F7F4EF] focus:outline-none focus:ring-2 focus:ring-[#1C1917]">
+        <button type="button" onClick={onClick} className="rounded-xl border border-[#E5E0DB] bg-white p-5 text-left shadow-sm transition hover:border-[#D6D3D1] hover:bg-[#FAFAF9] focus:outline-none focus:ring-2 focus:ring-[#1C1917]">
             {content}
         </button>
     );
@@ -319,7 +319,7 @@ export default function FieldOperations() {
                                 'rounded-xl border p-4 text-left transition focus:outline-none focus:ring-2 focus:ring-[#1C1917]',
                                 isActive
                                     ? 'border-[#B45309]/30 bg-[#FEF3C7] shadow-sm'
-                                    : 'border-[#E5E0DB] bg-white hover:border-[#D6D3D1] hover:bg-[#F7F4EF]',
+                                    : 'border-[#E5E0DB] bg-white hover:border-[#D6D3D1] hover:bg-[#FAFAF9]',
                             )}
                         >
                             <div className="flex items-center gap-3">

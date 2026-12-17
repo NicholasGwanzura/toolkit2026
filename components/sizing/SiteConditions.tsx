@@ -43,7 +43,7 @@ export function SiteConditionsPicker({ site, current, onPick }: Props) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <GroupTitle>Site Location</GroupTitle>
-        <span className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-semibold ${custom ? 'border-[#B45309]/50 text-[#B45309]' : 'border-[#7A6A54]/50 text-[#3F5C3F]'}`}>
+        <span className={`inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2.5 text-sm font-semibold ${custom ? 'border-[#B45309]/50 text-[#B45309]' : 'border-[#5A7D5A]/50 text-[#3F5C3F]'}`}>
           <MapPin className="h-4 w-4" aria-hidden="true" />
           {custom ? 'Custom' : `${town!.town}, ${town!.province} · ${CLIMATE_LEVELS[site.level].label}`}
         </span>

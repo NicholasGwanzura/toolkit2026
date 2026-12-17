@@ -21,7 +21,7 @@ type DraftAnnotation = {
 };
 
 const OTHER_JOB = '__other__';
-const UPLOAD_BUTTON = 'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#F7F4EF] focus-within:ring-2 focus-within:ring-[#D97706]';
+const UPLOAD_BUTTON = 'inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[#E5E0DB] bg-white px-4 py-3 text-sm font-semibold text-[#44403C] transition hover:bg-[#FAFAF9] focus-within:ring-2 focus-within:ring-[#D97706]';
 
 export function ImageAnnotationWorkbench() {
     const imageRef = useRef<HTMLDivElement>(null);
@@ -207,7 +207,7 @@ export function ImageAnnotationWorkbench() {
             </div>
 
             <div className="mt-5 grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
-                <div className="self-start border border-[#E5E0DB] bg-[#F7F4EF]">
+                <div className="self-start border border-[#E5E0DB] bg-[#FAFAF9]">
                     {imageDataUrl ? (
                         // The box is exactly the size of the image, so markers stay where they were placed.
                         <div ref={imageRef} onClick={handleCanvasClick} className="relative">
@@ -289,11 +289,11 @@ export function ImageAnnotationWorkbench() {
                             className={controlClass('input')}
                         />
                     </label>
-                    <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF] disabled:opacity-60">
+                    <button type="button" onClick={useMyLocation} disabled={locating} className="min-h-11 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9] disabled:opacity-60">
                         {locating ? 'Finding Location…' : 'Use My Location'}
                     </button>
 
-                    <div className="border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+                    <div className="border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                         <p className="text-xs font-semibold text-[#57534E]">Current markers</p>
                         <div className="mt-3 space-y-2">
                             {annotations.length === 0 ? (
@@ -334,7 +334,7 @@ export function ImageAnnotationWorkbench() {
                     <p className="text-xs text-[#78716C]">Saves the photo and downloads a branded PDF with the markers, date, coordinates and signature fields. Works for before, after and inspection photos.</p>
 
                     {notice && (
-                        <div className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3 text-sm text-[#44403C]">
+                        <div className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3 text-sm text-[#44403C]">
                             {notice}
                         </div>
                     )}

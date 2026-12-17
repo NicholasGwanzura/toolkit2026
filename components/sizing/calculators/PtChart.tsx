@@ -6,7 +6,7 @@ import { PSI_PER_BAR } from '@/lib/unit-conversion';
 import { GroupTitle, HelpNote, Panel, SelectField } from '../fields';
 
 const PT_COLORS: Record<PtRefrigerant, string> = {
-  'R-290': '#7A6A54',
+  'R-290': '#5A7D5A',
   'R-32': '#1C1917',
   'R-744': '#B45309',
   'R-22': '#78716C',
@@ -90,7 +90,7 @@ export function PtChart({ refrigerant, onRefrigerantChange }: Props) {
       <div className="max-h-72 overflow-y-auto rounded-lg border border-[#E5E0DB] bg-white">
         <table className="w-full text-sm">
           <caption className="sr-only">{refrigerant} saturation pressure</caption>
-          <thead className="sticky top-0 bg-[#F7F4EF] text-left text-[#1C1917]">
+          <thead className="sticky top-0 bg-[#FAFAF9] text-left text-[#1C1917]">
             <tr>
               <th scope="col" className="px-4 py-3 font-semibold">Temperature (°C)</th>
               <th scope="col" className="px-4 py-3 font-semibold">Pressure (psig)</th>

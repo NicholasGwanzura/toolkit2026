@@ -10,7 +10,7 @@ export default function TrainingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs sm:text-sm font-semibold" style={{ color: '#7A6A54' }}>
+              <p className="text-xs sm:text-sm font-semibold" style={{ color: '#5A7D5A' }}>
                 Events
               </p>
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 tracking-tight" style={{ color: '#1C1917' }}>

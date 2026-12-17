@@ -45,7 +45,7 @@ export function StudentIdUpload({
           }
           onChange(chosen);
         }}
-        className="mt-2 block w-full text-xs text-[#44403C] file:mr-3 file:border file:border-[#E5E0DB] file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#44403C] hover:file:bg-[#F7F4EF]"
+        className="mt-2 block w-full text-xs text-[#44403C] file:mr-3 file:border file:border-[#E5E0DB] file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#44403C] hover:file:bg-[#FAFAF9]"
       />
       <p id={`${id}-status`} className="mt-1.5 min-h-4 text-xs" role={shown ? 'alert' : undefined}>
         {shown ? (

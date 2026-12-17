@@ -165,10 +165,10 @@ export default function AddStudentPage() {
         </div>
 
         <div className="flex justify-end gap-4">
-          <button type="button" onClick={() => router.push('/admin/students')} className="px-6 py-2 rounded-lg border border-[#D6D3D1] text-[#44403C] hover:bg-[#F7F4EF] transition-colors">
+          <button type="button" onClick={() => router.push('/admin/students')} className="px-6 py-2 rounded-lg border border-[#D6D3D1] text-[#44403C] hover:bg-[#FAFAF9] transition-colors">
             Cancel
           </button>
-          <button type="submit" disabled={submitting} className="px-6 py-2 rounded-lg bg-[#7A6A54] text-white hover:bg-[#5C4F3C] transition-colors flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
+          <button type="submit" disabled={submitting} className="px-6 py-2 rounded-lg bg-[#5A7D5A] text-white hover:bg-[#2F4A2F] transition-colors flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed">
             <Save className="h-4 w-4" />
             {submitting ? 'Saving...' : 'Add Student'}
           </button>

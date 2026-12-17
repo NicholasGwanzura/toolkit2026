@@ -133,7 +133,7 @@ export default function FieldToolkit() {
       <div
         role="tablist"
         aria-label="Field toolkit"
-        className="flex gap-1.5 overflow-x-auto border-b border-[#E7E5E4] bg-[#F7F4EF] px-2 py-2.5"
+        className="flex gap-1.5 overflow-x-auto border-b border-[#E7E5E4] bg-[#FAFAF9] px-2 py-2.5"
       >
         {TABS.map((tab, index) => {
           const Icon = tab.icon;
@@ -206,7 +206,7 @@ export default function FieldToolkit() {
         )}
         {active === 'photos' && (
           <div className="space-y-4">
-            <div className="flex items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#F7F4EF] p-4">
+            <div className="flex items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-4">
               <Camera className="mt-0.5 h-5 w-5 shrink-0 text-[#78716C]" aria-hidden="true" />
               <p className="text-sm leading-6 text-[#57534E]">
                 Saved field evidence is linked to your account and available when you sign in on another device. With no signal, it is kept on this device and sent when you are back online.

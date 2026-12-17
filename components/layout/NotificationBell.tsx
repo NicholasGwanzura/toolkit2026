@@ -56,7 +56,7 @@ export function NotificationBell() {
                 <button
                   type="button"
                   onClick={() => void markNotificationsRead({ all: true })}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C4F3C] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#2F4A2F] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]"
                 >
                   <CheckCheck className="h-3.5 w-3.5" /> Mark All Read
                 </button>
@@ -73,7 +73,7 @@ export function NotificationBell() {
                   <button
                     type="button"
                     onClick={() => void openNotification(entry)}
-                    className={`block w-full px-4 py-3 text-left transition hover:bg-[#F7F4EF] ${entry.read ? '' : 'bg-amber-50/60'}`}
+                    className={`block w-full px-4 py-3 text-left transition hover:bg-[#FAFAF9] ${entry.read ? '' : 'bg-amber-50/60'}`}
                   >
                     <span className="flex items-start gap-2">
                       {!entry.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#B45309]" aria-hidden="true" />}

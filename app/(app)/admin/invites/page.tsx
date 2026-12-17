@@ -25,7 +25,7 @@ const PAGE_SIZE = 20;
 
 const STATUS_STYLES: Record<InviteStatus, string> = {
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  accepted: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
+  accepted: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
   revoked: 'bg-[#F5F5F4] text-[#78716C] border-[#E5E0DB]',
   expired: 'bg-red-50 text-red-700 border-red-200',
 };
@@ -166,8 +166,8 @@ export default function AdminInvitesPage() {
         )}
 
         {lastInviteUrl && (
-          <div role="status" className={`mt-4 border p-4 ${lastEmailSent ? 'border-[#7A6A54]/30 bg-[#F1ECE4]' : 'border-amber-300 bg-amber-50'}`}>
-            <p className={`text-sm font-semibold ${lastEmailSent ? 'text-[#5C4F3C]' : 'text-amber-900'}`}>
+          <div role="status" className={`mt-4 border p-4 ${lastEmailSent ? 'border-[#5A7D5A]/30 bg-[#EEF3EE]' : 'border-amber-300 bg-amber-50'}`}>
+            <p className={`text-sm font-semibold ${lastEmailSent ? 'text-[#2F4A2F]' : 'text-amber-900'}`}>
               {lastEmailSent ? 'Invite ready. Email sent.' : 'Invite created. Email could not be sent — share this link manually:'}
             </p>
             <div className="mt-2 flex items-center gap-2">
@@ -265,7 +265,7 @@ export default function AdminInvitesPage() {
                           onClick={() => copyLink(invite.id, url)}
                           className={COMPACT_BUTTON}
                         >
-                          {copiedId === invite.id ? <Check className={`${COMPACT_ICON} text-[#7A6A54]`} /> : <Copy className={COMPACT_ICON} />}
+                          {copiedId === invite.id ? <Check className={`${COMPACT_ICON} text-[#5A7D5A]`} /> : <Copy className={COMPACT_ICON} />}
                           {copiedId === invite.id ? 'Copied' : 'Copy Link'}
                         </button>
                         <button

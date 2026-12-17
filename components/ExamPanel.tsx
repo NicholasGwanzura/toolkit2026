@@ -16,14 +16,14 @@ const primary = 'bg-[#B45309] text-white hover:bg-[#92400E]';
 /** What happens after a pass, so the learner is never left wondering. */
 function AfterPassing() {
   return (
-    <div className="mt-3 rounded-lg border border-[#7A6A54]/30 bg-[#F1ECE4] p-3 text-left text-sm text-[#5C4F3C]">
+    <div className="mt-3 rounded-lg border border-[#5A7D5A]/30 bg-[#EEF3EE] p-3 text-left text-sm text-[#2F4A2F]">
       <p className="font-semibold">What happens next</p>
       <ol className="mt-1 list-decimal space-y-0.5 pl-5">
         <li>Your trainer requests your certificate.</li>
         <li>HEVACRAZ reviews the request and issues it.</li>
         <li>It appears in Certifications, and you are notified.</li>
       </ol>
-      <Link href="/certifications" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#5C4F3C] underline"><Award className="h-4 w-4" aria-hidden="true" /> Go to Certifications</Link>
+      <Link href="/certifications" className="mt-2 inline-flex min-h-11 items-center gap-1.5 font-semibold text-[#2F4A2F] underline"><Award className="h-4 w-4" aria-hidden="true" /> Go to Certifications</Link>
     </div>
   );
 }
@@ -56,7 +56,7 @@ export function ExamPanel({ courseId, enrolled, modules }: { courseId: string; e
           <div className="flex flex-wrap items-center gap-2">
             <GraduationCap className="h-4 w-4 text-[#78716C]" aria-hidden="true" />
             <h2 className="font-semibold text-[#1C1917]">Exam</h2>
-            {exam.passed && <span className="inline-flex items-center gap-1 font-semibold text-[#5C4F3C]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Passed{exam.last?.score !== undefined ? `, ${exam.last.score}%` : ''}</span>}
+            {exam.passed && <span className="inline-flex items-center gap-1 font-semibold text-[#2F4A2F]"><CheckCircle2 className="h-4 w-4" aria-hidden="true" />Passed{exam.last?.score !== undefined ? `, ${exam.last.score}%` : ''}</span>}
             {!exam.passed && exam.waitingForGrading && <span className="inline-flex items-center gap-1 font-semibold text-amber-700"><Clock className="h-4 w-4" aria-hidden="true" />Waiting for your trainer to grade it</span>}
             {!exam.passed && !exam.waitingForGrading && exam.last?.status === 'graded' && <span className="inline-flex items-center gap-1 font-semibold text-red-700"><XCircle className="h-4 w-4" aria-hidden="true" />Last result {exam.last.score}%, pass mark {exam.passMark}%</span>}
           </div>
@@ -162,7 +162,7 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
         <div className="space-y-4 py-2 text-center">
           {result.status === 'graded' ? (
             <>
-              {result.passed ? <CheckCircle2 className="mx-auto h-12 w-12 text-[#7A6A54]" aria-hidden="true" /> : <XCircle className="mx-auto h-12 w-12 text-red-600" aria-hidden="true" />}
+              {result.passed ? <CheckCircle2 className="mx-auto h-12 w-12 text-[#5A7D5A]" aria-hidden="true" /> : <XCircle className="mx-auto h-12 w-12 text-red-600" aria-hidden="true" />}
               <p className="text-2xl font-bold text-[#1C1917]" role="status">{result.score}%</p>
               <p className="text-sm text-[#44403C]">{result.passed ? 'You passed this exam.' : `You did not reach the pass mark of ${result.passMark}%. Review the modules below and try again.`}</p>
               {result.passed && <AfterPassing />}
@@ -173,7 +173,7 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
                     {result.byModule!.map((row) => (
                       <li key={row.moduleIndex} className="flex items-center justify-between gap-3 text-sm">
                         <span className="min-w-0 text-[#44403C]">{row.moduleIndex + 1}. {modules[row.moduleIndex] ?? 'Module'}</span>
-                        <span className={`shrink-0 font-semibold ${row.needsReview ? 'text-amber-800' : 'text-[#5C4F3C]'}`}>{row.needsReview ? 'Needs review' : 'Good'}</span>
+                        <span className={`shrink-0 font-semibold ${row.needsReview ? 'text-amber-800' : 'text-[#2F4A2F]'}`}>{row.needsReview ? 'Needs review' : 'Good'}</span>
                       </li>
                     ))}
                   </ul>
@@ -207,7 +207,7 @@ function ExamDialog({ courseId, modules, onClose }: { courseId: string; modules?
               {question.type === 'choice' ? (
                 <div className="space-y-1.5">
                   {(question.options ?? []).map((option, optionIndex) => (
-                    <label key={optionIndex} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm transition ${choices[question.id] === optionIndex ? 'border-[#B45309] bg-amber-50' : 'border-[#E5E0DB] bg-white hover:bg-[#F7F4EF]'}`}>
+                    <label key={optionIndex} className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 text-sm transition ${choices[question.id] === optionIndex ? 'border-[#B45309] bg-amber-50' : 'border-[#E5E0DB] bg-white hover:bg-[#FAFAF9]'}`}>
                       <input type="radio" name={`q-${question.id}`} checked={choices[question.id] === optionIndex} onChange={() => setDraft((d) => ({ ...d, choices: { ...d.choices, [question.id]: optionIndex } }))} className="h-4 w-4" />
                       {option}
                     </label>

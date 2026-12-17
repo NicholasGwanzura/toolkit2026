@@ -316,7 +316,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 
 const CATEGORY_COLORS: Record<string, string> = {
     classification: 'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
-    ventilation: 'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
+    ventilation: 'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
     flammability: 'bg-[#FEF3C7] text-[#92400E] border-[#B45309]/30',
     toxicity: 'bg-red-50 text-red-700 border-red-200',
     'confined-space': 'bg-amber-50 text-amber-700 border-amber-200',
@@ -407,7 +407,7 @@ export default function HazardsPanel() {
                                 <p className="text-2xl font-bold text-[#1C1917]">{completedCount}/{CHECKLIST_ITEMS.length}</p>
                                 <div className="h-1.5 w-20 bg-[#F5F5F4]  overflow-hidden mt-1">
                                     <div
-                                        className="h-full bg-[#7A6A54]  transition-all duration-500"
+                                        className="h-full bg-[#5A7D5A]  transition-all duration-500"
                                         style={{ width: `${(completedCount / CHECKLIST_ITEMS.length) * 100}%` }}
                                     />
                                 </div>
@@ -421,24 +421,24 @@ export default function HazardsPanel() {
                                 const hasDateTime = record.date || record.place;
 
                                 return (
-                                    <div key={item.id} className={`transition-colors ${isChecked ? 'bg-[#F1ECE4]/40' : 'hover:bg-[#F7F4EF]'}`}>
+                                    <div key={item.id} className={`transition-colors ${isChecked ? 'bg-[#EEF3EE]/40' : 'hover:bg-[#FAFAF9]'}`}>
                                         <label className="flex items-start gap-3 px-5 py-3.5 cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={isChecked}
                                                 onChange={(e) => updateChecklist(item.id, { completed: e.target.checked })}
-                                                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[#7A6A54]"
+                                                className="mt-0.5 h-5 w-5 flex-shrink-0 accent-[#5A7D5A]"
                                             />
                                             <span className="block flex-1 min-w-0">
                                                 <span className="flex items-center gap-2 flex-wrap">
-                                                    <span className={`text-sm font-bold ${isChecked ? 'text-[#5C4F3C]' : 'text-[#1C1917]'}`}>
+                                                    <span className={`text-sm font-bold ${isChecked ? 'text-[#2F4A2F]' : 'text-[#1C1917]'}`}>
                                                         {item.title}
                                                     </span>
-                                                    <span className={`inline-flex px-1.5 py-0.5 text-[11px] font-semibold ${FREQUENCY_COLORS[item.frequency] ?? 'bg-[#F7F4EF] text-[#57534E]'}`}>
+                                                    <span className={`inline-flex px-1.5 py-0.5 text-[11px] font-semibold ${FREQUENCY_COLORS[item.frequency] ?? 'bg-[#FAFAF9] text-[#57534E]'}`}>
                                                         {item.frequency}
                                                     </span>
                                                 </span>
-                                                <span className={`mt-0.5 block text-xs leading-relaxed ${isChecked ? 'text-[#5C4F3C]' : 'text-[#57534E]'}`}>
+                                                <span className={`mt-0.5 block text-xs leading-relaxed ${isChecked ? 'text-[#2F4A2F]' : 'text-[#57534E]'}`}>
                                                     {item.desc}
                                                 </span>
                                             </span>
@@ -471,7 +471,7 @@ export default function HazardsPanel() {
                                                 </div>
                                             </div>
                                             {hasDateTime && (
-                                                <p className="mt-1 text-xs text-[#5C4F3C] font-medium">
+                                                <p className="mt-1 text-xs text-[#2F4A2F] font-medium">
                                                     Saved on this device: {record.date || 'date not set'} · {record.place || 'place not set'}
                                                 </p>
                                             )}
@@ -504,7 +504,7 @@ export default function HazardsPanel() {
                 <div className="lg:col-span-7 space-y-6">
                     <div className="rounded-lg border border-[#E5E0DB] bg-white shadow-sm">
                         <div className="flex items-center gap-3 px-5 py-4 border-b border-[#E5E0DB]">
-                            <div className="bg-[#F5F5F4] p-2 text-[#7A6A54]">
+                            <div className="bg-[#F5F5F4] p-2 text-[#5A7D5A]">
                                 <BookOpen className="h-5 w-5" />
                             </div>
                             <div>
@@ -574,16 +574,16 @@ export default function HazardsPanel() {
                                         <div key={article.id} className="border-b border-[#F5F5F4] last:border-b-0">
                                             <button
                                                 onClick={() => setExpandedArticle(isExpanded ? null : article.id)}
-                                                className="w-full text-left px-5 py-4 hover:bg-[#F7F4EF] transition-colors group"
+                                                className="w-full text-left px-5 py-4 hover:bg-[#FAFAF9] transition-colors group"
                                             >
                                                 <div className="flex items-start gap-4">
-                                                    <div className={`p-2 rounded-lg flex-shrink-0 ${CATEGORY_COLORS[article.category]?.split(' ').slice(0, 2).join(' ') || 'bg-[#F7F4EF] text-[#57534E]'}`}>
+                                                    <div className={`p-2 rounded-lg flex-shrink-0 ${CATEGORY_COLORS[article.category]?.split(' ').slice(0, 2).join(' ') || 'bg-[#FAFAF9] text-[#57534E]'}`}>
                                                         <CatIcon className="h-5 w-5" />
                                                     </div>
                                                     <div className="flex-1 min-w-0">
                                                         <div className="flex items-center gap-2 flex-wrap">
                                                             <h3 className="text-sm font-bold text-[#1C1917]">{article.title}</h3>
-                                                            <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold  border ${CATEGORY_COLORS[article.category] || 'bg-[#F7F4EF] text-[#57534E] border-[#E5E0DB]'}`}>
+                                                            <span className={`inline-flex px-2 py-0.5 text-[10px] font-semibold  border ${CATEGORY_COLORS[article.category] || 'bg-[#FAFAF9] text-[#57534E] border-[#E5E0DB]'}`}>
                                                                 {CATEGORY_LABELS[article.category] || article.category}
                                                             </span>
                                                         </div>

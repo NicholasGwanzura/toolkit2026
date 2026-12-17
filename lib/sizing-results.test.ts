@@ -26,7 +26,7 @@ describe('sizing results', () => {
     expect(computeSizingResults(DEFAULT_SIZING_INPUTS, false)).toBe(EMPTY_RESULTS);
     const r = computeSizingResults(DEFAULT_SIZING_INPUTS, true);
     expect(r.productKw).toBeCloseTo(3.333, 3);
-    expect(r.totalKw).toBeGreaterThan(4);
+    expect(r.totalKw).toBeGreaterThan(r.productKw);
   });
   it('splits the design total into shares that add to 100%', () => {
     const r = computeSizingResults({ ...DEFAULT_SIZING_INPUTS, infiltrationAirflowM3h: 500, designMarginPct: 10 }, true);

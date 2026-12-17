@@ -6,7 +6,7 @@ export type CardTone = 'default' | 'muted' | 'dark';
 
 const TONES: Record<CardTone, string> = {
   default: 'bg-white border-[#E5E0DB] text-[#1C1917]',
-  muted: 'bg-[#F7F4EF] border-[#E5E0DB] text-[#1C1917]',
+  muted: 'bg-[#FAFAF9] border-[#E5E0DB] text-[#1C1917]',
   dark: 'bg-[#1C1917] border-[#1C1917] text-white',
 };
 
@@ -17,7 +17,7 @@ const PADDING: Record<CardPadding, string> = {
 
 /** Hover/focus: surface lifts to off-white, icon square turns ink, amber bar grows in. */
 const INTERACTIVE =
-  'transition-colors duration-150 hover:bg-[#F7F4EF] focus-visible:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706] [&:hover>.card-bar]:scale-x-100 [&:focus-visible>.card-bar]:scale-x-100 [&:hover_.card-icon]:bg-[#1C1917] [&:hover_.card-icon]:text-white [&:focus-visible_.card-icon]:bg-[#1C1917] [&:focus-visible_.card-icon]:text-white';
+  'transition-colors duration-150 hover:bg-[#FAFAF9] focus-visible:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706] [&:hover>.card-bar]:scale-x-100 [&:focus-visible>.card-bar]:scale-x-100 [&:hover_.card-icon]:bg-[#1C1917] [&:hover_.card-icon]:text-white [&:focus-visible_.card-icon]:bg-[#1C1917] [&:focus-visible_.card-icon]:text-white';
 
 const INTERACTIVE_DARK =
   'transition-colors duration-150 hover:bg-[#292524] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D97706] [&:hover>.card-bar]:scale-x-100 [&:focus-visible>.card-bar]:scale-x-100';
@@ -168,7 +168,7 @@ export function CardIcon({
     <span
       aria-hidden="true"
       className={`card-icon ${className} inline-flex h-10 w-10 shrink-0 items-center justify-center transition-colors duration-150 [&>svg]:h-5 [&>svg]:w-5 ${
-        tone === 'dark' ? 'bg-white/10 text-white' : 'bg-[#7A6A54]/10 text-[#7A6A54]'
+        tone === 'dark' ? 'bg-white/10 text-white' : 'bg-[#5A7D5A]/10 text-[#5A7D5A]'
       }`}
     >
       {children}
@@ -247,7 +247,7 @@ export function CardEyebrow({
   return (
     <p
       className={`mb-2 text-xs font-medium ${
-        tone === 'dark' ? 'text-white/70' : 'text-[#7A6A54]'
+        tone === 'dark' ? 'text-white/70' : 'text-[#5A7D5A]'
       } ${className}`}
     >
       {children}

@@ -60,7 +60,7 @@ export function RevokeCertificateDialog({
         </label>
         {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}
         <div className="mt-4 flex justify-end gap-3">
-          <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg border border-[#E5E0DB] px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#F7F4EF]">
+          <button type="button" onClick={onCancel} disabled={busy} className="rounded-lg border border-[#E5E0DB] px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#FAFAF9]">
             Cancel
           </button>
           <button

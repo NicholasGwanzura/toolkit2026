@@ -35,13 +35,13 @@ export function ProfileAvatar({
   }
   if (kind === 'company') {
     return (
-      <span aria-hidden="true" className={`${box} flex items-center justify-center border border-[#E5E0DB] bg-[#F7F4EF] text-[#57534E]`}>
+      <span aria-hidden="true" className={`${box} flex items-center justify-center border border-[#E5E0DB] bg-[#FAFAF9] text-[#57534E]`}>
         <Building2 className={size === 'lg' ? 'h-9 w-9' : 'h-6 w-6'} />
       </span>
     );
   }
   return (
-    <span aria-hidden="true" className={`${box} flex items-center justify-center bg-[#7A6A54]/10 font-semibold text-[#7A6A54]`}>
+    <span aria-hidden="true" className={`${box} flex items-center justify-center bg-[#5A7D5A]/10 font-semibold text-[#5A7D5A]`}>
       {initialsOf(name)}
     </span>
   );

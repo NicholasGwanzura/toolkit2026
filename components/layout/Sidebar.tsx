@@ -69,8 +69,8 @@ function NavLink({
                 isActive ? 'bg-white/10 font-semibold text-white' : 'font-medium text-[#D6D3D1] hover:bg-white/5 hover:text-white'
             )}
         >
-            {isActive && <span className="absolute inset-y-1 left-0 w-0.5  bg-[#CBBBA3]" aria-hidden="true" />}
-            <item.icon className={cn('h-4 w-4 flex-shrink-0', isActive ? 'text-[#CBBBA3]' : 'text-[#A8A29E] group-hover:text-white')} aria-hidden="true" />
+            {isActive && <span className="absolute inset-y-1 left-0 w-0.5  bg-[#A3BFA3]" aria-hidden="true" />}
+            <item.icon className={cn('h-4 w-4 flex-shrink-0', isActive ? 'text-[#A3BFA3]' : 'text-[#A8A29E] group-hover:text-white')} aria-hidden="true" />
             <span className="line-clamp-2 leading-tight">{item.name}</span>
             {badgeCount > 0 && (
                 <span

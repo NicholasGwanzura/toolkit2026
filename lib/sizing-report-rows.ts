@@ -2,6 +2,7 @@
 import { INSULATION_TYPES } from '@/lib/panel-insulation';
 import { JobTypeLabels, ProcessingModeLabels, type SizingInputs } from '@/types/index';
 import { productTargetRangeOf } from '@/lib/sizing-results';
+import { batchCapacity, otherHeatIncluded } from '@/lib/sizing-presets';
 
 export type ReportRow = [label: string, value: string];
 export interface ReportGroup { title: string; rows: ReportRow[] }
@@ -32,9 +33,8 @@ export function reportInputGroups(inputs: SizingInputs, roomTempC: number, loadH
       ['Insulation', INSULATION_TYPES[inputs.insulationType].label],
       ['Walls', `${n(inputs.wallPanelMm, 0)} mm, U ${inputs.wallUValue.toFixed(3)} W/m²·K`],
       ['Ceiling', `${n(inputs.ceilingPanelMm, 0)} mm, U ${inputs.ceilingUValue.toFixed(3)} W/m²·K`],
-      ['Floor', `${n(inputs.floorInsulationMm, 0)} mm, U ${inputs.floorUValue.toFixed(3)} W/m²·K`],
-      ['Above Ceiling', `${n(inputs.ambientTemp)}°C (outdoor air)`],
-      ['Under Floor', `${n(inputs.floorBoundaryTempC)}°C`],
+      ['Above Ceiling', `${n(inputs.ambientTemp)}°C (ambient)`],
+      ['Floor', 'Not included in the load'],
     ] },
     { title: 'Site', rows: [
       ['Outdoor Temperature', `${n(inputs.ambientTemp)}°C`],
@@ -42,7 +42,7 @@ export function reportInputGroups(inputs: SizingInputs, roomTempC: number, loadH
       ['Site Pressure', `${n(inputs.sitePressureKpa)} kPa`],
     ] },
     { title: 'Product', rows: [
-      ['Batch', `${n(inputs.productMass, 0)} kg`],
+      ['Batch', `${n(batchCapacity(inputs)?.permissibleKg ?? inputs.productMass, 0)} kg${batchCapacity(inputs) ? ' (permissible load)' : ''}`],
       ['Temperature', target.isRange
         ? `${n(inputs.productTemp)}°C to ${n(target.warm)} – ${n(target.cold)}°C (load at midpoint ${n(target.mid, 2)}°C)`
         : `${n(inputs.productTemp)}°C to ${n(target.mid)}°C`],
@@ -51,8 +51,12 @@ export function reportInputGroups(inputs: SizingInputs, roomTempC: number, loadH
       ['Freezing Point / Water', `${n(inputs.productFreezingPointC)}°C / ${n(inputs.productWaterFraction * 100, 0)}%`],
     ] },
     { title: 'Other Loads', rows: [
-      ['Lights, People, Equipment', `${n(inputs.internalLoadKw, 2)} kW`],
-      ['Defrost', `${n(inputs.defrostHeaterPowerKw, 2)} kW, ${n(inputs.holdDefrostCyclesPerDay, 0)} × ${n(inputs.holdDefrostDurationMin, 0)} min per day`],
+      ...(otherHeatIncluded(inputs)
+        ? [
+          ['Lights, People, Equipment', `${n(inputs.internalLoadKw, 2)} kW`],
+          ['Defrost', `${n(inputs.defrostHeaterPowerKw, 2)} kW, ${n(inputs.holdDefrostCyclesPerDay, 0)} × ${n(inputs.holdDefrostDurationMin, 0)} min per day`],
+        ] as [string, string][]
+        : [['Lights, People, Equipment and Defrost', 'Not included'] as [string, string]]),
       ['Design Margin', `${n(inputs.designMarginPct, 1)}%`],
     ] },
   ];

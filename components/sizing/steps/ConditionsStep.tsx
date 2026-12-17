@@ -9,6 +9,7 @@ import { COMPACT_BUTTON } from '@/components/ui/compact';
 import { Field, GroupTitle, HelpNote } from '../fields';
 import { SiteConditionsPicker } from '../SiteConditions';
 import { ProductTargetRangeField } from '../ProductTargetRange';
+import { batchCapacity, otherHeatIncluded } from '@/lib/sizing-presets';
 
 interface Props {
   inputs: SizingInputs;
@@ -22,6 +23,7 @@ interface Props {
 
 /** Step 2: the weather the plant works against, the product, and the other heat sources. */
 export function ConditionsStep({ inputs, update, errors, site, onPickSite }: Props) {
+  const capacity = batchCapacity(inputs);
   const blasting = inputs.processingMode === 'BLASTING';
   const limit = SIZING_LIMITS;
 
@@ -62,7 +64,16 @@ export function ConditionsStep({ inputs, update, errors, site, onPickSite }: Pro
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Entering Product Temperature" unit="°C" value={inputs.productTemp} onChange={(v) => update({ productTemp: v })} error={errors.productTemp} />
           <ProductTargetRangeField inputs={inputs} update={update} error={errors.productTargetTempC} />
-          <Field label="Batch Mass" unit="kg" min={0} value={inputs.productMass} onChange={(v) => update({ productMass: v })} error={errors.productMass} />
+          {capacity ? (
+            <div>
+              <LockedValue label="Batch Mass (Permissible Load)" value={capacity.permissibleKg} unit="kg" lockedBy="Set by the freezer size" />
+              <p className="mt-1 text-xs leading-5 text-[#78716C]">
+                {capacity.source === 'rated' ? 'Rated maximum for this freezer.' : 'Estimated from the C40 (200 kg) by volume.'} Locked for C-series freezers.
+              </p>
+            </div>
+          ) : (
+            <Field label="Batch Mass" unit="kg" min={0} value={inputs.productMass} onChange={(v) => update({ productMass: v })} error={errors.productMass} />
+          )}
           <Field
             label="Pull-Down Time"
             unit="h"
@@ -73,7 +84,7 @@ export function ConditionsStep({ inputs, update, errors, site, onPickSite }: Pro
             hint="Hours to bring the batch to its final temperature."
           />
         </div>
-        <details className="rounded-md border border-[#E5E0DB] bg-[#F7F4EF]">
+        <details className="rounded-md border border-[#E5E0DB] bg-[#FAFAF9]">
           <summary className="flex min-h-12 cursor-pointer items-center px-3 text-sm font-semibold">Product Properties</summary>
           <div className="space-y-3 border-t border-[#E5E0DB] p-3">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -88,27 +99,40 @@ export function ConditionsStep({ inputs, update, errors, site, onPickSite }: Pro
       </section>
 
       <section className="space-y-3 border-t border-[#E5E0DB] pt-6">
-        <GroupTitle hint="Average loads, entered directly rather than guessed from the room area.">Other Heat Sources</GroupTitle>
+        <GroupTitle hint="Optional. Average loads, entered directly rather than guessed from the room area. Usually left out for C-series chest freezers.">Other Heat Sources</GroupTitle>
+        <label className="flex items-center gap-2 text-sm font-medium text-[#1C1917]">
+          <input
+            type="checkbox"
+            className="h-4 w-4 accent-[#1C1917]"
+            checked={otherHeatIncluded(inputs)}
+            onChange={(e) => update({ includeOtherHeat: e.target.checked })}
+          />
+          Include lights, people, equipment and defrost
+        </label>
+        {otherHeatIncluded(inputs) && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Lights, People And Equipment" unit="kW" min={0} value={inputs.internalLoadKw} onChange={(v) => update({ internalLoadKw: v })} error={errors.internalLoadKw} hint="Combined average inside the room, including evaporator fan motors." />
           <Field label="Defrost Heater Power" unit="kW" min={0} value={inputs.defrostHeaterPowerKw} onChange={(v) => update({ defrostHeaterPowerKw: v })} error={errors.defrostHeaterPowerKw} hint="Electrical input from the evaporator data plate." />
           <Field label="Defrost Cycles" unit="per day" min={0} max={24} value={inputs.holdDefrostCyclesPerDay} onChange={(v) => update({ holdDefrostCyclesPerDay: v })} error={errors.holdDefrostCyclesPerDay} />
           <Field label="Defrost Duration" unit="min" min={0} max={120} value={inputs.holdDefrostDurationMin} onChange={(v) => update({ holdDefrostDurationMin: v })} error={errors.holdDefrostDurationMin} />
+        </div>
+        )}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Design Margin" unit="%" min={0} max={100} value={inputs.designMarginPct} onChange={(v) => update({ designMarginPct: v })} error={errors.designMarginPct} hint="Zero unless the designer specifies one. 10% is common." />
         </div>
-        <HelpNote>Defrost is averaged over the day and assumes all heater power ends up as refrigeration load.</HelpNote>
+        {otherHeatIncluded(inputs) && <HelpNote>Defrost is averaged over the day and assumes all heater power ends up as refrigeration load.</HelpNote>}
       </section>
     </div>
   );
 }
 
 /** A value set by the picked town: shown like a field, but not editable. */
-function LockedValue({ label, value, unit }: { label: string; value: number; unit: string }) {
+function LockedValue({ label, value, unit, lockedBy = 'Set by the town' }: { label: string; value: number; unit: string; lockedBy?: string }) {
   return (
     <div className="space-y-1.5">
       <p className="flex items-center gap-1.5 text-sm font-medium text-[#1C1917]">
         {label}
-        <Lock className="h-3.5 w-3.5 text-[#78716C]" aria-label="Set by the town" />
+        <Lock className="h-3.5 w-3.5 text-[#78716C]" aria-label={lockedBy} />
       </p>
       <p className="flex min-h-11 items-center justify-between border border-[#E5E0DB] bg-[#F5F5F4] px-3 font-mono text-base tabular-nums text-[#44403C]">
         <span>{value}</span>

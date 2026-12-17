@@ -87,7 +87,7 @@ const severityStyles: Record<OccupationalAccident['severity'], string> = {
     Critical: 'border-red-200 bg-red-50 text-red-700',
     High: 'border-[#B45309]/30 bg-[#FEF3C7] text-[#92400E]',
     Medium: 'border-amber-200 bg-amber-50 text-amber-700',
-    Low: 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]',
+    Low: 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]',
 };
 
 function emptyInvestigation(): InvestigationData {
@@ -458,7 +458,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                 </div>
 
                 {filtersOpen && (
-                    <div id="incident-filters" className="grid grid-cols-2 gap-3 border border-[#E5E0DB] bg-[#F7F4EF] p-3 lg:grid-cols-4">
+                    <div id="incident-filters" className="grid grid-cols-2 gap-3 border border-[#E5E0DB] bg-[#FAFAF9] p-3 lg:grid-cols-4">
                         <div>
                             <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-medium text-[#78716C]">Severity</span>
@@ -600,7 +600,7 @@ export default function OccupationalAccidentSection({ isAdmin = false }: Occupat
                                         <button
                                             type="button"
                                             onClick={() => openInvestigation(accident)}
-                                            className="block min-h-11 w-full px-3 py-2 text-left transition-colors hover:bg-[#F7F4EF] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
+                                            className="block min-h-11 w-full px-3 py-2 text-left transition-colors hover:bg-[#FAFAF9] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#B45309]"
                                         >
                                             <span className={`${BADGE_SIZE} ${severityStyles[accident.severity]}`}>{accident.severity}</span>
                                             <span className="mt-1.5 block truncate text-sm font-semibold text-[#1C1917]">{accident.jobSite}</span>
@@ -854,7 +854,7 @@ function IncidentFormSteps({
                     placeholder="R-32, R-290"
                     onChange={event => setFormData(current => ({ ...current, refrigerantInvolved: event.target.value }))}
                 />
-                <div className="space-y-3 border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                <div className="space-y-3 border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <Checkbox
                         label="Near miss, no injury"
                         checked={formData.nearMissFlag}
@@ -913,7 +913,7 @@ function AccidentRow({
     const region = getRegionForAccident(accident);
 
     return (
-        <article className="px-3 py-3 transition-colors hover:bg-[#F7F4EF] sm:px-4">
+        <article className="px-3 py-3 transition-colors hover:bg-[#FAFAF9] sm:px-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -923,7 +923,7 @@ function AccidentRow({
                             <span className={`${BADGE_SIZE} border-[#E5E0DB] bg-white text-[#44403C]`}>Near Miss</span>
                         )}
                         {accident.nouNotified && (
-                            <span className={`${BADGE_SIZE} border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]`}>NOU Notified</span>
+                            <span className={`${BADGE_SIZE} border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]`}>NOU Notified</span>
                         )}
                     </div>
                     <h3 className="mt-2 truncate text-sm font-semibold text-[#1C1917]">{accident.jobSite}</h3>

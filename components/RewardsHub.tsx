@@ -88,7 +88,7 @@ export default function RewardsHub({ adminView = false }: { adminView?: boolean 
                   <Icon className="h-10 w-10" />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
-                  <span className="text-xs font-semibold text-[#7A6A54]">{reward.vendor}</span>
+                  <span className="text-xs font-semibold text-[#5A7D5A]">{reward.vendor}</span>
                   <h4 className="mt-1 leading-tight font-semibold text-[#1C1917]">{reward.title}</h4>
                   <div className="mt-3"><PointsHint available={currentPoints} cost={reward.points} loading={loadingBalance} /></div>
                   <div className="mt-auto flex items-center justify-between pt-4">
@@ -174,12 +174,12 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
             <div className="inline-flex border border-[#E5E0DB] text-sm" role="group" aria-label="Filter requests">
               {([['requested', 'Waiting'], ['all', 'All']] as const).map(([value, label]) => (
                 <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value}
-                  className={`px-3 py-1.5 font-semibold ${filter === value ? 'bg-[#1C1917] text-white' : 'bg-white text-[#57534E] hover:bg-[#F7F4EF]'}`}>
+                  className={`px-3 py-1.5 font-semibold ${filter === value ? 'bg-[#1C1917] text-white' : 'bg-white text-[#57534E] hover:bg-[#FAFAF9]'}`}>
                   {label}
                 </button>
               ))}
             </div>
-            <label className="flex items-center gap-2 border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-1.5 text-sm text-[#57534E]">
+            <label className="flex items-center gap-2 border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-1.5 text-sm text-[#57534E]">
               <Search className="h-4 w-4" aria-hidden="true" />
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search name or reward" aria-label="Search requests" className="w-44 bg-transparent outline-none placeholder:text-[#A8A29E]" />
             </label>
@@ -187,13 +187,13 @@ function AdminRewards({ redemptions }: { redemptions: RewardRedemption[] }) {
         </div>
 
         {visible.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#F7F4EF] p-4 text-sm text-[#57534E]">
+          <div className="rounded-lg border border-dashed border-[#E5E0DB] bg-[#FAFAF9] p-4 text-sm text-[#57534E]">
             {filter === 'requested' ? 'No requests are waiting for review.' : 'No requests match.'}
           </div>
         ) : (
           <ul className="space-y-3">
             {visible.map(redemption => (
-              <li key={redemption.id} className="rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+              <li key={redemption.id} className="rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <p className="font-semibold text-[#1C1917]">
@@ -285,7 +285,7 @@ function CatalogueList({ title, items }: { title: string; items: Array<{ id: str
       <p className="mb-2 text-xs font-semibold text-[#78716C]">{title}</p>
       <ul className="space-y-2">
         {items.map(item => (
-          <li key={item.id} className="flex items-center justify-between gap-3 border border-[#E5E0DB] bg-[#F7F4EF] px-4 py-3">
+          <li key={item.id} className="flex items-center justify-between gap-3 border border-[#E5E0DB] bg-[#FAFAF9] px-4 py-3">
             <div className="min-w-0"><p className="font-semibold text-[#1C1917]">{item.title}</p><p className="text-sm text-[#78716C]">{item.sub}</p></div>
             <p className="shrink-0 text-lg font-bold text-[#1C1917]">{item.points} <span className="text-xs font-medium text-[#78716C]">pts</span></p>
           </li>

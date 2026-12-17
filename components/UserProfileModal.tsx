@@ -123,7 +123,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
           </div>
 
           {editing ? (
-            <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-[#E5E0DB] bg-[#F7F4EF] p-4">
+            <form onSubmit={saveProfile} className="mb-8 space-y-4 rounded-md border border-[#E5E0DB] bg-[#FAFAF9] p-4">
               <h3 className="text-sm font-bold text-[#1C1917]">Edit Your Profile</h3>
               <label className="block text-sm font-medium text-[#1C1917]">
                 Full name
@@ -146,7 +146,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
           ) : (
           <div className="space-y-4 mb-8">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 flex items-center justify-center bg-[#F5F5F4] rounded text-[#7A6A54]">
+              <div className="w-8 h-8 flex items-center justify-center bg-[#F5F5F4] rounded text-[#5A7D5A]">
                 <Mail className="w-4 h-4" />
               </div>
               <div>
@@ -164,28 +164,28 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 flex items-center justify-center bg-[#F1ECE4] rounded text-[#7A6A54]">
+              <div className="w-8 h-8 flex items-center justify-center bg-[#EEF3EE] rounded text-[#5A7D5A]">
                 <ShieldCheck className="w-4 h-4" />
               </div>
               <div>
                 <p className="text-xs font-semibold text-[#78716C]">Account Status</p>
-                <p className="text-sm font-medium text-[#5C4F3C]">Active & Verified</p>
+                <p className="text-sm font-medium text-[#2F4A2F]">Active & Verified</p>
               </div>
             </div>
-            {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-[#7A6A54]">{profileMessage.text}</p>}
-            <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">
+            {profileMessage?.kind === 'ok' && <p role="status" className="text-xs font-semibold text-[#5A7D5A]">{profileMessage.text}</p>}
+            <button type="button" onClick={() => { setEditing(true); setProfileMessage(null); }} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#D6D3D1] bg-white px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
               <Pencil className="h-4 w-4" aria-hidden="true" /> Edit Profile
             </button>
           </div>
           )}
 
-          <form onSubmit={handlePasswordReset} className="space-y-4 p-4 bg-[#F7F4EF] border border-[#E5E0DB] rounded-md">
+          <form onSubmit={handlePasswordReset} className="space-y-4 p-4 bg-[#FAFAF9] border border-[#E5E0DB] rounded-md">
             <h3 className="text-sm font-bold text-[#1C1917] flex items-center gap-2">
               <KeyRound className="w-4 h-4 text-[#78716C]" />
               Reset Password
             </h3>
             {message && (
-              <p className={`text-xs font-semibold ${messageType === 'success' ? 'text-[#7A6A54]' : 'text-red-600'}`}>
+              <p className={`text-xs font-semibold ${messageType === 'success' ? 'text-[#5A7D5A]' : 'text-red-600'}`}>
                 {message}
               </p>
             )}
@@ -227,7 +227,7 @@ export function UserProfileModal({ user, onClose, onLogout }: UserProfileModalPr
             <button
               type="button"
               onClick={onClose}
-              className="h-8 border border-[#E5E0DB] bg-white px-4 text-xs font-medium text-[#1C1917] hover:bg-[#F7F4EF]"
+              className="h-8 border border-[#E5E0DB] bg-white px-4 text-xs font-medium text-[#1C1917] hover:bg-[#FAFAF9]"
             >
               Close
             </button>

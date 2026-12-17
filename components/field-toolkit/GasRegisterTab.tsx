@@ -45,7 +45,7 @@ const EMPTY_FORM = {
 };
 
 const ACTION_STYLES: Record<Action, { chip: string; rail: string }> = {
-  Charge: { chip: 'bg-[#F1ECE4] text-[#5C4F3C]', rail: 'bg-[#7A6A54]' },
+  Charge: { chip: 'bg-[#EEF3EE] text-[#2F4A2F]', rail: 'bg-[#5A7D5A]' },
   Recovery: { chip: 'bg-amber-100 text-amber-700', rail: 'bg-amber-500' },
   'Leak Repair': { chip: 'bg-red-100 text-red-700', rail: 'bg-red-500' },
 };
@@ -282,8 +282,8 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
         )}
       </div>
 
-      <div className="flex items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#F7F4EF] p-4">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#7A6A54]" aria-hidden="true" />
+      <div className="flex items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] p-4">
+        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#5A7D5A]" aria-hidden="true" />
         <p className="text-xs leading-5 text-[#57534E]">
           <span className="font-semibold text-[#1C1917]">Compliance: </span>
           Record the refrigerant actually handled, including older gases recovered or repaired. Use of refrigerants is regulated under SI 49 of 2023 and the Kigali Amendment.
@@ -304,7 +304,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
       {notice && !(notice.offlineId && !queue.some(log => log.id === notice.offlineId)) && (
         <p
           role={notice.kind === 'error' ? 'alert' : 'status'}
-          className={`rounded-xl border px-4 py-3 text-sm font-medium ${notice.kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-[#7A6A54]/30 bg-[#F1ECE4] text-[#5C4F3C]'}`}
+          className={`rounded-xl border px-4 py-3 text-sm font-medium ${notice.kind === 'error' ? 'border-red-200 bg-red-50 text-red-700' : 'border-[#5A7D5A]/30 bg-[#EEF3EE] text-[#2F4A2F]'}`}
         >
           {notice.text}
         </p>
@@ -324,7 +324,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               <li key={log.id} className="flex flex-col gap-2 rounded-lg bg-white p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
                 <span><strong>{log.clientName}</strong>, {log.amount} kg {log.refrigerantType}. <span className="text-red-700">{failed[log.id]}</span></span>
                 <span className="flex shrink-0 gap-2">
-                  <button type="button" onClick={() => retryFailed(log.id)} className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-semibold text-[#57534E] hover:bg-[#F7F4EF]">Try Again</button>
+                  <button type="button" onClick={() => retryFailed(log.id)} className="rounded-lg border border-[#E7E5E4] px-3 py-1.5 text-xs font-semibold text-[#57534E] hover:bg-[#FAFAF9]">Try Again</button>
                   <button type="button" onClick={() => discard(log.id)} className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />Remove</button>
                 </span>
               </li>
@@ -381,7 +381,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
             {visibleHistory.map(({ log, state }) => {
               const actionStyle = ACTION_STYLES[log.actionType] ?? ACTION_STYLES.Charge;
               return (
-                <li key={log.id} className="relative flex flex-col gap-3 px-4 py-4 transition hover:bg-[#F7F4EF] sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <li key={log.id} className="relative flex flex-col gap-3 px-4 py-4 transition hover:bg-[#FAFAF9] sm:flex-row sm:items-center sm:justify-between sm:px-5">
                   <span className={`absolute inset-y-0 left-0 w-1 ${actionStyle.rail}`} aria-hidden="true" />
                   <div className="min-w-0 space-y-1.5 pl-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -398,7 +398,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
                       {log.location ? ` · ${log.location}` : ''} · {JobTypeLabels[log.jobType] || log.jobType}
                     </p>
                     <p className="flex items-center gap-1.5 text-xs text-[#78716C]">
-                      <ShieldCheck className={`h-3.5 w-3.5 ${log.supplierVerified ? 'text-[#7A6A54]' : 'text-[#D97706]'}`} aria-hidden="true" />
+                      <ShieldCheck className={`h-3.5 w-3.5 ${log.supplierVerified ? 'text-[#5A7D5A]' : 'text-[#D97706]'}`} aria-hidden="true" />
                       {log.supplierVerified ? 'Verified supplier' : 'Unverified supplier'}{log.approvedSupplierName ? `: ${log.approvedSupplierName}` : ''}
                     </p>
                   </div>
@@ -429,7 +429,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs text-[#78716C]">{isOnline ? 'Saves to the central database immediately.' : 'Saves on this device and syncs when you are back online.'}</p>
             <div className="flex gap-2 sm:justify-end">
-              <button type="button" onClick={() => setFormOpen(false)} className="min-h-11 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#F7F4EF]">
+              <button type="button" onClick={() => setFormOpen(false)} className="min-h-11 rounded-xl border border-[#E7E5E4] bg-white px-4 py-2 text-sm font-semibold text-[#57534E] transition hover:bg-[#FAFAF9]">
                 Cancel
               </button>
               <button type="submit" form="new-gas-log" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#B45309] px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#92400E]">
@@ -461,7 +461,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
               ))}
             </div>
             {form.actionType === 'Charge' && (
-              <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#F7F4EF] px-3 py-2.5 text-sm text-[#44403C]">
+              <label className="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-[#E7E5E4] bg-[#FAFAF9] px-3 py-2.5 text-sm text-[#44403C]">
                 <input type="checkbox" checked={form.firstCharge} onChange={e => setForm({ ...form, firstCharge: e.target.checked })} className="mt-0.5 h-4 w-4" />
                 <span>
                   <span className="block font-semibold text-[#1C1917]">This is the first-time charge of a new system</span>
@@ -501,7 +501,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
                 }}
               />
               {errors.refrigerant && <p role="alert" className="text-xs text-red-700">{errors.refrigerant}</p>}
-              {prefillNotice && <p className="text-xs font-medium text-[#5C4F3C]">{prefillNotice}</p>}
+              {prefillNotice && <p className="text-xs font-medium text-[#2F4A2F]">{prefillNotice}</p>}
             </Field>
             <Field label="Amount (kg)" htmlFor="log-amount">
               <input id="log-amount" type="number" inputMode="decimal" min="0" step="0.001" value={form.amount} onChange={e => { setForm({ ...form, amount: e.target.value }); clearError('amount'); }} aria-invalid={Boolean(errors.amount)} className={inputClass} placeholder="0.00" />
@@ -530,7 +530,7 @@ export default function GasRegisterTab({ prefill, onPrefillConsumed }: GasRegist
 function StatCard({ label, value, hint, tone = 'stone' }: { label: string; value: string; hint: string; tone?: 'stone' | 'sage' | 'amber' | 'rose' }) {
   const tones = {
     stone: 'bg-[#A8A29E]',
-    sage: 'bg-[#7A6A54]',
+    sage: 'bg-[#5A7D5A]',
     amber: 'bg-amber-500',
     rose: 'bg-red-500',
   } as const;
@@ -548,7 +548,7 @@ function StatCard({ label, value, hint, tone = 'stone' }: { label: string; value
 
 function SyncChip({ state }: { state: LogState }) {
   const map = {
-    synced: { label: 'Synced', className: 'bg-[#F1ECE4] text-[#5C4F3C]' },
+    synced: { label: 'Synced', className: 'bg-[#EEF3EE] text-[#2F4A2F]' },
     pending: { label: 'On This Device', className: 'bg-amber-50 text-amber-700' },
     failed: { label: 'Refused', className: 'bg-red-50 text-red-700' },
   } as const;
@@ -583,9 +583,9 @@ function SyncBanner({ isOnline, syncing, pending, failedCount, onRetry }: { isOn
   }
   if (failedCount > 0) return null;
   return (
-    <div role="status" className="flex items-center gap-3 rounded-xl border border-[#7A6A54]/30 bg-[#F1ECE4] p-3">
-      <CheckCircle2 className="h-5 w-5 text-[#7A6A54]" aria-hidden="true" />
-      <p className="text-sm font-medium text-[#5C4F3C]">All logs are synced to the central database.</p>
+    <div role="status" className="flex items-center gap-3 rounded-xl border border-[#5A7D5A]/30 bg-[#EEF3EE] p-3">
+      <CheckCircle2 className="h-5 w-5 text-[#5A7D5A]" aria-hidden="true" />
+      <p className="text-sm font-medium text-[#2F4A2F]">All logs are synced to the central database.</p>
     </div>
   );
 }

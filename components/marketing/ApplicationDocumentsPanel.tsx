@@ -123,7 +123,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
           {documents.length > 0 && (
             <ul className="mt-4 space-y-2">
               {documents.map((doc) => (
-                <li key={doc.id} className="flex items-center justify-between gap-3 border border-[#E5E0DB] bg-[#F7F4EF] px-3 py-2">
+                <li key={doc.id} className="flex items-center justify-between gap-3 border border-[#E5E0DB] bg-[#FAFAF9] px-3 py-2">
                   <span className="flex min-w-0 items-center gap-2 text-sm text-[#1C1917]">
                     <FileText className="h-4 w-4 shrink-0 text-gray-500" aria-hidden="true" />
                     <span className="truncate">{doc.fileName}</span>
@@ -164,7 +164,7 @@ export function ApplicationDocumentsPanel({ token }: { token: string }) {
       )}
 
       {message && (
-        <p role={message.tone === 'error' ? 'alert' : 'status'} className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#5C4F3C]'}`}>
+        <p role={message.tone === 'error' ? 'alert' : 'status'} className={`mt-3 text-sm ${message.tone === 'error' ? 'text-red-600' : 'text-[#2F4A2F]'}`}>
           {message.text}
         </p>
       )}

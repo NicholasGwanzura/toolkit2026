@@ -196,7 +196,7 @@ export function PlanJobFlow({ form, setForm, jobs, technicians, canAssign, sessi
                                 {WORK_KINDS.map(kind => {
                                     const selected = form.newSystem === kind.newSystem;
                                     return (
-                                        <div key={kind.id} className={`border p-3 ${selected ? 'border-[#1C1917] bg-[#F7F4EF]' : 'border-[#E5E0DB] bg-white'}`}>
+                                        <div key={kind.id} className={`border p-3 ${selected ? 'border-[#1C1917] bg-[#FAFAF9]' : 'border-[#E5E0DB] bg-white'}`}>
                                             <Radio id={`job-work-${kind.id}`} name="job-work" checked={selected}
                                                 onChange={() => set('newSystem', kind.newSystem)}
                                                 label={kind.label} description={kind.description} />
@@ -288,7 +288,7 @@ export function PlanJobFlow({ form, setForm, jobs, technicians, canAssign, sessi
                             ) : (
                                 <div>
                                     <p className="mb-1.5 text-sm font-medium text-[#1C1917]">Technician</p>
-                                    <p className="flex h-11 items-center border border-[#E5E0DB] bg-[#F7F4EF] px-3 text-sm text-[#44403C]">Assigned to you</p>
+                                    <p className="flex h-11 items-center border border-[#E5E0DB] bg-[#FAFAF9] px-3 text-sm text-[#44403C]">Assigned to you</p>
                                 </div>
                             )}
                             {(pastDate || conflicts.length > 0) && (

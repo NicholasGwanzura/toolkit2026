@@ -1,6 +1,7 @@
 // Limits and checks for the cooling load wizard. Errors block the estimate; warnings only flag a suspect input.
 import type { SizingInputs } from '@/types/index';
 import { productTargetRangeOf, roomTempOf } from '@/lib/sizing-results';
+import { otherHeatIncluded } from '@/lib/sizing-presets';
 
 export type LimitedField =
   | 'roomWidth' | 'roomLength' | 'roomHeight'
@@ -68,8 +69,10 @@ function valueOf(inputs: SizingInputs, field: LimitedField): number {
 /** Which limited fields apply to the current processing mode. */
 function activeFields(inputs: SizingInputs): LimitedField[] {
   const blasting = inputs.processingMode === 'BLASTING';
+  // The floor is left out of the load, so its fields are no longer asked for or checked.
+  const floorFields: LimitedField[] = ['floorBoundaryTempC', 'floorInsulationMm'];
   return (Object.keys(SIZING_LIMITS) as LimitedField[]).filter((field) =>
-    field === 'blastCycleDurationMinutes' ? blasting : field === 'loadingTimeHours' ? !blasting : true);
+    floorFields.includes(field) ? false : field === 'blastCycleDurationMinutes' ? blasting : field === 'loadingTimeHours' ? !blasting : true);
 }
 
 export function validateSizingInputs(inputs: SizingInputs): SizingValidation {
@@ -128,7 +131,7 @@ export function validateSizingInputs(inputs: SizingInputs): SizingValidation {
   if (inputs.processingMode === 'HOLDING' && inputs.holdTargetTemp > 4 && target.mid <= inputs.holdTargetTemp) {
     warnings.push('Chilled food held above 4°C is in the danger zone. Confirm the room temperature.');
   }
-  if (inputs.defrostHeaterPowerKw === 0 && inputs.holdDefrostCyclesPerDay > 0 && roomTemp < 2) {
+  if (otherHeatIncluded(inputs) && inputs.defrostHeaterPowerKw === 0 && inputs.holdDefrostCyclesPerDay > 0 && roomTemp < 2) {
     warnings.push('Defrost heater power is zero, so defrost heat is left out. Enter the heater input from the evaporator data plate.');
   }
 

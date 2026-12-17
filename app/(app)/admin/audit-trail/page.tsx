@@ -47,7 +47,7 @@ export default function AuditTrailPage() {
       <div>
         <h1 className="text-2xl font-bold text-[#1C1917]">Audit Trail</h1>
         <p className="mt-1 text-sm text-[#78716C]">Who made each review decision, and when. Every approval, rejection and investigation update is recorded here.</p>
-        <a href={`/api/audit-log?${exportParams}`} download className="mt-3 inline-flex border border-[#D6D3D1] bg-white px-3 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]">
+        <a href={`/api/audit-log?${exportParams}`} download className="mt-3 inline-flex border border-[#D6D3D1] bg-white px-3 py-2 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]">
           Export CSV (these filters, up to 5,000 entries)
         </a>
       </div>

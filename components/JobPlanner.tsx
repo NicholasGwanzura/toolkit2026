@@ -35,7 +35,7 @@ function formatDateShort(s: string) {
 const STATUS_STYLES: Record<PlannerJobStatus, string> = {
     scheduled:    'bg-[#F5F5F4] text-[#44403C] border-[#E5E0DB]',
     'in-progress':'bg-amber-50 text-amber-700 border-amber-200',
-    completed:    'bg-[#F1ECE4] text-[#5C4F3C] border-[#7A6A54]/30',
+    completed:    'bg-[#EEF3EE] text-[#2F4A2F] border-[#5A7D5A]/30',
     'follow-up':  'bg-red-50 text-red-700 border-red-200',
     cancelled:    'bg-[#F5F5F4] text-[#78716C] border-[#E5E0DB]',
 };
@@ -124,7 +124,7 @@ export default function JobPlanner() {
         <div className="space-y-6">
             {/* Notice */}
             {notice && (
-                <div className="flex items-center justify-between border border-[#7A6A54]/30 bg-[#F1ECE4] px-4 py-3 text-sm font-medium text-[#5C4F3C]">
+                <div className="flex items-center justify-between border border-[#5A7D5A]/30 bg-[#EEF3EE] px-4 py-3 text-sm font-medium text-[#2F4A2F]">
                     <span>{notice}</span>
                     <button type="button" aria-label="Dismiss message" onClick={() => setNotice('')}><X className="h-4 w-4" aria-hidden="true" /></button>
                 </div>

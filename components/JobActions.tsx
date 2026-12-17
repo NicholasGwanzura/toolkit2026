@@ -103,22 +103,22 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
                     <ClipboardCheck className="h-3.5 w-3.5" /> Complete
                 </button>}
                 <button type="button" onClick={() => setMore(open => !open)} aria-expanded={more}
-                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#E5E0DB] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#F7F4EF]">
+                    className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-[#E5E0DB] bg-white px-3 py-2 text-xs font-semibold text-[#44403C] hover:bg-[#FAFAF9]">
                     More <ChevronDown className={`h-3.5 w-3.5 transition ${more ? 'rotate-180' : ''}`} aria-hidden="true" />
                 </button>
             </div>}
             {(more || isDone) && <div className="flex flex-wrap gap-2">
                 {!isDone && !(blocked && job.status === 'scheduled') && <button type="button" onClick={() => setPanel(panel === 'checklist' ? 'none' : 'checklist')}
-                    className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#F7F4EF]`}>
+                    className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]`}>
                     Checklist {blocked ? `(${outstanding.length} open)` : '✓'}
                 </button>}
                 <button type="button" onClick={() => setPanel(panel === 'follow-up' ? 'none' : 'follow-up')}
-                    className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#F7F4EF]`}>
+                    className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]`}>
                     Needs Follow-Up
                 </button>
                 {!isDone && (
                     <button type="button" onClick={() => setPanel(panel === 'edit' ? 'none' : 'edit')}
-                        className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#F7F4EF]`}>
+                        className={`${button} min-h-11 border-[#E5E0DB] bg-white text-[#44403C] hover:bg-[#FAFAF9]`}>
                         Edit
                     </button>
                 )}
@@ -135,7 +135,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             )}
 
             {panel === 'checklist' && (
-                <div className="space-y-1.5 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                <div className="space-y-1.5 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     {checklistItems.length === 0 && <p className="text-xs text-[#78716C]">No checklist recorded for this job.</p>}
                     {checklistItems.map(item => (
                         <label key={item.id} className="flex items-start gap-2 text-xs text-[#44403C]">
@@ -152,7 +152,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             )}
 
             {panel === 'edit' && !isDone && (
-                <div className="space-y-2 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                <div className="space-y-2 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <label className="block text-sm font-medium text-[#1C1917]">
                         Date
                         <input type="date" value={editDate} onChange={event => setEditDate(event.target.value)}
@@ -189,7 +189,7 @@ export default function JobActions({ job, allJobs, technicians, today }: JobActi
             )}
 
             {(panel === 'complete' || panel === 'follow-up' || panel === 'cancel') && (
-                <div className="space-y-2 rounded-lg border border-[#E5E0DB] bg-[#F7F4EF] p-3">
+                <div className="space-y-2 rounded-lg border border-[#E5E0DB] bg-[#FAFAF9] p-3">
                     <label className="block text-sm font-medium text-[#1C1917]">
                         {panel === 'complete' ? 'What was done? (required)' : panel === 'cancel' ? 'Reason for cancelling (required)' : 'What follow-up is needed? (required)'}
                         <textarea value={note} onChange={event => setNote(event.target.value)} rows={3}

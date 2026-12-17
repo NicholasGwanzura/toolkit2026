@@ -95,7 +95,7 @@ export function RefrigerantActivityPanel({ logs, loading }: { logs: RefrigerantL
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem]">
             <thead>
-              <tr className="border-b border-[#E5E0DB] bg-[#F7F4EF]">
+              <tr className="border-b border-[#E5E0DB] bg-[#FAFAF9]">
                 {['Client', 'Refrigerant', 'Action', 'Amount', 'Date'].map((heading) => (
                   <th key={heading} scope="col" className="px-5 py-2.5 text-left text-xs font-semibold text-[#44403C] sm:px-6">{heading}</th>
                 ))}
@@ -133,7 +133,7 @@ export function GradingQueuePanel({ pending, loading }: { pending: Submission[];
         <ul className="divide-y divide-[#E5E0DB]">
           {pending.slice(0, 5).map((sub) => (
             <li key={sub.id}>
-              <Link href="/learn/manage?tab=grading" className={`${ROW} flex min-h-14 items-center justify-between gap-4 hover:bg-[#F7F4EF] ${FOCUS_RING}`}>
+              <Link href="/learn/manage?tab=grading" className={`${ROW} flex min-h-14 items-center justify-between gap-4 hover:bg-[#FAFAF9] ${FOCUS_RING}`}>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-[#1C1917]">{sub.studentName}</span>
                   <span className="block text-xs text-[#57534E]">{sub.courseTitle}</span>

@@ -139,7 +139,7 @@ const SizingTool: React.FC = () => {
               aria-current={active ? 'page' : undefined}
               onClick={() => setActiveCalculator(tab.id)}
               className={`inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap rounded-md border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${
-                active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#F7F4EF]'
+                active ? 'border-[#1C1917] bg-[#1C1917] text-white' : 'border-[#E5E0DB] bg-white text-[#1C1917] hover:bg-[#FAFAF9]'
               }`}
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -190,10 +190,10 @@ const SizingTool: React.FC = () => {
                     aria-current={active ? 'step' : undefined}
                     onClick={() => goToStep(s.num)}
                     className={`flex h-full min-h-14 w-full flex-col items-start justify-start border px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-                      active ? 'border-[#1C1917] bg-white' : 'border-[#E5E0DB] bg-[#F7F4EF]'
+                      active ? 'border-[#1C1917] bg-white' : 'border-[#E5E0DB] bg-[#FAFAF9]'
                     }`}
                   >
-                    <span className={`text-xs font-semibold ${s.num < step ? 'text-[#7A6A54]' : 'text-[#78716C]'}`}>Step {s.num}{s.num < step ? ' · Done' : ''}</span>
+                    <span className={`text-xs font-semibold ${s.num < step ? 'text-[#5A7D5A]' : 'text-[#78716C]'}`}>Step {s.num}{s.num < step ? ' · Done' : ''}</span>
                     <span className="text-sm font-semibold leading-tight">{s.label}</span>
                   </button>
                 </li>
@@ -213,7 +213,7 @@ const SizingTool: React.FC = () => {
 
           {step < 3 && (
             <div className="sticky top-14 z-20 lg:hidden">
-              <ResultSummary variant="compact" valid={validation.valid} results={results} equipmentKw={equipment?.designCapacityKw ?? null} siteText={site$.text} title={jobLabel} />
+              <ResultSummary variant="compact" pending valid={validation.valid} results={results} equipmentKw={equipment?.designCapacityKw ?? null} siteText={site$.text} title={jobLabel} />
             </div>
           )}
 
@@ -251,7 +251,7 @@ const SizingTool: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => goToStep(Math.max(1, step - 1))}
-                    className={`inline-flex min-h-12 items-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 text-sm font-semibold hover:bg-[#F7F4EF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${step === 1 ? 'invisible' : ''}`}
+                    className={`inline-flex min-h-12 items-center gap-2 rounded-md border border-[#E5E0DB] bg-white px-5 text-sm font-semibold hover:bg-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309] focus-visible:ring-offset-2 ${step === 1 ? 'invisible' : ''}`}
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     Back
@@ -273,7 +273,7 @@ const SizingTool: React.FC = () => {
             {step < 3 && (
               <aside className="hidden lg:block">
                 <div className="sticky top-20 space-y-3">
-                  <ResultSummary variant="full" valid={validation.valid} results={results} equipmentKw={equipment?.designCapacityKw ?? null} equipmentRuntimeH={equipmentSettings.runtimeHoursPerDay} siteText={site$.text} title={jobLabel} />
+                  <ResultSummary variant="full" pending valid={validation.valid} results={results} equipmentKw={equipment?.designCapacityKw ?? null} equipmentRuntimeH={equipmentSettings.runtimeHoursPerDay} compressorElectricalKw={equipment?.compressor.electricalKw ?? null} siteText={site$.text} title={jobLabel} />
                 </div>
               </aside>
             )}

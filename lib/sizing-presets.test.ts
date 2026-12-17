@@ -37,3 +37,54 @@ describe('sizing presets', () => {
     expect(applyJobType(ranged, 'C40_FREEZER').productTargetTempToC).toBeUndefined();
   });
 });
+
+describe('standard sizes', () => {
+  it('sets a cold room to the 2.4 m block and keeps it editable', async () => {
+    const { applyJobType, applyStandardSize, matchingStandardSize } = await import('./sizing-presets');
+    const { DEFAULT_SIZING_INPUTS } = await import('./sizing-defaults');
+    const room = applyJobType(DEFAULT_SIZING_INPUTS, 'COLD_ROOM');
+    expect([room.roomLength, room.roomWidth, room.roomHeight]).toEqual([2.4, 2.4, 2.4]);
+    expect(matchingStandardSize({ ...room, roomLength: 3 })).toBeUndefined();
+    const c30 = applyStandardSize(room, 'C30');
+    expect([c30.roomLength, c30.roomWidth, c30.roomHeight]).toEqual([2.2, 0.75, 1.05]);
+    expect(matchingStandardSize(c30)?.id).toBe('C30');
+  });
+});
+
+describe('other heat sources', () => {
+  it('leaves lights, people and defrost out for C-series unless turned on', async () => {
+    const { applyJobType } = await import('./sizing-presets');
+    const { computeSizingResults } = await import('./sizing-results');
+    const { DEFAULT_SIZING_INPUTS } = await import('./sizing-defaults');
+    const c40 = { ...applyJobType(DEFAULT_SIZING_INPUTS, 'C40_FREEZER'), internalLoadKw: 2, defrostHeaterPowerKw: 3 };
+    expect(c40.includeOtherHeat).toBe(false);
+    const off = computeSizingResults(c40, true);
+    const on = computeSizingResults({ ...c40, includeOtherHeat: true }, true);
+    expect(on.totalKw).toBeGreaterThan(off.totalKw);
+    expect(applyJobType(DEFAULT_SIZING_INPUTS, 'COLD_ROOM').includeOtherHeat).toBe(true);
+  });
+});
+
+describe('batch capacity', () => {
+  it('uses the C40 rated 200 kg and scales other C sizes by volume', async () => {
+    const { applyJobType, applyStandardSize, batchCapacity } = await import('./sizing-presets');
+    const { DEFAULT_SIZING_INPUTS } = await import('./sizing-defaults');
+    const c40 = applyJobType(DEFAULT_SIZING_INPUTS, 'C40_FREEZER');
+    expect(batchCapacity(c40)).toEqual({ permissibleKg: 200, averageKg: 20, source: 'rated' });
+    expect(c40.productMass).toBe(200);
+    const c60 = applyStandardSize(c40, 'C60');
+    expect(batchCapacity(c60)?.source).toBe('estimated');
+    expect(batchCapacity(c60)!.permissibleKg).toBeGreaterThan(200);
+    expect(batchCapacity(applyJobType(DEFAULT_SIZING_INPUTS, 'COLD_ROOM'))).toBeNull();
+  });
+});
+
+describe('C90 size', () => {
+  it('uses the rated 300 kg', async () => {
+    const { applyJobType, batchCapacity } = await import('./sizing-presets');
+    const { DEFAULT_SIZING_INPUTS } = await import('./sizing-defaults');
+    const c90 = applyJobType(DEFAULT_SIZING_INPUTS, 'C90_FREEZER');
+    expect([c90.roomLength, c90.roomWidth, c90.roomHeight]).toEqual([2.2, 0.8, 1.0]);
+    expect(batchCapacity(c90)).toEqual({ permissibleKg: 300, averageKg: 30, source: 'rated' });
+  });
+});

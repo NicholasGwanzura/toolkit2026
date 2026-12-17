@@ -210,13 +210,13 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
 
         {view === 'month' && (
           <div role="group" aria-label="Change month" className="inline-flex h-7 items-stretch border border-[#E5E0DB] bg-white">
-            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous Month" className={cn('flex w-7 items-center justify-center text-[#57534E] hover:bg-[#F7F4EF]', FOCUS)}>
+            <button type="button" onClick={() => shiftMonth(-1)} aria-label="Previous Month" className={cn('flex w-7 items-center justify-center text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <button type="button" onClick={() => goTo(today)} className={cn('border-x border-[#E5E0DB] px-3 text-xs font-semibold text-[#1C1917] hover:bg-[#F7F4EF]', FOCUS)}>
+            <button type="button" onClick={() => goTo(today)} className={cn('border-x border-[#E5E0DB] px-3 text-xs font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
               Today
             </button>
-            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next Month" className={cn('flex w-7 items-center justify-center text-[#57534E] hover:bg-[#F7F4EF]', FOCUS)}>
+            <button type="button" onClick={() => shiftMonth(1)} aria-label="Next Month" className={cn('flex w-7 items-center justify-center text-[#57534E] hover:bg-[#FAFAF9]', FOCUS)}>
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
@@ -232,7 +232,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
               className={cn(
                 'inline-flex items-center gap-1.5 px-3 text-xs font-medium transition-colors',
                 FOCUS,
-                view === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
+                view === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -254,7 +254,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
                 className={cn(
                   'inline-flex items-center whitespace-nowrap px-3 text-xs font-medium transition-colors',
                   FOCUS,
-                  show === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#F7F4EF]',
+                  show === id ? 'bg-[#1C1917] text-white' : 'text-[#57534E] hover:bg-[#FAFAF9]',
                 )}
               >
                 {SHOW_LABELS[id]}
@@ -275,7 +275,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
           {TRAINING_TYPES.map((t) => <option key={t} value={t}>{TRAINING_TYPE_LABELS[t]}</option>)}
         </select>
         {filtersActive && (
-          <button type="button" onClick={clearFilters} className={cn('inline-flex h-7 items-center gap-1 px-2 text-xs font-semibold text-[#B45309] hover:bg-[#F7F4EF]', FOCUS)}>
+          <button type="button" onClick={clearFilters} className={cn('inline-flex h-7 items-center gap-1 px-2 text-xs font-semibold text-[#B45309] hover:bg-[#FAFAF9]', FOCUS)}>
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear Filters
           </button>
@@ -328,7 +328,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
                           onKeyDown={(e) => onCellKey(e, cell.key)}
                           className={cn(
                             'relative h-[3.75rem] cursor-pointer overflow-hidden p-1 text-left transition-colors hover:bg-[#F5F5F4] sm:h-[7.25rem] sm:p-1.5',
-                            cell.weekend ? 'bg-[#F7F4EF]' : 'bg-white',
+                            cell.weekend ? 'bg-[#FAFAF9]' : 'bg-white',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#1C1917]',
                             isSelected && 'ring-2 ring-inset ring-[#1C1917]',
                           )}
@@ -344,8 +344,8 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
                             </span>
                             <div className="mt-1 hidden space-y-0.5 sm:block">
                               {keyDates.map((k) => (
-                                <span key={k.name} title={k.name} className="flex w-full items-center gap-1 truncate border border-[#7A6A54] bg-[#F4F7F4] py-0.5 pl-1 pr-1 text-[11px] leading-4 text-[#1C1917]">
-                                  <span className="h-1.5 w-1.5 shrink-0 bg-[#7A6A54]" aria-hidden="true" />
+                                <span key={k.name} title={k.name} className="flex w-full items-center gap-1 truncate border border-[#5A7D5A] bg-[#F4F7F4] py-0.5 pl-1 pr-1 text-[11px] leading-4 text-[#1C1917]">
+                                  <span className="h-1.5 w-1.5 shrink-0 bg-[#5A7D5A]" aria-hidden="true" />
                                   <span className="truncate">{k.name}</span>
                                 </span>
                               ))}
@@ -357,7 +357,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
                                   onClick={(e) => { e.stopPropagation(); setSelected(cell.key); setCursor(cell.key); setOpenId(s.id); }}
                                   title={s.title}
                                   style={{ borderLeftColor: topicColour(topicFromTitle(s.title)) }}
-                                  className="flex w-full items-center gap-1 truncate rounded-sm border-l-[3px] bg-white py-0.5 pl-1 pr-1 text-left text-[11px] leading-4 text-[#1C1917] shadow-[inset_0_0_0_1px_#E5E0DB] hover:bg-[#F7F4EF]"
+                                  className="flex w-full items-center gap-1 truncate rounded-sm border-l-[3px] bg-white py-0.5 pl-1 pr-1 text-left text-[11px] leading-4 text-[#1C1917] shadow-[inset_0_0_0_1px_#E5E0DB] hover:bg-[#FAFAF9]"
                                 >
                                   <span className="font-mono text-[10px] text-[#57534E]">{dayTimeLabel(s, cell.key)}</span>
                                   <span className="truncate">{s.title}</span>
@@ -370,7 +370,7 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
                             {(sessions.length > 0 || keyDates.length > 0) && (
                               <div className="mt-1 flex gap-0.5 sm:hidden" aria-hidden="true">
                                 {keyDates.map((k) => (
-                                  <span key={k.name} className="h-1.5 w-1.5 bg-[#7A6A54]" />
+                                  <span key={k.name} className="h-1.5 w-1.5 bg-[#5A7D5A]" />
                                 ))}
                                 {sessions.slice(0, 3).map((s) => (
                                   <span key={s.id} className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: topicColour(topicFromTitle(s.title)) }} />
@@ -422,8 +422,8 @@ export default function TrainingCalendar({ reserveHref = '/contact', children }:
           ) : (
             agendaGroups.map(([key, group]) => (
               <section key={key} aria-label={longDayLabel(key)} className="border-b border-[#E5E0DB] last:border-b-0">
-                <h3 className="bg-[#F7F4EF] px-4 py-2 font-mono text-sm font-semibold text-[#1C1917]">
-                  {shortDayLabel(key)}{key === today && <span className="ml-2 text-xs font-medium text-[#7A6A54]">Today</span>}
+                <h3 className="bg-[#FAFAF9] px-4 py-2 font-mono text-sm font-semibold text-[#1C1917]">
+                  {shortDayLabel(key)}{key === today && <span className="ml-2 text-xs font-medium text-[#5A7D5A]">Today</span>}
                 </h3>
                 <ul className="divide-y divide-[#E5E0DB]">
                   {group.keyDates.map((k) => <li key={k.name}><KeyDateRow keyDate={k} /></li>)}
@@ -455,7 +455,7 @@ function TopicTag({ topic }: { topic: string }) {
 
 function HostTag({ host }: { host: TrainingSession['host'] }) {
   return (
-    <span className={cn('inline-flex h-5 items-center border px-1.5 font-mono text-[10px] font-medium uppercase tracking-wide', host === 'hevacraz' ? 'border-[#7A6A54] text-[#7A6A54]' : host === 'nou' ? 'border-[#B45309] text-[#B45309]' : 'border-[#D6D3D1] text-[#57534E]')}>
+    <span className={cn('inline-flex h-5 items-center border px-1.5 font-mono text-[10px] font-medium uppercase tracking-wide', host === 'hevacraz' ? 'border-[#5A7D5A] text-[#5A7D5A]' : host === 'nou' ? 'border-[#B45309] text-[#B45309]' : 'border-[#D6D3D1] text-[#57534E]')}>
       {EVENT_HOST_LABELS[host]}
     </span>
   );
@@ -464,7 +464,7 @@ function HostTag({ host }: { host: TrainingSession['host'] }) {
 function KeyDateRow({ keyDate }: { keyDate: KeyDateOccurrence }) {
   return (
     <div className="flex items-start gap-3 px-4 py-3">
-      <span className="w-12 shrink-0 pt-1.5"><span className="block h-2 w-2 bg-[#7A6A54]" aria-hidden="true" /></span>
+      <span className="w-12 shrink-0 pt-1.5"><span className="block h-2 w-2 bg-[#5A7D5A]" aria-hidden="true" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold text-[#1C1917]">{keyDate.name}</span>
         <span className="mt-1 block text-xs text-[#57534E]">Key Date</span>
@@ -479,7 +479,7 @@ function SessionRow({ session, dayKey, onOpen, wide = false }: { session: Traini
     <button
       type="button"
       onClick={onOpen}
-      className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F7F4EF]', FOCUS)}
+      className={cn('flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[#FAFAF9]', FOCUS)}
     >
       <span className="w-12 shrink-0 pt-0.5 font-mono text-[13px] text-[#1C1917]">{dayTimeLabel(session, dayKey)}</span>
       <span className="min-w-0 flex-1">
@@ -524,7 +524,7 @@ function EmptyDay({
         </button>
       )}
       {filtersActive && (
-        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center  border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#F7F4EF]', FOCUS)}>
+        <button type="button" onClick={onClear} className={cn('inline-flex h-9 items-center  border border-[#D6D3D1] px-4 text-sm font-semibold text-[#1C1917] hover:bg-[#FAFAF9]', FOCUS)}>
           Clear Filters
         </button>
       )}
